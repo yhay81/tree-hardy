@@ -133,7 +133,6 @@ theorem write_cost (t : VT) (ht : NF t) :
       omega
     · nlinarith [Nat.zero_le (q*args.length)]
 
-
 theorem cap_checkpoint_cost (k : ℕ) :
     PublishedHardy.cost (.add (write (C.FiniteLabel.cap k 0)) (.theta (numeral 3))) ≤ 3*k+60 := by
   simp [C.FiniteLabel.cap,VT.one,write,poly,PublishedHardy.cost,numeral,omegaBig,omegaSmall,one]

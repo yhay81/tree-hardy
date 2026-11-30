@@ -23,12 +23,6 @@ theorem label_below {d : ℕ} (hd : 0 < d) (a b : Fin 2) : FiniteLeaf.rank (labe
     simpa using And.intro (one_lt_of_fix (levelBase_eps 0 d)) (pure_below hd)
   · exact (pure_below hd)
 
-theorem pure_four : FiniteLeaf.rank pureName < levelBase 1 4 :=
-  pure_below (by decide : 0 < 4)
-
-theorem label_four (a b : Fin 2) : FiniteLeaf.rank (labelName a b) < levelBase 1 4 :=
-  label_below (by decide : 0 < 4) a b
-
 private theorem var_below_leaf {d : ℕ} {A : Nm} (hA : FiniteLeaf.rank A < (levelBase 1 d)) {zs : List C.U} {Z : ℕ → Nm}
     (hZ : ∀ i, i < zs.length → FiniteLeaf.rank (Z i) < (levelBase 1 d)) :
     FiniteLeaf.rank (.tree (({0} : Finset ℕ).erase 0) (YsV [A] zs Z)) < (levelBase 1 d) := by

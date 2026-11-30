@@ -36,11 +36,6 @@ private noncomputable def presentation (k N : ℕ) :
 label level. Here `k` numbers levels starting with the one-label case. -/
 noncomputable def hardy (k x : ℕ) := Gc 7 x 0 (levelBase (k+1) 0)
 
-/-- The explicit residual upper bound for `k+1` labels: one forbidden tree
-followed by a descent below the first cap under the residual control. -/
-noncomputable def residualUpper (k N : ℕ) :=
-  1 + Gf (OneLabel.weakControl (clockInput k N)) 0 (cap k (N+2)).repr
-
 private theorem upper_before_padding (k N : ℕ) :
     1 + Gf (OneLabel.weakControl (clockInput k N)) 0 (cap k (N+2)).repr ≤
       hardy k (ts (cap k (N+3)) + padT (128*(clockInput k N+2))) := by
@@ -60,37 +55,6 @@ private theorem log_clock (W : ℕ) :
     Nat.log 2 (128*(W+2)+1) ≤ Nat.log 2 (W+3)+7 := by
   rw [← log_mul_two_pow (W+3) (by omega) 7]
   apply Nat.log_mono_right
-  omega
-
-/-- Indexed by the actual number of labels. The coefficient of the vertex
-offset is k+2, with a separate binary logarithm in each parameter. -/
-def upperInput (k N : ℕ) :=
-  (k+2)*(N+6) + 11760*(Nat.log 2 (N+5) + Nat.log 2 (k+3)) + 270930
-
-private theorem upper_at_level (r N : ℕ) :
-    1 + Gf (OneLabel.weakControl (clockInput r N)) 0 (cap r (N+2)).repr ≤
-      hardy r (upperInput (r+1) N) := by
-  apply (upper_before_padding r N).trans
-  apply Gc_mono_x
-  rw [cap_norm]
-  have hscale : clockInput r N + 3 ≤ (N+5)*2^(Nat.log 2 (r+4)+1) := calc
-    _ ≤ (N+5)*(r+4) := by unfold clockInput; nlinarith
-    _ ≤ _ := Nat.mul_le_mul_left _ (Nat.lt_pow_succ_log_self (by decide) _).le
-  have hlog := Nat.log_mono_right (b := 2) hscale
-  rw [log_mul_two_pow _ (by omega)] at hlog
-  have hclock := log_clock (clockInput r N)
-  have hpad := padT_le (128*(clockInput r N+2))
-  change (r+3)*(N+6) + padT (128*(clockInput r N+2)) ≤
-    (r+3)*(N+6) + 11760*(Nat.log 2 (N+5) + Nat.log 2 (r+4)) + 270930
-  omega
-
-/-- An affine version valid even at offset zero. -/
-theorem upperInput_le_affine (k N : ℕ) :
-    upperInput k N ≤ (k+3)*N + 6*(k+2) + 11760*Nat.log 2 (k+3) + 529651 := by
-  have hlog := log_lin (N+2)
-  change 11760*Nat.log 2 (N+5) ≤ (N+2)/8 + 258721 at hlog
-  unfold upperInput
-  simp only [Nat.mul_add, Nat.add_mul]
   omega
 
 /-- Maximum length of a bad sequence for the original Friedman embedding
@@ -135,21 +99,6 @@ private theorem maximum_from_comparison (r N : ℕ) :
   rw [Gf_slope_eq_Gc] at hlo
   exact ⟨m, ⟨⟨xs, (hiff xs).1 hxs, hlen⟩, fun _ ⟨ys, hy, hlen⟩ =>
     hm.2 ⟨ys, (hiff ys).2 hy, hlen⟩⟩, hlo, hhi⟩
-
-/-- The maximum length is at most the residual upper bound. -/
-theorem maximum_le_residualUpper (r N : ℕ) :
-    ∃ m, IsMaximum r N m ∧ hardy r (N/7) ≤ m ∧ m ≤ residualUpper r N :=
-  maximum_from_comparison r N
-
-/-- The residual upper bound itself is covered by the logarithmic input. -/
-theorem residualUpper_le (r N : ℕ) : residualUpper r N ≤ hardy r (upperInput (r+1) N) :=
-  upper_at_level r N
-
-/-- The same Hardy function bounds the actual maximum from both sides. -/
-theorem weak_tree_sandwich_log (r N : ℕ) :
-    ∃ m, IsMaximum r N m ∧ hardy r (N/7) ≤ m ∧ m ≤ hardy r (upperInput (r+1) N) := by
-  obtain ⟨m, hm, hl, hu⟩ := maximum_from_comparison r N
-  exact ⟨m, hm, hl, hu.trans (upper_at_level r N)⟩
 
 /-- The original affine estimate at every offset. -/
 theorem weak_tree_sandwich (k N : ℕ) :

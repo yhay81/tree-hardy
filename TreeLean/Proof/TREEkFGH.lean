@@ -34,21 +34,6 @@ theorem Mt_two_lt_levelBase (K : ℕ) {t : VT} (ht : t.repr < levelBase (K + 1) 
   rw [← le_two_mul]
   exact (hprin _ _ h1 h1).le
 
-/-- **`K + 1` labels dominate `f^S_t` for every admissible `S` and every `t < f_{K+1}(0)`.** -/
-theorem TREEk_ge_fghS (K : ℕ) (S : VT → ℕ → VT) (hS : AdmissibleFS S) (t : VT) (ht : NF t)
-    (hK : t.repr < levelBase (K + 1) 0) (n : ℕ) :
-    ∃ seq : List (T (Fin (K + 1))), BadWL (ρ7 (ts t) + n / 8) seq ∧
-      fghS S t n ≤ seq.length := by
-  obtain ⟨seq, hbad, hlen⟩ := TREEk_ge_Gc K (ρ7 (ts t) + n / 8) (Mt_two_lt_levelBase K hK)
-  exact ⟨seq, hbad, (hardy7 S hS t ht n _ le_rfl).trans hlen.symm.le⟩
-
-/-- **One label: Friedman's weak `tree` dominates `f^S_t` below the small Veblen ordinal.** -/
-theorem tree_ge_fghS (S : VT → ℕ → VT) (hS : AdmissibleFS S) (t : VT) (ht : NF t)
-    (hK : t.repr < levelBase 1 0) (n : ℕ) :
-    ∃ seq : List (T Unit), BadW (ρ7 (ts t) + n / 8) seq ∧ fghS S t n ≤ seq.length := by
-  obtain ⟨seq, hbad, hlen⟩ := tree_ge_Gc (ρ7 (ts t) + n / 8) (Mt_two_lt_levelBase 0 hK)
-  exact ⟨seq, hbad, (hardy7 S hS t ht n _ le_rfl).trans hlen.symm.le⟩
-
 end
 
 end TreeLean

@@ -153,8 +153,6 @@ abbrev code (a b : Fin 2) := paint a (label a b)
 theorem code_node (a b d : Fin 2) (cs : List Tree) :
     code a b (.node d cs) = if d = a then .node 1 [label a b cs] else .node 0 (T.leaf 0 :: cs.map (code a b)) := paint_node a (label a b) d cs
 
-theorem code_mem (a b : Fin 2) (t : Tree) : mem (outer (labelName a b)) (code a b t) := paint_mem a (label a b) (labelName a b) (label_mem a b) t
-
 abbrev code_reflect_of (a b : Fin 2) := paint_reflect_of a (label a b) (labelName a b)
 
 theorem code_reflect (a b : Fin 2) {s t : Tree} (hs : ¬ T.Emb (edge a b) s)

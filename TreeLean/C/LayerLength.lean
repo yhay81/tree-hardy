@@ -3,11 +3,6 @@ import TreeLean.C.LayerResidual
 namespace TreeLean.GapOne.Layers
 open C Ordinal OrdinaryDiagonal
 
-theorem target_nf : NF target := by
-  have h := (canFS_spec (C.FiniteLabel.cap_pos 1 0) 7).1
-  rw [small_shift_five_targets.1] at h
-  exact ((NF_add_iff ..).1 h).2.1
-
 theorem reserve_le_one (W : ℕ) (hW : W ≤ 10) (q : VT) (hn : NF q) (hω : ω ≤ q.repr) :
     OneLabel.reserve (OneLabel.clock W 1) ≤ fghS canFS q 6 := by
   let B := OneLabel.clock W 0
@@ -72,78 +67,5 @@ theorem tail_trace (v : Nm → Ordinal.{0}) (rules : ResidualRules (fun X Y => v
       have hd := hb.size_le i hi'
       simp [sz]; omega)
   exact ⟨l,by simpa using hl,hctrl,hlt⟩
-
-/-- Two iterations at any epsilon index bounding the residual pay for its controlled length. -/
-theorem short_tail_two (q : VT) (hn : NF q) (hfix : ω^q.repr = q.repr) {ys : List Tree} {k : ℕ} (hk : k ≤ 5) (hb : BadWL k ys)
-    (B : Nm) (e : Tree → C.U) (hw : OneLabel.nameSize B ≤ stepBudget 256 5)
-    (ho : o B < q.repr) (hs : ∀ t, (e t).size ≤ 128*t.size)
-    (hm : ∀ t ∈ ys, mem B (e t)) (hr : ∀ s ∈ ys, ∀ t ∈ ys, le B (e s) (e t) → T.Emb s t) :
-    ys.length + 5 < (fghS canFS q)^[2] 6 := by
-  let R := fun i j : Fin ys.length => T.Emb (ys.get i) (ys.get j)
-  let sz := fun i : Fin ys.length => (ys.get i).size
-  have budgetFloor (W : ℕ) : 2^(26*(W+1)-20) ≤ (OneLabel.weakBudget W 1).constructors := by
-    change _ ≤ stepBudget (2^(26*(W+1)-20)) (16*(W+0+2))
-    exact base_le_stepBudget _ _ (by omega)
-  let S : ResidualState R sz [] (OneLabel.weakBudget 8 1) := {
-    name := B
-    embed := fun i => e (ys.get i)
-    weight := hw.trans ((by decide : stepBudget 256 5 ≤ 2^(26*(8+1)-20)).trans (budgetFloor 8))
-    image := fun i => hs _
-    member := fun i _ => hm _ (List.get_mem _ i)
-    reflect := fun i j _ _ => hr _ (List.get_mem _ i) _ (List.get_mem _ j) }
-  obtain ⟨l,hl,hctrl,hlt⟩ := controlled_tail (OneLabel.firstBudget 9)
-    (fun i => 8+i+2) (List.finRange ys.length) 1 S (by
-      intro i j hij hj
-      simpa [R] using hb.no_emb i j (by simpa using hj) hij) (by simp [Avoids]) (by
-      intro i hi
-      have hi' : i < ys.length := by simpa using hi
-      have hd := hb.size_le i hi'
-      simp [sz]; omega)
-  have hlen := (Gf_eq_max (OneLabel.weakControl 8) 1 (o B)).2 l hctrl hlt
-  simp only [List.length_finRange] at hl
-  obtain ⟨u,hu,hval,hsize⟩ := S.normalForm
-  have sim := OneLabel.simulate_control _ (OneLabel.clock 8) (OneLabel.weakControl_le_clock 8)
-    (fun _ => le_rfl) 1 u hu (hsize.trans (OneLabel.weakControl_le_clock 8 0))
-  change u.repr = o B at hval
-  have hβ := TreeLean.Mt_two_le (hval.trans_lt ho)
-  have hω : ω ≤ q.repr := (left_le_opow _ ((opow_pos _ omega0_pos).trans_eq hfix)).trans_eq hfix
-  rw [repr_Mt (t := q),three_add_inf hω.not_gt,hfix] at hβ
-  let y := fghS canFS q 6
-  have hy : 6 ≤ y := Nat.le_of_lt (canonical_infl q hn 6 (by decide))
-  have lower := (Gc_mono_right 7 _ 0 hβ).trans (Gc_mono_x 7 0 (reserve_le_one 8 (by decide) q hn hω) q.repr)
-  rw [← hval] at hlen
-  have ht : ys.length + 5 < y + Gc 7 y 0 q.repr := by
-    have h : l.length ≤ Gc 7 y 0 q.repr := hlen.trans (sim.trans lower)
-    omega
-  rw [Function.iterate_succ_apply']
-  exact ht.trans_le (canonical_Gc_le _ hn y (by omega))
-
-theorem short_tail_iterates (q : VT) (hn : NF q) (hfix : ω^q.repr = q.repr) {ys : List Tree} {k : ℕ} (hk : k ≤ 4) (hb : BadWL k ys)
-    (B : Nm) (e : Tree → C.U) (hw : OneLabel.nameSize B ≤ stepBudget 256 4)
-    (ho : o B < q.repr) (hs : ∀ t, (e t).size ≤ 32*t.size)
-    (hm : ∀ t ∈ ys, mem B (e t)) (hr : ∀ s ∈ ys, ∀ t ∈ ys, le B (e s) (e t) → T.Emb s t) :
-    ys.length + 5 < (fghS canFS q)^[6] 6 :=
-  (short_tail_two q hn hfix (by omega) hb B e (hw.trans (by decide)) ho
-    (fun t => (hs t).trans (Nat.mul_le_mul_right _ (by decide : 32 ≤ 128))) hm hr).trans_le
-    (canonical_iter_mono (canonical_infl q hn) (by decide : 2 ≤ 6) (by decide : 2 ≤ 6))
-
-/-- The earlier bound when the residual is only known to lie below the outer index. -/
-theorem short_tail_at_six {ys : List Tree} {k : ℕ} (hk : k ≤ 4) (hb : BadWL k ys)
-    (B : Nm) (e : Tree → C.U) (hw : OneLabel.nameSize B ≤ stepBudget 256 4)
-    (ho : o B < ceiling) (hs : ∀ t, (e t).size ≤ 32*t.size)
-    (hm : ∀ t ∈ ys, mem B (e t)) (hr : ∀ s ∈ ys, ∀ t ∈ ys, le B (e s) (e t) → T.Emb s t) :
-    ys.length + 5 < fghS canFS (levelIndex 2) 6 := by
-  rw [two_input_six_value]
-  exact short_tail_iterates target target_nf (by rw [repr_ph]; exact levelBase_eps 0 _) hk hb B e hw
-    (ho.trans_eq ceiling_eq) hs hm hr
-
-/-- The corresponding bound at input seven. -/
-theorem short_tail {ys : List Tree} {k : ℕ} (hk : k ≤ 4) (hb : BadWL k ys)
-    (B : Nm) (e : Tree → C.U) (hw : OneLabel.nameSize B ≤ stepBudget 256 4)
-    (ho : o B < ceiling) (hs : ∀ t, (e t).size ≤ 32*t.size)
-    (hm : ∀ t ∈ ys, mem B (e t)) (hr : ∀ s ∈ ys, ∀ t ∈ ys, le B (e s) (e t) → T.Emb s t) :
-    ys.length + 5 < fghS canFS (levelIndex 2) 7 :=
-  (short_tail_at_six hk hb B e hw ho hs hm hr).trans_le
-    (canonical_input_mono _ (levelIndex_nf 2) (by decide : 2 ≤ 6) (by decide : 6 ≤ 7))
 
 end TreeLean.GapOne.Layers

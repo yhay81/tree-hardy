@@ -114,14 +114,6 @@ theorem residual_weight : ∀ t : T (Fin (r+1)),
 termination_by t => sizeOf t
 decreasing_by have := List.sizeOf_lt_of_mem (List.getElem_mem hi'); simp_wf; omega
 
-
-/-- Expanded size counts every occurrence of each remaining variadic label. -/
-theorem residual_size (z : T (Fin (r+1))) :
-    nameSize (residual z) ≤ (r+1) * (3 * 2^z.size - 5) :=
-  (residual_weight z).trans (Nat.mul_le_mul_left _ (by
-    have := OneLabel.residual_size_shifted z
-    omega))
-
 /-- The budget at level zero also covers the binary word constructor. At
 higher levels word orders already lie below the cap at any arity. -/
 theorem residual_lt_cap {z : T (Fin (r+1))} {d j : ℕ} (hz : ArityLE d z)
@@ -141,40 +133,5 @@ theorem residual_lt_cap {z : T (Fin (r+1))} {d j : ℕ} (hz : ArityLE d z)
       · exact word_lt_cap hj (ih c hcs)
       · apply lower_tree_lt_cap hr
         simpa using And.intro (one_lt_of_fix (cap_fix r j)) (ih c hcs)
-
-/-- The same explicit receiving name has a short shared expression, a bounded
-expanded size, and a strict ordinal majorant whose norm is linear in the
-vertex count. The map reflects the original unordered embedding on avoiders. -/
-theorem first_residual {k : ℕ} (hk : 0 < k) (z : T (Fin k)) :
-    ∃ e : T (Fin k) → U,
-      (∀ t, (e t).size + 2 ≤ 16*t.size) ∧
-      (∀ u, ¬ T.Emb z u → mem (residual z) (e u)) ∧
-      (∀ u v, ¬ T.Emb z u → ¬ T.Emb z v → le (residual z) (e u) (e v) → T.Emb u v) ∧
-      (encode z).tokens + 20 = (30 + 3*Nat.log 2 k)*z.size ∧
-      nameSize (residual z) ≤ k*(3*2^z.size - 5) ∧
-      HasForm (o (residual z)) (formBudget (k*(3*2^z.size - 5))) ∧
-      NF (cap (k-1) z.size) ∧ ts (cap (k-1) z.size) = (k+2)*(z.size+3) ∧
-      o (residual z) < (cap (k-1) z.size).repr ∧ (cap (k-1) z.size).repr < levelBase k 0 := by
-  cases k with
-  | zero => omega
-  | succ r =>
-    obtain ⟨e, hg, hs⟩ := residual_good_small z
-    have reflect (u v : T (Fin (r+1))) (h : le (.tree (Finset.range (r+1)) []) (enc u) (enc v)) :=
-      emb_of_leT_enc h u v rfl rfl
-    have avoid (u) (hu : ¬ T.Emb z u) := fun h => hu (reflect z u h)
-    have hn : 0 < z.size := by cases z; simp [T.size]
-    have hcost : 25 + OneLabel.exceptTokens (r+1) = 30 + 3 * Nat.log 2 (r+1) := by
-      unfold OneLabel.exceptTokens; omega
-    refine ⟨e ∘ enc, ?_, fun u hu => hg.mem _ (mem_enc u) (avoid u hu),
-      fun u v hu hv h => reflect u v (hg.refl _ _ (mem_enc u) (avoid u hu)
-        (mem_enc v) (avoid v hv) h), hcost ▸ encode_tokens z, residual_size z,
-      name_hasForm _ _ (residual_size z), cap_nf r _, cap_norm r _,
-      residual_lt_cap (OneLabel.arity_of_size z z.size le_rfl) (by omega) (Or.inl hn),
-      cap_lt_level r _⟩
-    intro t
-    have h := hs (enc t)
-    rw [OneLabel.size_enc] at h
-    change (e (enc t)).size + 2 ≤ 16*t.size
-    omega
 
 end TreeLean.C.FiniteLabel

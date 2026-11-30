@@ -56,12 +56,6 @@ theorem principalOutput_coefficients {s u : LimitSteps} (q : ℕ) (A : List VT) 
   · apply upperPart_coefficients; exact agree
   · simp only [agree g (by simp)]
 
-theorem upperPart_local {s u : LimitSteps} (q x : ℕ) (A : List VT) (g : VT)
-    (hn : Normal (.phi q A g)) (z) (hc : Correction q A g z) (tail : PolynomialTail A)
-    (agree : ∀ v < raw (.phi q A g), s.bracket v x = u.bracket v x) :
-    (upperPart s q x A g hn z hc tail).1 = (upperPart u q x A g hn z hc tail).1 :=
-  upperPart_coefficients q x A g hn z hc tail fun _ h => agree _ (coefficient_lt h)
-
 theorem principalOutput_local {s u : LimitSteps} (q : ℕ) (A : List VT) (g : VT)
     (hn : Normal (.phi q A g)) (x : ℕ)
     (agree : ∀ v < raw (.phi q A g), s.bracket v x = u.bracket v x) :

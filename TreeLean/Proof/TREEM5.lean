@@ -1,5 +1,12 @@
 import TreeLean.Proof.VTNF
-import TreeLean.Proof.TREEM4
+import TreeLean.Proof.HardyG
+import TreeLean.Proof.VTSize
+import TreeLean.Proof.FGH
+import TreeLean.Proof.Levels
+import TreeLean.Proof.ONoteTree
+import TreeLean.Proof.Descent
+import TreeLean.Proof.Invariants
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # M5: `TREE` versus every admissible system of fundamental sequences
@@ -96,16 +103,6 @@ theorem NF_predT : ∀ {t : VT}, NF t → t.lastS.isOne = true → NF t.predT
           · cases p' <;> simp_all [isPhi, VT.lead]
           · rw [lead_add]; rw [lead_add] at hle; exact hle
 
-theorem levOK_predT (K : ℕ) : ∀ {t : VT}, levOK K t = true → levOK K t.predT = true
-  | VT.zero, _ => by simp [VT.predT, levOK]
-  | VT.phi _ _ _, _ => by simp [VT.predT, levOK]
-  | VT.add p r, h => by
-    obtain ⟨hp, hr⟩ := (levOK_add_iff K p r).1 h
-    rw [predT_add]
-    split
-    · exact hp
-    · exact (levOK_add_iff K _ _).2 ⟨hp, levOK_predT K hr⟩
-
 /-! ## Limits and levels -/
 
 theorem wv_le_add_right (p r : VT) : wv r ≤ wv (VT.add p r) := by
@@ -142,29 +139,6 @@ theorem levelBase_zero_le {ℓ m : ℕ} (h : ℓ ≤ m) : levelBase ℓ 0 ≤ le
   induction h with
   | refl => exact le_rfl
   | step _ ih => exact ih.trans (levelBase_le_succ _ 0)
-
-/-- Normal forms with levels `≤ K` lie below `f_{K+1}(0)`. -/
-theorem repr_lt_of_levOK (K : ℕ) : ∀ t : VT, NF t → levOK K t = true →
-    t.repr < levelBase (K + 1) 0 := by
-  intro t
-  induction t using VT.ind with
-  | hz => intro _ _; rw [repr_zero]; exact (nf_levelBase (K + 1)).2
-  | ha p r ihp ihr =>
-    intro hs hk
-    obtain ⟨-, hpn, hrn, -, -⟩ := (NF_add_iff p r).1 hs
-    obtain ⟨hp, hr⟩ := (levOK_add_iff K p r).1 hk
-    obtain ⟨z, hz⟩ := levelBase_opow (K + 1) 0
-    rw [repr_add, hz]
-    exact isPrincipal_add_omega0_opow z (hz ▸ ihp hpn hp) (hz ▸ ihr hrn hr)
-  | hp ℓ A γ iha ihγ =>
-    intro hs hk
-    obtain ⟨hargs, hγn, -, -⟩ := (NF_phi_iff ℓ A γ).1 hs
-    obtain ⟨hℓ, hA, hγ⟩ := (levOK_phi_iff K ℓ A γ).1 hk
-    rw [repr_phi]
-    refine Phi_lt_of_fp _ (nf_levelBase ℓ) (lift_fix_of_lt (by omega) 0 _) (fun v hv => ?_)
-      (ihγ hγn hγ)
-    obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hv
-    exact iha x hx (hargs x hx).1 (hA x hx)
 
 theorem levOK_of_repr_lt (K : ℕ) : ∀ t : VT, NF t → t.repr < levelBase (K + 1) 0 →
     levOK K t = true := by
@@ -241,156 +215,6 @@ theorem fin_NF (K : ℕ) : ∀ k : ℕ, ∀ t : VT, NF t → wv t = k →
     · have := omega_le_wv_limit hs h0 (by simpa using hl)
       rw [h] at this
       exact absurd this (not_le.2 (natCast_lt_omega0 _))
-
-/-! ## The system -/
-
-/-- The fundamental sequences of an admissible `S`, with canonical zero and successors. -/
-def fsT (t : VT) : Option VT ⊕ (ℕ → VT) :=
-  if t.isZ then .inl none else if t.lastS.isOne then .inl (some t.predT) else .inr (S t)
-
-theorem fsT_some {t t' : VT} (h : fsT S t = .inl (some t')) :
-    t.isZ = false ∧ t.lastS.isOne = true ∧ t' = t.predT := by
-  unfold fsT at h
-  split_ifs at h with h1 h2
-  · simp at h
-  · simp only [Sum.inl.injEq, Option.some.injEq] at h
-    exact ⟨by simpa using h1, h2, h.symm⟩
-
-theorem fsT_inr {t : VT} {f : ℕ → VT} (h : fsT S t = .inr f) :
-    t.isZ = false ∧ t.lastS.isOne = false ∧ f = S t := by
-  unfold fsT at h
-  split_ifs at h with h1 h2
-  simp only [Sum.inr.injEq] at h
-  exact ⟨by simpa using h1, by simpa using h2, h.symm⟩
-
-theorem fsT_none {t : VT} (h : fsT S t = .inl none) : t.isZ = true := by
-  unfold fsT at h
-  split_ifs at h with h1 h2
-  · exact h1
-  · simp at h
-
-variable {S}
-
-/-- The normal forms with levels `≤ K` under an admissible `S`, as an abstract system. -/
-def fsSys (K : ℕ) (hS : AdmissibleFS S) : HSys (Fin (K + 2)) VT where
-  val := voK K
-  r := 0
-  emb := embK K
-  good_emb := good_embK K
-  size_emb := fun e => size_map _ e
-  val_emb := voK_embK K
-  ok := fun t => NF t ∧ levOK K t = true
-  fs := fsT S
-  F := fghS S
-  E := E K
-  σ := fun t => ts t + 1
-  rk := VT.repr
-  size_le := fun t _ => size_E_le K t
-  none_E := fun t hok h => by
-    rw [NF_isZ hok.1 (fsT_none S h), E, cl_zero]; rfl
-  none_F := fun t _ h => fghS_zero S (fsT_none S h)
-  some_ok := fun t t' hok h => by
-    obtain ⟨-, hl, rfl⟩ := fsT_some S h
-    exact ⟨NF_predT hok.1 hl, levOK_predT K hok.2⟩
-  some_rk := fun t t' _ h => by
-    obtain ⟨-, hl, rfl⟩ := fsT_some S h
-    exact predT_lt hl
-  some_F := fun t t' _ h n => by
-    obtain ⟨h0, hl, rfl⟩ := fsT_some S h
-    exact fghS_succ S h0 hl n
-  some_size := fun t t' _ h => by
-    obtain ⟨-, hl, rfl⟩ := fsT_some S h
-    simp only [E, T.size]
-    rw [(succ_struct K t hl).1, sizeL_append]
-    simp [T.sizeL, T.size]; omega
-  some_σ := fun t t' _ h => by
-    obtain ⟨-, hl, rfl⟩ := fsT_some S h
-    have := (succ_struct K t hl).2.2.1
-    show ts t.predT + 1 + 1 ≤ ts t + 1
-    omega
-  some_val := fun t t' hok h => by
-    obtain ⟨-, hl, rfl⟩ := fsT_some S h
-    show voK K (E K t) = voK K (E K t.predT) + 1
-    rw [voK_E K t hok.2, voK_E K t.predT (levOK_predT K hok.2)]
-    unfold wv; rw [(succ_struct K t hl).2.1, S_append_zero]
-  fin := fun t hok h => by
-    show ∃ k : ℕ, voK K (E K t) = k ∧ E K t = embK K (star k) ∧ fghS S t = fgh k
-    rw [voK_E K t hok.2] at h ⊢
-    obtain ⟨k, hk⟩ := lt_omega0.1 h
-    obtain ⟨hE, hF⟩ := fin_NF S K k t hok.1 hk
-    exact ⟨k, hk, hE, hF⟩
-  inr_ok := fun t f hok h n => by
-    obtain ⟨h0, hl, rfl⟩ := fsT_inr S h
-    obtain ⟨hn, hlt, -⟩ := hS t ⟨hok.1, h0, hl⟩ n
-    exact ⟨hn, levOK_of_repr_lt K _ hn (hlt.trans (repr_lt_of_levOK K t hok.1 hok.2))⟩
-  inr_rk := fun t f hok h n => by
-    obtain ⟨h0, hl, rfl⟩ := fsT_inr S h
-    exact (hS t ⟨hok.1, h0, hl⟩ n).2.1
-  inr_F := fun t f hok h n => by
-    obtain ⟨h0, hl, rfl⟩ := fsT_inr S h
-    exact fghS_lim S h0 hl n (hS t ⟨hok.1, h0, hl⟩ n).2.1
-  inr_val := fun t f hok h n => by
-    obtain ⟨h0, hl, rfl⟩ := fsT_inr S h
-    obtain ⟨hn, hlt, -⟩ := hS t ⟨hok.1, h0, hl⟩ n
-    have hk := levOK_of_repr_lt K _ hn (hlt.trans (repr_lt_of_levOK K t hok.1 hok.2))
-    show voK K (E K (S t n)) < voK K (E K t)
-    rw [voK_E K _ hk, voK_E K t hok.2]
-    exact wv_strictMono_NF hn hok.1 hlt
-  inr_omega := fun t f hok h => by
-    obtain ⟨h0, hl, rfl⟩ := fsT_inr S h
-    show ω ≤ voK K (E K t)
-    rw [voK_E K t hok.2]
-    exact omega_le_wv_limit hok.1 h0 hl
-  inr_σ := fun t f hok h n => by
-    obtain ⟨h0, hl, rfl⟩ := fsT_inr S h
-    have h1 := (hS t ⟨hok.1, h0, hl⟩ n).2.2
-    have h2 : 2 * 2 ^ ((n + 2) * (ts t + 1)) ≤ 2 ^ ((n + 2) * (ts t + 1 + 1)) := by
-      rw [show (n + 2) * (ts t + 1 + 1) = (n + 2) * (ts t + 1) + (n + 2) by ring, pow_add,
-        mul_comm]
-      exact Nat.mul_le_mul_left _ (by
-        calc 2 = 2 ^ 1 := by norm_num
-          _ ≤ 2 ^ (n + 2) := Nat.pow_le_pow_right (by norm_num) (by omega))
-    have h3 : 1 ≤ 2 ^ ((n + 2) * (ts t + 1)) := Nat.one_le_two_pow
-    show ts (S t n) + 1 ≤ _
-    omega
-
-/-! ## The corollary -/
-
-/-- **TREE versus `f^S_t` for an admissible `S`.** The bound on `N` does not depend on `S`. -/
-theorem TREE_fghS (t : VT) (ht : NF t) (hS : AdmissibleFS S) (n N : ℕ)
-    (hN : 2 * (ts t + 1) + n + 200 ≤ N) :
-    ∃ seq : List (T (Fin (N + maxLev t + 2))), Bad seq ∧ fghS S t n ≤ seq.length := by
-  set K := maxLev t
-  have hok : NF t ∧ levOK K t = true := ⟨ht, levOK_maxLev t⟩
-  set s := ts t + 1
-  have hsz : (E K t).size ≤ s := size_E_le K t
-  set z := (E K t).size
-  obtain ⟨O, hOdef⟩ : ∃ O, O = N - z := ⟨_, rfl⟩
-  obtain ⟨m1, hm1, d1⟩ := good_embK K (good_star3 O (by omega))
-  have d1' := d1.ctx [E K t]
-  have hO : O + T.sizeL [E K t] = N := by simp [T.sizeL]; omega
-  rw [hO] at d1'
-  have e1 : ctx [E K t] (T.node 0 [embK K (star 3)]) = T.node 0 [E K t, embK K (star 3)] := by
-    simp [ctx]
-  have e2 : ctx [E K t] (T.node 0 []) = T.node 0 [E K t] := by simp [ctx]
-  rw [e1, e2] at d1'
-  have hbig := booster_ΨM s n O (by omega) (by omega) (by omega)
-  have hbud : ΨM s n ≤ N + m1 := by omega
-  have hH : GoodV (voK K) 0 (E K t) (ΨM s n) (fghS S t n - ΨM s n) :=
-    (fsSys K hS).hardy t hok n
-  obtain ⟨m2, hm2, d2⟩ := hH.mono hbud
-  obtain ⟨seq, hbad, hlen⟩ := TREE_of_descK (d1'.trans d2) ⟨_, rfl⟩
-  exact ⟨seq, hbad, by omega⟩
-
-/-- **FS-independence.** One shift `c` works for every admissible system of fundamental
-sequences: `TREE(n + c) ≥ f^S_t(n)` for all admissible `S` and all `n`. -/
-theorem TREE_dominates_anyFS (t : VT) (ht : NF t) :
-    ∃ c, ∀ S : VT → ℕ → VT, AdmissibleFS S → ∀ n,
-      ∃ seq : List (T (Fin (n + c))), Bad seq ∧ fghS S t n ≤ seq.length := by
-  refine ⟨2 * (ts t + 1) + 200 + maxLev t + 2, fun S hS n => ?_⟩
-  have := TREE_fghS t ht hS n (2 * (ts t + 1) + n + 200) le_rfl
-  rwa [show 2 * (ts t + 1) + n + 200 + maxLev t + 2 = n + (2 * (ts t + 1) + 200 + maxLev t + 2)
-    by omega] at this
 
 end
 

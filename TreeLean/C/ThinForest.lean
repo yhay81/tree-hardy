@@ -3,14 +3,6 @@ import TreeLean.C.SixthView
 namespace TreeLean.GapOne.Layers
 open C C.OneLabel OrdinaryDiagonal Ordinal
 
-/-- The siblings all omit one fixed colour. A forest with several siblings consists of leaves. -/
-def Thin (e : Fin 2) (fs : List Tree) : Prop :=
-  (∀ t ∈ fs, ¬ T.Emb (T.leaf e) t) ∧ (fs.length ≤ 1 ∨ ∀ t ∈ fs, t.size = 1)
-
-private def thinCode : List Tree → C.U
-  | [t] => .node 1 [enc (erase t)]
-  | fs => .node 0 [NatRes.unitW fs.length]
-
 private theorem leaves_hig {e : Fin 2} {fs gs : List Tree}
     (h : fs.length ≤ gs.length) (hf : ∀ t ∈ fs, t = T.leaf e) (hg : ∀ t ∈ gs, t = T.leaf e) :
     HigI T.Emb fs gs := by
@@ -22,64 +14,6 @@ private theorem leaves_hig {e : Fin 2} {fs gs : List Tree}
     | cons u gs =>
       apply HigI.keep _ (ih (by simpa using h) (fun v hv => hf v (List.mem_cons_of_mem _ hv)) (fun v hv => hg v (List.mem_cons_of_mem _ hv)))
       rw [hf t (by simp),hg u (by simp)]; exact T.emb_leaf_root _ _
-
-abbrev thinName := Nm.sumL [wordN unitName,pureName]
-
-def thinAlphabet (e : Fin 2) : ForestAlphabet (Thin e) where
-  name := thinName
-  code := thinCode
-  small := by
-    intro fs; have h := (forest_size fs).1
-    cases fs with
-    | nil => decide
-    | cons t fs =>
-      cases fs with
-      | nil => simp [thinCode,T.size,T.sizeL,size_enc,erase,size_map]; omega
-      | cons u us =>
-        simp only [thinCode,T.size,T.sizeL,NatRes.size_unitW,List.length_cons] at *; omega
-  mem := by
-    intro fs _
-    rcases fs with _ | ⟨t,_ | ⟨u,us⟩⟩
-    · exact (mem_sumL ..).2 (NatRes.mem_unitW _)
-    · exact (mem_sumL ..).2 (mem_enc _)
-    · exact (mem_sumL ..).2 (NatRes.mem_unitW _)
-  reflect := by
-    intro fs gs hf hg h
-    have flat (xs : List Tree) (hx : Thin e xs) (hl : 1 < xs.length) (t) (ht : t ∈ xs) :
-        t = T.leaf e.rev := other_leaf ((hx.2.resolve_left (by omega) t ht).le) (hx.1 t ht)
-    rcases fs with _ | ⟨t,_ | ⟨u,us⟩⟩
-    · exact .nil _
-    · rcases gs with _ | ⟨v,_ | ⟨w,ws⟩⟩ <;> simp [thinCode,thinName,le_sumL] at h
-      have he := emb_map (fun _ : Fin 1 => e.rev) (emb_of_leT_enc h _ _ rfl rfl)
-      rw [restore e t (hf.1 _ (by simp)),restore e v (hg.1 _ (by simp))] at he
-      exact .keep he (.nil _)
-    · rcases gs with _ | ⟨v,_ | ⟨w,ws⟩⟩ <;> simp [thinCode,thinName,le_sumL] at h
-      · have := NatRes.le_unitW h; omega
-      · exact leaves_hig (NatRes.le_unitW h) (flat _ hf (by simp)) (flat _ hg (by simp))
-
-theorem thin_rank : FiniteLeaf.rank (.sumL [unitName,thinName]) <
-    (leafIndex 0).repr + (leafIndex 0).repr := by
-  let θ := (leafIndex 0).repr
-  have fix : ω^θ = θ := by rw [show θ = _ from leafIndex_repr 0]; exact levelBase_eps 0 _
-  have unit : FiniteLeaf.rank unitName = 1 := by simp [unitName,FiniteLeaf.rank_prod,FiniteLeaf.ranks,naddL]
-  have pure : FiniteLeaf.rank pureName = θ := by
-    change FiniteLeaf.treeRank (Finset.range 1).card [] = θ
-    simp [FiniteLeaf.treeRank,FiniteLeaf.compact,θ,leafIndex_repr,naddL]
-  let w := FiniteLeaf.rank (wordN unitName)
-  have hw : w < θ := by
-    change FiniteLeaf.rank (wordN unitName) < (leafIndex 0).repr
-    rw [FiniteLeaf.rank_word,FiniteLeaf.treeRank_zero,leafIndex_repr]; apply zero_tree_below
-    simpa [unit,θ,leafIndex_repr] using one_lt_of_fix fix
-  have dbl : nadd θ θ = θ+θ := by
-    have sing : S [θ] = θ := (S_singleton _).trans fix
-    calc
-      _ = nadd (S [θ]) (S [θ]) := by rw [sing]
-      _ = S [θ,θ] := nadd_S ..
-      _ = θ+θ := by rw [S_sorted_cons (by simp),fix,sing]
-  change nadd (FiniteLeaf.rank unitName) (nadd (nadd w (nadd (FiniteLeaf.rank pureName) 0)) 0) < θ+θ
-  rw [unit,pure,nadd_zero,nadd_zero,nadd_comm 1,nadd_one,← dbl]
-  exact (Order.add_one_le_of_lt (nadd_lt_left (lt_add_one w) (y := θ))).trans_lt
-    (nadd_lt_left (succ_lt_fix fix hw))
 
 /-- A fixed seventh and eighth tree select one forest type for the whole tail. -/
 def UniformForest (single : Bool) (e : Fin 2) (fs : List Tree) : Prop :=

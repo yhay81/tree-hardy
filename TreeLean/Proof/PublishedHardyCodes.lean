@@ -63,32 +63,6 @@ theorem coefficient_lt {q A g x} (h : x ∈ A++[g]) : raw x < raw (.phi q A g) :
 a coefficient is itself represented by a collapse. -/
 def Levels (n : ℕ) (t : VT) := levOK n t = true
 
-theorem levels_of_raw_le {n : ℕ} (t : VT) (ht : raw t ≤ collapse (weight*n)) : Levels n t := by
-  induction t using VT.ind with
-  | hz => simp [Levels,levOK]
-  | ha p r hp hr =>
-    rw [raw] at ht
-    rw [Levels,levOK]
-    exact Bool.and_eq_true_iff.2 ⟨hp (le_self_add.trans ht),hr (le_add_self.trans ht)⟩
-  | hp q A g ih hg =>
-    have hq : q ≤ n := by
-      by_contra! hn
-      have hh : arg q A g ≥ big := by
-        have e : q = (q-1)+1 := by omega
-        simpa only [arg,argument,← e] using argument_ge_big (q-1) ((A++[g]).map raw)
-      have he := high_candidate_epsilon hh (raw_candidate q A g)
-      have hlt : weight*n < arg q A g := (mul_lt_mul_of_pos_left
-        (show (n : Ordinal.{0}) < q by exact_mod_cast hn) (opow_pos _ (Omega_pos goodOmega_omegaOne))).trans_le le_self_add
-      apply ht.not_gt
-      rw [raw_phi]
-      apply (collapse_lt_iff hlt (below q small).le).2
-      rw [← raw_phi]
-      have ha := affordable_poly n (l := []) (by simp) he (raw_candidate q A g).1.le
-      simpa only [pack,add_zero] using ha
-    have hchild {x} (hx : x ∈ A++[g]) := (coefficient_lt (q := q) hx).le.trans ht
-    simpa only [Levels,levOK,Bool.and_eq_true,decide_eq_true_eq,List.all_map,List.all_eq_true,Function.comp_def,id] using
-      And.intro (And.intro hq (fun x hx => ih x hx (hchild (List.mem_append_left _ hx)))) (hg (hchild (by simp)))
-
 def encode : VT → VT
   | .zero => .zero
   | .add p r => .add (encode p) (encode r)
@@ -100,36 +74,6 @@ decreasing_by
   all_goals simp_wf
   all_goals first | omega | (have := List.sizeOf_lt_of_mem ‹_ ∈ _›; omega)
 
-theorem fold_lt {b : Ordinal.{0}} (he : ω^b=b) (l : List VT) (g : VT)
-    (h : ∀ x ∈ l, x.repr < b) (hg : g.repr < b) : (l.foldr VT.add g).repr < b := by
-  induction l with
-  | nil => exact hg
-  | cons a l ih =>
-    rw [List.foldr_cons,repr_add]
-    exact (eps_principal he) (h a (by simp)) (ih (fun x hx => h x (List.mem_cons_of_mem _ hx)))
-
-/-- The encoded principal uses its level plus one. Every node of every
-represented state below B_n still fits strictly below the (n+2)-label limit. -/
-theorem encode_level {n : ℕ} (t : VT) (ht : Levels n t) :
-    (encode t).repr < levelBase (n+2) 0 := by
-  have he := levelBase_eps (n+1) 0
-  induction t using VT.ind with
-  | hz => rw [encode,repr_zero]; exact eps_pos he
-  | ha p r hp hr =>
-    rw [Levels,levOK] at ht
-    obtain ⟨h1,h2⟩ := Bool.and_eq_true_iff.1 ht
-    rw [encode,repr_add]; exact eps_principal he (hp h1) (hr h2)
-  | hp q A g ih hg =>
-    simp only [Levels,levOK,Bool.and_eq_true,decide_eq_true_eq,List.all_map,List.all_eq_true,Function.comp_def,id] at ht
-    have hm : ∀ x ∈ A.map encode, x.repr < levelBase (n+2) 0 := by
-      intro x hx; obtain ⟨y,hy,rfl⟩ := List.mem_map.1 hx; exact ih y hy (ht.1.2 y hy)
-    have hlast := add_one_lt_of_limit (eps_limit he) (fold_lt he _ _ hm (hg ht.2))
-    have htop : (VT.phi (n+2) [] .zero).repr = levelBase (n+2) 0 := by simp [repr_phi,repr_zero,Phi]
-    rw [encode,← htop]
-    apply repr_lt_cross (by omega) _ _ _ _ (fun x hx => htop ▸ hm x hx)
-    rw [htop,VT.succ,repr_add,repr_one1]
-    exact hlast
-
 theorem fold_size (l : List VT) (g : VT) :
     ts (l.foldr VT.add g) = (l.map ts).sum+ts g := by
   induction l with
@@ -138,11 +82,6 @@ theorem fold_size (l : List VT) (g : VT) :
 
 def grow (k v : ℕ) := (k+4)*(k+4)*(k+4)*(v+2)
 def sizeBound : ℕ → ℕ := Nat.rec 1 grow
-
-theorem sizeBound_primrec : Primrec sizeBound := by
-  have h : Primrec₂ (fun (k _ : ℕ) => k+4) := Primrec.nat_add.comp₂ Primrec₂.left (.const 4)
-  exact Primrec.nat_rec₁ _ (Primrec.nat_mul.comp₂ (Primrec.nat_mul.comp₂ (Primrec.nat_mul.comp₂ h h) h)
-    (Primrec.nat_add.comp₂ Primrec₂.right (.const 2)))
 
 theorem sizeBound_mono : Monotone sizeBound := by
   apply monotone_nat_of_le_succ
@@ -155,62 +94,6 @@ theorem len_le (A : List VT) : A.length ≤ sizeOf A := by
   induction A with
   | nil => simp
   | cons a A ih => simp only [List.length_cons,List.cons.sizeOf_spec]; omega
-
-/-- A primitive recursive tree-size bound uniform in every coefficient, exponent
-and level. sizeOf uses unary size for natural numbers, including the level. -/
-theorem encode_size (k : ℕ) : ∀ t : VT, sizeOf t ≤ k → ts (encode t) ≤ sizeBound k := by
-  induction k with
-  | zero => intro t h; cases t <;> simp at h
-  | succ k ih =>
-    intro t h
-    cases t with
-    | zero => simp [encode,ts]
-    | add p r =>
-      simp only [VT.add.sizeOf_spec] at h
-      have hp := ih p (by omega)
-      have hr := ih r (by omega)
-      rw [encode,ts_add]
-      change _ ≤ grow k (sizeBound k)
-      unfold grow
-      have two : 2 ≤ (k+4)*(k+4)*(k+4) := by nlinarith
-      exact (Nat.add_le_add hp hr).trans (by
-        rw [← two_mul]; exact Nat.mul_le_mul two (Nat.le_add_right _ _))
-    | phi q A g =>
-      simp only [VT.phi.sizeOf_spec] at h
-      have hlen := len_le A
-      have hq : q ≤ sizeOf q := by simp
-      have hg := ih g (by omega)
-      have hA : (A.map (fun x => ts (encode x))).sum ≤ A.length*sizeBound k := by
-        have hh := List.sum_le_sum (l := A) (f := fun x => ts (encode x))
-          (g := Function.const VT (sizeBound k)) (fun x hx => ih x (by have := List.sizeOf_lt_of_mem hx; omega))
-        simpa only [List.map_const,List.sum_replicate,smul_eq_mul] using hh
-      rw [encode,ts_phi,VT.succ,ts_add,fold_size,ts_one]
-      simp only [List.length_map,List.map_map,Function.comp_def]
-      change _ ≤ grow k (sizeBound k)
-      apply le_trans (Nat.mul_le_mul (show A.length+2 ≤ k+4 by omega)
-        (show 1+(q+1)+(A.map (fun x => ts (encode x))).sum+
-          ((A.map (fun x => ts (encode x))).sum+ts (encode g)+2) ≤
-          (k+4)*(k+4)*(sizeBound k+2) by
-            have hz := Nat.mul_le_mul_right (sizeBound k) (show A.length ≤ k by omega)
-            nlinarith [Nat.zero_le (k*k*sizeBound k)]))
-      unfold grow; exact le_of_eq (by ring)
-
-def normal (t : VT) := (exists_NF (encode t)).choose
-
-def tree (n : ℕ) (t : VT) := E2 (n+1) (normal t)
-
-theorem tree_size (n : ℕ) (t : VT) : (tree n t).size ≤ sizeBound (sizeOf t)+1 := by
-  exact (size_E2_le _ _).trans (Nat.succ_le_succ
-    ((exists_NF (encode t)).choose_spec.2.2.trans (encode_size _ _ le_rfl)))
-
-theorem tree_reflect {n : ℕ} {t u : VT} (ht : raw t ≤ collapse (weight*n))
-    (hu : raw u ≤ collapse (weight*n)) (h : T.Emb (tree n t) (tree n u)) :
-    (encode t).repr ≤ (encode u).repr := by
-  obtain ⟨hnt,het,_⟩ := (exists_NF (encode t)).choose_spec
-  obtain ⟨hnu,heu,_⟩ := (exists_NF (encode u)).choose_spec
-  rw [← het,← heu]
-  exact E2_reflect _ hnt hnu (het.trans_lt (encode_level t (levels_of_raw_le t ht)))
-    (heu.trans_lt (encode_level u (levels_of_raw_le u hu))) h
 
 end
 end TreeLean.FDW.Codes

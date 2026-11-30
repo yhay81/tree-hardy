@@ -1,4 +1,4 @@
-import TreeLean.Proof.HardyP
+import TreeLean.Proof.DescAlg
 
 /-!
 # M7-A2: copies and the first levels of the padding
@@ -23,8 +23,6 @@ noncomputable section
 def cpy (p : VT) : ℕ → VT
   | 0 => VT.zero
   | m + 1 => pre p (cpy p m)
-
-theorem pre_zero (p : VT) : pre p VT.zero = p := rfl
 
 theorem lead_pre_cpy {p : VT} (hphi : p.isPhi = true) : ∀ m, (cpy p (m + 1)).lead = p
   | 0 => by

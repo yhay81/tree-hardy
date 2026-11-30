@@ -105,11 +105,6 @@ private theorem plug_parent {q d P c b v} (hs : sizeOf v ≤ sizeOf c) :
 private def allowance (k x : ℕ) := (k+x+30)*(x+3)
 def clauseBudget (k x : ℕ) := (k+1)*allowance k x
 
-theorem clauseBudget_primrec : Primrec₂ clauseBudget := by
-  have add : Primrec₂ (fun k x : ℕ => k+x+30) := Primrec.nat_add.comp₂ Primrec.nat_add (.const 30)
-  exact Primrec.nat_mul.comp₂ (Primrec.succ.comp₂ Primrec₂.left)
-    (Primrec.nat_mul.comp₂ add (Primrec.nat_add.comp₂ Primrec₂.right (.const 3)))
-
 private theorem allowance_mono {k l x y : ℕ} (hk : k≤l) (hx : x≤y) :
     allowance k x ≤ allowance l y := Nat.mul_le_mul (by omega) (by omega)
 
@@ -249,15 +244,6 @@ theorem name_bound_of_clauses (s : LimitSteps) (sumLaw : CantorSumLaw s) (cover 
         apply (h.trans ?_).trans hbudget
         dsimp [allowance]; nlinarith
     exact prove_case (cover q A g ht hl x)
-
-theorem tree_sandwich_of_clauses (s : LimitSteps) (reg : LocalRegular s)
-    (top : ∀ n, s.bracket limitOrdinal n = collapse (weight*n)) (sumLaw : CantorSumLaw s)
-    (cover : PrincipalCover s) :
-    ∀ᶠ n in Filter.atTop, treeNumber n ≤ hardy s limitOrdinal (96*n+100) ∧
-      hardy s limitOrdinal n ≤ treeNumber (n+6) :=
-  (tree_le_hardy_of_local_regular s reg).and
-    (hardy_endpoint_le_TREE s top clauseBudget clauseBudget_primrec clauseBudget_mono
-      (name_bound_of_clauses s sumLaw cover))
 
 end
 end TreeLean.FDW.Codes

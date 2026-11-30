@@ -51,22 +51,7 @@ theorem naddL_set_lt : ∀ (l : List Ordinal.{0}) (i : ℕ) (hi : i < l.length) 
     simp only [List.set_cons_succ, naddL]
     exact nadd_lt_right (naddL_set_lt l i (by simpa using hi) h)
 
-theorem naddL_append (A B : List Ordinal.{0}) : naddL (A ++ B) = nadd (naddL A) (naddL B) := by
-  induction A with
-  | nil => rw [List.nil_append, naddL, nadd_comm, nadd_zero]
-  | cons a A IH =>
-    simp only [List.cons_append, naddL, IH]
-    -- associativity of `nadd`
-    obtain ⟨X, rfl⟩ := exists_S_eq a
-    obtain ⟨Y, hY⟩ := exists_S_eq (naddL A)
-    obtain ⟨Z, hZ⟩ := exists_S_eq (naddL B)
-    rw [← hY, ← hZ, nadd_S, nadd_S, nadd_S, nadd_S, List.append_assoc]
-
 /-! ## Principal and fixed points -/
-
-/-- A fixed point of `ω^·` is closed under natural sums, `ω^·` and successor. -/
-theorem nadd_lt_fix {R x y : Ordinal.{0}} (hR : ω ^ R = R) (hx : x < R) (hy : y < R) :
-    nadd x y < R := by rw [← hR] at hx hy ⊢; exact nadd_lt_opow hx hy
 
 theorem naddL_lt_fix {R : Ordinal.{0}} (hR : ω ^ R = R) {l : List Ordinal.{0}}
     (h : ∀ a ∈ l, a < R) : naddL l < R := by

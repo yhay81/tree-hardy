@@ -1,5 +1,19 @@
 import TreeLean.Proof.PublishedHardyPolynomial
-import TreeLean.C.OrdinaryResolution
+import TreeLean.C.OrdinaryGrowth
+import TreeLean.Proof.OrdinaryDiagonalLower
+import TreeLean.Proof.OrdinaryLimit
+import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Data.List.ChainOfFn
+import TreeLean.Proof.TREEkFGH
+import TreeLean.Proof.OrdinaryCanonAccess
+import TreeLean.Proof.TextbookHardy
+import TreeLean.Proof.TextbookBachmann
+import TreeLean.Proof.VTFacts
+import TreeLean.Proof.GreedyDesc
+import TreeLean.Proof.GreedyC
+import TreeLean.Proof.Padding
+import TreeLean.Proof.Code1Tree
+import Mathlib.Analysis.SpecificLimits.Basic
 
 /-! Raw Ω-normal form clauses (FDW 2.2, 2.3) and the first endpoint
 transition from the uncorrected case of 6.2(3,4). Coefficients are
@@ -78,64 +92,7 @@ theorem top_not_fix {D : Set Ordinal.{0}} {f : Ordinal.{0} → Ordinal.{0}}
   have he := inj hb (domain endpoint_gt_one.le) (hbval.trans (top_terminal.trans hone.symm))
   exact (endpoint_gt_one.trans (top_value ▸ hlt)).ne' he
 
-/-- The uncorrected, countable-terminal limit clause of Definitions 6.2(3,4).
-The uncountable raw recursion in that clause is evaluated by 'angle'. -/
-def UncorrectedRule (s : LimitSteps) (D : Set Ordinal.{0})
-    (f : Ordinal.{0} → Ordinal.{0}) : Prop :=
-  ∀ t : OmegaForm, Valid t → big ≤ t.value → t.value ≤ endpoint →
-    IsSuccLimit t.value → ¬ Fix D f t → IsSuccLimit t.terminal → t.terminal < big →
-    ∀ n, s.bracket (f t.value) n = f (t.angle (s.bracket t.terminal n))
-
-theorem endpoint_bracket {s D f} (domain : Set.Iic endpoint ⊆ D)
-    (agrees : ∀ a ≤ endpoint, f a = collapse a) (inj : Set.InjOn f D)
-    (rule : UncorrectedRule s D f) (omegaStep : ∀ n : ℕ, s.bracket ω n=n) (n : ℕ) :
-    s.bracket limitOrdinal n = collapse (weight*n) := by
-  have hbig : big ≤ weight := by simpa only [weight,pow_one] using (pow_lt_W goodOmega_omegaOne 1).le
-  have he : big ≤ endpoint := hbig.trans (le_mul_left weight omega0_pos)
-  have hl : IsSuccLimit endpoint := isSuccLimit_mul_right (opow_pos _ (Omega_pos goodOmega_omegaOne)) isSuccLimit_omega0
-  have h := rule topForm top_valid (top_value ▸ he) top_value.le (top_value ▸ hl)
-    (top_not_fix domain agrees inj) (top_terminal ▸ isSuccLimit_omega0)
-    (top_terminal ▸ omega0_lt_omegaOne) n
-  rwa [top_value,agrees _ le_rfl,collapse_endpoint,top_terminal,omegaStep,top_angle,
-    agrees _ (mul_le_mul_right (natCast_lt_omega0 _).le _)] at h
-
 end OmegaForm
-
-/-- Transfer from the minimum norm, uncorrected Buchholz rule and the
-polynomial principal equations; the endpoint identity is now a conclusion. -/
-theorem ordinary_TREE_of_buchholz_rules {s D f} (domain : Set.Iic endpoint ⊆ D)
-    (least : ∀ a ≤ endpoint, IsLeast (candidates f a) (f a)) (inj : Set.InjOn f D)
-    (reg : NormRegular s f) (uncorrected : OmegaForm.UncorrectedRule s D f)
-    (omegaStep : ∀ n : ℕ, s.bracket ω n=n) (sumLaw : Codes.CantorSumLaw s)
-    (principal : Codes.PrincipalEquation s) :
-    ∀ᶠ n in Filter.atTop, treeNumber n ≤ hardy s limitOrdinal (96*n+100) ∧
-      hardy s limitOrdinal n ≤ treeNumber (n+6) :=
-  Codes.ordinary_TREE_of_polynomial_equations s (localRegular_of_writtenNorm least reg)
-    (OmegaForm.endpoint_bracket domain (agrees_of_least_candidates least) inj uncorrected omegaStep)
-    sumLaw principal
-
-/-- All-input form of the transfer. Enlarging the two constants absorbs the
-finite initial segment. No monotonicity of the Hardy function is needed. -/
-theorem all_inputs_of_eventual (s : LimitSteps)
-    (h : ∀ᶠ n in Filter.atTop, treeNumber n ≤ hardy s limitOrdinal (96*n+100) ∧
-      hardy s limitOrdinal n ≤ treeNumber (n+6)) :
-    ∃ b d : ℕ, ∀ n : ℕ, treeNumber n ≤ hardy s limitOrdinal (96*n+b) ∧
-      hardy s limitOrdinal n ≤ treeNumber (n+d) := by
-  obtain ⟨N,hN⟩ := Filter.eventually_atTop.1 h
-  let H := hardy s limitOrdinal
-  let D := max N ((Finset.range N).sup H)
-  have mono : Monotone treeNumber := treeNumber_strictMono.monotone
-  refine ⟨96*N+100,D+6,fun n => ⟨?_,?_⟩⟩
-  · have hupper := (mono (Nat.le_add_right n N)).trans (hN (n+N) (Nat.le_add_left N n)).1
-    simpa only [Nat.mul_add,Nat.add_assoc] using hupper
-  · by_cases hn : N ≤ n
-    · exact (hN n hn).2.trans (mono (by omega))
-    · have hsmall : H n ≤ D :=
-        (Finset.le_sup (f := H) (Finset.mem_range.2 (by omega : n < N))).trans (le_max_right ..)
-      have large : N ≤ n+D := (le_max_left .. : N ≤ D).trans (Nat.le_add_left D n)
-      have hbound := (hsmall.trans (Nat.le_add_left D n)).trans
-        ((le_hardy s limitOrdinal (n+D)).trans (hN (n+D) large).2)
-      simpa only [Nat.add_assoc] using hbound
 
 end
 end TreeLean.FDW

@@ -383,7 +383,6 @@ theorem nf_inv : ∀ t : VT, NF t →
       rw [wv_phi_zeros m (by simp)] at h1 ⊢
       exact (nf_levelBase m).1.strictMono h1
 
-
 /-! ## Part 2: comparison of normal forms -/
 
 /-- The comparison property for a pair of terms. -/

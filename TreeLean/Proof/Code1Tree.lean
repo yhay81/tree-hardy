@@ -48,20 +48,6 @@ theorem not_emb_map {L L' : Type} (g : L → L') (h : L' → L) (hgh : ∀ x, h 
   rw [map_map_eq g h hgh, map_map_eq g h hgh] at this
   exact hn this
 
-/-- **One label below the small Veblen ordinal.** Every controlled descent of slope `1/7`
-below `f_1(0) = ϑ(Ω^ω)` (the small Veblen ordinal) gives a bad sequence for the weak `tree`
-function at `7x` of the same length. -/
-theorem tree_ge_ctrlDescC (x : ℕ) (l : List VT) (hl : CtrlDescC 7 x l)
-    (hK : ∀ u ∈ l, u.repr < levelBase 1 0) :
-    ∃ seq : List (T Unit), BadW (7 * x) seq ∧ seq.length = l.length := by
-  obtain ⟨seq, hbad, hlen⟩ := TREEk_ge_ctrlDescC 0 x l hl hK
-  refine ⟨seq.map (T.map fun _ => ()), ⟨fun i hi => ?_, fun i j hj hij => ?_⟩, by simpa⟩
-  · rw [List.getElem_map, size_map]
-    exact hbad.size_le i (by simpa using hi)
-  · rw [List.getElem_map, List.getElem_map]
-    exact not_emb_map _ (fun _ => (0 : Fin 1)) (fun x => (Fin.fin_one_eq_zero x).symm)
-      (hbad.no_emb i j (by simpa using hj) hij)
-
 end
 
 end TreeLean

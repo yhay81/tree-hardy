@@ -172,33 +172,6 @@ theorem Gc_after {c x i L : ℕ} (hc : 0 < c) (β : Ordinal.{0}) :
   rw [← Gc_shift hc]
   exact Gc_mono_i c x (by have := Nat.mul_div_le L c; omega) β
 
-/-! ## Composition below a leading summand -/
-
-/-- **Composition.** Below `p + q` (with `q ≤ p`, `p` a principal normal form) one may first
-descend below `q` under the prefix `p`, then below `p` itself. -/
-theorem Gc_compose {c x i : ℕ} {p q : VT} (hp : NF p) (hphi : p.isPhi = true)
-    (hqp : q.repr ≤ p.repr) :
-    Gc c x i q.repr + Gc c (x + ts p) (i + Gc c x i q.repr) p.repr ≤
-      Gc c (x + ts p) i (p.repr + q.repr) := by
-  obtain ⟨l₁, h₁, hb₁, hlen₁⟩ := Gc_witness c x i q.repr
-  obtain ⟨l₂, h₂, hb₂, hlen₂⟩ := Gc_witness c (x + ts p) (i + Gc c x i q.repr) p.repr
-  have hlead : ∀ u ∈ l₁, u.lead.repr ≤ p.repr := fun u hu =>
-    (lead_le u).trans ((hb₁ u hu).le.trans hqp)
-  have h₁' := ctrlFrom_pre hp hphi h₁ hlead
-  have h₂' : CtrlFrom c (x + ts p) (i + (l₁.map (pre p)).length) l₂ := by
-    rw [List.length_map, hlen₁]; exact h₂
-  have hcat := ctrlFrom_append h₁' h₂' (fun u hu w hw => by
-    obtain ⟨u', -, rfl⟩ := List.mem_map.1 hu
-    rw [repr_pre]
-    exact (hb₂ w hw).trans_le (le_add_right le_rfl))
-  have := Gc_ge_of_ctrlFrom hcat (fun u hu => by
-    rcases List.mem_append.1 hu with hu | hu
-    · obtain ⟨u', hu', rfl⟩ := List.mem_map.1 hu
-      rw [repr_pre]; exact (add_lt_add_iff_left _).2 (hb₁ u' hu')
-    · exact (hb₂ u hu).trans_le (le_add_right le_rfl))
-  rw [List.length_append, List.length_map, hlen₁, hlen₂] at this
-  exact this
-
 end
 
 end TreeLean

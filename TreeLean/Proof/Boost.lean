@@ -18,8 +18,6 @@ open VT
 
 noncomputable section
 
-theorem repr_Mt_pos (t : VT) : 0 < (Mt t).repr := by rw [repr_Mt]; exact opow_pos _ omega0_pos
-
 theorem omega3_le_Mt (t : VT) : (wk 3).repr ≤ (Mt t).repr := by
   rw [repr_wk, repr_Mt]
   exact (opow_le_opow_iff_right one_lt_omega0).2 (by simpa using le_add_right (le_refl (3 : Ordinal.{0})))

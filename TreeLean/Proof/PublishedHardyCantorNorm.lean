@@ -62,32 +62,6 @@ theorem written_drop_head {rel : Bool} {F : Ordinal.{0} → Ordinal.{0}} [Writte
       obtain ⟨v,hv,hs⟩ := ir ht h
       exact ⟨v,by simpa only [termValue,hc,mul_zero,zero_add] using hv,by simp only [cost]; omega⟩
 
-def RegularAt (a : Ordinal.{0}) : Prop :=
-  ∀ b < a, ∀ n : ℕ, writtenNorm collapse b ≤ (n : WithTop ℕ) → b ≤ buchholzSteps.bracket a n
-
-theorem regularAt_sum {p r : VT} (hn : Normal (.add p r)) (hl : IsSuccLimit (raw r)) (hr : RegularAt (raw r)) :
-    RegularAt (raw (.add p r)) := by
-  have hs := hn
-  rw [Normal] at hs
-  obtain ⟨e,he⟩ : ∃ e : Ordinal.{0}, raw p = ω^e := by
-    cases p with
-    | phi q A g => exact (raw_candidate ..).2.1
-    | _ => cases hs.1
-  have hb : raw (.add p r) < ω^e*ω := by
-    rw [← opow_add_one]; exact leading hn (by simp) (by
-      simp only [VT.lead,he]; exact (isNormal_opow one_lt_omega0).strictMono (lt_add_one _))
-  intro b h n hs
-  rw [raw,buchholz_sum p r hn hl]
-  by_cases hp : raw p ≤ b
-  · obtain ⟨t,rfl,ht⟩ := writtenNorm_le_iff.1 hs
-    obtain ⟨v,hv,hv'⟩ := written_drop_head e t (h.trans ((raw_below _).trans top_lt_big)) (h.trans hb)
-    rw [← he] at hv
-    have eh := Ordinal.add_sub_cancel_of_le hp
-    apply eh ▸ add_le_add_right (hr _ _ n (writtenNorm_le_iff.2 ⟨v,hv,hv'.trans ht⟩)) (raw p)
-    apply (add_lt_add_iff_left (raw p)).1
-    rwa [eh,← raw]
-  · exact (le_of_not_ge hp).trans le_self_add
-
 /-- A written ordinal below a successor power of ω contains at most one
 copy of its leading principal for each symbol in the expression. -/
 theorem written_copies {rel : Bool} {F : Ordinal.{0} → Ordinal.{0}} [WrittenExtension F] (e : Ordinal.{0}) (t : Term rel) (ht : termValue F t < big)
@@ -228,12 +202,6 @@ theorem buchholz_succ_power (e : Ordinal.{0}) (hl : ω^e*ω < limitOrdinal) (n :
     simp only [principalOutput,dite_eq_right pr,dite_eq_right ng,dite_eq_left fx]
     change raw g*n = _
     rw [hv]
-
-theorem regularAt_succ_power (e : Ordinal.{0}) (hl : ω^e*ω < limitOrdinal) : RegularAt (ω^e*ω) := by
-  intro b hb n hs
-  obtain ⟨t,rfl,ht⟩ := writtenNorm_le_iff.1 hs
-  rw [buchholz_succ_power e hl]
-  exact (written_copies e t ((hb.trans hl).trans top_lt_big) hb).trans (mul_le_mul_right (by exact_mod_cast ht) _)
 
 end
 end TreeLean.FDW

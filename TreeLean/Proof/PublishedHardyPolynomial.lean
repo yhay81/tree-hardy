@@ -90,33 +90,10 @@ theorem level_output_eq (s : LimitSteps) (q x : ℕ)
   simp only [principalOutput,dite_eq_right hz,hempty]
   simp [upperPart]
 
-/-- The first two limit transitions in one trajectory keep the same clock. -/
-theorem hits_level_monomial (s : LimitSteps)
-    (top : ∀ n, s.bracket limitOrdinal n = collapse (weight*n))
-    (eqn : PrincipalEquation s) (q : ℕ) :
-    Hits s limitOrdinal (q+1) (collapse (weight*q+big^(q+1))) (q+1) := by
-  have hn : Normal (.phi (q+1) [] .zero) := by simp [Normal]
-  have he : raw (.phi (q+1) [] .zero) = collapse (weight*(q+1 : ℕ)) := by
-    simp [raw_phi,arg,pack,raw]
-  have hl : IsSuccLimit (raw (.phi (q+1) [] .zero)) := by
-    rw [he,collapse_level]; exact eps_limit (levelBase_eps q 0)
-  apply Hits.limit (eps_limit top_epsilon)
-  rw [top,← he]
-  apply Hits.limit hl
-  rw [eqn _ _ _ hn hl,level_output_eq]
-  exact .refl ..
-
 theorem cover_of_equation {s : LimitSteps} (eqn : PrincipalEquation s) : PrincipalCover s := by
   intro q A g hn hl x
   rw [eqn q A g hn hl x]
   exact (principalOutput s q A g hn x).2
-
-theorem ordinary_TREE_of_polynomial_equations (s : LimitSteps) (reg : LocalRegular s)
-    (top : ∀ n, s.bracket limitOrdinal n = collapse (weight*n))
-    (sumLaw : CantorSumLaw s) (eqn : PrincipalEquation s) :
-    ∀ᶠ n in Filter.atTop, treeNumber n ≤ hardy s limitOrdinal (96*n+100) ∧
-      hardy s limitOrdinal n ≤ treeNumber (n+6) :=
-  tree_sandwich_of_clauses s reg top sumLaw (cover_of_equation eqn)
 
 end
 end TreeLean.FDW.Codes

@@ -204,12 +204,4 @@ theorem quantitative_step_with (D : Nm → Nm → Prop) (rules : ResidualRules D
           rules.fix hj hgf.2 (fun i hi => (hg i (hl ▸ hi)).1.2)⟩,small_eFix _ _ _ _ _ _ hef he,
           weight_fixed hY hj hbf (fun i hi => (hg i (hl ▸ hi)).2)⟩
 
-theorem quantitative_step (K h : ℕ) (Y : Nm) (z : U)
-    (hw : nameSize Y ≤ K) (hs : z.size ≤ h) (hm : mem Y z) :
-    ∃ B e, Good Y z B e ∧ SmallImage e ∧ nameSize B ≤ stepBudget K h := by
-  have rules : ResidualRules (fun _ _ => True) := ⟨by intros; trivial,by intros; trivial,
-    by intros; trivial,by intros; trivial⟩
-  obtain ⟨B,e,⟨hg,_⟩,he,hB⟩ := quantitative_step_with _ rules K h Y z hw hs hm
-  exact ⟨B,e,hg,he,hB⟩
-
 end TreeLean.C

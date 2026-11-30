@@ -150,52 +150,10 @@ theorem rank_bad (Y : Nm) :
   rw [hc, step, dif_pos hmx]
   exact (bounding' hmx).choose_spec.choose_spec.lt
 
-/-- **Kruskal-type theorem**: every name denotes a well-quasi-order. -/
-theorem kruskal (Y : Nm) (f : ℕ → U) (hf : ∀ n, mem Y (f n)) : ∃ i j, i < j ∧ le Y (f i) (f j) := by
-  by_contra hne
-  push_neg at hne
-  obtain ⟨ρ, -, hρ⟩ := rank_bad Y
-  have hbad : ∀ n, BadR (le Y) ((List.range n).map f) := fun n i j hij hj => by
-    simp only [List.getElem_map, List.getElem_range]
-    exact hne i j hij
-  have hdec : StrictAnti fun n => ρ ((List.range n).map f) := by
-    refine strictAnti_nat_of_succ_lt fun n => ?_
-    have e : (List.range (n + 1)).map f = (List.range n).map f ++ [f n] := by
-      simp [List.range_succ]
-    rw [e]
-    refine hρ _ _ (fun y hy => ?_) (e ▸ hbad (n + 1))
-    simp only [List.mem_append, List.mem_map, List.mem_range, List.mem_singleton] at hy
-    rcases hy with ⟨m, -, rfl⟩ | rfl <;> exact hf _
-  exact not_strictAnti_of_wellFoundedLT _ hdec
-
 /-! ## `TREE_k` -/
 
 theorem o_tree_range (k : ℕ) : o (.tree (Finset.range k) []) = levelBase k 1 := by
   rw [o_tree]; simp [oT, oL, naddL, Phi]
-
-/-- **Ordinal bound for `TREE_k`.** The bad sequences of `k`-labelled trees (embedding as in the
-`TREE` spec) carry a rank `≤ f_k(1)` that drops along every bad extension. -/
-theorem tree_rank (k : ℕ) :
-    ∃ ρ : List (T (Fin k)) → Ordinal.{0}, ρ [] ≤ levelBase k 1 ∧
-      ∀ (s : List (T (Fin k))) (x : T (Fin k)),
-        (∀ i j (hj : j < (s ++ [x]).length) (hij : i < j),
-          ¬ T.Emb ((s ++ [x])[i]'(Nat.lt_trans hij hj)) (s ++ [x])[j]) →
-        ρ (s ++ [x]) < ρ s := by
-  obtain ⟨ρ, h0, hρ⟩ := rank_bad (.tree (Finset.range k) [])
-  refine ⟨fun s => ρ (s.map enc), by simpa [o_tree_range] using h0, fun s x hb => ?_⟩
-  have := hρ (s.map enc) (enc x) (fun y hy => ?_) ?_
-  · simpa using this
-  · simp only [List.mem_append, List.mem_map, List.mem_singleton] at hy
-    rcases hy with ⟨t, -, rfl⟩ | rfl <;> exact mem_enc _
-  · have := badR_enc hb
-    simpa using this
-
-/-- **Kruskal's theorem for `k` labels** (the `TREE` embedding), as a corollary. -/
-theorem tree_kruskal (k : ℕ) (f : ℕ → T (Fin k)) : ∃ i j, i < j ∧ T.Emb (f i) (f j) := by
-  obtain ⟨i, j, hij, h⟩ := kruskal (.tree (Finset.range k) []) (fun n => enc (f n))
-    (fun n => mem_enc _)
-  rw [le_tree] at h
-  exact ⟨i, j, hij, emb_of_leT_enc h _ _ rfl rfl⟩
 
 end
 

@@ -129,17 +129,4 @@ theorem uniform_after_eighth {a b d e : Fin 2} {m7 m8 n u : Tree} {c7 c8 cs ss l
     apply h8 (match_eighth p8 order t8n absorb bound (fun w rs p h v hv => unique w rs p h v hv da ea)
       (ea ▸ miss p7) (fun h => False.elim (mode ⟨da,ea,h⟩)) (fun _ => ⟨y,hy,heavy⟩))
 
-theorem thin_after_eighth {a b d e : Fin 2} {m7 m8 n u : Tree} {c7 c8 cs ss ls : List Tree}
-    (p7 : c7.Perm [m7,T.leaf d,T.leaf e]) (p8 : c8.Perm (m8::ss)) (order : cs.Perm (n::u::ls))
-    (t78 : T.Emb m7 m8) (t7n : T.Emb m7 n) (t8n : T.Emb m8 n)
-    (h78 : ¬ T.Emb (.node b c7) (.node b c8)) (h7 : ¬ T.Emb (.node b c7) (.node b cs))
-    (h8 : ¬ T.Emb (.node b c8) (.node b cs)) (bound : T.sizeL ss ≤ 3)
-    (mixed : ¬ Monochrome u) (absorb : ∀ s ∈ ss, T.Emb s u)
-    (good : ∀ y ∈ ls, ¬ T.Emb (edge a a) y) : Thin e ls := by
-  have h := uniform_after_eighth p7 p8 order t78 t7n t8n h78 h7 h8 bound mixed absorb good
-  refine ⟨h.1,?_⟩
-  cases mode : decide (d = a ∧ e = a ∧ 3 ≤ ss.length) with
-  | true => exact .inl (by simpa only [mode,ite_true] using h.2)
-  | false => exact .inr (by simpa only [mode,Bool.false_eq_true,ite_false] using h.2)
-
 end TreeLean.GapOne.Layers

@@ -76,11 +76,4 @@ structure BadWL {L : Type} (n : Nat) (seq : List (T L)) : Prop where
   no_emb : ∀ (i j : Nat) (hj : j < seq.length) (hij : i < j),
       ¬ T.Emb (seq[i]'(Nat.lt_trans hij hj)) seq[j]
 
-/-- `tree(n) ≥ m`. -/
-def WeakTreeGe (n m : Nat) : Prop := ∃ seq : List (T Unit), BadW n seq ∧ seq.length = m
-
-/-- `tree(n) = m`. -/
-def IsWeakTree (n m : Nat) : Prop :=
-  WeakTreeGe n m ∧ ∀ seq : List (T Unit), BadW n seq → seq.length ≤ m
-
 end TreeLean

@@ -1,7 +1,5 @@
 import TreeLean.Proof.OrdinaryCanonUpper
 
-/-! # Reaching affordable normal forms in the canonical hierarchy -/
-
 namespace TreeLean.OrdinaryDiagonal
 
 /-- At arguments at least two, iterating an inflationary function is monotone in the count. -/

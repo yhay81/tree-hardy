@@ -262,9 +262,6 @@ def fgh (α : Ordinal.{0}) : ℕ → ℕ :=
     fgh (f n) n
 termination_by α
 
-/-- The diagonal `f_{Γ₀}(n) = f_{Γ₀[n]}(n)` with `Γ₀[0] = 0`, `Γ₀[n+1] = φ(Γ₀[n], 0)`. -/
-def fghΓ₀ (n : ℕ) : ℕ := fgh ((fun x => veblen x 0)^[n] 0) n
-
 end
 
 end TreeLean

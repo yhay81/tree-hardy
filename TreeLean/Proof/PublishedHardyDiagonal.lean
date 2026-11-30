@@ -13,61 +13,6 @@ namespace TreeLean.FDW
 open Ordinal Order Theta OrdinaryDiagonal PublishedHardy Codes
 noncomputable section
 
-private theorem ordinal_tail_lt {a b : Ordinal.{0}} (hb : IsSuccLimit b) (h : a < b)
-    (i : ℕ) : a+i < b := by
-  induction i with
-  | zero => simpa using h
-  | succ i ih => simpa only [Nat.cast_succ,← add_assoc] using add_one_lt_of_limit hb ih
-
-private theorem strict_steps {f : ℕ → Ordinal.{0}} (hf : StrictMono f) (i j : ℕ) :
-    f i+j ≤ f (i+j) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    simpa only [Nat.cast_succ,← add_assoc,Nat.add_succ,succ_eq_add_one] using
-      (succ_le_iff.2 (ih.trans_lt (hf (Nat.lt_succ_self _))))
-
-/-- Between members of one fundamental sequence the clock gains at least
-its starting input minus one. -/
-private theorem cross (B : BachmannBelow buchholzSteps limitOrdinal)
-    {p a : Ordinal.{0}} (hp : p ≤ limitOrdinal) (hl : IsSuccLimit p)
-    (ha : IsSuccLimit a) (hap : a < p) {i : ℕ} (hi : 0 < i)
-    (hb : buchholzSteps.bracket p i < a) (x : ℕ) (hx : 1 ≤ x) :
-    ∃ m, x+(x-1) ≤ m ∧ Hits buchholzSteps a x (buchholzSteps.bracket p i) m := by
-  let b := buchholzSteps.bracket p i
-  let t := b+(x-1 : ℕ)
-  have run {z : Ordinal.{0}} (hz : z < p) (ht : t ≤ z) :
-      ∀ y ≥ x, ∃ m ≥ y, Hits buchholzSteps z y t m := by
-    induction z using Ordinal.limitRecOn with
-    | zero =>
-      rw [le_zero_iff.1 ht]; exact fun y _ => ⟨_,le_rfl,.refl ..⟩
-    | add_one z ih =>
-      intro y hy
-      rcases ht.lt_or_eq with hh | eq
-      · obtain ⟨m,hm,h⟩ := ih ((lt_add_one _).trans hz) (lt_succ_iff.1 hh) (y+1) (by omega)
-        exact ⟨_,by omega,.succ h⟩
-      · exact ⟨_,le_rfl,eq ▸ Hits.refl ..⟩
-    | limit z lim ih =>
-      intro y hy
-      rcases ht.lt_or_eq with hh | eq
-      · have bz : b < z := (le_self_add : b ≤ t).trans_lt hh
-        have one := B.between p hp i hi z hl lim bz hz
-        have mon := buchholz_increasing (hz.le.trans hp) lim
-        have stay : t ≤ buchholzSteps.bracket z y :=
-          ((add_le_add_left one _).trans (strict_steps mon 1 (x-1))).trans
-            (mon.monotone (by omega))
-        obtain ⟨m,hm,h⟩ := ih _ (buchholzSteps.lt z lim _) ((buchholzSteps.lt z lim _).trans hz) stay y hy
-        exact ⟨m,hm,.limit lim h⟩
-      · exact ⟨_,le_rfl,eq ▸ Hits.refl ..⟩
-  obtain ⟨m,hm,h⟩ := run hap (ordinal_tail_lt ha hb (x-1)).le x le_rfl
-  have finish (j y : ℕ) : Hits buchholzSteps (b+j) y b (y+j) := by
-    induction j generalizing y with
-    | zero => simpa using Hits.refl (s := buchholzSteps) b y
-    | succ j ih =>
-      rw [Nat.cast_succ,← add_assoc]
-      exact .succ (by simpa only [Nat.add_assoc,Nat.add_comm 1 j] using ih (y+1))
-  exact ⟨_,by omega,h.trans (finish (x-1) m)⟩
-
 private def level (k : ℕ) := collapse (weight*(k+2 : ℕ))
 private def member (k i : ℕ) := buchholzSteps.bracket (level k) i
 
@@ -82,24 +27,6 @@ private theorem member_epsilon (k i : ℕ) : ω^(member k i) = member k i := by
   rw [buchholz_level]
   apply high_candidate_epsilon _ (collapse_isLeast (W_mul_add_lt_omega (pow_lt_W goodOmega_omegaOne i)).le).1
   exact ((argument_ge_big k []).trans_eq (by simp only [argument,pack,add_zero])).trans le_self_add
-
-private theorem reach_member (B : BachmannBelow buchholzSteps limitOrdinal)
-    (k j : ℕ) (hj : 1 ≤ j) (x : ℕ) (hx : j ≤ x) :
-    ∀ d, j+d ≤ x → ∃ m, 1+2^d*(x-1) ≤ m ∧ Hits buchholzSteps (member k (j+d)) x (member k j) m := by
-  intro d
-  induction d generalizing j x with
-  | zero => intro _; exact ⟨x,by simp; omega,by simpa using Hits.refl (s := buchholzSteps) (member k j) x⟩
-  | succ d ih =>
-    intro hd
-    have hb := (level_below k).le
-    have hl := level_lim k
-    have h := cross B hb hl (eps_limit (member_epsilon k (j+d+1)))
-      (buchholzSteps.lt _ hl _) (by omega : 0 < j+d)
-      (buchholz_increasing hb hl (Nat.lt_succ_self (j+d))) x (by omega)
-    obtain ⟨y,hy,hfirst⟩ := h
-    obtain ⟨m,hm,hlast⟩ := ih j hj y (by omega) (by omega)
-    have hmul := Nat.mul_le_mul_left (2^d) (by omega : 2*(x-1) ≤ y-1)
-    exact ⟨m,by rw [pow_succ,Nat.mul_assoc]; omega,hfirst.trans hlast⟩
 
 private theorem cap_below_member (k j : ℕ) (hkj : k ≤ j+1) :
     Unshifted.value (C.FiniteLabel.cap k 0) < member j 2 := by
@@ -333,72 +260,6 @@ theorem ordinary_TREE_lt_buchholz_pred_from_four {n : ℕ} (hn : 4 ≤ n) :
   apply simulation_from_member (k := j+1) (by omega) le_rfl
   dsimp [x] at hu
   omega
-
-/-- FDW Theorem 8.1 on the interval up to the endpoint suffices for the
-strict upper comparison at the identical numerical input. -/
-theorem ordinary_TREE_lt_buchholz_same (B : BachmannBelow buchholzSteps limitOrdinal)
-    {n : ℕ} (hn : 6 ≤ n) : treeNumber n < hardy buchholzSteps limitOrdinal n := by
-  obtain ⟨k,rfl⟩ : ∃ k, n=k+2 := ⟨n-2,by omega⟩
-  have eqn : 2+k=k+2 := Nat.add_comm ..
-  obtain ⟨m,hm,h⟩ := reach_member B k 2 (by decide) (k+2) (by omega) k eqn.le
-  have pow : 2^4 ≤ 2^k := Nat.pow_le_pow_right (by decide) (by omega)
-  have mul := Nat.mul_le_mul_right (k+2-1) pow
-  have budget : 3*k+60 ≤ m := by omega
-  rw [hardy_limit _ (eps_limit top_epsilon),buchholz_top]
-  change _ < hardy buchholzSteps (level k) (k+2)
-  rw [hardy_limit _ (level_lim k)]
-  change _ < hardy buchholzSteps (member k (k+2)) (k+2)
-  rw [eqn] at h
-  rw [h.same_output]
-  exact simulation_from_member (by omega) (by omega) budget
-
-/-- The preceding input already strictly dominates ordinary TREE. -/
-theorem ordinary_TREE_lt_buchholz_pred (B : BachmannBelow buchholzSteps limitOrdinal)
-    {n : ℕ} (hn : 7 ≤ n) : treeNumber n < hardy buchholzSteps limitOrdinal (n-1) := by
-  obtain ⟨j,rfl⟩ : ∃ j, n=(j+1)+2 := ⟨n-3,by omega⟩
-  have eqn : 2+j=j+2 := Nat.add_comm ..
-  obtain ⟨m,hm,h⟩ := reach_member B j 2 (by decide) (j+2) (by omega) j eqn.le
-  have pow : 2^4 ≤ 2^j := Nat.pow_le_pow_right (by decide) (by omega)
-  have mul := Nat.mul_le_mul_right (j+2-1) pow
-  have budget : 3*(j+1)+60 ≤ m := by omega
-  rw [show j+1+2-1=j+2 by omega,hardy_limit _ (eps_limit top_epsilon),buchholz_top]
-  change _ < hardy buchholzSteps (level j) (j+2)
-  rw [hardy_limit _ (level_lim j)]
-  change _ < hardy buchholzSteps (member j (j+2)) (j+2)
-  rw [eqn] at h
-  rw [h.same_output]
-  exact simulation_from_member (by omega) le_rfl budget
-
-/-- Ordinary TREE lies strictly between Hardy inputs three places apart. -/
-theorem ordinary_TREE_three_input_window (B : BachmannBelow buchholzSteps limitOrdinal) :
-    ∀ᶠ n in Filter.atTop, hardy buchholzSteps limitOrdinal (n-3) < treeNumber n ∧
-      treeNumber n < hardy buchholzSteps limitOrdinal n := by
-  obtain ⟨N,hN⟩ := Filter.eventually_atTop.1 buchholz_lt_TREE_three
-  filter_upwards [Filter.eventually_ge_atTop (N+6)] with n hn
-  exact ⟨by simpa only [Nat.sub_add_cancel (by omega : 3 ≤ n)] using hN (n-3) (by omega),
-    ordinary_TREE_lt_buchholz_same B (by omega)⟩
-
-/-- The first Hardy input covering TREE(n) is one of n−2, n−1, n. -/
-theorem ordinary_TREE_least_hardy_input (B : BachmannBelow buchholzSteps limitOrdinal) :
-    ∀ᶠ n in Filter.atTop, ∃ x, IsLeast {i | treeNumber n ≤ hardy buchholzSteps limitOrdinal i} x ∧
-      n-2 ≤ x ∧ x ≤ n := by
-  classical
-  filter_upwards [ordinary_TREE_three_input_window B, Filter.eventually_ge_atTop 6] with n h hn
-  have ex : ∃ i, treeNumber n ≤ hardy buchholzSteps limitOrdinal i := ⟨n,h.2.le⟩
-  let x := Nat.find ex
-  have atx : treeNumber n ≤ hardy buchholzSteps limitOrdinal x := Nat.find_spec ex
-  have zero : hardy buchholzSteps limitOrdinal 0 = 1 := by
-    rw [hardy_limit _ (eps_limit top_epsilon),buchholz_top]
-    simp only [Nat.cast_zero,mul_zero,collapse_zero]
-    simpa only [zero_add,hardy_zero] using hardy_succ buchholzSteps 0 0
-  have large := (le_hardy buchholzSteps limitOrdinal (n-3)).trans_lt h.1
-  have pos : 1 ≤ x := by
-    by_contra! hx
-    rw [show x=0 by omega,zero] at atx
-    omega
-  refine ⟨x,⟨atx,fun _ hi => Nat.find_min' ex hi⟩,?_,Nat.find_min' ex h.2.le⟩
-  by_contra! neg
-  exact h.1.not_ge (atx.trans (hardy_mono_positive _ B le_rfl pos (by change 1 ≤ n-3; omega) (by omega)))
 
 end
 end TreeLean.FDW

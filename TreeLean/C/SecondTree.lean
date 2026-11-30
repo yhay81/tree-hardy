@@ -42,33 +42,4 @@ theorem second_shapes {L : Type} {t : T L} (h : t.size ≤ 2) :
     · subst b; exact Or.inr (Or.inl ⟨a, rfl⟩)
     · exact Or.inr (Or.inr ⟨a, b, hab, rfl⟩)
 
-/-- An exact decomposition by the three possible second moves. -/
-theorem treeNumber_second_branches (k m : ℕ) :
-    m+2 ≤ treeNumber k ↔
-      SecondBranch k m Singleton ∨ SecondBranch k m SameChain ∨ SecondBranch k m MixedChain := by
-  constructor
-  · intro h
-    obtain ⟨xs, hb, hlen⟩ := (treeNumber_spec k).1
-    obtain ⟨v, z, tail, rfl⟩ : ∃ v z tail, xs = v :: z :: tail := by
-      cases xs with
-      | nil => simp at hlen; omega
-      | cons v vs =>
-        cases vs with
-        | nil => simp at hlen; omega
-        | cons z tail => exact ⟨_, _, _, rfl⟩
-    obtain ⟨a, cs⟩ := v
-    obtain rfl := T.eq_nil_of_size_le_one (show (T.node a cs).size ≤ 1 from hb.size_le 0 (by simp))
-    have hz : z.size ≤ 2 := hb.size_le 1 (by simp)
-    have ht : m ≤ tail.length := by simp at hlen; omega
-    rcases second_shapes hz with hs | hs | hs
-    · exact Or.inl ⟨a, z, tail, hs, hb, ht⟩
-    · exact Or.inr (Or.inl ⟨a, z, tail, hs, hb, ht⟩)
-    · exact Or.inr (Or.inr ⟨a, z, tail, hs, hb, ht⟩)
-  · have bound {P : T (Fin k) → Prop} (h : SecondBranch k m P) : m+2 ≤ treeNumber k := by
-      obtain ⟨a, z, tail, _, hb, ht⟩ := h
-      have hu := (treeNumber_spec k).2 _ hb
-      simp only [List.length_cons] at hu
-      omega
-    rintro (h | h | h) <;> exact bound h
-
 end TreeLean.OrdinaryDiagonal

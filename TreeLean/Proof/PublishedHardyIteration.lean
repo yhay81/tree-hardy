@@ -120,11 +120,6 @@ theorem block_below {q d : ℕ} {P : List VT} {c c' b seed : VT} (hc : raw c' < 
   | zero => exact hs
   | succ i ih => rw [block,Function.iterate_succ_apply']; exact plug_below hc ih
 
-theorem block_increasing (q d : ℕ) (P : List VT) (c seed : VT) (i : ℕ) :
-    raw (block q d P c seed i) < raw (block q d P c seed (i+1)) := by
-  simp only [block,Function.iterate_succ_apply']
-  cases d <;> apply coefficient_lt <;> simp
-
 theorem block_normal {q d : ℕ} {P : List VT} {c seed : VT} (hP : ∀ x ∈ P, Normal x)
     (hc : Normal c) (hs : Normal seed) (i : ℕ) : Normal (block q d P c seed i) := by
   induction i with

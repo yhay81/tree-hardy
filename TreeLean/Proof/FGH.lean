@@ -18,11 +18,6 @@ theorem fgh_of_some {α β : Ordinal.{0}} (h : fs α = .inl (some β)) (n : ℕ)
   have : fgh α = fun n => (fgh β)^[n] n := by rw [fgh]; split <;> simp_all
   rw [this]
 
-theorem fgh_of_inr {α : Ordinal.{0}} {f : ℕ → Ordinal.{0}} (h : fs α = .inr f) (n : ℕ) :
-    fgh α n = fgh (f n) n := by
-  have : fgh α = fun n => fgh (f n) n := by rw [fgh]; split <;> simp_all
-  rw [this]
-
 theorem fs_zero : fs 0 = .inl none := by rw [fs]; simp
 
 /-- Finite successors have their predecessor as `fs`-predecessor. -/

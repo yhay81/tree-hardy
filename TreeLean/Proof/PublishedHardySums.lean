@@ -81,55 +81,5 @@ def CantorSumLaw (s : LimitSteps) : Prop :=
   ∀ p r : VT, Normal (.add p r) → IsSuccLimit (raw r) → ∀ x,
     s.bracket (raw p+raw r) x = raw p+s.bracket (raw r) x
 
-def PrincipalNameBound (s : LimitSteps) (step : ℕ → ℕ → ℕ) : Prop :=
-  ∀ q A g, Normal (.phi q A g) → IsSuccLimit (raw (.phi q A g)) → ∀ x,
-    ∃ u, Normal u ∧ raw u = s.bracket (raw (.phi q A g)) x ∧ sizeOf u ≤ step (sizeOf (.phi q A g : VT)) x
-
-/-- Once the principal cases are controlled, the same uniform estimate
-extends to every Cantor sum, paying its original size only once. -/
-theorem limitNameBound_of_principal (s : LimitSteps) (sumLaw : CantorSumLaw s)
-    (step : ℕ → ℕ → ℕ) (mono : ∀ x, Monotone (fun k => step k x))
-    (principal : PrincipalNameBound s step) :
-    LimitNameBound s (fun k x => k+step k x) := by
-  intro t
-  induction t using VT.ind with
-  | hz =>
-    intro _ hl
-    rw [raw] at hl; exact (hl.ne_bot rfl).elim
-  | hp q A g _ _ =>
-    intro ht hl x
-    obtain ⟨u,hn,he,hs⟩ := principal q A g ht hl x
-    exact ⟨u,hn,he,hs.trans (Nat.le_add_left ..)⟩
-  | ha p r _ ih =>
-    intro ht hl x
-    have hn := ht
-    rw [Normal] at hn
-    have hr := (positive hn.2.2.1 hn.2.2.2.1).1
-    have hlim : IsSuccLimit (raw r) := by
-      rw [raw,isSuccLimit_add_iff] at hl
-      exact hl.resolve_right (fun h => hr.ne' h.1)
-    obtain ⟨u,hu,he,hs⟩ := ih hn.2.2.1 hlim x
-    obtain ⟨hh,hh',hc⟩ := prepend_spec hn.2.1 hn.1 hu
-    refine ⟨_,hh,?_,?_⟩
-    · rw [raw,sumLaw p r ht hlim x,hh',he]
-    · have h := mono x (show sizeOf r ≤ sizeOf (.add p r : VT) by simp only [VT.add.sizeOf_spec]; omega)
-      simp only [VT.add.sizeOf_spec] at *
-      omega
-
-/-- The two bounds in the comparison note. The upper simulation uses only
-local regularity. The lower simulation uses the top equation, the Cantor sum
-rule and a uniform size estimate for brackets of individual principals. -/
-theorem ordinary_TREE_sandwich (s : LimitSteps) (reg : LocalRegular s)
-    (top : ∀ n, s.bracket limitOrdinal n = collapse (weight*n)) (sumLaw : CantorSumLaw s)
-    (step : ℕ → ℕ → ℕ) (hp : Primrec₂ step)
-    (mt : ∀ {i j x y}, i ≤ j → x ≤ y → step i x ≤ step j y)
-    (principal : PrincipalNameBound s step) :
-    ∀ᶠ n in Filter.atTop, treeNumber n ≤ hardy s limitOrdinal (96*n+100) ∧
-      hardy s limitOrdinal n ≤ treeNumber (n+6) := by
-  apply (tree_le_hardy_of_local_regular s reg).and
-  apply hardy_endpoint_le_TREE s top (fun k x => k+step k x) (Primrec.nat_add.comp₂ Primrec₂.left hp)
-    (fun hij hxy => Nat.add_le_add hij (mt hij hxy))
-  exact limitNameBound_of_principal s sumLaw step (fun _ _ _ h => mt h le_rfl) principal
-
 end
 end TreeLean.FDW.Codes

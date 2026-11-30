@@ -8,34 +8,6 @@ open Ordinal Order Theta OrdinaryDiagonal PublishedHardy Codes
 noncomputable section
 open Classical
 
-/-- Interpret terms with an argument outside the domain of a partial collapse
-by the endpoint. This makes its written norm a total function. -/
-def extendAtEndpoint (D : Set Ordinal.{0}) (f : Ordinal.{0} → Ordinal.{0}) (a : Ordinal.{0}) :=
-  if a ∈ D then f a else limitOrdinal
-
-theorem norm_regular_full_interval {D : Set Ordinal.{0}} {f : Ordinal.{0} → Ordinal.{0}}
-    (domain : Set.Iic endpoint ⊆ D) (least : ∀ a ≤ endpoint, IsLeast (candidates f a) (f a))
-    (inj : Set.InjOn f D)
-    (range : ∀ a ∈ D, f a < big ∧ ∃ e : Ordinal.{0}, f a=ω^e) :
-    NormRegular buchholzSteps (extendAtEndpoint D f) := by
-  have agrees := agrees_of_least_candidates least
-  let _ : WrittenExtension (extendAtEndpoint D f) := {
-    countable a := by by_cases ha : a∈D <;> simp only [extendAtEndpoint,ha,ite_true,ite_false]
-                      · exact (range _ ha).1
-                      · exact top_lt_big
-    range_shape a := by
-      left; by_cases ha : a∈D
-      · simpa only [extendAtEndpoint,ite_eq_left ha] using (range _ ha).2
-      · exact ⟨limitOrdinal,by simp [extendAtEndpoint,ha,top_epsilon]⟩
-    agrees_low a ha := by
-      by_cases h : a∈D
-      · rw [extendAtEndpoint,ite_eq_left h] at ha ⊢
-        obtain ⟨b,hb,he⟩ := principal_preimage ha (range _ h).2
-        have eq : b=a := inj (domain hb.le) h ((agrees _ hb.le).trans he)
-        exact eq ▸ agrees b hb.le
-      · simp [extendAtEndpoint,h] at ha }
-  exact buchholz_extension_regular
-
 private theorem termValue_eq_denote (t : Term) : termValue collapse t=denote t := by
   induction t <;> first | contradiction | simp_all only [termValue,denote]
 
@@ -72,33 +44,6 @@ theorem buchholz_cofinal {a : Ordinal.{0}} (ha : a ≤ limitOrdinal) (hl : IsSuc
     exact written_below_level collapse_countable (fun _ => collapse_finite)
       (fun _ h nz => ⟨collapse_arg_below h nz,rfl⟩) _ (he.trans_lt hb)
 
-/-- The polynomial equation also gives the predecessor at the sole
-successor principal, namely one. -/
-theorem buchholz_principal_all (q : ℕ) (A : List VT) (g : VT) (hn : Normal (.phi q A g)) (n : ℕ) :
-    buchholzSteps.bracket (raw (.phi q A g)) n = (principalOutput buchholzSteps q A g hn n).1 := by
-  by_cases hl : IsSuccLimit (raw (.phi q A g))
-  · exact buchholz_principal _ _ _ hn hl n
-  obtain ⟨e,he⟩ := (raw_candidate q A g).2.1
-  have h1 : raw (.phi q A g)=1 := by
-    by_cases hz : e=0
-    · simpa only [hz,opow_zero] using he
-    · exact (hl (he ▸ isSuccLimit_opow_left isSuccLimit_omega0 hz)).elim
-  have out := principalOutput_lt buchholzSteps q A g hn n
-  have ho := lt_one_iff.1 (out.trans_eq h1)
-  rw [h1,ho]
-  simpa only [zero_add] using buchholz_succ (a := 0) (by simpa only [zero_add,← h1] using raw_below (.phi q A g)) n
-
-/-- At the raw endpoint the generic uncorrected expression evaluates to
-the actual bracket, including input zero. -/
-theorem buchholz_endpoint_raw (n : ℕ) :
-    buchholzSteps.bracket (collapse OmegaForm.topForm.value) n =
-      collapse (OmegaForm.topForm.angle (buchholzSteps.bracket OmegaForm.topForm.terminal n)) := by
-  have omegaStep : buchholzSteps.bracket ω n=n := by
-    simpa only [opow_zero,one_mul] using buchholz_succ_power 0 (by
-      simp only [opow_zero,one_mul]
-      exact (by simpa only [opow_one] using (isNormal_opow one_lt_omega0).strictMono (eps_one_lt top_epsilon) : ω<ω^limitOrdinal).trans_eq top_epsilon) n
-  rw [OmegaForm.top_value,collapse_endpoint,OmegaForm.top_terminal,omegaStep,OmegaForm.top_angle,buchholz_top]
-
 /-- Uniqueness on the interval. Only the two rules for nonlimits are needed
 away from the proper limits in the well-founded induction. -/
 theorem buchholz_unique (s : LimitSteps)
@@ -128,21 +73,6 @@ theorem buchholz_unique (s : LimitSteps)
       rw [rule,buchholz_rule ht hl]
       exact nameOutput_local _ _ _ (fun b h => ih b h (h.le.trans ha.le) n)
     · rw [top,buchholz_top]
-
-/-- Any presentation of the published rules gives identical Hardy values at
-all indices in the closed interval, with the stationary limit clock. -/
-theorem buchholz_hardy_unique (s : LimitSteps) (zero : ∀ n, s.bracket 0 n=0)
-    (pred : ∀ a, a+1<limitOrdinal → ∀ n, s.bracket (a+1) n=a)
-    (top : ∀ n, s.bracket limitOrdinal n=collapse (weight*n))
-    (sumLaw : CantorSumLaw s) (principal : PrincipalEquation s)
-    (a : Ordinal.{0}) (ha : a≤limitOrdinal) (n : ℕ) :
-    hardy s a n=hardy buchholzSteps a n := by
-  induction a using Ordinal.limitRecOn generalizing n with
-  | zero => simp
-  | add_one a ih => rw [hardy_succ,hardy_succ]; exact ih ((lt_add_one a).le.trans ha) _
-  | limit a hl ih =>
-    rw [hardy_limit s hl,hardy_limit buchholzSteps hl,← buchholz_unique s zero pred top sumLaw principal a ha n]
-    exact ih _ (s.lt _ hl n) ((s.lt _ hl n).le.trans ha) n
 
 end
 end TreeLean.FDW

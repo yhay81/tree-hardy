@@ -18,10 +18,8 @@ decreasing_by
 
 abbrev val (t : VT) := (encode t).repr
 
-private theorem val_zero : val .zero = 0 := by simp [val,encode,repr_zero]
 private theorem val_add (p r : VT) : val (.add p r) = val p+val r := by simp [val,encode,repr_add]
 
-private def children (A : List VT) (g : VT) := A++[g]
 private theorem fold_value (A : List VT) (g : VT) :
     ((A.map encode).foldr VT.add (encode g)).repr = (A.map val).sum+val g := by
   induction A with
@@ -46,14 +44,6 @@ private theorem sum_mem_le {l : List Ordinal.{0}} {x} (h : x ∈ l) : x ≤ l.su
     rcases List.mem_cons.1 h with rfl | h
     · exact le_self_add
     · exact (ih h).trans le_add_self
-
-theorem val_child {q A g x} (h : x ∈ A++[g]) : val x < val (.phi q A g) := by
-  rw [val_phi]
-  apply lt_of_lt_of_le _ (le_Phi (nf_levelBase _) _ _)
-  apply lt_of_le_of_lt _ (lt_add_one _)
-  rcases List.mem_append.1 h with ha | hg
-  · exact (sum_mem_le (List.mem_map_of_mem (f := val) ha)).trans le_self_add
-  · exact List.mem_singleton.1 hg ▸ le_add_self
 
 private theorem sum_lt {l : List Ordinal.{0}} {b : Ordinal.{0}} (he : ω^b=b)
     (h : ∀ x ∈ l, x < b) : l.sum < b := by
@@ -145,7 +135,6 @@ private theorem sum_below {p r t : VT} (hs : Normal (.add p r)) (ht : t.isPhi = 
   obtain ⟨z,hz⟩ := raw_power ht
   rw [hz]
   exact leading hs (by simp) (by simpa only [VT.lead,← hz] using h)
-
 
 /-- A Veblen interpretation of hereditary collapse names. A fixed suffix of
 arguments can guard the bottom level so its principal values are epsilon numbers. -/
@@ -401,26 +390,7 @@ Veblen translation, even when the order of their raw collapse arguments is rever
 theorem encode_strict {s t : VT} (hs : Normal s) (ht : Normal t) (h : raw s < raw t) :
     M.value s < M.value t := (order_normal M hs ht).1 h
 
-
 end RankModel
-
-private def originalModel : RankModel where
-  value := val
-  index q := q+1
-  suffix := []
-  increasing := fun _ _ h => Nat.succ_lt_succ h
-  zero := val_zero
-  add := val_add
-  phi q A g := by simpa only [List.append_nil] using val_phi q A g
-  epsilon := val_eps
-  suffix_lt := by simp
-
-theorem encode_strict {s t : VT} (hs : Normal s) (ht : Normal t) (h : raw s < raw t) :
-    val s < val t := originalModel.encode_strict hs ht h
-
-theorem no_embed_of_descent {n : ℕ} {s t : VT} (hs : Normal s) (ht : Normal t)
-    (hcap : raw s ≤ collapse (weight*n)) (h : raw t < raw s) : ¬ T.Emb (tree n s) (tree n t) :=
-  fun e => (encode_strict ht hs h).not_ge (tree_reflect hcap (h.le.trans hcap) e)
 
 end
 end TreeLean.FDW.Codes

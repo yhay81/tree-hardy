@@ -215,12 +215,4 @@ theorem product_length_bounds {xs : List Tree} {k x : ℕ} (hx : 128 ≤ x) (hk 
   rw [vl]
   exact quantitative_step_with _ FiniteLeaf.rules _ _ _ _ P.widths.2.1 hw hu
 
-theorem product_length {xs : List Tree} {k x : ℕ} (hx : 128 ≤ x) (hk : k ≤ x) (hb : BadWL k xs)
-    (P : PairCover xs x) (rh : FiniteLeaf.rank P.H ≤ α) (rs : FiniteLeaf.rank P.S < α)
-    (rl : FiniteLeaf.rank P.L < δ)
-    (l : VT) (nl : NF l) (vl : l.repr = FiniteLeaf.rank P.L)
-    (s : VT) (ns : NF s) (zs : s.isZ = false) (ss : s.lastS.isOne = true) (ps : s.predT = pre (leafIndex 3) l) :
-    xs.length+k < fghS canFS s x :=
-  (product_length_bounds hx hk hb P rh rs rl l nl vl s ns zs ss ps).1
-
 end TreeLean.GapOne.Layers

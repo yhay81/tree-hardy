@@ -34,17 +34,6 @@ theorem strict_levels {k : ℕ} (t : VT) (ht : raw t < collapse (weight*(k+1 : �
     simpa only [Levels,levOK,Bool.and_eq_true,decide_eq_true_eq,List.all_map,List.all_eq_true,Function.comp_def,id] using
       And.intro (And.intro hq (fun x hx => ih x hx (child (List.mem_append_left _ hx)))) (hg (child (by simp)))
 
-private theorem no_emb_below_level {k : ℕ} {u v : VT} (hu : Normal u) (hv : Normal v)
-    (bound : raw u < collapse (weight*(k+1 : ℕ))) (lt : raw v < raw u) :
-    ¬ T.Emb (tree k u) (tree k v) := by
-  intro emb
-  obtain ⟨nu,eu,_⟩ := (exists_NF (encode u)).choose_spec
-  obtain ⟨nv,ev,_⟩ := (exists_NF (encode v)).choose_spec
-  have le := E2_reflect _ nu nv (eu.trans_lt (encode_level u (strict_levels u bound)))
-    (ev.trans_lt (encode_level v (strict_levels v (lt.trans bound)))) emb
-  rw [eu,ev] at le
-  exact (encode_strict hv hu lt).not_ge le
-
 /-- Any uniformly bounded code for the strict finite-level trace yields an
 ordinary TREE bound with exactly its alphabet, the clock and the first leaf. -/
 theorem bound_at_strict_level_code (c : ℕ) (code : ∀ k : ℕ, VT → T (Fin (k+1+c)))
@@ -87,28 +76,6 @@ theorem bound_at_strict_level_code (c : ℕ) (code : ∀ k : ℕ, VT → T (Fin 
     exact reflect k uh.1 vh.1 (uh.2.trans_lt
       (((states_spec buchholzSteps a (k+1)).2.2 u hu).trans_lt (buchholzSteps.lt _ lim _)))
       (vh.2.trans_lt (hlt.trans_eq uh.2.symm))
-
-/-- Any uniformly bounded code for the strict finite-level trace yields an
-ordinary TREE bound with exactly its alphabet, the clock and the first leaf. -/
-theorem bound_of_strict_level_code (c : ℕ) (code : ∀ k : ℕ, VT → T (Fin (k+1+c)))
-    (size : ∀ k t, (code k t).size ≤ sizeBound (sizeOf t)+1)
-    (reflect : ∀ k {u v : VT}, Normal u → Normal v → raw u < collapse (weight*(k+1 : ℕ)) →
-      raw v < raw u → ¬ T.Emb (code k u) (code k v)) :
-    ∀ᶠ n in Filter.atTop, hardy buchholzSteps limitOrdinal n < treeNumber (n+c+2) := by
-  let g (i : ℕ) := sizeBound (levelBudget clauseBudget (i+1))+1
-  have hu : Primrec (levelBudget clauseBudget) :=
-    runBudget_primrec (Primrec.nat_add.comp Primrec.id (Primrec.const 5)) clauseBudget_primrec
-  obtain ⟨N,clock⟩ := clock_bound_at_label_count g (Primrec.succ.comp (sizeBound_primrec.comp (hu.comp Primrec.succ)))
-    (fun _ _ h => Nat.succ_le_succ (sizeBound_mono (runBudget_mono _ _ (Nat.succ_le_succ h))))
-  filter_upwards [Filter.eventually_ge_atTop (N+1)] with n hn
-  obtain ⟨k,rfl⟩ : ∃ k, n=k+1 := ⟨n-1,by omega⟩
-  exact bound_at_strict_level_code c code size reflect k (clock _ (by omega) _ (by omega))
-
-/-- Only n+1 state colours are needed after the first two cost-free limit
-steps. The clock and the opening singleton bring the total to n+3. -/
-theorem buchholz_lt_TREE_three :
-    ∀ᶠ n in Filter.atTop, hardy buchholzSteps limitOrdinal n < treeNumber (n+3) := by
-  exact bound_of_strict_level_code 1 tree tree_size (fun _ => no_emb_below_level)
 
 end
 end TreeLean.FDW

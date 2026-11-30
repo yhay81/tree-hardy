@@ -1,4 +1,3 @@
-import TreeLean.Proof.CtrlDesc
 import TreeLean.Proof.CanonFS
 
 /-!
@@ -46,28 +45,6 @@ theorem predTm_spec {β : Ordinal.{0}} (hβ : 0 < β) (x : ℕ) :
       ∀ v, NF v → ts v ≤ x → v.repr < β → v.repr ≤ (predTm x β).repr :=
   Classical.epsilon_spec (pred_exists hβ x)
 
-/-- **The greedy length** (a Cichoń function along the absolute-norm predecessor). -/
-def G (x : ℕ) (β : Ordinal.{0}) : ℕ :=
-  if h : β = 0 then 0 else 1 + G (x + 1) (predTm x β).repr
-termination_by β
-decreasing_by exact (predTm_spec (pos_iff_ne_zero.2 h) x).2.2.1
-
-/-- The greedy descent itself. -/
-def greedy (x : ℕ) (β : Ordinal.{0}) : List VT :=
-  if h : β = 0 then [] else predTm x β :: greedy (x + 1) (predTm x β).repr
-termination_by β
-decreasing_by exact (predTm_spec (pos_iff_ne_zero.2 h) x).2.2.1
-
-theorem G_zero (x : ℕ) : G x 0 = 0 := by rw [G]; simp
-
-theorem G_pos {x : ℕ} {β : Ordinal.{0}} (h : β ≠ 0) :
-    G x β = 1 + G (x + 1) (predTm x β).repr := by rw [G]; simp [h]
-
-theorem greedy_zero (x : ℕ) : greedy x 0 = [] := by rw [greedy]; simp
-
-theorem greedy_pos {x : ℕ} {β : Ordinal.{0}} (h : β ≠ 0) :
-    greedy x β = predTm x β :: greedy (x + 1) (predTm x β).repr := by rw [greedy]; simp [h]
-
 /-! ## Controlled descents: the tail of a controlled descent is controlled -/
 
 theorem ctrlDesc_tail {x : ℕ} {u : VT} {l : List VT} (h : CtrlDesc x (u :: l)) :
@@ -87,85 +64,6 @@ theorem ctrlDesc_head {x : ℕ} {u : VT} {l : List VT} (h : CtrlDesc x (u :: l))
     NF u ∧ ts u ≤ x := by
   have := h.1 0 (by simp)
   simpa using this
-
-/-- **Upper half**: every controlled descent below `β` has length `≤ G x β`. -/
-theorem ctrlDesc_le_G : ∀ (l : List VT) (x : ℕ) (β : Ordinal.{0}), CtrlDesc x l →
-    (∀ u ∈ l, u.repr < β) → l.length ≤ G x β
-  | [], _, _, _, _ => by simp
-  | u :: l, x, β, hl, hb => by
-    have huβ : u.repr < β := hb u (by simp)
-    have hβ0 : β ≠ 0 := (lt_of_le_of_lt zero_le huβ).ne'
-    obtain ⟨hNF, hts⟩ := ctrlDesc_head hl
-    obtain ⟨htl, hlt⟩ := ctrlDesc_tail hl
-    have hle : u.repr ≤ (predTm x β).repr :=
-      (predTm_spec (pos_iff_ne_zero.2 hβ0) x).2.2.2 u hNF hts huβ
-    have IH := ctrlDesc_le_G l (x + 1) (predTm x β).repr htl
-      (fun w hw => (hlt w hw).trans_le hle)
-    rw [G_pos hβ0, List.length_cons]
-    omega
-
-theorem greedy_length : ∀ (x : ℕ) (β : Ordinal.{0}), (greedy x β).length = G x β := by
-  intro x β
-  induction β using WellFoundedLT.induction generalizing x with
-  | _ β IH =>
-    by_cases hβ : β = 0
-    · subst hβ; rw [greedy_zero, G_zero]; rfl
-    · rw [greedy_pos hβ, G_pos hβ, List.length_cons,
-        IH _ (predTm_spec (pos_iff_ne_zero.2 hβ) x).2.2.1]
-      omega
-
-theorem greedy_lt : ∀ (x : ℕ) (β : Ordinal.{0}), ∀ u ∈ greedy x β, u.repr < β := by
-  intro x β
-  induction β using WellFoundedLT.induction generalizing x with
-  | _ β IH =>
-    by_cases hβ : β = 0
-    · subst hβ; simp [greedy_zero]
-    · intro u hu
-      have hs := predTm_spec (pos_iff_ne_zero.2 hβ) x
-      rw [greedy_pos hβ, List.mem_cons] at hu
-      rcases hu with rfl | hu
-      · exact hs.2.2.1
-      · exact (IH _ hs.2.2.1 (x + 1) u hu).trans hs.2.2.1
-
-/-- **Lower half**: the greedy descent is a controlled descent. -/
-theorem greedy_ctrlDesc : ∀ (x : ℕ) (β : Ordinal.{0}), CtrlDesc x (greedy x β) := by
-  intro x β
-  induction β using WellFoundedLT.induction generalizing x with
-  | _ β IH =>
-    by_cases hβ : β = 0
-    · subst hβ; rw [greedy_zero]
-      exact ⟨fun i hi => by simp at hi, fun i j _ hj => by simp at hj⟩
-    · have hs := predTm_spec (pos_iff_ne_zero.2 hβ) x
-      obtain ⟨h1, h2⟩ := IH _ hs.2.2.1 (x + 1)
-      have hlt := greedy_lt (x + 1) (predTm x β).repr
-      rw [greedy_pos hβ]
-      refine ⟨fun i hi => ?_, fun i j hij hj => ?_⟩
-      · cases i with
-        | zero => simpa using ⟨hs.1, hs.2.1⟩
-        | succ i =>
-          simp only [List.getElem_cons_succ]
-          have := h1 i (by simpa using hi)
-          exact ⟨this.1, by omega⟩
-      · cases j with
-        | zero => omega
-        | succ j =>
-          simp only [List.getElem_cons_succ]
-          cases i with
-          | zero => simpa using hlt _ (List.getElem_mem _)
-          | succ i => simpa using h2 i j (by omega) (by simpa using hj)
-
-/-- **`G` is exactly the maximal controlled-descent length.** -/
-theorem G_eq_max (x : ℕ) (β : Ordinal.{0}) :
-    (∃ l, CtrlDesc x l ∧ (∀ u ∈ l, u.repr < β) ∧ l.length = G x β) ∧
-      ∀ l, CtrlDesc x l → (∀ u ∈ l, u.repr < β) → l.length ≤ G x β :=
-  ⟨⟨greedy x β, greedy_ctrlDesc x β, greedy_lt x β, greedy_length x β⟩, fun l hl hb => ctrlDesc_le_G l x β hl hb⟩
-
-/-- **`TREE(x + K + 2) ≥ G x β`** for every `β ≤ f_{K+1}(0)`. -/
-theorem TREE_ge_G (K x : ℕ) {β : Ordinal.{0}} (hβ : β ≤ levelBase (K + 1) 0) :
-    ∃ seq : List (T (Fin (x + K + 2))), Bad seq ∧ G x β ≤ seq.length := by
-  obtain ⟨seq, hbad, hlen⟩ := TREE_ge_ctrlDesc K x (greedy x β) (greedy_ctrlDesc x β)
-    (fun u hu => (greedy_lt x β u hu).trans_le hβ)
-  exact ⟨seq, hbad, (greedy_length x β).symm.le.trans hlen⟩
 
 end
 

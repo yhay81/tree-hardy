@@ -157,11 +157,5 @@ theorem buchholz_sum : CantorSumLaw buchholzSteps := by
   intro p r hn hl x
   simpa only [raw,nameOutput] using buchholz_rule hn (by rw [raw,isSuccLimit_add_iff]; exact Or.inl hl) x
 
-/-- Ordinary TREE eventually dominates the endpoint Hardy function after a six-label shift. -/
-theorem buchholz_hardy_le_TREE :
-    ∀ᶠ n in Filter.atTop, hardy buchholzSteps limitOrdinal n ≤ treeNumber (n+6) :=
-  hardy_endpoint_le_TREE _ buchholz_top clauseBudget clauseBudget_primrec clauseBudget_mono
-    (name_bound_of_clauses _ buchholz_sum (cover_of_equation buchholz_principal))
-
 end
 end TreeLean.FDW.Codes

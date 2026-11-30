@@ -117,35 +117,6 @@ theorem Gc_eq_max (c x : ℕ) (β : Ordinal.{0}) :
   exact ⟨⟨_, ctrlFrom_zero.1 h3, h2, h1⟩,
     fun l hl hb => ctrlFrom_le_Gc l c x 0 β (ctrlFrom_zero.2 hl) hb⟩
 
-/-- **`K + 1` labels**: `TREE_{K+1}` (weak form, offset `x`) is at least `Gc 7 x 0 β` for every
-`β ≤ f_{K+1}(0)`, through the code `E2` at one vertex per norm unit. -/
-theorem TREEk_ge_Gc (K x : ℕ) {β : Ordinal.{0}} (hβ : β ≤ levelBase (K + 1) 0) :
-    ∃ seq : List (T (Fin (K + 1))), BadWL x seq ∧ seq.length = Gc 7 x 0 β := by
-  obtain ⟨⟨l, hl, hb, hlen⟩, -⟩ := Gc_eq_max 7 x β
-  obtain ⟨seq, hbad, hs⟩ := TREEk_ge_ctrlDescC2 K 7 x l hl (fun u hu => (hb u hu).trans_le hβ)
-  exact ⟨seq, hbad, hs.trans hlen⟩
-
-/-- **One label at offset `x`**: every controlled descent of slope `1/c` below the small Veblen
-ordinal gives a bad sequence for the weak `tree` function at `x` of the same length, through the
-code `E2` relabelled to `Unit`. -/
-theorem tree_ge_ctrlDescC2 (c x : ℕ) (l : List VT) (hl : CtrlDescC c x l)
-    (hK : ∀ u ∈ l, u.repr < levelBase 1 0) :
-    ∃ seq : List (T Unit), BadW x seq ∧ seq.length = l.length := by
-  obtain ⟨seq, hbad, hlen⟩ := TREEk_ge_ctrlDescC2 0 c x l hl hK
-  refine ⟨seq.map (T.map fun _ => ()), ⟨fun i hi => ?_, fun i j hj hij => ?_⟩, by simpa⟩
-  · rw [List.getElem_map, size_map]
-    exact hbad.size_le i (by simpa using hi)
-  · rw [List.getElem_map, List.getElem_map]
-    exact not_emb_map _ (fun _ => (0 : Fin 1)) (fun x => (Fin.fin_one_eq_zero x).symm)
-      (hbad.no_emb i j (by simpa using hj) hij)
-
-/-- **One label**: `tree(x) ≥ Gc 7 x 0 β` for every `β ≤ ϑ(Ω^ω)` (the small Veblen ordinal). -/
-theorem tree_ge_Gc (x : ℕ) {β : Ordinal.{0}} (hβ : β ≤ levelBase 1 0) :
-    ∃ seq : List (T Unit), BadW x seq ∧ seq.length = Gc 7 x 0 β := by
-  obtain ⟨⟨l, hl, hb, hlen⟩, -⟩ := Gc_eq_max 7 x β
-  obtain ⟨seq, hbad, hs⟩ := tree_ge_ctrlDescC2 7 x l hl (fun u hu => (hb u hu).trans_le hβ)
-  exact ⟨seq, hbad, hs.trans hlen⟩
-
 end
 
 end TreeLean

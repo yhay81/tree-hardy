@@ -16,7 +16,14 @@ private partial def usedClosure (env : Environment) (roots : Array Name) : NameS
       if seen.contains n then continue
       seen := seen.insert n
       if let some ci := env.find? n then
-        for m in ci.getUsedConstantsAsSet.toList do
+        -- members of the same mutual block are kept together
+        let siblings : List Name := match ci with
+          | .defnInfo v => v.all
+          | .thmInfo v => v.all
+          | .opaqueInfo v => v.all
+          | .inductInfo v => v.all
+          | _ => []
+        for m in ci.getUsedConstantsAsSet.toList ++ siblings do
           if !seen.contains m then stack := m :: stack
   return seen
 
@@ -24,6 +31,11 @@ run_cmd do
   let env ← getEnv
   let roots := env.constants.fold (init := #[]) fun acc n _ =>
     if (`TreeHardy).isPrefixOf n then acc.push n else acc
+  -- extra roots: declarations that share a `mutual` block with a live one
+  let extra ← (do
+    let t ← IO.FS.readFile "force.txt"
+    pure (t.splitOn "\n" |>.filter (· ≠ "") |>.map String.toName)) <|> pure []
+  let roots := roots ++ extra.toArray
   let live := usedClosure env roots
   -- an auxiliary constant (no source range of its own) keeps its parents alive
   let mut liveParents : NameSet := {}

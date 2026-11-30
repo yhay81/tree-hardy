@@ -5,3 +5,7 @@ build.log
 audit.txt
 dead.tsv
 ranges.tsv
+prune_errors.txt
+force.txt
+ranges2.tsv
+empty.txt

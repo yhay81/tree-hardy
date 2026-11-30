@@ -31,16 +31,6 @@ theorem vF_of_ne_zero (Λ) (g : Ordinal.{0} → Ordinal.{0}) {β : Ordinal.{0}} 
     vF Λ g β = derivFamily fun δ : Iio β ↦ Λ (vF Λ g δ.1) := by
   rw [vF, if_neg h]
 
-/-- With the identity operator this is Mathlib's binary Veblen hierarchy. -/
-theorem vF_id (g : Ordinal.{0} → Ordinal.{0}) : ∀ β, vF id g β = veblenWith g β := by
-  intro β
-  induction β using WellFoundedLT.induction with
-  | ind β IH =>
-  rcases eq_or_ne β 0 with rfl | h
-  · rw [vF_zero, veblenWith_zero]
-  · rw [vF_of_ne_zero _ _ h, veblenWith_of_ne_zero _ h]
-    congr 1; funext δ; exact IH δ.1 δ.2
-
 theorem isNormal_vF_of_ne_zero (Λ) (g : Ordinal.{0} → Ordinal.{0}) {β : Ordinal.{0}}
     (h : β ≠ 0) : Order.IsNormal (vF Λ g β) := by
   rw [vF_of_ne_zero _ _ h]; exact isNormal_derivFamily _
@@ -60,21 +50,6 @@ theorem Phi_zero_cons (g : Ordinal.{0} → Ordinal.{0}) (L : List Ordinal.{0}) :
     Phi g (0 :: L) = Phi g L := by
   rw [Phi, vF_zero]
 
-/-- Two arguments: Mathlib's `veblenWith`. -/
-theorem Phi_single (g : Ordinal.{0} → Ordinal.{0}) (a : Ordinal.{0}) :
-    Phi g [a] = veblenWith g a := by
-  simp [Phi, lift, vF_id]
-
-/-- Over `ω^·`, two arguments give Mathlib's `veblen`. -/
-theorem Phi_single_omega (a γ : Ordinal.{0}) : Phi (fun x => ω ^ x) [a] γ = veblen a γ := by
-  rw [Phi_single]; rfl
-
-/-- Three arguments: `φ(β, α, γ) = veblenWith (φ(β, 0, ·)) α γ` with
-`φ(β, 0, ·) = vF (lift 1) g β` enumerating the common fixed points of `ξ ↦ φ(δ, ξ, 0)`. -/
-theorem Phi_pair (g : Ordinal.{0} → Ordinal.{0}) (β α : Ordinal.{0}) :
-    Phi g [β, α] = veblenWith (vF (lift 1) g β) α := by
-  simp [Phi, lift, vF_id]
-
 end
 
 end TreeLean
@@ -82,22 +57,6 @@ end TreeLean
 namespace TreeLean
 
 noncomputable section
-
-/-- Sanity check: `φ(1, 0, 0) = Γ₀`, i.e. `Phi (ω^·) [1, 0] 0 = Γ₀`; more generally
-`φ(1, 0, γ) = Γ_γ`. -/
-theorem Phi_one_zero (γ : Ordinal.{0}) : Phi (fun x => ω ^ x) [1, 0] γ = gamma γ := by
-  rw [Phi_pair, veblenWith_zero, vF_of_ne_zero _ _ one_ne_zero]
-  have : (fun δ : Iio (1 : Ordinal.{0}) ↦ lift 1 (vF (lift 1) (fun x => ω ^ x) δ.1)) =
-      fun _ => fun ξ => veblen ξ 0 := by
-    funext δ ξ
-    have hδ : δ.1 = 0 := Order.lt_one_iff.1 δ.2
-    simp only [hδ, vF_zero, lift, vF_id]; rfl
-  have hN : Order.IsNormal (fun ξ : Ordinal.{0} => veblen ξ 0) := isNormal_veblen_zero
-  rw [this, gamma, derivFamily_eq_enumOrd (fun _ => hN), deriv_eq_enumOrd hN]
-  congr 2
-  ext x
-  have : Nonempty (Iio (1 : Ordinal.{0})) := ⟨⟨0, Set.mem_Iio.2 zero_lt_one⟩⟩
-  simp
 
 end
 
@@ -350,29 +309,6 @@ theorem levelBase_fp (ℓ k : ℕ) (γ : Ordinal.{0}) :
     lift (k + 1) (levelBase ℓ) (levelBase (ℓ + 1) γ) = levelBase (ℓ + 1) γ :=
   derivFamily_fp (f := fun k : ℕ => lift (k + 1) (levelBase ℓ)) (i := k)
     ((goodOp_lift (k + 1)).nf _ (nf_levelBase ℓ)).1 γ
-
-theorem lift_two_eq_Phi (g : Ordinal.{0} → Ordinal.{0}) (ξ : Ordinal.{0}) :
-    lift 2 g ξ = Phi g [ξ, 0] 0 := by
-  simp [Phi, lift, vF_zero]
-
-/-- Sanity check: the first new level lies above `Γ₀ = φ(1, 0, 0)`. -/
-theorem gamma_zero_lt_levelBase_one : gamma 0 < levelBase 1 0 := by
-  set F : Ordinal.{0} → Ordinal.{0} := lift 2 (levelBase 0)
-  have hF : Order.IsNormal F := ((goodOp_lift 2).nf _ (nf_levelBase 0)).1
-  have hS : F (levelBase 1 0) = levelBase 1 0 := levelBase_fp 0 1 0
-  have hF1 : F 1 = gamma 0 := by
-    rw [show F 1 = lift 2 (fun x => ω ^ x) 1 from rfl, lift_two_eq_Phi]; exact Phi_one_zero 0
-  have hF0 : F 0 = 1 := by simp [F, lift, vF_zero, levelBase]
-  have hΓ : (1 : Ordinal.{0}) < gamma 0 := one_lt_omega0.trans (omega0_lt_gamma 0)
-  have h1 : 1 < levelBase 1 0 := by
-    rcases lt_trichotomy 1 (levelBase 1 0) with h | h | h
-    · exact h
-    · rw [← h, hF1] at hS; exact absurd hS hΓ.ne'
-    · have h0 : levelBase 1 0 = 0 := Order.lt_one_iff.1 h
-      rw [h0, hF0] at hS; exact absurd hS one_ne_zero
-  calc gamma 0 = F 1 := hF1.symm
-    _ < F (levelBase 1 0) := hF.strictMono h1
-    _ = levelBase 1 0 := hS
 
 end
 

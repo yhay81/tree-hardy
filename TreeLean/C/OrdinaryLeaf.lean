@@ -119,46 +119,4 @@ theorem isTREE_succ_iff (k m : ℕ) :
       have hn := (treege_succ_iff k n).1 ⟨xs, hx, hl⟩
       exact Nat.succ_le_succ (bound hn)
 
-/-- Vertex count with one extra unit for each tree of size greater than one. -/
-def paddedSize {L : Type} (t : T L) : ℕ := if t.size ≤ 1 then t.size else t.size+1
-
-/-- Attainable lengths with the same embedding and positional bound, using paddedSize. -/
-def paddedTREEge (k m : ℕ) : Prop :=
-  ∃ xs : List (T (Fin k)), xs.length = m ∧ BadR T.Emb xs ∧
-    ∀ i (hi : i < xs.length), paddedSize xs[i] ≤ i+1
-
-private theorem paddedSize_tail {L : Type} (t : T L) (i : ℕ) :
-    paddedSize t ≤ (i+1)+1 ↔ t.size ≤ i+1 := by
-  unfold paddedSize
-  split <;> omega
-
-/-- A unit change of norm keeps the first singleton and exactly restores
-the ordinary positional budget for the tail on the remaining colours. -/
-theorem paddedTREEge_succ_iff (k m : ℕ) :
-    paddedTREEge (k+1) (m+1) ↔ TREEge k m := by
-  constructor
-  · rintro ⟨(_ | ⟨z, xs⟩), hl, hb, hsize⟩
-    · simp at hl
-    · have h : Bad (z :: xs) := by
-        refine ⟨fun i hi => ?_, fun i j hj hij => hb i j hij hj⟩
-        have := hsize i hi
-        unfold paddedSize at this
-        split at this <;> omega
-      obtain ⟨a, ys, rfl, rfl⟩ := decompose_first_leaf h
-      have ht := (bad_leaf_lift_iff a ys).1 h
-      refine ⟨ys, ⟨fun i hi => ?_, ht.no_emb⟩, by simpa using hl⟩
-      have hs := (paddedSize_tail _ i).1 (hsize (i+1) (by simpa using hi))
-      simpa only [List.getElem_cons_succ, List.getElem_map, size_map] using hs
-  · rintro ⟨ys, hy, hl⟩
-    let a : Fin (k+1) := 0
-    have h := (bad_leaf_lift_iff a ys).2
-      ⟨fun i hi => (hy.size_le i hi).trans (by omega), hy.no_emb⟩
-    refine ⟨_, by simp [hl], fun i j hij hj => h.no_emb i j hj hij, ?_⟩
-    rintro (_ | i) hi
-    · change paddedSize (T.leaf a) ≤ 1
-      rfl
-    · apply (paddedSize_tail _ i).2
-      simpa only [List.getElem_cons_succ, List.getElem_map, size_map] using
-        hy.size_le i (by simpa using hi)
-
 end TreeLean.C

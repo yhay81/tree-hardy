@@ -99,11 +99,6 @@ theorem DescV.trans {N : Nat} {x y z : T L} {n m : Nat} (h1 : DescV val N x y n)
       · simp [hin, show ¬ i ≤ n by omega]
         rw [show i + 1 - n = i - n + 1 by omega]; exact hGd (i - n) (by omega)
 
-theorem DescV.mono {N N' : Nat} {x y : T L} {n : Nat} (h : DescV val N x y n) (hN : N ≤ N') :
-    DescV val N' x y n := by
-  obtain ⟨F, h0, hn, hs, hd⟩ := h
-  exact ⟨F, h0, hn, fun i hi => (hs i hi).trans (by omega), hd⟩
-
 theorem DescV.ctx {N : Nat} {x y : T L} {n : Nat} (A : List (T L)) (h : DescV val N x y n) :
     DescV val (N + T.sizeL A) (TreeLean.ctx A x) (TreeLean.ctx A y) n := by
   obtain ⟨F, h0, hn, hs, hd⟩ := h
@@ -139,17 +134,11 @@ end Generic
 abbrev Step : T L → T L → Prop := StepV ov
 abbrev Desc : Nat → T L → T L → Nat → Prop := DescV ov
 
-theorem Step.ov_lt {x y : T L} (h : Step x y) : ov y < ov x := by
-  obtain ⟨a, A, W, Y, rfl, rfl, hW, hY⟩ := h
-  exact (StepV.lt (r := a) (ov_node a) ⟨a, A, W, Y, rfl, rfl, hW, hY⟩ ⟨_, rfl⟩).1
-
 theorem Desc.refl {N : Nat} {x : T L} (h : x.size ≤ N + 1) : Desc N x x 0 := DescV.refl h
 theorem Desc.step {N : Nat} {x y : T L} (hx : x.size ≤ N + 1) (hy : y.size ≤ N + 2)
     (h : Step x y) : Desc N x y 1 := DescV.step hx hy h
 theorem Desc.trans {N : Nat} {x y z : T L} {n m : Nat} (h1 : Desc N x y n)
     (h2 : Desc (N + n) y z m) : Desc N x z (n + m) := DescV.trans h1 h2
-theorem Desc.mono {N N' : Nat} {x y : T L} {n : Nat} (h : Desc N x y n) (hN : N ≤ N') :
-    Desc N' x y n := DescV.mono h hN
 theorem Desc.ctx {N : Nat} {x y : T L} {n : Nat} (A : List (T L)) (h : Desc N x y n) :
     Desc (N + T.sizeL A) (TreeLean.ctx A x) (TreeLean.ctx A y) n := DescV.ctx A h
 

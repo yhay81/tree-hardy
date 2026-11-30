@@ -123,66 +123,6 @@ theorem Gf_eq_max (φ : ℕ → ℕ) (i : ℕ) (β : Ordinal.{0}) :
 def BadR {X : Type} (le : X → X → Prop) (l : List X) : Prop :=
   ∀ i j (hij : i < j) (hj : j < l.length), ¬ le (l[i]'(hij.trans hj)) l[j]
 
-/-- **A reification** of `(X, le)` with norm `nrm` and norm control `ψ`: an assignment of normal
-forms to finite bad sequences, strictly decreasing along bad extensions, with
-`ts (r σ) ≤ ψ (max norm in σ)`. -/
-structure Reif (X : Type) (le : X → X → Prop) (nrm : X → ℕ) (ψ : ℕ → ℕ) where
-  r : List X → VT
-  nf : ∀ σ, NF (r σ)
-  dec : ∀ σ x, BadR le (σ ++ [x]) → (r (σ ++ [x])).repr < (r σ).repr
-  norm : ∀ σ (N : ℕ), (∀ y ∈ σ, nrm y ≤ N) → ts (r σ) ≤ ψ N
-
-theorem badR_take {X : Type} {le : X → X → Prop} {l : List X} (h : BadR le l) (k : ℕ) :
-    BadR le (l.take k) := fun i j hij hj => by
-  simp only [List.getElem_take]
-  exact h i j hij (by simp at hj; omega)
-
-theorem Reif.step {X : Type} {le : X → X → Prop} {nrm : X → ℕ} {ψ : ℕ → ℕ}
-    (R : Reif X le nrm ψ) {l : List X} (hbad : BadR le l) {a : ℕ} (ha : a < l.length) :
-    (R.r (l.take (a + 1))).repr < (R.r (l.take a)).repr := by
-  have hsplit : l.take (a + 1) = l.take a ++ [l[a]] := by
-    rw [List.take_succ, List.getElem?_eq_getElem ha]; rfl
-  rw [hsplit]
-  apply R.dec
-  rw [← hsplit]; exact badR_take hbad _
-
-theorem Reif.chain {X : Type} {le : X → X → Prop} {nrm : X → ℕ} {ψ : ℕ → ℕ}
-    (R : Reif X le nrm ψ) {l : List X} (hbad : BadR le l) {a : ℕ} :
-    ∀ b, a < b → b ≤ l.length → (R.r (l.take b)).repr < (R.r (l.take a)).repr
-  | 0, h, _ => absurd h (Nat.not_lt_zero _)
-  | b + 1, h, hb => by
-    rcases Nat.lt_succ_iff_lt_or_eq.1 h with h | rfl
-    · exact (R.step hbad (by omega)).trans (Reif.chain R hbad b h (by omega))
-    · exact R.step hbad (by omega)
-
-/-- **Upper bound from a reification.** A bad sequence whose `i`-th element has norm `≤ N + i`
-has length at most `Gf (ψ ∘ (N + ·)) 0 (r []).repr`. -/
-theorem bad_le_Gf {X : Type} {le : X → X → Prop} {nrm : X → ℕ} {ψ : ℕ → ℕ}
-    (R : Reif X le nrm ψ) {N : ℕ} (l : List X) (hbad : BadR le l)
-    (hn : ∀ i (h : i < l.length), nrm l[i] ≤ N + i) :
-    l.length ≤ Gf (fun j => ψ (N + j)) 0 (R.r []).repr := by
-  let D : List VT := (List.range l.length).map fun k => R.r (l.take (k + 1))
-  have hlen : D.length = l.length := by simp [D]
-  have hD : CtrlF (fun j => ψ (N + j)) 0 D := by
-    refine ⟨fun j hj => ⟨?_, ?_⟩, fun j k hjk hk => ?_⟩
-    · simp only [D, List.getElem_map, List.getElem_range]; exact R.nf _
-    · simp only [D, List.getElem_map, List.getElem_range, Nat.zero_add]
-      refine R.norm _ _ (fun y hy => ?_)
-      obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hy
-      simp only [List.length_take, List.getElem_take] at hi ⊢
-      have := hn i (by omega)
-      omega
-    · simp only [D, List.getElem_map, List.getElem_range]
-      rw [hlen] at hk
-      exact R.chain hbad (k + 1) (by omega) (by omega)
-  have hbelow : ∀ u ∈ D, u.repr < (R.r []).repr := fun u hu => by
-    obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hu
-    have hk' := List.mem_range.1 hk
-    have := R.chain hbad (a := 0) (k + 1) (by omega) (by omega)
-    simpa using this
-  have := ctrlF_le_Gf D _ 0 _ hD hbelow
-  omega
-
 end
 
 end TreeLean

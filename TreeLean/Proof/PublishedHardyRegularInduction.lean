@@ -10,11 +10,6 @@ def StrictAt (a : Ordinal.{0}) (F : Ordinal.{0} → Ordinal.{0} := collapse) (re
   ∀ t : Term rel, termValue F t < a → ∀ n : ℕ, cost t ≤ n →
     termValue F t < buchholzSteps.bracket a n
 
-theorem StrictAt.regular {a : Ordinal.{0}} (h : StrictAt a) : RegularAt a := by
-  intro b hb n hn
-  obtain ⟨t,rfl,ht⟩ := writtenNorm_le_iff.1 hn
-  exact (h t hb n ht).le
-
 /-- In this induction hypothesis both the input and the written term may
 change. Iteration uses it with the preceding input on a digit of an argument. -/
 def ShorterAt (a : Ordinal.{0}) (k : ℕ) (F : Ordinal.{0} → Ordinal.{0} := collapse) (rel : Bool := false) : Prop :=

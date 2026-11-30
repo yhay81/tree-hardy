@@ -1,4 +1,5 @@
-import TreeLean.Spec.FinVeblenFGH
+import TreeLean.Spec.FinVeblenFS
+import TreeLean.Proof.VTValue
 import TreeLean.Proof.LabelN
 import TreeLean.Proof.FGH
 
@@ -29,13 +30,6 @@ def levOK (K : ℕ) : VT → Bool
 
 /-- The label of a level-`ℓ` vertex. -/
 def labL (K ℓ : ℕ) : Fin (K + 2) := ⟨min (ℓ + 1) (K + 1), by omega⟩
-
-/-- The valuation on `K + 2`-labelled trees. -/
-abbrev voK (K : ℕ) : T (Fin (K + 2)) → Ordinal.{0} :=
-  voN (fun a : Fin (K + 2) => a.val = 0) (fun a => levelBase (a.val - 1))
-
-theorem hbaseK (K : ℕ) : ∀ a : Fin (K + 2), ¬ (a.val = 0) → Nf (levelBase (a.val - 1)) :=
-  fun _ _ => nf_levelBase _
 
 /-- Partial-sum vertices. -/
 def pnodes (K : ℕ) : List (T (Fin (K + 2))) → List (List (T (Fin (K + 2)))) →
@@ -70,30 +64,7 @@ theorem cl_phi (ℓ : ℕ) (args : List VT) (γ : VT) : cl K (VT.phi ℓ args γ
       [T.node 0 ((args.map (cl K)).flatten ++ cl K γ)])] := by
   rw [cl]
 
-theorem cl_of_isZ : ∀ t : VT, t.isZ = true → cl K t = []
-  | VT.zero, _ => cl_zero K
-  | VT.add p r, h => by
-    simp only [isZ, Bool.and_eq_true] at h
-    rw [cl_add, cl_of_isZ p h.1, cl_of_isZ r h.2]; rfl
-  | VT.phi _ _ _, h => by simp [isZ] at h
-
 /-! ## Values -/
-
-theorem voK_sum (C : List (T (Fin (K + 2)))) : voK K (T.node 0 C) = S (C.map (voK K)) := by
-  rw [voK, voN_node, if_pos (by simp)]
-
-theorem voK_embK : ∀ u : U, voK K (embK K u) = ov u
-  | .node a ts => by
-    rw [embK, T.map, T.mapL_eq, voK_sum, ov_node, List.map_map]
-    congr 1
-    exact List.map_congr_left (fun t _ => voK_embK t)
-
-theorem pnodes_map : ∀ (acc : List (T (Fin (K + 2)))) (L : List (List (T (Fin (K + 2))))),
-    (pnodes K acc L).map (voK K) = psum (acc.map (voK K)) (L.map (List.map (voK K)))
-  | _, [] => rfl
-  | acc, C :: rest => by
-    rw [pnodes, List.map_cons, voK_sum, pnodes_map (acc ++ C) rest, List.map_cons, psum,
-      List.map_append]
 
 theorem psum_pairwise : ∀ (acc : List Ordinal.{0}) (L : List (List Ordinal.{0})),
     (psum acc L).Pairwise (· ≤ ·) ∧ ∀ v ∈ psum acc L, S acc ≤ v
@@ -128,45 +99,6 @@ theorem phiVal_sorted {g : Ordinal.{0} → Ordinal.{0}} {l : List Ordinal.{0}} {
     exact hl
   rw [phiVal, hs]
   simp
-
-theorem voK_cl : ∀ t : VT, levOK K t = true → (cl K t).map (voK K) = ex t := by
-  intro t
-  induction t using VT.ind with
-  | hz => intro; rw [cl_zero, ex_zero]; rfl
-  | ha p r ihp ihr =>
-    intro h
-    simp only [levOK, Bool.and_eq_true] at h
-    rw [cl_add, ex_add, List.map_append, ihp h.1, ihr h.2]
-  | hp ℓ args γ iha ihγ =>
-    intro h
-    simp only [levOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_map,
-      id_eq, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂] at h
-    obtain ⟨⟨hℓ, hargs⟩, hγ⟩ := h
-    have hE : (args.map (cl K)).map (List.map (voK K)) = args.map ex := by
-      rw [List.map_map]
-      exact List.map_congr_left (fun a ha => iha a ha (hargs a ha))
-    have hF : ((args.map (cl K)).flatten ++ cl K γ).map (voK K) =
-        (args.map ex).flatten ++ ex γ := by
-      rw [List.map_append, List.map_flatten, hE, ihγ hγ]
-    rw [cl_phi, ex_phi]
-    split_ifs with hc
-    · rw [List.map_singleton, voK_sum, ihγ hγ]
-    · rw [List.map_singleton]
-      congr 1
-      rw [voK, voN_node]
-      have hlab : (labL K ℓ).val = ℓ + 1 := by simp [labL]; omega
-      rw [if_neg (by rw [hlab]; omega), hlab, Nat.add_sub_cancel, List.map_append,
-        List.map_singleton]
-      change phiVal (levelBase ℓ) ((pnodes K [] (args.map (cl K))).map (voK K) ++
-        [voK K (T.node 0 ((args.map (cl K)).flatten ++ cl K γ))]) = _
-      rw [pnodes_map, voK_sum, hF, hE, List.map_nil]
-      congr 1
-      exact phiVal_sorted (psum_pairwise _ _).1
-        (fun y hy => by simpa using psum_le_last [] (args.map ex) (ex γ) y hy)
-
-/-- **The code carries the natural value.** -/
-theorem voK_E (t : VT) (h : levOK K t = true) : voK K (E K t) = wv t := by
-  rw [E, voK_sum, voK_cl K t h]; rfl
 
 end
 

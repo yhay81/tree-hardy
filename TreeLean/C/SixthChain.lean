@@ -312,11 +312,4 @@ theorem chain_length_cases {a b : Fin 2} {z : Tree} {ds : List Tree} {v : Tree} 
   have h := chain_length_eighth hab hw sz mz hb mark valid
   exact ⟨h.1,h.2.1⟩
 
-theorem chain_length {a b : Fin 2} {z : Tree} {ds : List Tree} {v : Tree} {vs : List Tree}
-    (hab : b ≠ a) (hw : T.sizeL ds = 3) (sz : z.size ≤ 3) (mz : ¬ T.Emb (T.leaf a) z)
-    (hb : BadWL 5 (.node b [.node b [.node a ds]] :: v :: vs)) (mark : HasInternalCut a 3 v)
-    (valid : ∀ t ∈ .node b [.node b [.node a ds]] :: v :: vs, AfterUnary a z t ∧ StrictCuts a 4 t) :
-    vs.length+7 < forestCeiling :=
-  (chain_length_cases hab hw sz mz hb mark valid).1.trans_le forest_bound_le_ceiling
-
 end TreeLean.GapOne.Layers

@@ -102,20 +102,5 @@ theorem visits_controlled (s : LimitSteps) (reg : LocalRegular s) {x i : ℕ} {l
       exact image_gap (htail.1 j hj).1 ht (hlt _ hu) 32) (m+32) (by omega)
     exact ⟨z,.cons (hh.trans (hit_tail s _ m 32)) (by omega) hz⟩
 
-theorem tree_le_hardy_of_local_regular (s : LimitSteps) (reg : LocalRegular s) :
-    ∀ᶠ n in Filter.atTop, treeNumber n ≤ hardy s limitOrdinal (96*n+100) := by
-  filter_upwards [extra_sublinear 1, Filter.eventually_ge_atTop 2] with n hex hn
-  have h := (treeNumber_le_limitLength hn).trans (limitLength_mono (show 2*n+extra n ≤ 3*n by omega))
-  obtain ⟨l,hl,_,he⟩ := Gc_witness 7 (3*n) 0 limitOrdinal
-  change treeNumber n ≤ Gc 7 (3*n) 0 limitOrdinal at h
-  rw [← he] at h
-  obtain ⟨z,v⟩ := visits_controlled s reg hl limitOrdinal le_rfl (fun t _ => by
-    have hd (k : ℕ) : imageOf t+(k : Ordinal.{0}) < limitOrdinal := by
-      induction k with
-      | zero => simpa using image_below t
-      | succ k ih => rw [Nat.cast_succ,← add_assoc]; exact Theta.add_one_lt_of_limit (Theta.eps_limit top_epsilon) ih
-    exact hd 32) (96*n+100) (by omega)
-  have := v.output_bound; omega
-
 end
 end TreeLean.FDW

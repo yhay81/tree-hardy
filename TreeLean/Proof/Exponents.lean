@@ -35,9 +35,6 @@ def Good (e : U) (M n : Nat) : Prop := ∃ m, n ≤ m ∧ Desc M (.node () [e]) 
 theorem Good.le {e : U} {M n n' : Nat} (h : Good e M n) (hn : n' ≤ n) : Good e M n' := by
   obtain ⟨m, hm, hd⟩ := h; exact ⟨m, hn.trans hm, hd⟩
 
-theorem Good.mono {e : U} {M M' n : Nat} (h : Good e M n) (hM : M ≤ M') : Good e M' n := by
-  obtain ⟨m, hm, hd⟩ := h; exact ⟨m, hm, hd.mono hM⟩
-
 /-! ## Sizes and ordinals of the basic trees -/
 
 @[simp] theorem size_lf : lf.size = 1 := by simp [lf, T.size, T.sizeL]
@@ -93,12 +90,6 @@ theorem psi_mono {φ : Nat → Nat} (hφ : Monotone φ) (B : Nat) : Monotone (ps
   fun a b h => by unfold psi; have := hφ (show B + a ≤ B + b by omega); omega
 
 theorem le_psi (φ : Nat → Nat) (B T : Nat) : T ≤ psi φ B T := by unfold psi; omega
-
-theorem le_iterate_psi (φ : Nat → Nat) (B : Nat) : ∀ k T, T ≤ (psi φ B)^[k] T
-  | 0, T => le_rfl
-  | k + 1, T => by
-    rw [Function.iterate_succ_apply']
-    exact (le_iterate_psi φ B k T).trans (le_psi _ _ _)
 
 /-- Consuming `K` copies of `e'` placed at the root. -/
 theorem rep (e' : U) (θ B : Nat) (φ : Nat → Nat) (hφ : Monotone φ) (hθ : θ ≤ B)

@@ -289,9 +289,6 @@ theorem closed_of_fp : ∀ (ℓ : ℕ) {R : Ordinal.{0}}, levelBase ℓ R = R �
   | 0, _, h => ⟨h, fun _ h => absurd h (Nat.not_lt_zero _)⟩
   | ℓ + 1, R, h => h ▸ closed_levelBase (by omega) R
 
-theorem Closed.mono {j j' : ℕ} {R : Ordinal.{0}} (hj : j ≤ j') (h : Closed j' R) : Closed j R :=
-  ⟨h.1, fun ℓ hℓ => h.2 ℓ (hℓ.trans_le hj)⟩
-
 theorem Closed.range : ∀ {j : ℕ} {R : Ordinal.{0}}, Closed j R → ∃ x, levelBase j x = R
   | 0, R, h => ⟨R, h.1⟩
   | j + 1, R, h => by
@@ -1056,10 +1053,6 @@ theorem goodOmega_omegaOne : GoodOmega omegaOne where
 theorem theta_omegaOne_level {k : ℕ} (hk : 1 ≤ k) :
     theta omegaOne (omegaOne ^ ω * k) = levelBase k 0 :=
   theta_W_mul goodOmega_omegaOne hk
-
-/-- The small Veblen ordinal `levelBase 1 0` is `ϑ(Ω^ω)`. -/
-theorem theta_omegaOne_SVO : theta omegaOne (omegaOne ^ ω) = levelBase 1 0 := by
-  simpa using theta_omegaOne_level (k := 1) le_rfl
 
 /-- **`ϑ(Ω^ω·ω) = sup_k levelBase k 0`**, with `Ω = ω₁`. -/
 theorem theta_omegaOne_omega : theta omegaOne (omegaOne ^ ω * ω) = ⨆ k : ℕ, levelBase k 0 :=

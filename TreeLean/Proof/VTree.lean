@@ -175,8 +175,6 @@ theorem kidsO_def (α : Ordinal.{0}) : kidsO α = if α = 0 ∨ Γ₀ ≤ α the
 
 @[simp] theorem kidsO_zero : kidsO 0 = [] := by rw [kidsO_def]; simp
 
-theorem vv_toTreeO (α : Ordinal.{0}) : vv (toTreeO α) = gv α := vo_sum 1 (by decide) _
-
 theorem gv_zero : gv 0 = 0 := by simp [gv]
 
 /-! ## Reading off the leading term -/
@@ -367,31 +365,6 @@ theorem gv_nat (m : ℕ) : gv m = m := by
   have : vv leaf0 = 0 := by rw [leaf0, vv_node0]; simp
   rw [this, S_replicate, opow_zero, one_mul]
 
-theorem toTreeO_nat (m : ℕ) : toTreeO m = (star m).map (fun _ => (0 : Fin 2)) := by
-  simp [toTreeO, kidsO_nat, star, T.map, T.mapL_eq, lf, leaf0, List.map_replicate]
-
-/-- Infinite ordinals have infinite value. -/
-theorem omega_le_gv {α : Ordinal.{0}} (hω : ω ≤ α) (hΓ : α < Γ₀) : ω ≤ gv α := by
-  have hα : α ≠ 0 := (omega0_pos.trans_le hω).ne'
-  obtain ⟨hcnf, hk, hr⟩ := cnf_exists hα
-  set e := cnfE α; set k := natOf (cnfK α); set r := cnfR α
-  have he : e ≠ 0 := by
-    intro he
-    have : α < ω := by
-      rw [← hcnf, he, opow_zero, one_mul]
-      have hr0 : r = 0 := by rw [he, opow_zero] at hr; exact Order.lt_one_iff.1 hr
-      rw [hr0, add_zero]; exact natCast_lt_omega0 _
-    exact absurd hω (not_le.2 this)
-  have hb : α = ω ^ e * k + r := hcnf.symm
-  have heΓ : ω ^ e < Γ₀ := (opow_log_le_self ω hα).trans_lt hΓ
-  rw [hb, gv, kidsO_eq e k hk hr (hb ▸ hΓ)]
-  have hmem : vv (expT e) ∈ (List.replicate k (expT e) ++ kidsO r).map vv :=
-    List.mem_map_of_mem (List.mem_append_left _ (List.mem_replicate.2 ⟨by omega, rfl⟩))
-  refine le_trans ?_ (le_S hmem)
-  rw [vv_expT e heΓ]
-  have hge : 1 ≤ gv e := Order.one_le_iff_pos.2 (gv_pos he ((right_le_opow _ one_lt_omega0).trans_lt heΓ))
-  simpa using opow_le_opow_right omega0_pos hge
-
 /-! ## Sizes -/
 
 theorem szO_eq (α : Ordinal.{0}) : szO α = 1 + T.sizeL (kidsO α) := by
@@ -475,17 +448,6 @@ theorem gv_succ_lt_eps {β P : Ordinal.{0}} (heps : ω ^ P = P) (hP : 0 < P) (h 
   · have : vv leaf0 = 0 := by rw [leaf0, vv_node0]; simp
     simp only [List.map_cons, List.map_nil, List.mem_singleton] at hx
     rw [hx, this]; exact hP
-
-theorem succ_lt_veblen (c x : Ordinal.{0}) : x + 1 < veblen c (x + 1) := by
-  have h1 : x < ω ^ (x + 1) := by
-    rw [opow_add_one]
-    exact (right_le_opow x one_lt_omega0).trans_lt
-      (lt_mul_of_one_lt_right (opow_pos _ omega0_pos) one_lt_omega0)
-  have hx1 : (1 : Ordinal.{0}) ≤ x + 1 := by simp
-  have h2 : x + 1 < ω ^ (x + 1) :=
-    isPrincipal_add_omega0_opow _ h1 (one_lt_omega0.trans_le (by
-      simpa using opow_le_opow_right omega0_pos hx1))
-  exact h2.trans_le ((veblen_zero_apply (x + 1)).symm.trans_le (veblen_left_monotone _ zero_le))
 
 /-- Iterating `φ(a', ·)` below `α = φ(c, w)`-valued trees. -/
 theorem iter_tree {α c w a' X0 : Ordinal.{0}} (hΓ : α < Γ₀) (hgα : gv α = veblen c w)

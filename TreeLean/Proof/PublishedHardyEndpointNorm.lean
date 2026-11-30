@@ -144,14 +144,5 @@ theorem written_below_level {f : Ordinal.{0} → Ordinal.{0}} (small : ∀ a, f 
     exact ih u (by simp only [cost]; omega) (hu.trans_lt (hd.trans h))
 termination_by cost t
 
-/-- Theorem 9.6 for the endpoint. It quantifies over all closed expressions
-in Definition 9.4 and all natural input indices. -/
-theorem buchholz_endpoint_regular {b : Ordinal.{0}} (hb : b < limitOrdinal) {n : ℕ}
-    (hs : writtenNorm collapse b ≤ (n : WithTop ℕ)) : b ≤ Codes.buchholzSteps.bracket limitOrdinal n := by
-  obtain ⟨t,rfl,ht⟩ := writtenNorm_le_iff.1 hs
-  rw [Codes.buchholz_top,collapse_level]
-  exact (written_below_level collapse_countable (fun _ => collapse_finite)
-    (fun _ h hz => ⟨collapse_arg_below h hz,rfl⟩) t hb).le.trans (levelBase_zero_mono ht)
-
 end
 end TreeLean.FDW

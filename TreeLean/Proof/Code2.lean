@@ -730,29 +730,6 @@ theorem E2_reflect {a b : VT} (ha : NF a) (hb : NF b) (hα : a.repr < levelBase 
   rw [v2_E2 K b hb (levOK_of_repr_lt K _ hb hβ), v2_E2 K a ha (levOK_of_repr_lt K _ ha hα)]
   exact wv_strictMono_NF hb ha hlt
 
-
-/-- **With `K + 1` labels at offset `x`**: every controlled descent of slope `1/c` below
-`f_{K+1}(0)` gives a bad sequence of the weak kind (`i`-th tree of size `≤ i + 1 + x`) of the
-same length. The code `E1` needed offset `7x` for slope `1/7`. -/
-theorem TREEk_ge_ctrlDescC2 (c x : ℕ) (l : List VT) (hl : CtrlDescC c x l)
-    (hK : ∀ u ∈ l, u.repr < levelBase (K + 1) 0) :
-    ∃ seq : List (T (Fin (K + 1))), BadWL x seq ∧ seq.length = l.length := by
-  obtain ⟨hnf, hdec⟩ := hl
-  refine ⟨l.map (E2 K), ⟨fun i hi => ?_, fun i j hj hij => ?_⟩, by simp⟩
-  · have hi' : i < l.length := by simpa using hi
-    rw [List.getElem_map]
-    have h1 := size_E2_le K l[i]
-    have h2 := (hnf i hi').2
-    have h3 : i / c ≤ i := Nat.div_le_self i c
-    omega
-  · have hj : j < l.length := by simpa using hj
-    have hi : i < l.length := hij.trans hj
-    rw [List.getElem_map, List.getElem_map]
-    intro he
-    have := E2_reflect K (hnf i hi).1 (hnf j hj).1 (hK _ (List.getElem_mem hi))
-      (hK _ (List.getElem_mem hj)) he
-    exact absurd (hdec i j hij hj) (not_lt.2 this)
-
 end
 
 end TreeLean

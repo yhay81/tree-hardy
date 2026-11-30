@@ -49,10 +49,6 @@ inductive Nm where
   | prodL (Bs : List Nm)
   | tree (V : Finset ℕ) (Ys : List Nm)
 
-/-- Higman domination of lists. -/
-def Hig {α : Type} (R : α → α → Prop) (xs ys : List α) : Prop :=
-  ∃ f : Fin xs.length → Fin ys.length, StrictMono f ∧ ∀ i, R (xs.get i) (ys.get (f i))
-
 mutual
   /-- **Membership.** `sumL`: `node i [x]` with `x` in the `i`-th summand; `prodL`:
   `node 0 xs` with `xs` componentwise in the factors. -/

@@ -53,33 +53,5 @@ theorem least_hardy_pred_iff {n : ℕ} (hn : 2 ≤ n) :
   obtain ⟨x,hx,lo,_⟩ := least_hardy_input_bounds hn
   exact ⟨fun h => h.1, fun h => ⟨h,fun _ hi => lo.trans (hx.2 hi)⟩⟩
 
-/-- The predecessor is the least covering Hardy input at every colour count
-from four onward, with no extra hypothesis on the limit steps. -/
-theorem least_hardy_input_from_four {n : ℕ} (hn : 4 ≤ n) :
-    IsLeast {i | treeNumber n ≤ hardy buchholzSteps limitOrdinal i} (n-1) :=
-  (least_hardy_pred_iff (by omega)).2 (ordinary_TREE_lt_buchholz_pred_from_four hn).le
-
-/-- Historical conditional window. Its Bachmann premise fails for these brackets. -/
-theorem ordinary_TREE_adjacent_hardy_window (B : BachmannBelow buchholzSteps limitOrdinal) :
-    ∀ᶠ n in Filter.atTop, hardy buchholzSteps limitOrdinal (n-2) < treeNumber n ∧
-      treeNumber n < hardy buchholzSteps limitOrdinal (n-1) := by
-  obtain ⟨N,hN⟩ := Filter.eventually_atTop.1 Codes.Guarded.buchholz_lt_TREE_two
-  filter_upwards [Filter.eventually_ge_atTop (N+7)] with n hn
-  exact ⟨by simpa only [Nat.sub_add_cancel (by omega : 2 ≤ n)] using hN (n-2) (by omega),
-    ordinary_TREE_lt_buchholz_pred B (by omega)⟩
-
-/-- Historical implication from the refuted index-one Bachmann premise. -/
-theorem ordinary_TREE_exact_hardy_input (B : BachmannBelow buchholzSteps limitOrdinal) :
-    ∀ᶠ n in Filter.atTop, IsLeast {i | treeNumber n ≤ hardy buchholzSteps limitOrdinal i} (n-1) := by
-  filter_upwards [ordinary_TREE_adjacent_hardy_window B, ordinary_TREE_least_hardy_input B,
-    Filter.eventually_ge_atTop 4] with n window witness hn
-  obtain ⟨x,least,lo,_⟩ := witness
-  have hi := least.2 window.2.le
-  have ne : x ≠ n-2 := by
-    intro eq
-    exact window.1.not_ge (eq ▸ least.1)
-  have eq : x = n-1 := by omega
-  exact eq ▸ least
-
 end
 end TreeLean.FDW

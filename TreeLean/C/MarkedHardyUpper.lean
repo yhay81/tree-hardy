@@ -1,4 +1,24 @@
-import TreeLean.C.MarkedHardy
+import TreeLean.C.FiniteLabelComparison
+import TreeLean.C.CapWindow
+import TreeLean.Spec.FinVeblenFS
+import TreeLean.Proof.VTValue
+import TreeLean.Proof.TREEM5
+import TreeLean.Proof.Code2
+import TreeLean.C.WeakTreeComparison
+import TreeLean.Proof.Copies
+import TreeLean.Proof.Code1Tree
+import TreeLean.Check.Small
+import TreeLean.C.CanonicalShiftSmall
+import TreeLean.C.NatResidual
+import TreeLean.Spec.Defs
+import TreeLean.Proof.OrdinaryLimit
+import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Data.List.ChainOfFn
+import Mathlib.Analysis.Asymptotics.Basic
+import Mathlib.Data.Nat.Sqrt
+import Mathlib.Analysis.Asymptotics.Lemmas
+import Mathlib.Logic.Equiv.Fintype
+import TreeLean.Proof.PublishedHardyTREE
 
 /-! Checkpoints for size-controlled residuals in the concrete Buchholz run. -/
 
@@ -103,24 +123,6 @@ theorem hits_block {e a v : Ordinal.{0}} (he : ω^e < limitOrdinal)
   obtain ⟨t,ht,rfl⟩ := exists_normal_name hv
   simpa only [add_zero] using hits_multiple_prefix he (finishes a n) h t ht cap
 
-private theorem hit_small {a b : Ordinal.{0}} {n : ℕ} (ha : a ≤ limitOrdinal)
-    (hb : b ≤ a) (cost : writtenNorm collapse b ≤ n) :
-    ∃ m ≥ n, Hits buchholzSteps a n b m := by
-  induction a using Ordinal.limitRecOn generalizing n with
-  | zero => obtain rfl := le_zero_iff.1 hb; exact ⟨_,le_rfl,.refl ..⟩
-  | add_one a ih =>
-    rcases hb.lt_or_eq with lt | rfl
-    · obtain ⟨m,hm,h⟩ := ih ((lt_add_one _).le.trans ha) (lt_succ_iff.1 lt)
-        (cost.trans (show (n : WithTop ℕ) ≤ ↑(n+1) by exact_mod_cast Nat.le_succ _))
-      exact ⟨m,(Nat.le_succ _).trans hm,.succ h⟩
-    · exact ⟨_,le_rfl,.refl ..⟩
-  | limit a hl ih =>
-    rcases hb.lt_or_eq with lt | rfl
-    · have step := buchholzSteps.lt a hl n
-      obtain ⟨m,hm,h⟩ := ih _ step (step.le.trans ha) (buchholz_norm_regular _ ha hl _ lt _ cost) cost
-      exact ⟨_,hm,.limit hl h⟩
-    · exact ⟨_,le_rfl,.refl ..⟩
-
 private theorem omega_lt_top : ω < limitOrdinal := by
   simpa only [opow_one] using eps_opow_lt top_epsilon (eps_one_lt top_epsilon)
 
@@ -152,123 +154,6 @@ theorem finite_power_eval (k : ℕ) : hardy buchholzSteps (ω^(k : Ordinal.{0}))
     rw [hardy_limit _ (isSuccLimit_mul_right (opow_pos _ omega0_pos) isSuccLimit_omega0),
       buchholz_succ_power _ hp,copies_eval hp,ih]
     exact (fgh_nat_succ k n).symm
-
-/-- Every larger fixed level eventually pays any fixed primitive recursive
-budget. The proof uses the written norm of one finite power, not monotonicity
-in the ordinal index at a common input. -/
-theorem pay_primitive {g : ℕ → ℕ} (hg : Primrec g) (mg : Monotone g)
-    {a : Ordinal.{0}} (lo : ω^ω ≤ a) (hi : a ≤ limitOrdinal) :
-    ∀ᶠ n in atTop, g n ≤ hardy buchholzSteps a n := by
-  obtain ⟨k,hk⟩ := finite_dominates_primrec hg
-  let t := PublishedHardy.Term.theta (PublishedHardy.numeral k)
-  have val : termValue collapse t = ω^(k : Ordinal.{0}) := by
-    rw [show termValue collapse t=collapse (termValue collapse (PublishedHardy.numeral k)) by rfl,
-      termValue_local (fun _ _ => rfl) _ (local_numeral _),denote_numeral,collapse_nat]
-  filter_upwards [eventually_ge_atTop (PublishedHardy.cost t),eventually_ge_atTop 2] with n hn h2
-  have small := ((isNormal_opow one_lt_omega0).strictMono (natCast_lt_omega0 k)).le.trans lo
-  obtain ⟨m,hm,hit⟩ := hit_small hi small (writtenNorm_le_iff.2 ⟨t,val,hn⟩)
-  rw [hit.same_output,finite_power_eval]
-  exact (mg hm).trans (hk m (h2.trans hm))
-
-def reserve : Ordinal.{0} := ω^ω
-def stride : Ordinal.{0} := ω^(ω+1)
-def checkpoint (b : Ordinal.{0}) := stride*b+reserve
-
-private theorem reserve_lt_stride : reserve < stride :=
-  (isNormal_opow one_lt_omega0).strictMono (lt_add_one _)
-
-private theorem stride_lt_top : stride < limitOrdinal :=
-  eps_opow_lt top_epsilon (add_one_lt_of_limit (eps_limit top_epsilon) omega_lt_top)
-
-private theorem stride_block : stride*block=block := by
-  have hw : ω ≤ levelBase 1 0 := omega_le_of_eps (levelBase_eps 0 0)
-  have ha : ω ≤ forestExponent := hw.trans (le_mul_left _ omega0_pos)
-  have hb : ω+1 < ω^forestType := by
-    have h : ω+1 < ω^ω := add_one_lt_of_limit
-      (isSuccLimit_opow one_lt_omega0 isSuccLimit_omega0) (by
-        simpa only [opow_one] using (isNormal_opow one_lt_omega0).strictMono one_lt_omega0)
-    exact h.trans_le ((isNormal_opow one_lt_omega0).monotone (ha.trans (right_le_opow _ one_lt_omega0)))
-  unfold stride block blockExponent
-  rw [← opow_add,← add_assoc,(isPrincipal_add_omega0_opow _).add_eq_right hb]
-
-private theorem checkpoint_lt {b d : Ordinal.{0}} (h : b < d) : checkpoint b < stride*d := by
-  have hh : stride*b+reserve < stride*(b+1) := by
-    rw [mul_add,mul_one]; exact (isNormal_add_right _).strictMono reserve_lt_stride
-  exact hh.trans_le (mul_le_mul_right (add_one_le_iff.2 h) stride)
-
-private theorem simulate (g : ℕ → ℕ) (mg : Monotone g) (T : ℕ)
-    (pay : ∀ x ≥ T, g (x+2)+(x+1) ≤ hardy buchholzSteps reserve x)
-    (xs : List Ordinal.{0}) (d : Ordinal.{0}) (q y : ℕ)
-    (cap : stride*d < limitOrdinal) (threshold : T ≤ q) (time : q ≤ y)
-    (budget : g (q+1) ≤ y) (below : ∀ b ∈ xs, b < d)
-    (desc : xs.Pairwise (· > ·))
-    (norm : ∀ i (hi : i < xs.length), writtenNorm collapse (checkpoint xs[i]) ≤ (g (q+i+1) : ℕ)) :
-    q+xs.length ≤ hardy buchholzSteps (stride*d) y := by
-  induction xs generalizing d q y with
-  | nil => simpa using time.trans (le_hardy buchholzSteps (stride*d) y)
-  | cons b xs ih =>
-    have first := below b (by simp)
-    have bob := checkpoint_lt first
-    have cheap := norm 0 (by simp)
-    simp only [Nat.add_zero,List.getElem_cons_zero] at cheap
-    obtain ⟨z,hz,hit⟩ := hit_small cap.le bob.le (cheap.trans (by exact_mod_cast budget))
-    have cut : stride*b < limitOrdinal := le_self_add.trans_lt (bob.trans cap)
-    have btop : b < limitOrdinal := (le_mul_right _ (opow_pos _ omega0_pos : 0<stride)).trans_lt cut
-    have step := hits_block stride_lt_top btop cut reserve_lt_stride.le z
-    rw [hit.same_output]
-    change _ ≤ hardy buchholzSteps (ω^(ω+1)*b+reserve) z
-    rw [step.same_output]
-    have funds := pay z (threshold.trans (time.trans hz))
-    have hh := ih b (q+1) (hardy buchholzSteps reserve z) cut (by omega) (by omega)
-      ((mg (show q+1+1 ≤ z+2 by omega)).trans (by omega))
-      (List.pairwise_cons.1 desc).1 (List.pairwise_cons.1 desc).2
-      (fun i hi => by
-        have h := norm (i+1) (by simpa using hi)
-        simpa only [List.getElem_cons_succ,show q+(i+1)+1=q+1+i+1 by omega] using h)
-    simpa only [stride,List.length_cons,Nat.add_right_comm q 1,Nat.add_assoc] using hh
-
-/-- Local grades after the successive pivots. Only the first bound, strict
-decrease and the written norms are needed to simulate arbitrary feasible lists. -/
-structure ResidualRanking where
-  bound : ℕ → ℕ
-  primitive : Primrec bound
-  mono : Monotone bound
-  ranks : ∀ q m, Feasible q m → ∃ xs : List Ordinal.{0}, xs.length=m ∧
-    (∀ b ∈ xs, b < block*(q+1 : ℕ)) ∧ xs.Pairwise (· > ·) ∧
-    ∀ i (hi : i < xs.length), writtenNorm collapse (checkpoint xs[i]) ≤ (bound (q+i+1) : ℕ)
-
-theorem upper_of_residual_ranking (r : ResidualRanking) :
-    ∀ᶠ q in atTop, L q ≤ H (q+3) := by
-  let f := fun x => r.bound (x+2)+(x+1)
-  have pf : Primrec f := Primrec.nat_add.comp
-    (r.primitive.comp (Primrec.nat_add.comp .id (.const 2))) Primrec.succ
-  have mf : Monotone f := fun _ _ h => Nat.add_le_add (r.mono (Nat.add_le_add_right h 2)) (Nat.succ_le_succ h)
-  have blockTop : block < limitOrdinal :=
-    (show block < index from by simpa only [index,block,mul_one] using
-      (mul_lt_mul_iff_right₀ (opow_pos blockExponent omega0_pos)).2 one_lt_omega0).trans index_lt_endpoint
-  have base : reserve ≤ block := by
-    have h := congrArg (fun a : Ordinal.{0} => a) stride_block
-    exact reserve_lt_stride.le.trans ((le_mul_left stride (opow_pos _ omega0_pos : 0<block)).trans_eq h)
-  obtain ⟨T,ht⟩ := eventually_atTop.1 (pay_primitive pf mf (a := reserve) le_rfl (reserve_lt_stride.trans stride_lt_top).le)
-  obtain ⟨B,hb⟩ := eventually_atTop.1 (pay_primitive pf mf base blockTop.le)
-  filter_upwards [eventually_ge_atTop T,eventually_ge_atTop B] with q hq hB
-  obtain ⟨xs,hl,hs,hd,hn⟩ := r.ranks q _ (feasible_iff.2 (le_refl (L q)))
-  let d := block*(q+2 : ℕ)
-  have small : d < limitOrdinal := ((mul_lt_mul_iff_right₀ (opow_pos blockExponent omega0_pos)).2
-    (natCast_lt_omega0 (q+2))).trans index_lt_endpoint
-  have absorb : stride*d=d := by dsimp [d]; rw [← mul_assoc,stride_block]
-  have hit := hits_block blockTop ((natCast_lt_omega0 (q+2)).trans omega_lt_top) small le_rfl (q+3)
-  rw [H_step,show block*(q+3 : ℕ)=d+block by rw [show q+3=(q+2)+1 by omega,Nat.cast_succ,mul_add,mul_one]]
-  change _ ≤ hardy buchholzSteps (ω^blockExponent*(q+2 : ℕ)+ω^blockExponent) (q+3)
-  rw [hit.same_output]
-  have funds := hb (q+3) (by omega)
-  change r.bound (q+3+2)+(q+3+1) ≤ hardy buchholzSteps block (q+3) at funds
-  have hh := simulate r.bound r.mono T ht xs d q (hardy buchholzSteps block (q+3)) (by rwa [absorb]) hq (by omega)
-    ((r.mono (show q+1 ≤ q+3+2 by omega)).trans (by omega))
-    (fun b hb => (hs b hb).trans_le (mul_le_mul_right (by exact_mod_cast Nat.le_succ (q+1)) block))
-    hd hn
-  rw [absorb,hl] at hh
-  exact (Nat.le_add_left ..).trans hh
 
 end
 end TreeLean.C.OneLabel.Marked

@@ -85,15 +85,4 @@ theorem short_tail_leaf_index (d : ℕ) (hd : 0 < d) {ys : List Tree} {k : ℕ} 
       simp only [List.length_cons] at hlen; omega
     exact hlen'.trans_le (canonical_Gc_le _ (leafIndex_nf d) y (by omega))
 
-theorem short_tail_four {ys : List Tree} {k : ℕ} (hk : k ≤ 5) (hb : BadWL k ys)
-    (B : Nm) (e : Tree → C.U) (hw : nameSize B ≤ stepBudget 256 5)
-    (ho : FiniteLeaf.rank B ≤ levelBase 1 4) (hs : ∀ t, (e t).size ≤ 128*t.size)
-    (hm : ∀ t ∈ ys, mem B (e t)) (hr : ∀ s ∈ ys, ∀ t ∈ ys, le B (e s) (e t) → T.Emb s t) :
-    ys.length+5 < fghS canFS innerStepIndex 6 := by
-  have h := short_tail_leaf_index 4 (by decide) (by omega) hb B e
-    (hw.trans (by decide : stepBudget 256 5 ≤ stepBudget 256 12)) ho hs hm hr
-  rw [omega_six_value]
-  exact lt_of_le_of_lt (by omega : ys.length+5 ≤ ys.length+12) (h.trans_le
-    (canonical_iter_mono (canonical_infl _ four_nf) (by decide : 2 ≤ 6) (by decide : 2 ≤ 6)))
-
 end TreeLean.GapOne.Layers

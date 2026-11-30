@@ -1,4 +1,4 @@
-import TreeLean.Proof.CtrlDesc
+import TreeLean.Proof.CanonFS
 import TreeLean.Proof.GreedyDesc
 
 /-!
@@ -579,30 +579,6 @@ theorem wsz_cl1_le : ∀ t : VT, wsz K (cl1 K t) ≤ 7 * ts t := by
 /-- **Size of the code**: linear in the norm. -/
 theorem size_E1_le (t : VT) : (E1 K t).size ≤ 7 * ts t + 1 := by
   rw [E1, size_SW]; have := wsz_cl1_le K t; omega
-
-/-! ## `K + 1` labels: bad sequences from controlled descents -/
-
-/-- **With `K + 1` labels** (one fewer than `Proof/CtrlDesc.lean`), every controlled descent of
-slope `1/7` below `f_{K+1}(0)` gives a bad sequence of the weak kind (`i`-th tree of size
-`≤ i + 1 + 7x`) of the same length. -/
-theorem TREEk_ge_ctrlDescC (K x : ℕ) (l : List VT) (hl : CtrlDescC 7 x l)
-    (hK : ∀ u ∈ l, u.repr < levelBase (K + 1) 0) :
-    ∃ seq : List (T (Fin (K + 1))), BadWL (7 * x) seq ∧ seq.length = l.length := by
-  obtain ⟨hnf, hdec⟩ := hl
-  have hok : ∀ i (h : i < l.length), levOK K l[i] = true := fun i h =>
-    levOK_of_repr_lt K _ (hnf i h).1 (hK _ (List.getElem_mem h))
-  refine ⟨l.map (E1 K), ⟨fun i hi => ?_, fun i j hj hij => ?_⟩, by simp⟩
-  · have hi' : i < l.length := by simpa using hi
-    rw [List.getElem_map]
-    have h1 := size_E1_le K l[i]
-    have h2 := (hnf i hi').2
-    have h3 : 7 * (i / 7) ≤ i := Nat.mul_div_le i 7
-    omega
-  · have hj : j < l.length := by simpa using hj
-    rw [List.getElem_map, List.getElem_map]
-    apply not_emb_of_v1_lt K
-    rw [v1_E1 K _ (hnf j hj).1 (hok j hj), v1_E1 K _ (hnf i (hij.trans hj)).1 (hok i (hij.trans hj))]
-    exact wv_strictMono_NF (hnf j hj).1 (hnf i (hij.trans hj)).1 (hdec i j hij hj)
 
 end
 

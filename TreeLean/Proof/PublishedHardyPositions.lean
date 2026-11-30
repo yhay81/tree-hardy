@@ -78,15 +78,5 @@ theorem monomial_brackets (q d : ℕ) :
     simp only [upperPart,dite_eq_left hp,eh]
   exact ⟨lim,val ▸ (raw_below t).le,fit⟩
 
-theorem monomial_strict (q d : ℕ) : StrictAt (collapse (weight*q+big^(d+1))) := by
-  obtain ⟨lim,below,fit⟩ := monomial_brackets q d
-  have keybound : weight*q+big^(d+1) ≤ endpoint := (W_mul_add_lt_omega (i := q) (pow_lt_W goodOmega_omegaOne (d+1))).le
-  have mult : big^(d+1) ∣ weight*q := ⟨_,by rw [← mul_assoc,pow_mul_W]⟩
-  suffices result : StrictAt (collapse (weight*q+big^(d+1)+0)) by simpa using result
-  apply strictAt_iteration mult (by simpa using keybound) (by simpa only [add_zero] using below) (by simpa using lim) (controls_zero _)
-  · simpa using fit 0
-  · intro n
-    simp only [add_zero,fit,Function.iterate_succ_apply',iter_position,List.map_nil,highPart,pack,mul_zero,add_zero]
-
 end
 end TreeLean.FDW.Codes

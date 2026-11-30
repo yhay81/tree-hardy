@@ -14,28 +14,6 @@ def states (s : LimitSteps) (a : Ordinal.{0}) : ℕ → List Ordinal.{0} :=
     (fun b f n => (b+1)::f (n+1))
     (fun b hb ih n => b::ih _ (s.lt b hb n) n)
 
-theorem states_cost (s : LimitSteps) (cost : Ordinal.{0} → ℕ) (U : ℕ → ℕ)
-    (cap : Ordinal.{0})
-    (succCost : ∀ a, a+1 ≤ cap → ∀ k, cost (a+1) ≤ U k → cost a ≤ U (k+1))
-    (limCost : ∀ a, a ≤ cap → IsSuccLimit a → ∀ n k, n ≤ k → cost a ≤ U k →
-      cost (s.bracket a n) ≤ U (k+1))
-    (a : Ordinal.{0}) (n k : ℕ) (hc : a ≤ cap) (hn : n ≤ k) (ha : cost a ≤ U k) :
-    ∀ j (h : j < (states s a n).length), cost (states s a n)[j] ≤ U (k+j) := by
-  induction a using Ordinal.limitRecOn generalizing n k with
-  | zero => simp [states]
-  | add_one a ih =>
-    simp only [states,limitRecOn_add_one] at *
-    rintro (_ | j) hj
-    · simpa using ha
-    · simpa only [List.getElem_cons_succ, Nat.add_right_comm, Nat.add_assoc, Nat.add_comm 1 j] using
-        ih (n+1) (k+1) ((lt_add_one a).le.trans hc) (by omega) (succCost a hc k ha) j (Nat.lt_of_succ_lt_succ hj)
-  | limit a hl ih =>
-    simp only [states,limitRecOn_limit _ _ _ _ hl] at *
-    rintro (_ | j) hj
-    · simpa using ha
-    · simpa only [List.getElem_cons_succ, Nat.add_right_comm, Nat.add_assoc, Nat.add_comm 1 j] using
-        ih _ (s.lt a hl n) n (k+1) ((s.lt a hl n).le.trans hc) (by omega) (limCost a hc hl n k hn ha) j (Nat.lt_of_succ_lt_succ hj)
-
 theorem states_spec (s : LimitSteps) (a : Ordinal.{0}) (n : ℕ) :
     hardy s a n ≤ n+(states s a n).length ∧ (states s a n).Pairwise (· > ·) ∧
     ∀ b ∈ states s a n, b ≤ a := by
@@ -91,47 +69,6 @@ theorem clock_prefix_with_labels {r : ℕ} (n : ℕ) (hr : n < r) {xs : List (T 
     rw [cnt_map_avoid clock (lab i) (by intro a h; exact i.isLt.ne' (congrArg Fin.val h)) x] at hc
     simp [cnt,cntL] at hc)
   exact ⟨_,⟨fun i hi => by simpa using hh.size_le i hi,hh.no_emb⟩,by simp [pre]⟩
-
-theorem clock_prefix (n : ℕ) {xs : List (T Unit)} (hx : BadWL n xs) :
-    TREEge (n+5) (n+xs.length) :=
-  clock_prefix_with_labels n (by omega) hx
-
-/-- A simulation on n+2 state colours with one-colour clocks pays for all its
-intermediate states, removes the initial slack, and bounds the final clock. -/
-theorem hardy_le_TREE_of_trace_clock (s : LimitSteps) (a : Ordinal.{0}) (n : ℕ)
-    (code : Ordinal.{0} → T (Fin (n+2))) (g A : ℕ → ℕ) (hA : Monotone A)
-    (room : ∀ k, 4*(g k+k+10) ≤ A k)
-    (clock : ∀ m ≥ n, ∃ cs : List (T Unit), BadWL m cs ∧ A (m+1) ≤ cs.length)
-    (size : ∀ j (hj : j < (states s a n).length), (code (states s a n)[j]).size ≤ g (n+j))
-    (reflect : ∀ u ∈ states s a n, ∀ v ∈ states s a n, v < u → ¬ T.Emb (code u) (code v)) :
-    hardy s a n ≤ treeNumber (n+6) := by
-  obtain ⟨hv,hp,ha⟩ := states_spec s a n
-  let xs := (states s a n).map code
-  obtain ⟨ys,hy,hl,_⟩ := clock_blocks g A hA room n clock xs n (A n) le_rfl le_rfl
-    (fun j hj => by simpa only [xs,List.getElem_map] using size j (by simpa [xs] using hj))
-    (fun i j hj hij => by
-      simp only [xs,List.getElem_map]
-      exact reflect _ (List.getElem_mem _) _ (List.getElem_mem _) (List.pairwise_iff_getElem.1 hp _ _
-        (by simpa [xs] using hij.trans hj) (by simpa [xs] using hj) hij))
-  let e : (Fin (n+2) ⊕ Bool) ≃ Fin (n+4) := Fintype.equivFinOfCardEq (by simp)
-  have hy' := mapped_bad e e.symm e.symm_apply_apply hy
-  obtain ⟨cs,hcs,hcl⟩ := clock n le_rfl
-  have he := marker_prefix (k := n+4) (clock_prefix n hcs) hy' (by have h := (hA (show n ≤ n+1 by omega)).trans hcl; omega)
-  obtain ⟨zs,hzs,hz⟩ := he
-  have hb := (treeNumber_spec (n+6)).2 zs hzs
-  simp only [xs,List.length_map] at hl hz
-  omega
-
-/-- Interval-wide nonembedding also suffices for the trace clock. -/
-theorem hardy_le_TREE_of_clock (s : LimitSteps) (a : Ordinal.{0}) (n : ℕ)
-    (code : Ordinal.{0} → T (Fin (n+2))) (g A : ℕ → ℕ) (hA : Monotone A)
-    (room : ∀ k, 4*(g k+k+10) ≤ A k)
-    (clock : ∀ m ≥ n, ∃ cs : List (T Unit), BadWL m cs ∧ A (m+1) ≤ cs.length)
-    (size : ∀ j (hj : j < (states s a n).length), (code (states s a n)[j]).size ≤ g (n+j))
-    (reflect : ∀ u ≤ a, ∀ v < u, ¬ T.Emb (code u) (code v)) :
-    hardy s a n ≤ treeNumber (n+6) :=
-  hardy_le_TREE_of_trace_clock s a n code g A hA room clock size
-    (fun u hu v _ hvu => reflect u ((states_spec s a n).2.2 u hu) v hvu)
 
 end
 end TreeLean.FDW

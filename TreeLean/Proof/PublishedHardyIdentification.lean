@@ -12,13 +12,6 @@ open Ordinal Order Theta OrdinaryDiagonal PublishedHardy Codes
 noncomputable section
 open Classical
 
-/-- In Definition 6.2 the raw monomials Ω^(d+1) are outside the printed
-quantifier τ(ξ) < Ω. Their countable collapses still need fundamental sequences. -/
-theorem monomial_terminal (d : ℕ) :
-    (OmegaForm.digit (.atom ((d : Ordinal.{0})+1)) 1 (.atom 0)).terminal = big := by
-  have one : ∃ p : Ordinal.{0}, 1=p+1 := ⟨0,(zero_add 1).symm⟩
-  simp [OmegaForm.terminal,OmegaForm.value,one]
-
 /-- The Ω-multiple left after removing the countable constant. In the digit
 case the displayed position is the least nonzero one. -/
 inductive Multiple where
@@ -223,21 +216,6 @@ private theorem principal_local {D f} (F : CollapseOn D f) (s : LimitSteps) (U :
       · exact step_local F s U hu hU _ _ hg n
       · exact eq _ (((add_lt_add_iff_left U.value).2 (s.lt _ (limit_of_ne zero pr) n)).trans room).le
 
-/-- Each concrete principal bracket actually computes the ordinal recursion
-above, for any presentation of the Section 3 collapse. Normal names exhaust
-the interval, and the assertion also includes the successor principal 1. -/
-theorem realizes_principal {D f} (F : CollapseOn D f) {q A g}
-    (hn : Normal (.phi q A g)) (n : ℕ) :
-    buchholzSteps.bracket (f (arg q A g)) n =
-      principalStep buchholzSteps D f f (Multiple.ofTail q (polynomialTail A)) (raw g) n := by
-  let U := Multiple.ofTail q (polynomialTail A)
-  have key : arg q A g=U.value+raw g := (poly_arg ..).trans (raw_value ..)
-  have room : arg q A g < endpoint := below q (small (l := A++[g]))
-  rw [agrees_of_least_candidates F.least _ room.le,← raw_phi,buchholz_principal_all _ _ _ hn,
-    principal_eq F]
-  exact (principal_local F buchholzSteps U (valid hn _) _ ((raw_below g).trans top_lt_big)
-    (key ▸ room) n).symm
-
 /-- The interval collapse itself supplies the minimum and the FIX witness
 when only local data are available. -/
 theorem interval_collapse : CollapseOn (Set.Iic endpoint) collapse :=
@@ -325,21 +303,6 @@ theorem brackets_agree {s D f} (F : CollapseOn D f) (S : BracketsOn s D f)
     (OmegaForm.top_terminal ▸ omega0_lt_omegaOne) i
   rwa [OmegaForm.top_value,eq _ le_rfl,collapse_endpoint,OmegaForm.top_terminal,omegaStep F S,
     OmegaForm.top_angle,eq _ (mul_le_mul_right (natCast_lt_omega0 i).le _)] at h
-
-/-- The between-limits property in Theorem 8.1 is incompatible with these
-equations already on the closed TREE interval. -/
-theorem not_bachmann {s D f} (F : CollapseOn D f) (S : BracketsOn s D f) :
-    ¬ BachmannBelow s limitOrdinal := by
-  intro B
-  apply not_bachmann_below_endpoint
-  constructor
-  · intro a ha lim i j hij
-    simpa only [← brackets_agree F S ha] using B.mono a ha lim hij
-  · intro b hb n hn a bLim aLim lo hi
-    have ha := hi.le.trans hb
-    rw [← brackets_agree F S hb] at lo
-    simpa only [brackets_agree F S hb,brackets_agree F S ha] using
-      B.between b hb n hn a bLim aLim lo hi
 
 /-- Definition 10.1 only uses ordinals in the closed interval. -/
 structure HardyOn (H : Ordinal.{0} → ℕ → ℕ) (s : LimitSteps) : Prop where

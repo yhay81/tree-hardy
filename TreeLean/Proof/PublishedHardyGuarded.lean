@@ -146,9 +146,5 @@ theorem code_reflect (k : ℕ) {u v : VT} (hu : Normal u) (hv : Normal v)
   rw [eu,ev] at le
   exact (model.encode_strict hv hu hlt).not_ge le
 
-theorem buchholz_lt_TREE_two :
-    ∀ᶠ n in Filter.atTop, hardy buchholzSteps limitOrdinal n < treeNumber (n+2) :=
-  bound_of_strict_level_code 0 code code_size code_reflect
-
 end
 end TreeLean.FDW.Codes.Guarded

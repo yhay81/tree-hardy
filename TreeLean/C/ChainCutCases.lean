@@ -340,32 +340,6 @@ theorem same_chain_le {bound : ℕ} (hbase : (fghS canFS (leafIndex 3))^[2] 6 �
       rw [h1,h2,he]; rfl
     · exact (other_root_bound he hb).le.trans hbase
 
-theorem fork_unary_two {a : Fin 2} {z : Tree} {ys : List Tree}
-    (hb : BadWL 1 (edge a a :: fork a :: .node a [z] :: ys)) :
-    ys.length+4 < (fghS canFS fourIndex)^[2] 6 := by
-  obtain ⟨hd,ha⟩ := peel hb
-  obtain ⟨ht,hf⟩ := peel hd
-  have valid : ∀ v ∈ .node a [z] :: ys, ForkFree a v :=
-    fun w hw => ⟨ha w (List.mem_cons_of_mem _ hw),hf _ hw⟩
-  cases ys with
-  | nil => exact (by decide : 4 ≤ 6).trans_lt (six_small.trans_le (three_twice_le_four.trans four_one_le_two))
-  | cons v vs =>
-    have h := fork_unary_length 4 (by decide) (cutRoom_of_size
-      ((ht.size_le 1 (by simp)).trans (by decide))) ht valid
-    exact h
-
-theorem same_chain_bound (a : Fin 2) {ys : List Tree} (hb : BadWL 1 (edge a a :: ys)) :
-    ys.length+2 < fghS canFS innerStepIndex 6 := by
-  let K := fghS canFS fourIndex
-  have gain : K 6 < K^[2] 6 := canonical_infl _ four_nf (K 6)
-    ((by decide : 2 ≤ 7).trans (canonical_infl _ four_nf 6 (by decide)))
-  have h := same_chain_le (bound := K^[2] 6 - 1)
-    (three_twice_le_four.trans (by change K 6 ≤ K^[2] 6 - 1; omega)) a hb (fun z us _ he => by
-      have hz := fork_unary_two (he ▸ hb); change us.length+4 < K^[2] 6 at hz; omega)
-  rw [omega_six_value]
-  exact lt_of_lt_of_le (by omega : ys.length+2 < K^[2] 6)
-    (canonical_iter_mono (canonical_infl _ four_nf) (by decide : 2 ≤ 6) (by decide : 2 ≤ 6))
-
 theorem fork_unary_le_of_large_fifth {a : Fin 2} {z : Tree} {ys : List Tree} {bound : ℕ}
     (hbase : (fghS canFS (leafIndex 3))^[2] 6 ≤ bound)
     (hb : BadWL 1 (edge a a :: fork a :: .node a [z] :: ys))

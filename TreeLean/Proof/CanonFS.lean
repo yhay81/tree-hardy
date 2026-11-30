@@ -158,17 +158,6 @@ theorem canFS_mono {t : VT} (ht : 0 < t.repr) {n m : ℕ} (h : n ≤ m) :
   obtain ⟨h1, h2, h3, -⟩ := canFS_spec ht n
   exact canFS_max ht m h1 (by omega) h3
 
-/-- **Cofinal among the normal forms below `t`.** -/
-theorem canFS_cofinal {t v : VT} (ht : 0 < t.repr) (hv : NF v) (hlt : v.repr < t.repr) :
-    ∃ n, v.repr ≤ (canFS t n).repr :=
-  ⟨ts v, canFS_max ht (ts v) hv (by omega) hlt⟩
-
-/-- **`TREE` dominates the canonical hierarchy below `ϑ(Ω^ω ω)`.** -/
-theorem TREE_dominates_canFS (t : VT) (ht : NF t) :
-    ∃ c, ∀ n, ∃ seq : List (T (Fin (n + c))), Bad seq ∧ fghS canFS t n ≤ seq.length := by
-  obtain ⟨c, hc⟩ := TREE_dominates_anyFS t ht
-  exact ⟨c, hc canFS admissible_canFS⟩
-
 end
 
 end TreeLean

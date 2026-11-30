@@ -1,5 +1,6 @@
 import TreeLean.Ordinal.FinVeblen
-import TreeLean.Proof.Reach
+import TreeLean.Proof.Descent
+import TreeLean.Proof.Invariants
 
 /-!
 # M4: a monotone valuation of trees with any number of Veblen levels
@@ -68,9 +69,6 @@ theorem le_get_iff_cntGe : ∀ {s : List Ordinal.{0}}, s.Pairwise (· ≥ ·) �
       | succ j =>
         simp only [List.getElem_cons_succ] at hle
         exact ha (hle.trans (hs'.1 _ (List.getElem_mem _)))
-
-theorem cntGe_le_length (t : Ordinal.{0}) (l : List Ordinal.{0}) : cntGe t l ≤ l.length :=
-  List.countP_le_length
 
 /-- **Ranks are monotone under injective domination.** -/
 theorem rank_mono {A B : Type} (p : A → Ordinal.{0}) (q : B → Ordinal.{0}) (ss : List A)
@@ -168,61 +166,6 @@ theorem phiVal_mono_inj {A B : Type} {g : Ordinal.{0} → Ordinal.{0}} (hg : Nf 
     phiVal g (ss.map p) ≤ phiVal g (ts.map q) := by
   obtain ⟨hl, hr⟩ := rank_mono p q ss ts f hf h
   exact Phi_sorted_mono hg _ _ hl hr
-
-/-! ## The valuation -/
-
-variable {L : Type} (isSum : L → Prop) [DecidablePred isSum] (base : L → Ordinal.{0} → Ordinal.{0})
-
-mutual
-  /-- The valuation: natural `ω`-sums at sum labels, finitary Veblen values elsewhere. -/
-  def voN : T L → Ordinal.{0}
-    | .node a ts => if isSum a then S (voNL ts) else phiVal (base a) (voNL ts)
-  def voNL : List (T L) → List Ordinal.{0}
-    | [] => []
-    | t :: ts => voN t :: voNL ts
-end
-
-theorem voNL_eq_map (ts : List (T L)) : voNL isSum base ts = ts.map (voN isSum base) := by
-  induction ts with
-  | nil => rfl
-  | cons t ts ih => simp [voNL, ih]
-
-theorem voN_node (a : L) (ts : List (T L)) :
-    voN isSum base (T.node a ts) = if isSum a then S (ts.map (voN isSum base))
-      else phiVal (base a) (ts.map (voN isSum base)) := by
-  rw [voN, voNL_eq_map]
-
-variable {isSum base} (hbase : ∀ a, ¬ isSum a → Nf (base a))
-include hbase
-
-theorem voN_child_le (a : L) {t : T L} {ts : List (T L)} (ht : t ∈ ts) :
-    voN isSum base t ≤ voN isSum base (T.node a ts) := by
-  rw [voN_node]
-  split_ifs with ha
-  · exact (right_le_opow _ one_lt_omega0).trans (le_S (List.mem_map_of_mem ht))
-  · exact le_phiVal (hbase a ha) (List.mem_map_of_mem ht)
-
-/-- **Monotonicity.** Embeddable trees have non-decreasing values, for any number of levels. -/
-theorem voN_mono {s t : T L} (e : T.Emb s t) : voN isSum base s ≤ voN isSum base t := by
-  induction e with
-  | @sub s b ts t hm _ ih => exact ih.trans (voN_child_le hbase b hm)
-  | root a ss ts f hf _ ih =>
-    rw [voN_node, voN_node]
-    split_ifs with ha
-    · obtain ⟨R, hR⟩ := exists_perm_ofFn ts f hf
-      rw [S_congr (hR.map _), List.map_append]
-      apply S_le_of_dom
-      rw [List.map_ofFn]
-      have hss : ss.map (voN isSum base) = List.ofFn (fun i => voN isSum base (ss.get i)) := by
-        conv_lhs => rw [← List.ofFn_get ss]
-        rw [List.map_ofFn]; rfl
-      rw [hss]
-      exact List.forall₂_iff_get.2 ⟨by simp, fun i h1 h2 => by
-        simpa using ih ⟨i, by simpa using h1⟩⟩
-    · exact phiVal_mono_inj (hbase a ha) _ _ ss ts f hf ih
-
-theorem not_emb_of_voN_lt {s t : T L} (h : voN isSum base t < voN isSum base s) : ¬ T.Emb s t :=
-  fun e => absurd (voN_mono hbase e) (not_le.2 h)
 
 end
 

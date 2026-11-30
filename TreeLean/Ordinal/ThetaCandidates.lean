@@ -47,25 +47,4 @@ theorem mem_S_iff_finite_digits {β α : Ordinal.{0}} (hb : β < Ω) (ha : α �
     exact ⟨fun ξ hξ hlt _ => hcl ξ hlt (dig_lt_of_DD hΩ he hb.le hξ),
       (dd_iff_finite_digits hΩ he hb.le ha).2 hd⟩
 
-/-- An external collapse with the same least countable epsilon candidates
-agrees with the closure collapse throughout the interval, including its endpoint. -/
-theorem theta_eq_of_least_digit_candidate (F : Ordinal.{0} → Ordinal.{0})
-    (hF : ∀ α ≤ Ω ^ ω * ω, IsLeast
-      {β | β < Ω ∧ ω ^ β = β ∧ (∀ m : ℕ, dig Ω m α < β) ∧
-        ∀ ξ < α, (∀ m : ℕ, dig Ω m ξ < β) → F ξ < β} (F α))
-    (α : Ordinal.{0}) (ha : α ≤ Ω ^ ω * ω) : theta Ω α = F α := by
-  induction α using WellFoundedLT.induction with
-  | ind α ih =>
-    obtain ⟨hmem, hmin⟩ := hF α ha
-    obtain ⟨hb, he, hd, hcl⟩ := hmem
-    have hcan : F α ∈ S Ω α :=
-      (mem_S_iff_finite_digits hΩ hb ha).2 ⟨he, hd, fun ξ hξ hds =>
-        (ih ξ hξ (hξ.le.trans ha)) ▸ hcl ξ hξ hds⟩
-    have hle : theta Ω α ≤ F α := by rw [theta_eq]; exact csInf_le' hcan
-    have ht := hle.trans_lt hb
-    have hm : theta Ω α ∈ S Ω α := by rw [theta_eq]; exact csInf_mem ⟨_, hcan⟩
-    obtain ⟨et, dt, ct⟩ := (mem_S_iff_finite_digits hΩ ht ha).1 hm
-    exact le_antisymm hle (hmin ⟨ht, et, dt, fun ξ hξ hds =>
-      (ih ξ hξ (hξ.le.trans ha)) ▸ ct ξ hξ hds⟩)
-
 end TreeLean.Theta

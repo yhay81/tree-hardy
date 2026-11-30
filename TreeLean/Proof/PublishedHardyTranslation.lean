@@ -1,6 +1,10 @@
 import TreeLean.Ordinal.PublishedCollapse
-import TreeLean.Ordinal.HardyRegular
-import TreeLean.Proof.HardyStepComparison
+import TreeLean.Ordinal.HardyRun
+import TreeLean.C.RankLower
+import TreeLean.Proof.OrdinaryCanonAccess
+import TreeLean.Proof.OrdinaryDiagonalLower
+import TreeLean.Proof.OrdinaryLimit
+import TreeLean.Proof.TREEkFGH
 import TreeLean.Proof.PublishedHardyBounds
 
 /-! # Semantics of the translation into the FDW term language
@@ -337,9 +341,6 @@ private theorem image_model : DescentModel imageOf := by
   apply argument_affordable (image_phi_epsilon ..) ((image_below _).trans top_lt_big).le
   intro v hv; obtain ⟨x,hx,rfl⟩ := List.mem_map.1 hv; exact coeff x hx
 
-theorem image_strict {s t : VT} (hs : NF s) (ht : NF t) (h : s.repr < t.repr) :
-    imageOf s < imageOf t := image_model.image_strict hs ht h
-
 theorem image_gap {s t : VT} (hs : NF s) (ht : NF t) (h : s.repr < t.repr) (k : ℕ) :
     imageOf s + k < imageOf t := image_model.image_gap hs ht h k
 
@@ -389,53 +390,6 @@ theorem local_translate (t : VT) : localTerm (translate t) := by
       simpa only [List.map_append, List.map_singleton] using
         (argument_lt_endpoint q (l := (A++[g]).map imageOf) (fun v hv => by
         obtain ⟨x,_,rfl⟩ := List.mem_map.1 hv; exact (image_below _).trans top_lt_big)).le
-
-theorem image_cost (N : Ordinal.{0} → ℕ)
-    (hw : ∀ t, localTerm t → N (denote t) ≤ cost t) (t : VT) (ht : NF t) :
-    N (imageOf t + 32) ≤ 32*ts t + 100 := by
-  have hn := hw (.add (translate t) (numeral 32)) ⟨local_translate t,local_numeral 32⟩
-  simp only [denote,denote_numeral,cost,cost_numeral] at hn
-  change N (imageOf t+32) ≤ 1+cost (translate t)+(3*32+1) at hn
-  rcases cost_translate t ht with hc | rfl
-  · omega
-  · simp [translate,cost,ts] at hn ⊢; omega
-
-/-- From the two published norm facts (Definition 9.4 and Theorem 10.2(2)),
-the concrete translation gives the TREE upper bound throughout the descent. -/
-theorem tree_le_hardy_of_norm_comparison (s : LimitSteps) (N : Ordinal.{0} → ℕ)
-    (hw : ∀ t, localTerm t → N (denote t) ≤ cost t)
-    (hc : ∀ a b n, a < b → b ≤ limitOrdinal → N a ≤ n → hardy s a n ≤ hardy s b n) :
-    ∀ᶠ n in Filter.atTop, treeNumber n ≤ hardy s limitOrdinal (96*n+100) :=
-  tree_le_hardy_of_translation (hardy s) N imageOf limitOrdinal
-    (fun a _ n => le_hardy s a n) hc (fun a n _ => hardy_add_nat s a 32 n) (image_cost N hw)
-    (fun _ _ hs ht h => image_gap hs ht h 32)
-    (fun t _ _ => DescentModel.add_nat_lt_limit (eps_limit top_epsilon) (image_below t) 32)
-
-/-- Local regularity at limits and the Bachmann property suffice for the upper
-bound. No comparison of Hardy functions is assumed. -/
-theorem tree_le_hardy_of_regular (s : LimitSteps) (N : Ordinal.{0} → ℕ)
-    (B : BachmannBelow s limitOrdinal) (hw : ∀ t, localTerm t → N (denote t) ≤ cost t)
-    (reg : ∀ b ≤ limitOrdinal, IsSuccLimit b → ∀ a < b, ∀ n, N a ≤ n → a ≤ s.bracket b n) :
-    ∀ᶠ n in Filter.atTop, treeNumber n ≤ hardy s limitOrdinal (96*n+100) := by
-  apply tree_le_hardy_of_norm_comparison s (fun a => max 1 (N a))
-  · intro t ht
-    exact max_le (by cases t <;> simp [cost] <;> omega) (hw t ht)
-  · intro a b n hab hb hn
-    exact hardy_compare_of_regular s N B reg a b n hab hb (le_max_right _ _ |>.trans hn)
-      (le_max_left _ _ |>.trans hn)
-
-/-- Both simulations at exactly the same index. The local size budget for the
-actual FDW bracket is an additional hypothesis on the lower side. -/
-theorem hardy_TREE_sandwich_of_local_bounds (s : LimitSteps) (N : Ordinal.{0} → ℕ)
-    (B : BachmannBelow s limitOrdinal) (hw : ∀ t, localTerm t → N (denote t) ≤ cost t)
-    (reg : ∀ b ≤ limitOrdinal, IsSuccLimit b → ∀ a < b, ∀ n, N a ≤ n → a ≤ s.bracket b n)
-    (budget : BracketBudget s) (top : ∀ n, s.bracket limitOrdinal n = collapse (weight*n)) :
-    ∀ᶠ n in Filter.atTop, treeNumber n ≤ hardy s limitOrdinal (96*n+100) ∧
-      hardy s limitOrdinal n < treeNumber (n+2) := by
-  filter_upwards [tree_le_hardy_of_regular s N B hw reg, Filter.eventually_ge_atTop 2] with n hu hn
-  refine ⟨hu, hardy_top_lt_TREE_of_budget s (fun a ha => ?_) budget (fun k => ?_) hn⟩
-  · exact (hardy_mono_positive s B ha.le).mono (Set.Ici_subset_Ici.2 (by decide))
-  · rw [hardy_limit s (eps_limit top_epsilon),top,collapse_level]
 
 end
 end TreeLean.FDW

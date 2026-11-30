@@ -49,28 +49,6 @@ theorem forest_le_ceiling : forestCeiling ≤ sumCeiling := by
       exact (access _ hx).trans (canonical_input_mono _ sumBase_nf (by omega) ih)
   exact bounds 6
 
-theorem three_six_le_forest : (fghS canFS α)^[6] 6 ≤ forestCeiling := by
-  have hn := nf_succ_phi (leafIndex_nf 3) rfl (repr_phi_pos ..)
-  have low : α.succ.repr ≤ forestBase.repr := by
-    rw [VT.succ,repr_add,repr_one1,forestBase_repr]
-    exact (add_le_add_iff_left _).2 (one_lt_of_fix θfix).le
-  have h := canonical_access_interval _ hn 6 (by decide) _ forestBase_nf low (by
-    intro t nt lo hi
-    have size : 16 ≤ ts t := by
-      by_contra! w
-      have lt := below_of_norm 3 t nt ((hi.trans forest_le_base).trans_lt (sumBase_lt_sum.trans sum_lt_four)) w
-      rw [VT.succ,repr_add,repr_one1] at lo; exact lt.not_ge ((le_add_right le_rfl).trans lo.le)
-    rw [ts_succ_eq,leafIndex_norm]; omega)
-  rw [fghS_succ canFS rfl rfl] at h
-  exact h.trans (canonical_iter_mono (canonical_infl _ forestBase_nf) (by decide : 2 ≤ 6) (by decide : 1 ≤ 6))
-
-theorem three_twice_lt_forest : (fghS canFS α)^[2] 6 < forestCeiling := by
-  let F := fghS canFS α
-  have inc := canonical_iter_mono (canonical_infl _ (leafIndex_nf 3)) (by decide : 2 ≤ 6)
-  have hx : 6 ≤ F^[2] 6 := inc (by decide : 0 ≤ 2)
-  have gain : F^[2] 6 < F^[3] 6 := canonical_infl _ (leafIndex_nf 3) _ (by omega)
-  exact gain.trans_le ((inc (by decide : 3 ≤ 6)).trans three_six_le_forest)
-
 /-- The small-class prefix and first product update together cost eight
 applications at the high coordinate, followed by just one forest call. -/
 noncomputable abbrev forestBound := fghS canFS forestBase ((fghS canFS α)^[8] 6)
@@ -158,11 +136,6 @@ theorem six_le_eight_iterates : 6 ≤ (fghS canFS α)^[8] 6 :=
 
 theorem nested_six_le_flat_bound : nestedSix ≤ flatBound :=
   nested_six_le_flat.trans (canonical_input_mono _ flat_nf (by decide) six_le_eight_iterates)
-
-theorem flat_bound_le_two : flatBound ≤ (fghS canFS flatIndex)^[2] 6 := by
-  have seed := eight_le_two_rounds.trans ((canonical_iter_mono threeSuccessor_grow (by decide : 2 ≤ 6)
-    (by decide : 2 ≤ 6)).trans nested_six_le_flat)
-  exact canonical_input_mono _ flat_nf (by have := six_le_eight_iterates; omega) seed
 
 theorem nested_six_le_forest_bound : nestedSix ≤ forestBound := by
   have base : 6 ≤ (fghS canFS α)^[8] 6 :=

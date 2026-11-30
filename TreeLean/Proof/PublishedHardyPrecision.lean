@@ -78,15 +78,5 @@ theorem ordinary_TREE_lt_buchholz {n : ℕ} (hn : 2 ≤ n) :
   obtain ⟨k,rfl⟩ : ∃ k, n=k+2 := ⟨n-2,by omega⟩
   exact checkpoint_upper k
 
-/-- At one and the same colour count, two inputs to the published endpoint
-Hardy function strictly enclose ordinary TREE. -/
-theorem ordinary_TREE_buchholz_window :
-    ∀ᶠ n in Filter.atTop, hardy buchholzSteps limitOrdinal (n-4) < treeNumber n ∧
-      treeNumber n < hardy buchholzSteps limitOrdinal (3*n+16) := by
-  obtain ⟨N,hN⟩ := Filter.eventually_atTop.1 buchholz_lt_TREE_four
-  filter_upwards [Filter.eventually_ge_atTop (N+4)] with n hn
-  exact ⟨by simpa only [Nat.sub_add_cancel (by omega : 4 ≤ n)] using hN (n-4) (by omega),
-    ordinary_TREE_lt_buchholz (by omega)⟩
-
 end
 end TreeLean.FDW
