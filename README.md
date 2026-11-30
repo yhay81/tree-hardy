@@ -28,7 +28,7 @@ numbering. It is the only file a reader needs to check against the paper; all fi
 | Definition 2.4: `ϑ`, `Θ_k`, `Λ` | `theta`, `Theta`, `Lambda` |
 | Lemma 2.5(1) | `theta_nat` |
 | Definition 2.6 and (2.1): `α{n}`, `H_α` | `fs`, `H` |
-| Proposition 2.7 | `fs_strictMono`, `fs_cofinal`, `main_of_clauses` |
+| Proposition 2.7 | `fs_clauses`, `H_clauses` (existence), `main_of_clauses` (uniqueness), `fs_strictMono`, `fs_cofinal` |
 | **Theorem 2.8** | **`main`** |
 | Corollary 2.9 | `main_lower`, `least_input`, `least_input_two`, `TREE_three` |
 | `TREE(1) = 1`, `TREE(2) = 3` | `TREE_one`, `TREE_two` |
@@ -50,12 +50,18 @@ The Lean kernel, Mathlib, and the following definitions:
 * the Hardy functions: `hardy` in [`TreeLean/Ordinal/HardyRun.lean`](TreeLean/Ordinal/HardyRun.lean).
 
 The fundamental sequences `fs` are constructed along notations, which is not how the
-paper defines them. A reader does not need to check that construction:
-`TreeHardy.main_of_clauses` proves the comparison for **every** collapsing function,
-every assignment of sequences and every family of Hardy functions that satisfy the
-defining conditions printed in the paper. Those conditions are the structures
-`CollapseOn`, `BracketsOn` and `HardyOn` in
-[`TreeLean/Proof/PublishedHardyIdentification.lean`](TreeLean/Proof/PublishedHardyIdentification.lean).
+paper defines them, and a reader does not need to check that construction. The defining
+conditions printed in the paper are the structures `CollapseOn`, `BracketsOn` and `HardyOn` in
+[`TreeLean/Proof/PublishedHardyIdentification.lean`](TreeLean/Proof/PublishedHardyIdentification.lean);
+`OmegaForm` in [`TreeLean/Proof/PublishedHardyTop.lean`](TreeLean/Proof/PublishedHardyTop.lean)
+spells out the substitution `ξ ↦ ξ[u]` that some of them use. Then
+
+* `theta_clauses`, `fs_clauses` and `H_clauses` show that `theta`, `fs` and `H` satisfy these
+  conditions, and
+* `main_of_clauses` proves the comparison for **every** collapsing function, every assignment
+  of sequences and every family of Hardy functions that satisfy them.
+
+So the theorem holds for the functions of the paper, whatever construction is used for them.
 
 Two statements of the paper are not formalized, and neither is used in a proof: that
 Definition 2.6 agrees with the definitions printed by Fernández-Duque and Weiermann,
