@@ -1,0 +1,14 @@
+name = "TreeHardy"
+defaultTargets = ["TreeHardy"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "TreeLean"
+globs = ["TreeLean.+"]
+
+[[lean_lib]]
+name = "TreeHardy"

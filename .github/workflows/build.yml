@@ -1,0 +1,23 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+          use-mathlib-cache: true
+      - name: Check for sorry, axiom declarations and native_decide
+        run: |
+          ! grep -rnE '\bsorry\b|^\s*axiom\s|native_decide|implemented_by|@\[extern' --include='*.lean' TreeLean TreeHardy.lean
+      - name: Print the axioms of the main statements
+        run: |
+          lake env lean Audit.lean | tee audit.txt
+          ! grep -v "depends on axioms: \[propext, Classical.choice, Quot.sound\]" audit.txt | grep .

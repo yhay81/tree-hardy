@@ -1,0 +1,154 @@
+import TreeLean.Proof.PublishedHardyIdentification
+import TreeLean.Proof.PublishedHardyFirstMember
+import TreeLean.Proof.PublishedHardyIncreasing
+import TreeLean.Proof.PublishedHardyInterval
+import TreeLean.C.FiniteLabelRank
+import TreeLean.C.RankLower
+import TreeLean.Check.InfEmb
+
+/-!
+# TREE between two consecutive values of the Hardy function at `ϑ(Ω^ω ω)`
+
+This file states the results of the paper with the same name, in the paper's order and with
+the paper's names. Everything else in the repository is the proof.
+
+* `TREE`, `theta`, `Lambda`, `Theta`, `H` are the objects of Section 2 of the paper.
+* `main` is Theorem 2.8, and `main_lower`, `least_input`, `least_input_two`, `TREE_three`
+  are the three parts of Corollary 2.9.
+* `main_of_clauses` is the same comparison for *any* functions that satisfy the printed
+  defining conditions of `ϑ` (Definition 2.4), of the fundamental sequences (Definition 2.6,
+  clauses (H1)–(H4)) and of the Hardy functions (equation (2.1)). It shows that the theorem does
+  not depend on how these objects are constructed in the development.
+
+The definitions that a reader has to check against the paper are listed in `README.md`.
+-/
+
+namespace TreeHardy
+
+open Ordinal
+
+/-! ## Section 2: the objects in the statement -/
+
+/-- Finite trees with labels in `L` (Definition 2.1). -/
+abbrev Tree (L : Type) := TreeLean.T L
+
+/-- Embedding of trees (Definition 2.2), given by the two rules (a) and (b). -/
+abbrev Embeds {L : Type} : Tree L → Tree L → Prop := TreeLean.T.Emb
+
+/-- `TREE(n)` (Definition 2.3): the greatest length of a bad sequence of trees with `n` labels
+in which the `i`-th tree, counted from `1`, has at most `i` vertices. -/
+noncomputable abbrev TREE (n : ℕ) : ℕ := TreeLean.OrdinaryDiagonal.treeNumber n
+
+/-- `TREE(n)` is the maximum described in Definition 2.3. -/
+theorem TREE_spec (n : ℕ) : TreeLean.IsTREE n (TREE n) :=
+  TreeLean.OrdinaryDiagonal.treeNumber_spec n
+
+/-- The first uncountable ordinal `Ω`. -/
+noncomputable abbrev Omega : Ordinal.{0} := TreeLean.FDW.big
+
+/-- The collapsing function `ϑ` on the arguments `ξ ≤ Ω^ω·ω` (Definition 2.4). -/
+noncomputable abbrev theta : Ordinal.{0} → Ordinal.{0} := TreeLean.FDW.collapse
+
+/-- `Θ_k = ϑ(Ω^ω·k)`, the maximal order type of trees with `k ≥ 1` labels. -/
+noncomputable abbrev Theta (k : ℕ) : Ordinal.{0} := theta (Omega ^ ω * k)
+
+/-- `Λ = ϑ(Ω^ω·ω)`. -/
+noncomputable abbrev Lambda : Ordinal.{0} := theta (Omega ^ ω * ω)
+
+/-- The fundamental sequences `α{n}` of Definition 2.6. -/
+noncomputable abbrev fs : TreeLean.FDW.LimitSteps := TreeLean.FDW.Codes.buchholzSteps
+
+/-- The Hardy functions `H_α` along the fundamental sequences, equation (2.1). -/
+noncomputable abbrev H (α : Ordinal.{0}) : ℕ → ℕ := TreeLean.FDW.hardy fs α
+
+private theorem Lambda_eq : Lambda = TreeLean.OrdinaryDiagonal.limitOrdinal :=
+  TreeLean.FDW.collapse_endpoint
+
+theorem Lambda_eq_sup : Lambda = ⨆ k : ℕ, Theta k := by
+  rw [Lambda_eq, TreeLean.OrdinaryDiagonal.limitOrdinal]
+  exact congrArg _ (funext fun k => (TreeLean.FDW.collapse_level k).symm)
+
+/-! ### Lemma 2.5 and Proposition 2.7 -/
+
+/-- Lemma 2.5(1). -/
+theorem theta_nat (n : ℕ) : theta n = ω ^ (n : Ordinal.{0}) := TreeLean.FDW.collapse_nat n
+
+/-- Proposition 2.7: the sequences are strictly increasing and cofinal at every limit `α ≤ Λ`. -/
+theorem fs_strictMono {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Order.IsSuccLimit α) :
+    StrictMono (fs.bracket α) :=
+  TreeLean.FDW.Codes.buchholz_increasing (Lambda_eq ▸ hα) hl
+
+theorem fs_cofinal {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Order.IsSuccLimit α)
+    {β : Ordinal.{0}} (hβ : β < α) : ∃ n, β < fs.bracket α n :=
+  TreeLean.FDW.buchholz_cofinal (Lambda_eq ▸ hα) hl hβ
+
+/-! ## Theorem 2.8 and Corollary 2.9 -/
+
+/-- **Theorem 2.8.** For every `n ≥ 3`, `H_Λ(n-2) < TREE(n) < H_Λ(n-1)`. -/
+theorem main {n : ℕ} (hn : 3 ≤ n) : H Lambda (n - 2) < TREE n ∧ TREE n < H Lambda (n - 1) := by
+  rw [Lambda_eq]; exact TreeLean.FDW.adjacent_hardy_inputs hn
+
+/-- Corollary 2.9(1). -/
+theorem main_lower (i : ℕ) : H Lambda i < TREE (i + 2) := by
+  rw [Lambda_eq]; exact TreeLean.FDW.hardy_lt_TREE_add_two i
+
+/-- Corollary 2.9(2): for `n ≥ 3` the least `i` with `TREE(n) ≤ H_Λ(i)` is `n - 1`. -/
+theorem least_input {n : ℕ} (hn : 3 ≤ n) : IsLeast {i | TREE n ≤ H Lambda i} (n - 1) := by
+  rw [Lambda_eq]; exact TreeLean.FDW.least_hardy_input_from_three hn
+
+/-- Corollary 2.9(2), the case `n = 2`. -/
+theorem least_input_two : IsLeast {i | TREE 2 ≤ H Lambda i} 2 := by
+  rw [Lambda_eq]; exact TreeLean.FDW.least_hardy_input_two
+
+/-- Corollary 2.9(3). -/
+theorem TREE_three : TREE 3 < H Lambda 2 := by
+  rw [Lambda_eq]; exact TreeLean.FDW.TREE_three_lt_hardy_two
+
+theorem TREE_one : TREE 1 = 1 := TreeLean.OrdinaryDiagonal.treeNumber_one
+
+theorem TREE_two : TREE 2 = 3 := TreeLean.OrdinaryDiagonal.treeNumber_two
+
+/-! ## Independence of the construction
+
+The fundamental sequences are constructed in the development along notations. The next
+theorem shows that the comparison holds for every collapsing function `f`, every assignment of
+sequences `s` and every family of functions `Hf` that satisfy the defining conditions of the
+paper on the closed interval up to `Ω^ω·ω`, respectively `f(Ω^ω·ω)`. -/
+
+theorem main_of_clauses {s : TreeLean.FDW.LimitSteps} {D : Set Ordinal.{0}}
+    {f : Ordinal.{0} → Ordinal.{0}} {Hf : Ordinal.{0} → ℕ → ℕ}
+    (hf : TreeLean.FDW.Published.CollapseOn D f) (hs : TreeLean.FDW.Published.BracketsOn s D f)
+    (hH : TreeLean.FDW.Published.HardyOn Hf s) {n : ℕ} (hn : 3 ≤ n) :
+    Hf (f (Omega ^ ω * ω)) (n - 2) < TREE n ∧ TREE n < Hf (f (Omega ^ ω * ω)) (n - 1) :=
+  (TreeLean.FDW.Published.tree_comparison hf hs hH).1 n hn
+
+/-- The development's `ϑ` satisfies the defining condition of Definition 2.4. -/
+theorem theta_clauses : TreeLean.FDW.Published.CollapseOn (Set.Iic (Omega ^ ω * ω)) theta :=
+  TreeLean.FDW.Published.interval_collapse
+
+/-! ## Statements used in the proof -/
+
+/-- Lemma 3.2 (first leaf). `maxLength k N` is `L_k(N)` of Definition 2.3. -/
+theorem first_leaf (k : ℕ) : TREE (k + 1) = 1 + TreeLean.C.FiniteLabel.maxLength k 1 :=
+  TreeLean.OrdinaryDiagonal.treeNumber_succ k
+
+/-- Lemma 3.4: `Θ_k` is the start of level `k` of the finitary Veblen functions. -/
+theorem Theta_eq_levelBase (k : ℕ) : Theta k = TreeLean.levelBase k 0 :=
+  TreeLean.FDW.collapse_level k
+
+/-- Remark 4.7: `Θ_{k+1}` is the least ordinal from which an ordinal rank can decrease along
+every bad extension of a sequence of trees with `k+1` labels. -/
+theorem rank_exact (k : ℕ) :
+    IsLeast {β : Ordinal.{0} | ∃ ρ : List (Tree (Fin (k + 1))) → Ordinal.{0}, ρ [] = β ∧
+      ∀ s x, TreeLean.BadR Embeds (s ++ [x]) → ρ (s ++ [x]) < ρ s} (Theta (k + 1)) := by
+  rw [Theta_eq_levelBase]
+  refine ⟨TreeLean.C.finite_label_rank k, ?_⟩
+  rintro _ ⟨ρ, rfl, hρ⟩
+  exact TreeLean.C.tree_rank_lower k ρ hρ
+
+/-- The recursive embedding is the label- and infimum-preserving embedding of Kruskal's
+theorem (remark after Definition 2.2). -/
+theorem embeds_iff {L : Type} {s t : Tree L} : Embeds s t ↔ TreeLean.T.InfEmb s t :=
+  TreeLean.T.emb_iff_infEmb
+
+end TreeHardy

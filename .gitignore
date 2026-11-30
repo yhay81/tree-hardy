@@ -1,0 +1,7 @@
+.lake/
+*.olean
+*.ilean
+build.log
+audit.txt
+dead.tsv
+ranges.tsv
