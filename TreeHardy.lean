@@ -1,4 +1,5 @@
 import TreeLean.Proof.PublishedHardyIdentification
+import TreeLean.Proof.PublishedHardyExistence
 import TreeLean.Proof.PublishedHardyFirstMember
 import TreeLean.Proof.PublishedHardyIncreasing
 import TreeLean.Proof.PublishedHardyInterval
@@ -125,6 +126,14 @@ theorem main_of_clauses {s : TreeLean.FDW.LimitSteps} {D : Set Ordinal.{0}}
 /-- The development's `ϑ` satisfies the defining condition of Definition 2.4. -/
 theorem theta_clauses : TreeLean.FDW.Published.CollapseOn (Set.Iic (Omega ^ ω * ω)) theta :=
   TreeLean.FDW.Published.interval_collapse
+
+/-- Proposition 2.7, existence: the sequences `fs` satisfy the clauses (H1)–(H4). -/
+theorem fs_clauses : TreeLean.FDW.Published.BracketsOn fs (Set.Iic (Omega ^ ω * ω)) theta :=
+  TreeLean.FDW.Published.buchholz_brackets
+
+/-- The Hardy functions `H` satisfy equation (2.1) along the sequences `fs`. -/
+theorem H_clauses : TreeLean.FDW.Published.HardyOn H fs :=
+  TreeLean.FDW.Published.buchholz_hardyOn
 
 /-! ## Statements used in the proof -/
 

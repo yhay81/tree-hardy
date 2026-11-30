@@ -12,6 +12,8 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.TREE_two
 #print axioms TreeHardy.main_of_clauses
 #print axioms TreeHardy.theta_clauses
+#print axioms TreeHardy.fs_clauses
+#print axioms TreeHardy.H_clauses
 #print axioms TreeHardy.fs_strictMono
 #print axioms TreeHardy.fs_cofinal
 #print axioms TreeHardy.first_leaf
