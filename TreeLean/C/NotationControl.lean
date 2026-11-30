@@ -3,8 +3,8 @@ import TreeLean.C.OneLabelResidual
 /-!
 # Size of the expanded first residual
 
-The [forward estimate for Theorem T3(iii)](https://github.com/yhay81/natural-well-orderings/blob/4c5eb956d4801426013bfb96e495fdc9fd77e867/docs/results/proof-T3-EA-descent.md)
-counts disjoint input subtrees separately when a constructor duplicates their images.
+A naive forward estimate counts disjoint input subtrees separately when a constructor
+duplicates their images.
 Here the repeated pieces are prefixes of the children of the forbidden tree.
 Counting their uses directly bounds the fully expanded name in the vertex
 norm used by the tree function.
