@@ -81,7 +81,7 @@ private theorem value_inj {U U' : Multiple} (hu : U.valid) (hu' : U'.valid) (h :
       · exact (digit_not_dvd hu' (h.symm ▸ digit_dvd hu (k := d'+2) (by omega))).elim
 
 /-- A valid Ω-multiple and a countable constant are determined by their sum. -/
-private theorem multiple_unique {U U' : Multiple} (hu : U.valid) (hu' : U'.valid) {g g' : Ordinal.{0}}
+theorem multiple_unique {U U' : Multiple} (hu : U.valid) (hu' : U'.valid) {g g' : Ordinal.{0}}
     (hg : g < big) (hg' : g' < big) (h : U.value+g = U'.value+g') : U = U' ∧ g = g' := by
   have m := split_mod (big_dvd hu) hg
   have d := split_div (big_dvd hu) hg
@@ -91,7 +91,7 @@ private theorem multiple_unique {U U' : Multiple} (hu : U.valid) (hu' : U'.valid
 
 /-! ### Names -/
 
-private theorem tail_valid {q A g} (hn : Normal (.phi q A g)) (t : PolynomialTail A) :
+theorem tail_valid {q A g} (hn : Normal (.phi q A g)) (t : PolynomialTail A) :
     (Multiple.ofTail q t).valid := by
   cases t with
   | empty => trivial
@@ -99,7 +99,7 @@ private theorem tail_valid {q A g} (hn : Normal (.phi q A g)) (t : PolynomialTai
     rw [Normal] at hn
     exact ⟨prefix_multiple ..,(positive (hn.1 c (by simp)) nz).1,(raw_below _).trans top_lt_big⟩
 
-private theorem tail_value (q : ℕ) {A : List VT} (t : PolynomialTail A) (v : Ordinal.{0}) :
+theorem tail_value (q : ℕ) {A : List VT} (t : PolynomialTail A) (v : Ordinal.{0}) :
     polyValue q (A.map raw) v = (Multiple.ofTail q t).value+v := by
   cases t with
   | empty d =>
@@ -112,7 +112,7 @@ private theorem tail_value (q : ℕ) {A : List VT} (t : PolynomialTail A) (v : O
     simp only [List.map_append,List.map_cons,List.map_replicate,show raw .zero=0 by rw [raw],
       prefix_value,Multiple.ofTail,Multiple.value]
 
-private theorem lead_power {u : VT} (hu : Normal u) (hz : u ≠ .zero) :
+theorem lead_power {u : VT} (hu : Normal u) (hz : u ≠ .zero) :
     ∃ f : Ordinal.{0}, raw u.lead = ω^f := by
   cases u with
   | zero => exact (hz rfl).elim
@@ -124,7 +124,7 @@ private theorem lead_power {u : VT} (hu : Normal u) (hz : u ≠ .zero) :
     | _ => cases hu.1
 
 /-- A normal name of a power of ω is a collapse. -/
-private theorem phi_of_power {t : VT} (ht : Normal t) {e : Ordinal.{0}} (he : raw t = ω^e) :
+theorem phi_of_power {t : VT} (ht : Normal t) {e : Ordinal.{0}} (he : raw t = ω^e) :
     ∃ q A g, t = .phi q A g := by
   cases t with
   | zero => rw [raw] at he; exact ((opow_pos e omega0_pos).ne he).elim

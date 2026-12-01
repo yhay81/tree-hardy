@@ -20,3 +20,4 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.Theta_eq_levelBase
 #print axioms TreeHardy.rank_exact
 #print axioms TreeHardy.embeds_iff
+#print axioms TreeHardy.literal_realizes

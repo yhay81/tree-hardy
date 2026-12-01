@@ -1,11 +1,8 @@
 import TreeLean.Proof.PublishedHardyDiagonal
 import TreeLean.Proof.PublishedHardyStartup
 import TreeLean.Proof.PublishedHardyFirstMember
-import TreeLean.Proof.PublishedHardyPrecision
 
-/-! Numerical bounds on the least input for the concrete endpoint hierarchy.
-The two historical implications at the end take a premise refuted by
-`not_bachmann_below_endpoint`. -/
+/-! Numerical bounds on the least input for the concrete endpoint hierarchy. -/
 
 namespace TreeLean.FDW
 open Ordinal Order OrdinaryDiagonal PublishedHardy Codes
@@ -30,28 +27,15 @@ theorem hardy_lower_iff (n : ℕ) :
   · intro h
     simpa only [Nat.sub_add_cancel h] using hardy_lt_TREE_add_two (n-2)
 
-/-- This bound on the minimum uses TREE monotonicity and requires no Hardy
-input monotonicity. -/
-theorem least_hardy_input_bounds {n : ℕ} (hn : 2 ≤ n) :
-    ∃ x, IsLeast {i | treeNumber n ≤ hardy buchholzSteps limitOrdinal i} x ∧
-      n-1 ≤ x ∧ x ≤ 3*n+16 := by
-  classical
-  have hi := (ordinary_TREE_lt_buchholz hn).le
-  have ex : ∃ i, treeNumber n ≤ hardy buchholzSteps limitOrdinal i := ⟨_,hi⟩
-  let x := Nat.find ex
-  have hx : treeNumber n ≤ hardy buchholzSteps limitOrdinal x := Nat.find_spec ex
-  refine ⟨x,⟨hx,fun _ h => Nat.find_min' ex h⟩,?_,Nat.find_min' ex hi⟩
-  by_contra! small
-  exact (hardy_lt_TREE_add_two x).not_ge
-    ((treeNumber_strictMono.monotone (by omega : x+2 ≤ n)).trans hx)
-
-/-- For n at least two the only remaining pointwise comparison needed for
-the proposed exact minimum is coverage at n−1 itself. -/
+/-- For n at least two, the least input reaching `TREE(n)` is at least `n - 1`,
+and equals `n - 1` whenever `H_Λ(n - 1)` already covers `TREE(n)`. -/
 theorem least_hardy_pred_iff {n : ℕ} (hn : 2 ≤ n) :
     IsLeast {i | treeNumber n ≤ hardy buchholzSteps limitOrdinal i} (n-1) ↔
       treeNumber n ≤ hardy buchholzSteps limitOrdinal (n-1) := by
-  obtain ⟨x,hx,lo,_⟩ := least_hardy_input_bounds hn
-  exact ⟨fun h => h.1, fun h => ⟨h,fun _ hi => lo.trans (hx.2 hi)⟩⟩
+  refine ⟨fun h => h.1, fun h => ⟨h, fun i hi => ?_⟩⟩
+  by_contra! small
+  exact (hardy_lt_TREE_add_two i).not_ge
+    ((treeNumber_strictMono.monotone (by omega : i+2 ≤ n)).trans hi)
 
 end
 end TreeLean.FDW

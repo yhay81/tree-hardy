@@ -119,4 +119,100 @@ theorem reserve_le_six_iterates {K x : ℕ} (hx : 8 ≤ x) (hKx : K+7 ≤ x)
     Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.add_le_add_right h5 16) 2)
   exact hres.trans ((reserve_le_exp (large 5 (by decide))).trans (step 5))
 
+/-- The ceiling `φ_K(φ_K(2))` used for the unified upper bound at all `n ≥ 3`. -/
+def doubleTwo (K : ℕ) : VT := ph K (ph K (VT.add VT.one VT.one))
+
+theorem doubleTwo_repr (K : ℕ) : (doubleTwo K).repr = levelBase K (levelBase K 2) := by
+  simp only [doubleTwo, repr_ph, repr_add, repr_one1, one_add_one_eq_two]
+
+theorem doubleTwo_eps {K : ℕ} (hK : 1 ≤ K) : ω ^ (doubleTwo K).repr = (doubleTwo K).repr := by
+  obtain ⟨k, rfl⟩ : ∃ k, K = k + 1 := ⟨K - 1, by omega⟩
+  rw [doubleTwo_repr]
+  exact levelBase_eps k _
+
+theorem doubleTwo_pos (K : ℕ) : 0 < (doubleTwo K).repr := by
+  rw [doubleTwo_repr]; exact lb_pos K _
+
+theorem Mt_doubleTwo {K : ℕ} (hK : 1 ≤ K) : Mt (doubleTwo K) = doubleTwo K := by
+  have hω : ω ≤ (doubleTwo K).repr := omega_le_of_eps (doubleTwo_eps hK)
+  simp [Mt, not_lt.mpr hω, doubleTwo_eps hK]
+
+theorem doubleTwo_nf {K : ℕ} (hK : 1 ≤ K) : NF (doubleTwo K) := by
+  have h2_nf : NF (VT.add VT.one VT.one) :=
+    (NF_add_iff VT.one VT.one).2 ⟨rfl, NF_one1, NF_one1, by simp [VT.one], le_rfl⟩
+  have h2_lt : (2 : Ordinal.{0}) < levelBase K 2 := by
+    have h1 : (2 : Ordinal.{0}) < ω := natCast_lt_omega0 2
+    obtain ⟨k, rfl⟩ : ∃ k, K = k + 1 := ⟨K - 1, by omega⟩
+    exact h1.trans_le (omega_le_of_eps (levelBase_eps k 2))
+  have hinner : NF (ph K (VT.add VT.one VT.one)) :=
+    NF_ph.2 ⟨h2_nf, by simpa only [repr_add, repr_one1, one_add_one_eq_two] using h2_lt⟩
+  exact NF_ph.2 ⟨hinner, by rw [repr_ph, repr_add, repr_one1, one_add_one_eq_two]; exact lb_lt h2_lt⟩
+
+theorem residual_lt_doubleTwo {K : ℕ} (hK : 1 ≤ K) {z : T (Fin (K+1))} (hz : z.size ≤ 2) :
+    o (residual z) < (doubleTwo K).repr := by
+  obtain ⟨k, rfl⟩ : ∃ k, K = k + 1 := ⟨K - 1, by omega⟩
+  let R := levelBase (k + 1) 2
+  have hR : ω ^ R = R := levelBase_eps k 2
+  have h1R : levelBase (k + 1) 1 < R := lb_lt (by norm_num : (1 : Ordinal.{0}) < 2)
+  have leaf_ord (a : Fin (k + 2)) : o (residual (T.leaf a)) = levelBase (k + 1) 1 := by
+    change o (residual (T.node a [])) = _
+    rw [residual_node, o_tree, Finset.card_erase_of_mem (Finset.mem_range.mpr a.isLt),
+      Finset.card_range, Nat.add_one_sub_one]
+    simp [OneLabel.prefixLabels, oL, oT, naddL, Phi]
+  have chain_lt (a b : Fin (k + 2)) : o (residual (T.node a [T.leaf b])) < (doubleTwo (k + 1)).repr := by
+    rw [residual_node, o_tree, Finset.card_erase_of_mem (Finset.mem_range.mpr a.isLt),
+      Finset.card_range, Nat.add_one_sub_one, doubleTwo_repr]
+    have hw : o (wordN (residual (T.leaf b))) < R := by
+      rw [o_wordN, leaf_ord b]
+      apply Phi_lt_of_fp _ (nf_levelBase 0) (lift_fix_of_lt (Nat.succ_pos k) 2 _)
+      · intro x hx
+        have hx' : x ∈ ([1, levelBase (k + 1) 1] : List Ordinal.{0}) :=
+          List.mem_of_mem_drop (List.mem_reverse.1 hx)
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx'
+        rcases hx' with rfl | rfl
+        · exact one_lt_of_fix hR
+        · exact h1R
+      · apply succ_lt_fix hR
+        apply naddL_lt_fix hR
+        intro x hx
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
+        rcases hx with rfl | rfl
+        · exact one_lt_of_fix hR
+        · exact h1R
+    have hpre := OneLabel.prefix_below hR [] [wordN (residual (T.leaf b))] (by simp) (by simpa using hw)
+    change oT (k + 1) (oL (OneLabel.prefixLabels [] [wordN (residual (T.leaf b))])) < levelBase (k + 1) R
+    have hlen : (oL (OneLabel.prefixLabels [] [wordN (residual (T.leaf b))])).length = 1 := by
+      simp [oL, OneLabel.prefixLabels]
+    cases hl : oL (OneLabel.prefixLabels [] [wordN (residual (T.leaf b))]) with
+    | nil => simp [hl] at hlen
+    | cons x xs =>
+      have hxs : xs = [] := by
+        cases xs with
+        | nil => rfl
+        | cons _ _ => simp [hl] at hlen
+      subst hxs
+      have hxR : x < R := by
+        have hmem : x ∈ oL (OneLabel.prefixLabels [] [wordN (residual (T.leaf b))]) := by simp [hl]
+        rw [oL_eq] at hmem
+        obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hmem
+        exact hpre y hy
+      simp only [oT, List.drop_succ_cons, List.drop_zero, List.reverse_nil, Phi, naddL]
+      rw [nadd_zero]
+      exact lb_lt (succ_lt_fix hR hxR)
+  rcases second_shapes hz with ⟨a, rfl⟩ | ⟨a, rfl⟩ | ⟨a, b, _, rfl⟩
+  · rw [leaf_ord a, doubleTwo_repr]
+    exact h1R.trans (lb_lt ((by norm_num : (2 : Ordinal.{0}) < ω).trans_le (omega_le_of_eps hR)))
+  · exact chain_lt a a
+  · exact chain_lt a b
+
+theorem weak_length_at_doubleTwo {K : ℕ} (hK : 1 ≤ K) {xs : List (T (Fin (K+1)))} (hb : BadWL 1 xs) :
+    xs.length ≤ 1 + Gf (OneLabel.weakControl (clockInput K 1)) 0 (doubleTwo K).repr :=
+  weak_length_at_index o (fun S u hu m hm => S.advance u hu m hm) name_hasForm _
+    (fun _ hz => residual_lt_doubleTwo hK hz) hb
+
+theorem residual_length_at_doubleTwo {K : ℕ} (hK : 1 ≤ K) (W : ℕ) :
+    Gf (OneLabel.weakControl W) 0 (doubleTwo K).repr ≤
+      1 + Gc 7 (OneLabel.reserve (OneLabel.clock W 1)) 0 (doubleTwo K).repr :=
+  residual_length_at_fixed _ (doubleTwo_pos K) (congrArg VT.repr (Mt_doubleTwo hK)) W
+
 end TreeLean.GapOne

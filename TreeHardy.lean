@@ -1,5 +1,6 @@
 import TreeLean.Proof.PublishedHardyIdentification
 import TreeLean.Proof.PublishedHardyExistence
+import TreeLean.Proof.PublishedHardyLiteral
 import TreeLean.Proof.PublishedHardyFirstMember
 import TreeLean.Proof.PublishedHardyIncreasing
 import TreeLean.Proof.PublishedHardyInterval
@@ -159,5 +160,17 @@ theorem rank_exact (k : ℕ) :
 theorem (remark after Definition 2.2). -/
 theorem embeds_iff {L : Type} {s t : Tree L} : Embeds s t ↔ TreeLean.T.InfEmb s t :=
   TreeLean.T.emb_iff_infEmb
+
+/-- Remark 2.11(1): without clause (H4e) at the diagonal ordinals `ϑ(Ω^ω·(n-1) + Ω^n)`,
+every function `h` with `h(0) = 1` and `h(n) ≥ 2n` for `n > 0` is realized as `H_Λ` by a
+strictly increasing cofinal system satisfying all remaining clauses. -/
+theorem literal_realizes (h : ℕ → ℕ) (hz : h 0 = 1) (lo : ∀ n > 0, 2 * n ≤ h n) :
+    ∃ s : TreeLean.FDW.LimitSteps,
+      (∀ a ≤ Lambda, Order.IsSuccLimit a → StrictMono (s.bracket a)) ∧
+      (∀ a ≤ Lambda, Order.IsSuccLimit a → ∀ b < a, ∃ n, b < s.bracket a n) ∧
+      TreeLean.FDW.Literal.BracketsAway s ∧
+      TreeLean.FDW.hardy s Lambda = h := by
+  rw [Lambda_eq]
+  exact TreeLean.FDW.Literal.realizes_profile h hz lo
 
 end TreeHardy

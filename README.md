@@ -32,6 +32,7 @@ numbering. It is the only file a reader needs to check against the paper; all fi
 | **Theorem 2.8** | **`main`** |
 | Corollary 2.9 | `main_lower`, `least_input`, `least_input_two`, `TREE_three` |
 | `TREE(1) = 1`, `TREE(2) = 3` | `TREE_one`, `TREE_two` |
+| Remark 2.11(1) (indeterminacy without Convention 2.10) | `literal_realizes` |
 | Lemma 3.2 (first leaf) | `first_leaf` |
 | Lemma 3.4 | `Theta_eq_levelBase`, `Lambda_eq_sup` |
 | Remark 4.7 (least rank) | `rank_exact` |
