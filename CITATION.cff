@@ -7,6 +7,7 @@ authors:
     given-names: Yusuke
     affiliation: "haya Inc., Tokyo, Japan"
     email: yusuke.hayashi@haya-inc.co.jp
+    orcid: "https://orcid.org/0009-0008-1145-8072"
 repository-code: "https://github.com/yhay81/tree-hardy"
 url: "https://github.com/yhay81/tree-hardy"
 license: Apache-2.0
@@ -35,5 +36,6 @@ preferred-citation:
       given-names: Yusuke
       affiliation: "haya Inc., Tokyo, Japan"
       email: yusuke.hayashi@haya-inc.co.jp
+      orcid: "https://orcid.org/0009-0008-1145-8072"
   year: 2026
   notes: "Preprint; formal artifact at https://github.com/yhay81/tree-hardy"
