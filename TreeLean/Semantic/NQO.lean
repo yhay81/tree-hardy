@@ -1,4 +1,5 @@
 import TreeLean.Semantic.Norm
+import TreeLean.Ordinal.NatSum
 import TreeLean.Proof.Invariants
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
@@ -999,49 +1000,156 @@ private theorem normDigFn_le (ξ : Ordinal.{0}) (j : ℕ) :
     normDigFn ξ j ≤ max j (norm (dig big j ξ)) := by
   unfold normDigFn; dsimp only; split_ifs <;> omega
 
-private theorem norm_S_nonempty : ∀ (n : ℕ) {L : List Ordinal.{0}},
-    L.length ≤ n → L ≠ [] → norm (S L) = (L.map fun e => norm (ω ^ e)).sum
-  | 0, L, hn, hne => absurd (List.eq_nil_of_length_eq_zero (by omega)) hne
-  | n + 1, L, hn, hne => by
-    obtain ⟨a, A, hA⟩ : ∃ a A, sortDesc L = a :: A := by
-      rcases h : sortDesc L with _ | ⟨a, A⟩
-      · exact absurd ((sortDesc_perm L).symm.length_eq.trans (by rw [h])) (by simpa using hne)
-      · exact ⟨a, A, rfl⟩
-    have hperm_sum : (L.map fun e => norm (ω ^ e)).sum =
-        ((a :: A).map fun e => norm (ω ^ e)).sum := by
-      have hp := (sortDesc_perm L).symm.map (fun e => norm (ω ^ e))
-      rw [hp.sum_eq, hA]
-    have hpw := sortDesc_pairwise L
-    rw [hA, List.pairwise_cons] at hpw
-    have hSA_eq : S L = ω ^ a + S A := by
-      rw [S, hA, sumW_cons, S, sortDesc_eq_of_pairwise hpw.2]
-    have hlA : L.length = A.length + 1 := by
-      rw [← (sortDesc_perm L).length_eq, hA]; rfl
-    by_cases hAne : A = []
-    · subst hAne; rw [hperm_sum, hSA_eq, S_nil, add_zero]; simp
-    · have hSA0 : S A ≠ 0 := (S_pos hAne).ne'
-      have hSA_lt : S A < ω ^ Order.succ a :=
-        S_lt fun x hx => Order.lt_succ_of_le (hpw.1 x hx)
-      have hp : ω ^ a + S A < ω ^ a * ω := by
-        have hsucc : ω ^ Order.succ a = ω ^ a * ω := by
-          rw [Order.succ_eq_add_one, opow_add, opow_one]
-        rw [← hsucc]
-        exact isPrincipal_add_omega0_opow (Order.succ a)
-          ((opow_lt_opow_iff_right one_lt_omega0).2 (Order.lt_succ a)) hSA_lt
-      rw [hperm_sum, hSA_eq, norm_sum_cnf hSA0 hp, norm_S_nonempty n (by omega) hAne]
-      simp
+private theorem opow_mul_nat_succ (e : Ordinal.{0}) : ∀ k : ℕ,
+    ω ^ e * ((k + 1 : ℕ) : Ordinal.{0}) = ω ^ e + ω ^ e * (k : Ordinal.{0})
+  | 0 => by simp
+  | k + 1 => by
+    conv_lhs => rw [Nat.cast_add, Nat.cast_one, mul_add, mul_one, opow_mul_nat_succ e k, add_assoc]
+    congr 1
+    rw [Nat.cast_add, Nat.cast_one, mul_add, mul_one]
+
+private theorem norm_opow_mul_nat_succ (e : Ordinal.{0}) : ∀ k : ℕ,
+    norm (ω ^ e * ((k + 1 : ℕ) : Ordinal.{0})) = (k + 1) * norm (ω ^ e)
+  | 0 => by simp
+  | k + 1 => by
+    have hne : ω ^ e * ((k + 1 : ℕ) : Ordinal.{0}) ≠ 0 :=
+      mul_ne_zero (opow_ne_zero e omega0_ne_zero) (Nat.cast_ne_zero.2 (Nat.succ_ne_zero k))
+    have hlt : ω ^ e + ω ^ e * ((k + 1 : ℕ) : Ordinal.{0}) < ω ^ e * ω := by
+      rw [← opow_mul_nat_succ e (k + 1)]
+      exact (mul_lt_mul_iff_right₀ (opow_pos e omega0_pos)).2 (natCast_lt_omega0 _)
+    rw [opow_mul_nat_succ e (k + 1), norm_sum_cnf hne hlt, norm_opow_mul_nat_succ e k]
+    ring
+
+private theorem norm_opow_mul_nat_add (e : Ordinal.{0}) {r : Ordinal.{0}}
+    (hr0 : r ≠ 0) (hr : r < ω ^ e) : ∀ k : ℕ,
+    norm (ω ^ e * ((k + 1 : ℕ) : Ordinal.{0}) + r) = (k + 1) * norm (ω ^ e) + norm r
+  | 0 => by
+    have hlt : ω ^ e + r < ω ^ e * ω := by
+      have h1 : ω ^ e + r < ω ^ e + ω ^ e := (add_lt_add_iff_left _).2 hr
+      have h2 : ω ^ e + ω ^ e = ω ^ e * (2 : ℕ) := by
+        rw [show (2 : ℕ) = 1 + 1 from rfl, Nat.cast_add, Nat.cast_one, mul_add, mul_one]
+      exact h1.trans (h2 ▸ (mul_lt_mul_iff_right₀ (opow_pos e omega0_pos)).2 (natCast_lt_omega0 2))
+    simpa using norm_sum_cnf hr0 hlt
+  | k + 1 => by
+    have htail_ne : ω ^ e * ((k + 1 : ℕ) : Ordinal.{0}) + r ≠ 0 := by
+      have hpos : (0 : Ordinal.{0}) < ω ^ e * ((k + 1 : ℕ) : Ordinal.{0}) :=
+        mul_pos (opow_pos e omega0_pos) (by exact_mod_cast Nat.succ_pos k)
+      exact (hpos.trans_le le_self_add).ne'
+    have hlt : ω ^ e + (ω ^ e * ((k + 1 : ℕ) : Ordinal.{0}) + r) < ω ^ e * ω := by
+      rw [← add_assoc, ← opow_mul_nat_succ e (k + 1)]
+      have h1 : ω ^ e * ((k + 2 : ℕ) : Ordinal.{0}) + r <
+          ω ^ e * ((k + 2 : ℕ) : Ordinal.{0}) + ω ^ e := (add_lt_add_iff_left _).2 hr
+      have h2 : ω ^ e * ((k + 2 : ℕ) : Ordinal.{0}) + ω ^ e =
+          ω ^ e * ((k + 3 : ℕ) : Ordinal.{0}) := by
+        conv_rhs => rw [show k + 3 = (k + 2) + 1 from rfl, Nat.cast_add, Nat.cast_one, mul_add, mul_one]
+      exact h1.trans (h2 ▸ (mul_lt_mul_iff_right₀ (opow_pos e omega0_pos)).2 (natCast_lt_omega0 _))
+    rw [opow_mul_nat_succ e (k + 1), add_assoc, norm_sum_cnf htail_ne hlt,
+      norm_opow_mul_nat_add e hr0 hr k]
+    ring
+
+private def cnfNorm (f : Ordinal.{0} →₀ Ordinal.{0}) : ℕ :=
+  f.sum fun e c => Cardinal.toNat c.card * norm (ω ^ e)
+
+private theorem cnfNorm_add {f g : Ordinal.{0} →₀ Ordinal.{0}}
+    (hf : ∀ e, f e < ω) (hg : ∀ e, g e < ω) :
+    cnfNorm (f + g) = cnfNorm f + cnfNorm g := by
+  let S := f.support ∪ g.support
+  have h1 : cnfNorm (f + g) = ∑ e ∈ S, Cardinal.toNat ((f + g) e).card * norm (ω ^ e) := by
+    unfold cnfNorm Finsupp.sum
+    refine Finset.sum_subset Finsupp.support_add fun e _ he => ?_
+    simp [Finsupp.notMem_support_iff.1 he]
+  have h2 : cnfNorm f = ∑ e ∈ S, Cardinal.toNat (f e).card * norm (ω ^ e) := by
+    unfold cnfNorm Finsupp.sum
+    refine Finset.sum_subset Finset.subset_union_left fun e _ he => ?_
+    simp [Finsupp.notMem_support_iff.1 he]
+  have h3 : cnfNorm g = ∑ e ∈ S, Cardinal.toNat (g e).card * norm (ω ^ e) := by
+    unfold cnfNorm Finsupp.sum
+    refine Finset.sum_subset Finset.subset_union_right fun e _ he => ?_
+    simp [Finsupp.notMem_support_iff.1 he]
+  rw [h1, h2, h3, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  obtain ⟨m, hm⟩ := lt_omega0.1 (hf e)
+  obtain ⟨n, hn⟩ := lt_omega0.1 (hg e)
+  simp [Finsupp.add_apply, hm, hn, ← Nat.cast_add, add_mul]
+
+private theorem norm_cnf_eval : ∀ (n : ℕ) {f : Ordinal.{0} →₀ Ordinal.{0}},
+    f.support.card ≤ n → f ≠ 0 → (∀ e, f e < ω) → norm (CNF.eval ω f) = cnfNorm f
+  | 0, f, hn, hne, _ => by
+    exfalso
+    have hpos : 0 < f.support.card := Finset.card_pos.2 (Finsupp.support_nonempty_iff.2 hne)
+    omega
+  | n + 1, f, hn, hne, hf => by
+    have hsupp : f.support.Nonempty := Finsupp.support_nonempty_iff.2 hne
+    let e₀ := f.support.max' hsupp
+    have he₀ : e₀ ∈ f.support := Finset.max'_mem _ hsupp
+    let g := f.erase e₀
+    have hfg : f = Finsupp.single e₀ (f e₀) + g := by
+      ext e
+      simp only [g, Finsupp.add_apply, Finsupp.single_apply, Finsupp.erase_apply]
+      by_cases h : e = e₀
+      · subst h; simp
+      · simp [h, Ne.symm h]
+    have hg_lt : ∀ e ∈ g.support, e < e₀ := fun e he => by
+      rw [Finsupp.support_erase, Finset.mem_erase] at he
+      exact lt_of_le_of_ne (Finset.le_max' _ e he.2) he.1
+    have hg_fin : ∀ e, g e < ω := fun e => by
+      by_cases h : e = e₀
+      · simp [g, h, omega0_pos]
+      · simpa [g, h] using hf e
+    have heval : CNF.eval ω f = ω ^ e₀ * f e₀ + CNF.eval ω g := by
+      conv_lhs => rw [hfg]
+      exact CNF.eval_single_add' ω hg_lt
+    have hfe₀_ne : f e₀ ≠ 0 := Finsupp.mem_support_iff.1 he₀
+    obtain ⟨m, hm⟩ := lt_omega0.1 (hf e₀)
+    have hm_pos : 0 < m := by
+      rcases m with _ | m
+      · exact absurd (by simpa using hm) hfe₀_ne
+      · exact Nat.succ_pos m
+    obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+    have hcn_split : cnfNorm f = (k + 1) * norm (ω ^ e₀) + cnfNorm g := by
+      rw [hfg, cnfNorm_add (fun e => by
+        by_cases h : e = e₀
+        · subst h; simpa using hf e₀
+        · simp [Ne.symm h, omega0_pos]) hg_fin]
+      congr 1
+      unfold cnfNorm
+      rw [Finsupp.sum_single_index (by simp)]
+      simp [hm]
+    rw [heval, hm, hcn_split]
+    by_cases hg0 : g = 0
+    · rw [hg0, show CNF.eval ω 0 = 0 by simp, add_zero, norm_opow_mul_nat_succ]
+      simp [cnfNorm]
+    · have hg_eval_ne : CNF.eval ω g ≠ 0 := fun h0 => by
+        have := CNF.coeff_eval one_lt_omega0 hg_fin
+        rw [h0] at this
+        simp at this
+        exact hg0 this.symm
+      have hg_eval_lt : CNF.eval ω g < ω ^ e₀ := CNF.eval_lt hg_fin hg_lt
+      have hg_card : g.support.card ≤ n := by
+        have hsub : g.support = f.support.erase e₀ := Finsupp.support_erase
+        rw [hsub, Finset.card_erase_of_mem he₀]
+        omega
+      rw [norm_opow_mul_nat_add e₀ hg_eval_ne hg_eval_lt k, norm_cnf_eval n hg_card hg0 hg_fin]
 
 theorem norm_nadd_eq {x y : Ordinal.{0}} (hx : x ≠ 0) (hy : y ≠ 0) :
     norm (nadd x y) = norm x + norm y := by
-  have hx_ne : CE x ≠ [] := fun h => hx (by rw [← S_CE x, h, S_nil])
-  have hy_ne : CE y ≠ [] := fun h => hy (by rw [← S_CE y, h, S_nil])
-  have hxy_ne : CE x ++ CE y ≠ [] := by simp [hx_ne]
-  have h1 := norm_S_nonempty (CE x ++ CE y).length le_rfl hxy_ne
-  have h2 := norm_S_nonempty (CE x).length le_rfl hx_ne
-  have h3 := norm_S_nonempty (CE y).length le_rfl hy_ne
-  rw [S_CE] at h2 h3
-  unfold nadd
-  rw [h1, List.map_append, List.sum_append, ← h2, ← h3]
+  have hfx : CNF.coeff ω x ≠ 0 := fun h => hx (by rw [← CNF.eval_coeff ω x, h]; simp)
+  have hfy : CNF.coeff ω y ≠ 0 := fun h => hy (by rw [← CNF.eval_coeff ω y, h]; simp)
+  have hsum_ne : CNF.coeff ω x + CNF.coeff ω y ≠ 0 := by
+    intro h
+    obtain ⟨e, he⟩ := Finsupp.support_nonempty_iff.2 hfx
+    have h0 : (CNF.coeff ω x + CNF.coeff ω y) e = 0 := by rw [h]; rfl
+    rw [Finsupp.add_apply] at h0
+    obtain ⟨m, hm⟩ := lt_omega0.1 (coeff_lt_omega0 x e)
+    obtain ⟨n, hn⟩ := lt_omega0.1 (coeff_lt_omega0 y e)
+    rw [hm, hn, ← Nat.cast_add, Nat.cast_eq_zero] at h0
+    exact Finsupp.mem_support_iff.1 he (by rw [hm, show m = 0 by omega]; simp)
+  have h1 := norm_cnf_eval _ le_rfl hsum_ne
+    (finsupp_add_lt_omega0 (coeff_lt_omega0 x) (coeff_lt_omega0 y))
+  have h2 := norm_cnf_eval _ le_rfl hfx (coeff_lt_omega0 x)
+  have h3 := norm_cnf_eval _ le_rfl hfy (coeff_lt_omega0 y)
+  rw [CNF.eval_coeff] at h2 h3
+  rw [nadd, h1, cnfNorm_add (coeff_lt_omega0 x) (coeff_lt_omega0 y), h2, h3]
 
 theorem norm_nadd_le (x y : Ordinal.{0}) : norm (nadd x y) ≤ norm x + norm y := by
   by_cases hx : x = 0
@@ -3235,63 +3343,6 @@ theorem badR_encT {k : ℕ} {xs : List (T (Fin k))} (h : BadR T.Emb xs) :
 
 /-! ## 7. $\vartheta$-free fuel pad `ω^d · α + ω^d` and transfinite induction -/
 
-private theorem norm_omega_pow_add_le (d : ℕ) (e : Ordinal.{0}) :
-    norm (ω ^ ((d : Ordinal.{0}) + e)) ≤ (d + 1) * norm (ω ^ e) := by
-  by_cases he : e < ω
-  · obtain ⟨m, rfl⟩ := lt_omega0.1 he
-    rw [← Nat.cast_add, norm_omega_pow (d + m), norm_omega_pow m]
-    split_ifs <;> (try omega)
-    have hm1 : 1 ≤ m := by omega
-    nlinarith
-  · push Not at he
-    have hadd : (d : Ordinal.{0}) + e = e := by
-      have : ∀ k : ℕ, (k : Ordinal.{0}) + e = e := by
-        intro k; induction k with
-        | zero => simp
-        | succ k ih => rw [Nat.cast_succ, add_assoc, Ordinal.one_add_of_omega0_le he, ih]
-      exact this d
-    rw [hadd]
-    exact Nat.le_mul_of_pos_left _ (Nat.succ_pos d)
-
-/-- **$\vartheta$-free fuel-pad norm bound**: for every `d : ℕ` and every ordinal `α`,
-`norm (ω^d · α + ω^d) ≤ (d + 1) · norm α + norm (ω^d)`. -/
-theorem norm_omega_pow_mul_add (d : ℕ) : ∀ α : Ordinal.{0},
-    norm (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) ≤
-      (d + 1) * norm α + norm (ω ^ (d : Ordinal.{0})) := by
-  intro α
-  induction α using WellFoundedLT.induction with
-  | ind α ih =>
-    by_cases h0 : α = 0
-    · subst h0; simp only [mul_zero, zero_add]; omega
-    · set e := Ordinal.log ω α
-      set r := α - ω ^ e
-      have hα_eq : ω ^ e + r = α := Ordinal.add_sub_cancel_of_le (Ordinal.opow_log_le_self ω h0)
-      have hr_lt : r < α := Ordinal.sub_omega0_opow_log_lt h0
-      have hα_lt : α < ω ^ e * ω := by
-        rw [← opow_add_one, ← Order.succ_eq_add_one]; exact lt_opow_succ_log_self one_lt_omega0 α
-      have hα1_lt : α + 1 < ω ^ e * ω :=
-        (isSuccLimit_mul_right (opow_pos e omega0_pos) isSuccLimit_omega0).succ_lt hα_lt
-      have hmul_eq : ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0}) =
-          ω ^ ((d : Ordinal.{0}) + e) + (ω ^ (d : Ordinal.{0}) * r + ω ^ (d : Ordinal.{0})) := by
-        rw [← hα_eq, mul_add, ← opow_add, add_assoc]
-      have hne_tail : ω ^ (d : Ordinal.{0}) * r + ω ^ (d : Ordinal.{0}) ≠ 0 :=
-        ((opow_pos (d : Ordinal.{0}) omega0_pos).trans_le le_add_self).ne'
-      have hcnf : ω ^ ((d : Ordinal.{0}) + e) +
-          (ω ^ (d : Ordinal.{0}) * r + ω ^ (d : Ordinal.{0})) <
-          ω ^ ((d : Ordinal.{0}) + e) * ω := by
-        rw [← hmul_eq, show ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0}) =
-          ω ^ (d : Ordinal.{0}) * (α + 1) by rw [mul_add, mul_one], opow_add, mul_assoc]
-        exact (mul_lt_mul_iff_right₀ (opow_pos _ omega0_pos)).2 hα1_lt
-      rw [hmul_eq, norm_sum_cnf hne_tail hcnf]
-      have hhead := norm_omega_pow_add_le d e
-      by_cases hr0 : r = 0
-      · rw [hr0, add_zero] at hα_eq
-        rw [hr0, mul_zero, zero_add, ← hα_eq]; omega
-      · have hnorm_α : norm α = norm (ω ^ e) + norm r := by
-          rw [← hα_eq]; exact norm_sum_cnf hr0 (hα_eq.symm ▸ hα_lt)
-        have htail := ih r hr_lt
-        rw [hnorm_α, Nat.mul_add]; omega
-
 private theorem two_mul_add_six_le_pow : ∀ w : ℕ, 5 ≤ w → 2 * w + 6 ≤ 2 ^ w
   | 0, h => by omega
   | w + 1, h => by
@@ -3335,23 +3386,29 @@ private theorem fgh3_dominates_resBound {w : ℕ} (hw : 40 ≤ w) :
       _ = (fgh 2)^[2] w := rfl
   exact h3.trans (hstep2.trans (iter_mono (fun _ hz => fgh_two_infl hz) (by omega) (by omega)))
 
-/-- **Transfinite Induction for Controlled Bad Sequences in any `NQO`**.
+/-- **Transfinite Induction for Controlled Bad Sequences in any `NQO`** (for any fundamental-sequence
+system satisfying global regularity and additive `ω^d`-padding).
 Bounds the length of any `3`-linearly controlled bad sequence directly by
 `H_{ω^3 · ord Q + ω^3}(w)`. -/
-theorem nqo_bad_length_le :
+theorem nqo_bad_length_le_of_step {fs : LimitSteps}
+    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+      ∃ w > x, hardy fs α x = hardy fs β w)
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x)) :
     ∀ (α : Ordinal.{0}) (Q : QO), WF Q → ord Q = α →
       ∀ (s : List Val) (w : ℕ),
         4 * norm α + 40 ≤ w →
         (∀ u ∈ s, Mem Q u) →
         (∀ i (hi : i < s.length), s[i].wt ≤ w + 3 * i) →
         BadR (le Q) s →
-        w + s.length ≤ hardy semSteps (ω ^ (3 : Ordinal.{0}) * α + ω ^ (3 : Ordinal.{0})) w := by
+        w + s.length ≤ hardy fs (ω ^ (3 : Ordinal.{0}) * α + ω ^ (3 : Ordinal.{0})) w := by
   intro α
   induction α using WellFoundedLT.induction with
   | ind α ih =>
     intro Q hQ hord s w hw hmem hwt hbad
     cases s with
-    | nil => simpa using le_hardy semSteps _ w
+    | nil => simpa using le_hardy fs _ w
     | cons z tail =>
       have hz_mem : Mem Q z := hmem z (by simp)
       have hz_wt : z.wt ≤ w := by simpa using hwt 0 (Nat.succ_pos _)
@@ -3376,10 +3433,9 @@ theorem nqo_bad_length_le :
       have hmul_lt : ω ^ (3 : Ordinal.{0}) * α < limitOrdinal := by
         have hm := isPrincipal_mul_omega0_opow_opow limitOrdinal
         rw [top_epsilon, top_epsilon] at hm; exact hm hω3_lt hα_lt
-      have hblock := hits_block hω3_lt hmul_lt le_rfl w
-      have heval : hardy semSteps (ω ^ (3 : Ordinal.{0})) w = fgh 3 w := by
-        simpa only [Nat.cast_ofNat] using congrFun (finite_power_eval 3) w
-      rw [heval] at hblock
+      have hblock : hardy fs (ω ^ (3 : Ordinal.{0}) * α + ω ^ (3 : Ordinal.{0})) w =
+          hardy fs (ω ^ (3 : Ordinal.{0}) * α) (fgh 3 w) := by
+        simpa only [Nat.cast_ofNat] using hadd (d := 3) (α := α) (by simpa using hmul_lt) w
       set y := fgh 3 w
       have hy_ge : 4 * norm (ord r.target) + 40 ≤ y := by
         have := fgh3_dominates_resBound (w := w) (by omega); omega
@@ -3395,17 +3451,17 @@ theorem nqo_bad_length_le :
           ω ^ (3 : Ordinal.{0}) * (ord r.target + 1) by rw [mul_add, mul_one]]
         exact mul_le_mul_right (Order.add_one_le_of_lt hord_lt) _
       obtain ⟨w', hw'_ge, hgo⟩ : ∃ w', y ≤ w' ∧
-          Hits semSteps (ω ^ (3 : Ordinal.{0}) * α) y
-            (ω ^ (3 : Ordinal.{0}) * ord r.target + ω ^ (3 : Ordinal.{0})) w' := by
+          hardy fs (ω ^ (3 : Ordinal.{0}) * α) y =
+            hardy fs (ω ^ (3 : Ordinal.{0}) * ord r.target + ω ^ (3 : Ordinal.{0})) w' := by
         rcases hpad_le.eq_or_lt with heq | hlt
-        · exact ⟨y, le_rfl, heq ▸ Hits.refl _ _⟩
+        · exact ⟨y, le_rfl, by rw [heq]⟩
         · have hnorm_pad : norm (ω ^ (3 : Ordinal.{0}) * ord r.target + ω ^ (3 : Ordinal.{0})) ≤ y := by
             have hn := norm_omega_pow_mul_add 3 (ord r.target)
             have h7 : norm (ω ^ (3 : Ordinal.{0})) = 7 := by simpa using norm_omega_pow 3
             simp only [Nat.cast_ofNat] at hn
             rw [h7] at hn; omega
-          obtain ⟨w', hw', hhit⟩ := hit_norm hmul_lt hlt hnorm_pad
-          exact ⟨w', hw'.le, hhit⟩
+          obtain ⟨w', hw', hhit_eq⟩ := hhit hmul_lt hlt hnorm_pad
+          exact ⟨w', hw'.le, hhit_eq⟩
       have hwt' : ∀ i (hi : i < tail'.length), tail'[i].wt ≤ w' + 3 * i := fun i hi => by
         have hi' : i < tail.length := by simpa [tail'] using hi
         simp only [tail', List.getElem_map]
@@ -3414,9 +3470,29 @@ theorem nqo_bad_length_le :
         simp only [List.getElem_cons_succ] at h2
         omega
       have hrec := ih (ord r.target) hord_lt r.target r.wf rfl tail' w' (by omega) hmem' hwt' hbad'
-      rw [(hblock.trans hgo).same_output]
+      rw [hblock.trans hgo]
       simp only [List.length_cons, List.length_map, tail'] at hrec ⊢
       omega
+
+theorem nqo_bad_length_le_of_goodFS {fs : LimitSteps} (hfs : GoodFS fs) :
+    ∀ (α : Ordinal.{0}) (Q : QO), WF Q → ord Q = α →
+      ∀ (s : List Val) (w : ℕ),
+        4 * norm α + 40 ≤ w →
+        (∀ u ∈ s, Mem Q u) →
+        (∀ i (hi : i < s.length), s[i].wt ≤ w + 3 * i) →
+        BadR (le Q) s →
+        w + s.length ≤ hardy fs (ω ^ (3 : Ordinal.{0}) * α + ω ^ (3 : Ordinal.{0})) w :=
+  nqo_bad_length_le_of_step hfs.hit_norm hfs.add_block
+
+theorem nqo_bad_length_le :
+    ∀ (α : Ordinal.{0}) (Q : QO), WF Q → ord Q = α →
+      ∀ (s : List Val) (w : ℕ),
+        4 * norm α + 40 ≤ w →
+        (∀ u ∈ s, Mem Q u) →
+        (∀ i (hi : i < s.length), s[i].wt ≤ w + 3 * i) →
+        BadR (le Q) s →
+        w + s.length ≤ hardy semSteps (ω ^ (3 : Ordinal.{0}) * α + ω ^ (3 : Ordinal.{0})) w :=
+  nqo_bad_length_le_of_step sem_hit_hardy sem_add_block
 
 end
 end TreeLean.Semantic.NQO

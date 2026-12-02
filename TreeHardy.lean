@@ -263,4 +263,53 @@ theorem regular_descent_hardy {L : ℕ} {β : Ordinal.{0}}
   rw [Lambda_eq] at hβ_lt hbound
   exact TreeLean.Semantic.regular_descent_below α B hβ_lt hα_lt hbound hdesc hnorm hstep hw
 
+/-! ## Axiomatic `GoodFS` interface and `ϑ`-free regular descent -/
+
+/-- Minimal 5-axiom interface on a fundamental-sequence system below `Λ` sufficient for
+the two-sided Hardy sandwich, level upper bounds, uniform ordinal minimality, and
+`ϑ`-free regular descent-to-Hardy. -/
+abbrev GoodFS : TreeLean.FDW.LimitSteps → Prop := TreeLean.Semantic.GoodFS
+
+/-- The paper's canonical fundamental-sequence system `fs` satisfies all 5 axioms of `GoodFS`. -/
+theorem fs_goodFS : GoodFS fs :=
+  TreeLean.Semantic.semSteps_goodFS
+
+/-- **`ϑ`-free Regular Descent-to-Hardy Theorem (for any `GoodFS` system and any `d : ℕ`).**
+Uses only the pure ordinal fuel pad `ω^d · α_i + ω^d`, with zero dependence on the collapsing
+function `ϑ`. -/
+theorem regular_descent_pad {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
+    {d L : ℕ} {β : Ordinal.{0}}
+    (α : Fin (L + 1) → Ordinal.{0}) (B : Fin (L + 1) → ℕ)
+    (hβ_lt : β < Lambda)
+    (hα_lt : ω ^ (d : Ordinal.{0}) * α ⟨0, Nat.succ_pos L⟩ + ω ^ (d : Ordinal.{0}) < β)
+    (hbound : ∀ i, α i < Lambda)
+    (hdesc : ∀ i (hi : i < L), α ⟨i + 1, by omega⟩ < α ⟨i, by omega⟩)
+    (hnorm : ∀ i, (d + 1) * norm (α i) + norm (ω ^ (d : Ordinal.{0})) ≤ B i)
+    (hstep : ∀ i (hi : i < L), B ⟨i + 1, by omega⟩ ≤ TreeLean.FDW.fgh d (B ⟨i, by omega⟩))
+    {w : ℕ} (hw : B ⟨0, Nat.succ_pos L⟩ ≤ w) :
+    w + L < TreeLean.FDW.hardy s β w := by
+  rw [Lambda_eq] at hβ_lt hbound
+  exact TreeLean.Semantic.regular_descent_pad_of_goodFS hs α B hβ_lt hα_lt hbound hdesc hnorm hstep hw
+
+/-- Two-sided adjacent-input sandwich for *any* fundamental-sequence system satisfying `GoodFS`. -/
+theorem main_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s) {n : ℕ} (hn : 4 ≤ n) :
+    TreeLean.FDW.hardy s Lambda (n - 2) < TREE n ∧
+      TREE n < TreeLean.FDW.hardy s Lambda (n - 1) := by
+  rw [Lambda_eq]
+  exact TreeLean.Semantic.main_of_goodFS hs hn
+
+/-- Level upper bound for *any* fundamental-sequence system satisfying `GoodFS`. -/
+theorem level_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
+    {n y : ℕ} (hn : 2 ≤ n) (hy : 2 ≤ y) :
+    TREE n < TreeLean.FDW.hardy s (Theta (n - 1)) y :=
+  TreeLean.Semantic.treeNumber_lt_hardy_level_of_goodFS hs hn hy
+
+/-- Uniform ordinal minimality below `Λ` for *any* fundamental-sequence system satisfying `GoodFS`. -/
+theorem ordinal_minimality_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
+    {α : Ordinal.{0}} (hα : α < Lambda) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ x ≤ TreeLean.FDW.hardy s Lambda (n - 3),
+      TreeLean.FDW.hardy s α x < TREE n := by
+  rw [Lambda_eq] at hα ⊢
+  exact TreeLean.Semantic.below_limitOrdinal_lt_TREE_window_of_goodFS hs hα
+
 end TreeHardy

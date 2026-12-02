@@ -279,5 +279,26 @@ structure BracketsAway (s : LimitSteps) : Prop where
     ∀ n, s.bracket (collapse (U.value + g)) n =
       principalStep s (Set.Iic endpoint) collapse collapse U g n
 
+/-- Minimal 5-axiom interface on a fundamental-sequence system `s` below `Λ = ϑ(Ω^ω · ω)`
+sufficient for the two-sided Hardy sandwich (`n ≥ 4`), level upper bounds (`n ≥ 2, y ≥ 2`),
+uniform ordinal minimality below `Λ`, and the `ϑ`-free regular descent-to-Hardy theorem:
+1. `top`: top-level diagonal `Λ{n} = Θ_n`.
+2. `norm_step`: linear norm control `N(α{n}) ≤ (n + 2) · N(α) + n + 4` on limits `α < Λ`.
+3. `hit_norm`: global strict regularity in Hardy-hit form (`β < α < Λ`, `N(β) ≤ x` implies
+   `H_α(x) = H_β(w)` for some `w > x`).
+4. `add_block`: additive `ω^d`-padding law `H_{ω^d · α + ω^d}(x) = H_{ω^d · α}(f_d(x))`.
+5. `eps_mul_omega`: epsilon-number iteration law `H_{e · ω}(n) = (H_e)^[n](n)`. -/
+structure GoodFS (s : LimitSteps) : Prop where
+  top : ∀ n, s.bracket limitOrdinal n = collapse (weight * n)
+  norm_step : ∀ {α : Ordinal.{0}}, α < limitOrdinal → IsSuccLimit α → ∀ n,
+    norm (s.bracket α n) ≤ (n + 2) * norm α + n + 4
+  hit_norm : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+    ∃ w > x, hardy s α x = hardy s β w
+  add_block : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+    hardy s (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+      hardy s (ω ^ (d : Ordinal.{0}) * α) (fgh d x)
+  eps_mul_omega : ∀ {e : Ordinal.{0}}, ω ^ e = e → e < limitOrdinal → ∀ n,
+    hardy s (e * ω) n = (hardy s e)^[n] n
+
 end
 end TreeLean.Semantic

@@ -33,3 +33,8 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.literal_realizes_iff
 #print axioms TreeHardy.first_step_overshoot
 #print axioms TreeHardy.regular_descent_hardy
+#print axioms TreeHardy.fs_goodFS
+#print axioms TreeHardy.regular_descent_pad
+#print axioms TreeHardy.main_of_goodFS
+#print axioms TreeHardy.level_upper_of_goodFS
+#print axioms TreeHardy.ordinal_minimality_of_goodFS

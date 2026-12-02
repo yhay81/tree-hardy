@@ -1,5 +1,4 @@
 import TreeLean.Semantic.Sequence
-import TreeLean.Ordinal.NatSum
 
 /-!
 # Intrinsic ordinal norm, global strict regularity, and regular descent to Hardy
@@ -1395,6 +1394,239 @@ theorem regular_descent_below {L : ℕ} {β : Ordinal.{0}}
     rw [(hgo₀.trans hgo_tail).same_output]
     exact le_hardy _ _ _
   omega
+
+/-! ## 7. $\vartheta$-free fuel pad `ω^d · α + ω^d`, `GoodFS` laws, and `regular_descent_pad` -/
+
+private theorem norm_omega_pow_add_le (d : ℕ) (e : Ordinal.{0}) :
+    norm (ω ^ ((d : Ordinal.{0}) + e)) ≤ (d + 1) * norm (ω ^ e) := by
+  by_cases he : e < ω
+  · obtain ⟨m, rfl⟩ := lt_omega0.1 he
+    rw [← Nat.cast_add, norm_omega_pow (d + m), norm_omega_pow m]
+    split_ifs <;> (try omega)
+    have hm1 : 1 ≤ m := by omega
+    have hmul : 2 * d ≤ d * (2 * m) := by
+      have : 1 * d ≤ m * d := Nat.mul_le_mul_right d hm1
+      have : 2 * (1 * d) ≤ 2 * (m * d) := Nat.mul_le_mul_left 2 this
+      rw [Nat.one_mul, ← Nat.mul_assoc, Nat.mul_comm (2 * m) d] at this
+      exact this
+    have hexp : (d + 1) * (2 * m + 1) = d * (2 * m) + d + 2 * m + 1 := by
+      rw [Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.one_mul]; omega
+    omega
+  · push Not at he
+    have hadd : (d : Ordinal.{0}) + e = e := by
+      have : ∀ k : ℕ, (k : Ordinal.{0}) + e = e := by
+        intro k; induction k with
+        | zero => simp
+        | succ k ih => rw [Nat.cast_succ, add_assoc, Ordinal.one_add_of_omega0_le he, ih]
+      exact this d
+    rw [hadd]
+    exact Nat.le_mul_of_pos_left _ (Nat.succ_pos d)
+
+/-- **$\vartheta$-free fuel-pad norm bound**: for every `d : ℕ` and every ordinal `α`,
+`norm (ω^d · α + ω^d) ≤ (d + 1) · norm α + norm (ω^d)`. -/
+theorem norm_omega_pow_mul_add (d : ℕ) : ∀ α : Ordinal.{0},
+    norm (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) ≤
+      (d + 1) * norm α + norm (ω ^ (d : Ordinal.{0})) := by
+  intro α
+  induction α using WellFoundedLT.induction with
+  | ind α ih =>
+    by_cases h0 : α = 0
+    · subst h0; simp only [mul_zero, zero_add]; omega
+    · set e := Ordinal.log ω α
+      set r := α - ω ^ e
+      have hα_eq : ω ^ e + r = α := Ordinal.add_sub_cancel_of_le (Ordinal.opow_log_le_self ω h0)
+      have hr_lt : r < α := Ordinal.sub_omega0_opow_log_lt h0
+      have hα_lt : α < ω ^ e * ω := by
+        rw [← opow_add_one, ← Order.succ_eq_add_one]; exact lt_opow_succ_log_self one_lt_omega0 α
+      have hα1_lt : α + 1 < ω ^ e * ω :=
+        (isSuccLimit_mul_right (opow_pos e omega0_pos) isSuccLimit_omega0).succ_lt hα_lt
+      have hmul_eq : ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0}) =
+          ω ^ ((d : Ordinal.{0}) + e) + (ω ^ (d : Ordinal.{0}) * r + ω ^ (d : Ordinal.{0})) := by
+        rw [← hα_eq, mul_add, ← opow_add, add_assoc]
+      have hne_tail : ω ^ (d : Ordinal.{0}) * r + ω ^ (d : Ordinal.{0}) ≠ 0 :=
+        ((opow_pos (d : Ordinal.{0}) omega0_pos).trans_le le_add_self).ne'
+      have hcnf : ω ^ ((d : Ordinal.{0}) + e) +
+          (ω ^ (d : Ordinal.{0}) * r + ω ^ (d : Ordinal.{0})) <
+          ω ^ ((d : Ordinal.{0}) + e) * ω := by
+        rw [← hmul_eq, show ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0}) =
+          ω ^ (d : Ordinal.{0}) * (α + 1) by rw [mul_add, mul_one], opow_add, mul_assoc]
+        exact (mul_lt_mul_iff_right₀ (opow_pos _ omega0_pos)).2 hα1_lt
+      rw [hmul_eq, norm_sum_cnf hne_tail hcnf]
+      have hhead := norm_omega_pow_add_le d e
+      by_cases hr0 : r = 0
+      · rw [hr0, add_zero] at hα_eq
+        rw [hr0, mul_zero, zero_add, ← hα_eq]; omega
+      · have hnorm_α : norm α = norm (ω ^ e) + norm r := by
+          rw [← hα_eq]; exact norm_sum_cnf hr0 (hα_eq.symm ▸ hα_lt)
+        have htail := ih r hr_lt
+        rw [hnorm_α, Nat.mul_add]; omega
+
+/-- Global regularity for `semSteps` in Hardy-hit form (`GoodFS.hit_norm`). -/
+theorem sem_hit_hardy {α β : Ordinal.{0}} {x : ℕ}
+    (hα : α < limitOrdinal) (hlt : β < α) (hbudget : norm β ≤ x) :
+    ∃ w > x, hardy semSteps α x = hardy semSteps β w :=
+  let ⟨w, hw, hgo⟩ := hit_norm hα hlt hbudget
+  ⟨w, hw, hgo.same_output⟩
+
+/-- Additive `ω^d`-padding law for `semSteps` (`GoodFS.add_block`). -/
+theorem sem_add_block {d : ℕ} {α : Ordinal.{0}}
+    (h : ω ^ (d : Ordinal.{0}) * α < limitOrdinal) (x : ℕ) :
+    hardy semSteps (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+      hardy semSteps (ω ^ (d : Ordinal.{0}) * α) (fgh d x) := by
+  have hb := (hits_block (finite_power_lt_top d) h le_rfl x).same_output
+  rwa [congrFun (finite_power_eval d) x] at hb
+
+/-- Epsilon-number iteration law for `semSteps` (`GoodFS.eps_mul_omega`). -/
+theorem sem_eps_mul_omega {e : Ordinal.{0}} (he : ω ^ e = e) (hlt : e < limitOrdinal) (n : ℕ) :
+    hardy semSteps (e * ω) n = (hardy semSteps e)^[n] n := by
+  have hlt_mul : e * ω < limitOrdinal := by
+    have hm := isPrincipal_mul_omega0_opow_opow limitOrdinal
+    rw [top_epsilon, top_epsilon] at hm
+    exact hm hlt omega_lt_top
+  have hp : ω ^ e * ω < limitOrdinal := by rwa [he]
+  rw [hardy_limit _ (isSuccLimit_mul_right (eps_pos he) isSuccLimit_omega0)]
+  have hs := sem_succ_power e hp n
+  rw [he] at hs
+  rw [hs]
+  have hc := copies_eval hp n n
+  rwa [he] at hc
+
+/-- Specializing `add_block` to `α = 0` gives `H_{ω^d}(x) = f_d(x)` for any `GoodFS` system. -/
+theorem hardy_omega_pow_of_add_block {s : LimitSteps}
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy s (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy s (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
+    (d x : ℕ) : hardy s (ω ^ (d : Ordinal.{0})) x = fgh d x := by
+  have h0 : ω ^ (d : Ordinal.{0}) * (0 : Ordinal.{0}) < limitOrdinal := by
+    simpa only [mul_zero] using eps_pos top_epsilon
+  simpa only [mul_zero, zero_add, hardy_zero] using hadd h0 x
+
+theorem hardy_omega_pow_of_goodFS {s : LimitSteps} (hs : GoodFS s) (d x : ℕ) :
+    hardy s (ω ^ (d : Ordinal.{0})) x = fgh d x :=
+  hardy_omega_pow_of_add_block hs.add_block d x
+
+private theorem norm_omega_pow_ge_two (d : ℕ) : 2 ≤ norm (ω ^ (d : Ordinal.{0})) := by
+  rw [norm_omega_pow d]; split_ifs <;> omega
+
+private theorem regular_descent_pad_step {s : LimitSteps}
+    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+      ∃ w > x, hardy s α x = hardy s β w)
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy s (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy s (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
+    {d : ℕ} {α α' : Ordinal.{0}} {B B' x : ℕ}
+    (hα : α < limitOrdinal) (hlt : α' < α)
+    (hB : (d + 1) * norm α + norm (ω ^ (d : Ordinal.{0})) ≤ B)
+    (hB' : (d + 1) * norm α' + norm (ω ^ (d : Ordinal.{0})) ≤ B')
+    (hstep : B' ≤ fgh d B) (hx : B ≤ x) :
+    ∃ x', hardy s (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy s (ω ^ (d : Ordinal.{0}) * α' + ω ^ (d : Ordinal.{0})) x' ∧
+      x + 1 ≤ x' ∧ B' ≤ x' := by
+  have hmul : ω ^ (d : Ordinal.{0}) * α < limitOrdinal := by
+    have hm := isPrincipal_mul_omega0_opow_opow limitOrdinal
+    rw [top_epsilon, top_epsilon] at hm
+    exact hm (finite_power_lt_top d) hα
+  have hblock := hadd hmul x
+  have h2_le : 2 ≤ x := (norm_omega_pow_ge_two d).trans (by omega)
+  have hinfl : x + 1 ≤ fgh d x := fgh_infl d x h2_le
+  have hB'_le : B' ≤ fgh d x := hstep.trans (fgh_mono d hx)
+  have hpad_le : ω ^ (d : Ordinal.{0}) * α' + ω ^ (d : Ordinal.{0}) ≤
+      ω ^ (d : Ordinal.{0}) * α := by
+    rw [show ω ^ (d : Ordinal.{0}) * α' + ω ^ (d : Ordinal.{0}) =
+      ω ^ (d : Ordinal.{0}) * (α' + 1) by rw [mul_add, mul_one]]
+    exact mul_le_mul_right (Order.add_one_le_of_lt hlt) _
+  rcases hpad_le.eq_or_lt with heq | hlt_pad
+  · exact ⟨fgh d x, by rw [hblock, heq], hinfl, hB'_le⟩
+  · have hnorm_pad : norm (ω ^ (d : Ordinal.{0}) * α' + ω ^ (d : Ordinal.{0})) ≤ fgh d x :=
+      (norm_omega_pow_mul_add d α').trans (hB'.trans hB'_le)
+    obtain ⟨w, hw, hhit_eq⟩ := hhit hmul hlt_pad hnorm_pad
+    exact ⟨w, hblock.trans hhit_eq, by omega, by omega⟩
+
+private theorem regular_descent_pad_chain {s : LimitSteps}
+    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+      ∃ w > x, hardy s α x = hardy s β w)
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy s (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy s (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
+    {d : ℕ} : ∀ {L : ℕ} (α : Fin (L + 1) → Ordinal.{0}) (B : Fin (L + 1) → ℕ),
+    (∀ i, α i < limitOrdinal) →
+    (∀ i (hi : i < L), α ⟨i + 1, by omega⟩ < α ⟨i, by omega⟩) →
+    (∀ i, (d + 1) * norm (α i) + norm (ω ^ (d : Ordinal.{0})) ≤ B i) →
+    (∀ i (hi : i < L), B ⟨i + 1, by omega⟩ ≤ fgh d (B ⟨i, by omega⟩)) →
+    ∀ {x₀ : ℕ}, B ⟨0, Nat.succ_pos L⟩ ≤ x₀ →
+      ∃ xL, hardy s (ω ^ (d : Ordinal.{0}) * α ⟨0, Nat.succ_pos L⟩ + ω ^ (d : Ordinal.{0})) x₀ =
+          hardy s (ω ^ (d : Ordinal.{0}) * α ⟨L, Nat.lt_succ_self L⟩ + ω ^ (d : Ordinal.{0})) xL ∧
+        x₀ + L ≤ xL
+  | 0, _, _, _, _, _, _, x₀, _ => ⟨x₀, rfl, by simp⟩
+  | L + 1, α, B, hbound, hdesc, hnorm, hstep, x₀, hx₀ => by
+    obtain ⟨x₁, heq1, hx1, hB1⟩ := regular_descent_pad_step hhit hadd
+      (hbound ⟨0, Nat.succ_pos _⟩) (hdesc 0 (Nat.succ_pos L))
+      (hnorm ⟨0, Nat.succ_pos _⟩) (hnorm ⟨1, by omega⟩)
+      (hstep 0 (Nat.succ_pos L)) hx₀
+    let α' : Fin (L + 1) → Ordinal.{0} := fun i => α ⟨i.val + 1, by omega⟩
+    let B' : Fin (L + 1) → ℕ := fun i => B ⟨i.val + 1, by omega⟩
+    obtain ⟨xL, heq2, hxL⟩ := regular_descent_pad_chain hhit hadd α' B'
+      (fun i => hbound ⟨i.val + 1, by omega⟩)
+      (fun i hi => hdesc (i + 1) (by omega))
+      (fun i => hnorm ⟨i.val + 1, by omega⟩)
+      (fun i hi => hstep (i + 1) (by omega))
+      hB1
+    exact ⟨xL, heq1.trans heq2, by omega⟩
+
+/-- **$\vartheta$-free Regular Descent-to-Hardy Theorem (for any `GoodFS` system and any `d : ℕ`).**
+Uses the pure ordinal fuel pad `ω^d · α_i + ω^d` with zero collapsing function `ϑ`. -/
+theorem regular_descent_pad_of_step {s : LimitSteps}
+    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+      ∃ w > x, hardy s α x = hardy s β w)
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy s (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy s (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
+    {d L : ℕ} {β : Ordinal.{0}}
+    (α : Fin (L + 1) → Ordinal.{0}) (B : Fin (L + 1) → ℕ)
+    (hβ_lt : β < limitOrdinal)
+    (hα_lt : ω ^ (d : Ordinal.{0}) * α ⟨0, Nat.succ_pos L⟩ + ω ^ (d : Ordinal.{0}) < β)
+    (hbound : ∀ i, α i < limitOrdinal)
+    (hdesc : ∀ i (hi : i < L), α ⟨i + 1, by omega⟩ < α ⟨i, by omega⟩)
+    (hnorm : ∀ i, (d + 1) * norm (α i) + norm (ω ^ (d : Ordinal.{0})) ≤ B i)
+    (hstep : ∀ i (hi : i < L), B ⟨i + 1, by omega⟩ ≤ fgh d (B ⟨i, by omega⟩))
+    {w : ℕ} (hw : B ⟨0, Nat.succ_pos L⟩ ≤ w) :
+    w + L < hardy s β w := by
+  have hnorm0 : norm (ω ^ (d : Ordinal.{0}) * α ⟨0, Nat.succ_pos L⟩ + ω ^ (d : Ordinal.{0})) ≤ w :=
+    (norm_omega_pow_mul_add d _).trans ((hnorm ⟨0, Nat.succ_pos L⟩).trans hw)
+  obtain ⟨x₀, hx₀, heq₀⟩ := hhit hβ_lt hα_lt hnorm0
+  obtain ⟨xL, heq_tail, hxL⟩ :=
+    regular_descent_pad_chain hhit hadd α B hbound hdesc hnorm hstep (x₀ := x₀) (by omega)
+  have hfinal : xL ≤ hardy s β w := by
+    rw [heq₀.trans heq_tail]
+    exact le_hardy s _ _
+  omega
+
+/-- **$\vartheta$-free Regular Descent-to-Hardy Theorem** for any `GoodFS` fundamental-sequence system. -/
+theorem regular_descent_pad_of_goodFS {s : LimitSteps} (hs : GoodFS s)
+    {d L : ℕ} {β : Ordinal.{0}}
+    (α : Fin (L + 1) → Ordinal.{0}) (B : Fin (L + 1) → ℕ)
+    (hβ_lt : β < limitOrdinal)
+    (hα_lt : ω ^ (d : Ordinal.{0}) * α ⟨0, Nat.succ_pos L⟩ + ω ^ (d : Ordinal.{0}) < β)
+    (hbound : ∀ i, α i < limitOrdinal)
+    (hdesc : ∀ i (hi : i < L), α ⟨i + 1, by omega⟩ < α ⟨i, by omega⟩)
+    (hnorm : ∀ i, (d + 1) * norm (α i) + norm (ω ^ (d : Ordinal.{0})) ≤ B i)
+    (hstep : ∀ i (hi : i < L), B ⟨i + 1, by omega⟩ ≤ fgh d (B ⟨i, by omega⟩))
+    {w : ℕ} (hw : B ⟨0, Nat.succ_pos L⟩ ≤ w) :
+    w + L < hardy s β w :=
+  regular_descent_pad_of_step hs.hit_norm hs.add_block α B hβ_lt hα_lt hbound hdesc hnorm hstep hw
+
+/-- **$\vartheta$-free Regular Descent-to-Hardy Theorem** instantiated at `semSteps`. -/
+theorem regular_descent_pad {d L : ℕ} {β : Ordinal.{0}}
+    (α : Fin (L + 1) → Ordinal.{0}) (B : Fin (L + 1) → ℕ)
+    (hβ_lt : β < limitOrdinal)
+    (hα_lt : ω ^ (d : Ordinal.{0}) * α ⟨0, Nat.succ_pos L⟩ + ω ^ (d : Ordinal.{0}) < β)
+    (hbound : ∀ i, α i < limitOrdinal)
+    (hdesc : ∀ i (hi : i < L), α ⟨i + 1, by omega⟩ < α ⟨i, by omega⟩)
+    (hnorm : ∀ i, (d + 1) * norm (α i) + norm (ω ^ (d : Ordinal.{0})) ≤ B i)
+    (hstep : ∀ i (hi : i < L), B ⟨i + 1, by omega⟩ ≤ fgh d (B ⟨i, by omega⟩))
+    {w : ℕ} (hw : B ⟨0, Nat.succ_pos L⟩ ≤ w) :
+    w + L < hardy semSteps β w :=
+  regular_descent_pad_of_step sem_hit_hardy sem_add_block α B hβ_lt hα_lt hbound hdesc hnorm hstep hw
 
 end
 end TreeLean.Semantic

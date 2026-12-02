@@ -268,69 +268,56 @@ theorem first_step_below_marker {q : ℕ} (hq : 1 ≤ q) (t₀ : T (Fin (q + 1))
         (by simpa using hWF_w) (by simpa using hnorm_w)
       simpa using hnorm_t
 
-/-! ## 3. Four-iteration marker bound and main upper bound `TREE(n) < H_Λ(n - 1)` -/
+/-! ## 3. Marker-iteration upper bound (generic over `GoodFS` + Ackermann gap) -/
 
-/-- Any ordinal above the Ackermann level can finish the computation once its clock
-has reached both the target length and the norm of `ω^ω`. -/
-private theorem ackermann_lt_hardy_of_clock {a : Ordinal.{0}} {k z : ℕ}
-    (ha : a < limitOrdinal) (hlt : ω ^ (ω : Ordinal.{0}) < a) (hk : k ≤ z) (hz : 4 ≤ z) :
-    hardy semSteps (ω ^ (ω : Ordinal.{0})) k < hardy semSteps a z := by
-  obtain ⟨w, hw, go⟩ := hit_norm (x := z) ha hlt (by simpa only [norm_omega_omega] using hz)
-  rw [go.same_output, omega_omega_eval, omega_omega_eval]
-  exact fgh_diag_lt (hk.trans_lt hw) (by omega)
-
-/-- Four marker iterations suffice at any input `x ≥ 2`: two pay the constant norm budget `84`,
-the third runs `nqo_bad_length_le` on `ω^3 · ord N₀ + ω^3`, and the fourth pays the Ackermann
-diagonal `H_{ω^ω}(xs.length)`. -/
-theorem ackermann_bad_length_lt_hardy_level {n x : ℕ} (hn : 3 ≤ n) (hx : 2 ≤ x)
-    (xs : List (T (Fin n))) (h : Bad xs) :
-    hardy semSteps (ω ^ (ω : Ordinal.{0})) xs.length <
-      hardy semSteps (collapse (weight * ((n - 1 : ℕ) : Ordinal.{0}))) x := by
-  obtain ⟨r, rfl⟩ : ∃ r, n = r + 3 := ⟨n - 3, by omega⟩
+/-- Three marker iterations already strictly exceed `xs.length` for any fundamental-sequence
+system satisfying global regularity, additive `ω^d`-padding, and `e · ω` iteration. -/
+private theorem marker_stage {fs : LimitSteps}
+    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+      ∃ w > x, hardy fs α x = hardy fs β w)
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
+    (heps : ∀ {e : Ordinal.{0}}, ω ^ e = e → e < limitOrdinal → ∀ n,
+      hardy fs (e * ω) n = (hardy fs e)^[n] n)
+    {r x : ℕ} (hx : 2 ≤ x) (xs : List (T (Fin (r + 3)))) (h : Bad xs) :
+    ∃ y ≥ 4,
+      hardy fs (levelAt (r + 1)) x = (hardy fs (markerB (r + 1)))^[y] y ∧
+      200 ≤ (hardy fs (markerB (r + 1)))^[2] y ∧
+      xs.length < (hardy fs (markerB (r + 1)))^[3] y := by
   let q := r + 1
   have hq : 1 ≤ q := Nat.succ_pos r
   obtain ⟨ep, lt, hl, top⟩ := marker_bounds q
-  obtain ⟨u, hu, first⟩ := hit_norm (x := x) top hl (by rw [norm_markerHigh hq]; omega)
-  obtain ⟨y, hy, second⟩ := hit_norm (x := u) (hl.trans top) lt (by rw [norm_markerB_mul_omega hq]; omega)
-  rw [show r + 3 - 1 = q + 1 by dsimp [q]]
-  change hardy semSteps (ω ^ (ω : Ordinal.{0})) xs.length < hardy semSteps (levelAt q) x
-  rw [(first.trans second).same_output]
-  have under := lt.trans (hl.trans top)
-  have form := sem_succ_power (markerB q) (by rw [ep]; exact under) y
-  rw [ep] at form
-  rw [hardy_limit _ (isSuccLimit_mul_right (eps_pos ep) isSuccLimit_omega0), form]
-  have blocks := copies_eval (e := markerB q) (by rw [ep]; exact under) y y
-  rw [ep] at blocks
-  rw [blocks]
-  let H := hardy semSteps (markerB q)
-  change hardy semSteps (ω ^ (ω : Ordinal.{0})) xs.length < H^[y] y
+  obtain ⟨u, hu, first⟩ := hhit (x := x) top hl (by rw [norm_markerHigh hq]; omega)
+  obtain ⟨y, hy, second⟩ := hhit (x := u) (hl.trans top) lt (by rw [norm_markerB_mul_omega hq]; omega)
+  have hlevel : hardy fs (levelAt q) x = (hardy fs (markerB q))^[y] y := by
+    rw [first.trans second, heps ep (markerB_lt_limit q) y]
+  let H := hardy fs (markerB q)
   let m₁ := H y
   let m₂ := H m₁
   let m₃ := H m₂
   have hm₁ : 10 ≤ m₁ := by
     have hω_lt : (ω : Ordinal.{0}) < markerB q := omega0_lt_of_omega0_opow_eq_self ep
     have hnω : norm (ω : Ordinal.{0}) = 3 := by simpa using norm_omega_pow 1
-    obtain ⟨v, hv, go⟩ := hit_norm (x := y) (markerB_lt_limit q) hω_lt (by omega)
-    have hev : hardy semSteps (ω : Ordinal.{0}) v = 2 * v := by
-      have := congrFun (finite_power_eval 1) v; simpa [fgh_one] using this
-    change 10 ≤ hardy semSteps (markerB q) y
-    rw [go.same_output, hev]; omega
+    obtain ⟨v, hv, go⟩ := hhit (x := y) (markerB_lt_limit q) hω_lt (by omega)
+    have hev : hardy fs (ω : Ordinal.{0}) v = 2 * v := by
+      simpa [fgh_one] using hardy_omega_pow_of_add_block hadd 1 v
+    change 10 ≤ hardy fs (markerB q) y
+    rw [go, hev]; omega
   have hm₂ : 200 ≤ m₂ := by
     have hω2_lt : ω ^ (2 : Ordinal.{0}) < markerB q :=
       eps_opow_lt ep ((natCast_lt_omega0 2).trans (omega0_lt_of_omega0_opow_eq_self ep))
     have hnω2 : norm (ω ^ (2 : Ordinal.{0})) = 5 := by simpa using norm_omega_pow 2
-    obtain ⟨w, hw, go⟩ := hit_norm (x := m₁) (markerB_lt_limit q) hω2_lt (by omega)
-    have hev : hardy semSteps (ω ^ (2 : Ordinal.{0})) w = 2 ^ w * w := by
-      have := congrFun (finite_power_eval 2) w; simpa [fgh_two] using this
-    change 200 ≤ hardy semSteps (markerB q) m₁
-    rw [go.same_output, hev]
+    obtain ⟨w, hw, go⟩ := hhit (x := m₁) (markerB_lt_limit q) hω2_lt (by omega)
+    have hev : hardy fs (ω ^ (2 : Ordinal.{0})) w = 2 ^ w * w := by
+      simpa [fgh_two] using hardy_omega_pow_of_add_block hadd 2 w
+    change 200 ≤ hardy fs (markerB q) m₁
+    rw [go, hev]
     have hpow : 64 ≤ 2 ^ w :=
       (by decide : 64 ≤ 2 ^ 6).trans (Nat.pow_le_pow_right (by decide) (by omega))
     nlinarith
   have hm₃_ge : m₂ ≤ m₃ := le_hardy _ _ m₂
-  have h₄ : H m₃ ≤ H^[y] y :=
-    Function.monotone_iterate_of_id_le (f := H) (le_hardy _ _) (show 4 ≤ y by omega) y
-  have hlen_le : xs.length ≤ m₃ := by
+  have hlen_lt : xs.length < m₃ := by
     cases hlen : xs.length with
     | zero => omega
     | succ m =>
@@ -351,7 +338,7 @@ theorem ackermann_bad_length_lt_hardy_level {n x : ℕ} (hn : 3 ≤ n) (hx : 2 �
           have hn := norm_omega_pow_mul_add 3 (ord r₀.target)
           have h7 : norm (ω ^ (3 : Ordinal.{0})) = 7 := by simpa using norm_omega_pow 3
           simp only [Nat.cast_ofNat] at hn; rw [h7] at hn; omega
-        obtain ⟨w₀, hw₀, enter⟩ := hit_norm (x := m₂) (markerB_lt_limit q) hpad_lt hnorm_pad
+        obtain ⟨w₀, hw₀, enter⟩ := hhit (x := m₂) (markerB_lt_limit q) hpad_lt hnorm_pad
         have hbad_all : BadR (le (.tree (q + 1) [])) ((t₀ :: tail).map encT) :=
           badR_encT fun i j hij hj => hys.no_emb i j hj hij
         have hnot₀ : ∀ j (hj : j < tail.length), ¬ le (.tree (q + 1) []) (encT t₀) (encT tail[j]) :=
@@ -379,15 +366,57 @@ theorem ackermann_bad_length_lt_hardy_level {n x : ℕ} (hn : 3 ≤ n) (hx : 2 �
           have := hbad_all (a + 1) (b + 1) (Nat.add_lt_add_right hab 1) (by simpa using hb')
           simp only [List.getElem_map, List.getElem_cons_succ] at this
           exact this h0
-        have hrec := nqo_bad_length_le (ord r₀.target) r₀.target r₀.wf rfl tail' w₀
+        have hrec := nqo_bad_length_le_of_step hhit hadd (ord r₀.target) r₀.target r₀.wf rfl tail' w₀
           (by omega) hmem' hwt' hbad'
-        have hm3_eq : m₃ = hardy semSteps (ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0})) w₀ :=
-          enter.same_output
+        have hm3_eq : m₃ = hardy fs (ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0})) w₀ :=
+          enter
         simp only [List.length_map, tail'] at hrec
         simp only [List.length_cons] at hys_len
         omega
+  exact ⟨y, by omega, hlevel, hm₂, hlen_lt⟩
+
+/-- Any ordinal above the Ackermann level can finish the computation once its clock
+has reached both the target length and the norm of `ω^ω`. -/
+private theorem ackermann_lt_hardy_of_clock {a : Ordinal.{0}} {k z : ℕ}
+    (ha : a < limitOrdinal) (hlt : ω ^ (ω : Ordinal.{0}) < a) (hk : k ≤ z) (hz : 4 ≤ z) :
+    hardy semSteps (ω ^ (ω : Ordinal.{0})) k < hardy semSteps a z := by
+  obtain ⟨w, hw, go⟩ := hit_norm (x := z) ha hlt (by simpa only [norm_omega_omega] using hz)
+  rw [go.same_output, omega_omega_eval, omega_omega_eval]
+  exact fgh_diag_lt (hk.trans_lt hw) (by omega)
+
+/-- Upper bound for bad sequences under any `GoodFS` fundamental-sequence system (`3` marker steps). -/
+theorem bad_length_lt_hardy_level_of_goodFS {fs : LimitSteps} (hfs : GoodFS fs)
+    {n x : ℕ} (hn : 3 ≤ n) (hx : 2 ≤ x) (xs : List (T (Fin n))) (h : Bad xs) :
+    xs.length < hardy fs (collapse (weight * ((n - 1 : ℕ) : Ordinal.{0}))) x := by
+  obtain ⟨r, rfl⟩ : ∃ r, n = r + 3 := ⟨n - 3, by omega⟩
+  obtain ⟨y, hy, hlevel, _, hlen_lt⟩ :=
+    marker_stage hfs.hit_norm hfs.add_block hfs.eps_mul_omega hx xs h
+  rw [show r + 3 - 1 = r + 1 + 1 by omega]
+  change xs.length < hardy fs (levelAt (r + 1)) x
+  rw [hlevel]
+  exact hlen_lt.trans_le
+    (Function.monotone_iterate_of_id_le (le_hardy _ _) (show 3 ≤ y by omega) y)
+
+/-- Four marker iterations suffice at any input `x ≥ 2`: three bound `xs.length`, and the fourth
+pays the Ackermann diagonal `H_{ω^ω}(xs.length)`. -/
+theorem ackermann_bad_length_lt_hardy_level {n x : ℕ} (hn : 3 ≤ n) (hx : 2 ≤ x)
+    (xs : List (T (Fin n))) (h : Bad xs) :
+    hardy semSteps (ω ^ (ω : Ordinal.{0})) xs.length <
+      hardy semSteps (collapse (weight * ((n - 1 : ℕ) : Ordinal.{0}))) x := by
+  obtain ⟨r, rfl⟩ : ∃ r, n = r + 3 := ⟨n - 3, by omega⟩
+  let q := r + 1
+  obtain ⟨ep, _, _, _⟩ := marker_bounds q
+  obtain ⟨y, hy, hlevel, hm₂, hlen_lt⟩ :=
+    marker_stage sem_hit_hardy sem_add_block sem_eps_mul_omega hx xs h
+  rw [show r + 3 - 1 = q + 1 by dsimp [q]]
+  change hardy semSteps (ω ^ (ω : Ordinal.{0})) xs.length < hardy semSteps (levelAt q) x
+  rw [hlevel]
+  let H := hardy semSteps (markerB q)
+  have hm₃_ge : 4 ≤ H^[3] y := (by decide : 4 ≤ 200).trans (hm₂.trans (le_hardy _ _ (H^[2] y)))
+  have h₄ : H (H^[3] y) ≤ H^[y] y :=
+    Function.monotone_iterate_of_id_le (f := H) (le_hardy _ _) hy y
   exact (ackermann_lt_hardy_of_clock (markerB_lt_limit q)
-    (eps_opow_lt ep (omega0_lt_of_omega0_opow_eq_self ep)) hlen_le (by omega)).trans_le h₄
+    (eps_opow_lt ep (omega0_lt_of_omega0_opow_eq_self ep)) hlen_lt.le hm₃_ge).trans_le h₄
 
 /-- The upper half of the adjacent-input sandwich. -/
 theorem bad_length_lt_hardy_pred {n : ℕ} (hn : 3 ≤ n) (xs : List (T (Fin n))) (h : Bad xs) :
@@ -480,6 +509,29 @@ theorem ackermann_treeNumber_lt_hardy_level {n x : ℕ} (hn : 3 ≤ n) (hx : 2 �
   obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec n).1
   rw [← hlen]
   exact ackermann_bad_length_lt_hardy_level hn hx xs hxs
+
+/-- At every level `Θ_{n−1}` with `n ≥ 2`, every input from two onward exceeds `TREE(n)`
+for any `GoodFS` fundamental-sequence system. -/
+theorem treeNumber_lt_hardy_level_of_goodFS {fs : LimitSteps} (hfs : GoodFS fs)
+    {n x : ℕ} (hn : 2 ≤ n) (hx : 2 ≤ x) :
+    treeNumber n < hardy fs (collapse (weight * ((n - 1 : ℕ) : Ordinal.{0}))) x := by
+  rcases hn.eq_or_lt with rfl | hn'
+  · rw [treeNumber_two]
+    obtain ⟨w, hw, go⟩ := hfs.hit_norm (x := x) (collapse_level_lt_top 1)
+      (eps_one_lt (collapse_level_eps 0)) (norm_one ▸ hx)
+    change 3 < hardy fs (levelAt 0) x
+    rw [go, ← zero_add (1 : Ordinal.{0}), hardy_succ, hardy_zero]
+    omega
+  · obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec n).1
+    rw [← hlen]
+    exact bad_length_lt_hardy_level_of_goodFS hfs hn' hx xs hxs
+
+/-- Upper half of the adjacent-input sandwich for any `GoodFS` fundamental-sequence system. -/
+theorem treeNumber_lt_hardy_pred_of_goodFS {fs : LimitSteps} (hfs : GoodFS fs)
+    {n : ℕ} (hn : 3 ≤ n) :
+    treeNumber n < hardy fs limitOrdinal (n - 1) := by
+  rw [hardy_limit _ (eps_limit top_epsilon), hfs.top]
+  exact treeNumber_lt_hardy_level_of_goodFS hfs (by omega) (by omega)
 
 /-- At every level `Θ_{n−1}` with `n ≥ 2`, every input from two onward exceeds `TREE(n)`. -/
 theorem treeNumber_lt_hardy_level {n x : ℕ} (hn : 2 ≤ n) (hx : 2 ≤ x) :
