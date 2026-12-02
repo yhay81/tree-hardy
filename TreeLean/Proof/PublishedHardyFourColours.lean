@@ -1,3 +1,4 @@
+import TreeLean.C.OrdinaryGrowth
 import TreeLean.Proof.PublishedHardyTREE
 
 /-! The state and the clock occupy disjoint subtrees. A data-coloured root

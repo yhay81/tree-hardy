@@ -16,6 +16,10 @@ fundamental sequences of Fernández-Duque and Weiermann (2024) for the collapsin
 function `ϑ`. The bounds are adjacent: `n−1` is the least argument at which `H_Λ`
 reaches `TREE(n)`.
 
+Both directions of the proof work directly inside the single ordinal system `ϑ`
+on `[0, Ω^ω·ω]`, with no auxiliary finitary Veblen hierarchy, no intermediate
+descent yardstick, and no cross-system translations.
+
 ## Where to look
 
 [`TreeHardy.lean`](TreeHardy.lean) states the results of the paper with the paper's
@@ -25,7 +29,7 @@ numbering. It is the only file a reader needs to check against the paper; all fi
 | Paper | Lean (`TreeHardy.…`) |
 |---|---|
 | Definition 2.1–2.3: trees, embedding, `TREE` | `Tree`, `Embeds`, `TREE`, `TREE_spec` |
-| Definition 2.4: `ϑ`, `Θ_k`, `Λ` | `theta`, `Theta`, `Lambda` |
+| Definition 2.4: `ϑ`, `Θ_k`, `Λ` | `theta`, `Theta`, `Lambda`, `Lambda_eq_sup` |
 | Lemma 2.5(1) | `theta_nat` |
 | Definition 2.6 and (2.1): `α{n}`, `H_α` | `fs`, `H` |
 | Proposition 2.7 | `fs_clauses`, `H_clauses` (existence), `extension_agrees` (uniqueness), `fs_strictMono`, `fs_cofinal` |
@@ -35,12 +39,12 @@ numbering. It is the only file a reader needs to check against the paper; all fi
 | Proposition 2.10(2) (the inequality `α{x} ≤ γ{1}` fails) | `first_step_overshoot`, `first_step_overshoot_values` |
 | Corollary 2.11 (invariance under extensions of `ϑ`) | `extension_agrees`, `main_of_clauses` |
 | Lemma 3.2 (first leaf) | `first_leaf` |
-| Lemma 3.4 | `Theta_eq_levelBase`, `Lambda_eq_sup` |
+| Exact maximal order type of `TREE_{k+1}` (`Θ_{k+1}`) | `rank_exact` |
 | remark after Definition 2.2 | `embeds_iff` |
 
 Section 7 of the paper relates the lemmas of Sections 4–6 to the files in `TreeLean/`.
 
-## How to audit the trusted base (no need to read the 22,700-line proof)
+## How to audit the trusted base (no need to read the 14,400-line proof)
 
 A skeptical reader does **not** need to trust the informal proofs in the paper or the proof
 scripts in `TreeLean/`. Assuming only the Lean 4 kernel and Mathlib, verifying that no
@@ -51,11 +55,11 @@ specification code across the following exact line ranges:
 |---|---|---|
 | Trees, size, embedding, `Bad`, `IsTREE` | [`TreeLean/Spec/Defs.lean`](TreeLean/Spec/Defs.lean#L14-L57) | `T`, `T.size`, `T.Emb`, `Bad`, `IsTREE` |
 | Equivalence with Friedman's inf-preserving embedding | [`TreeLean/Check/InfEmb.lean`](TreeLean/Check/InfEmb.lean#L21-L38), [`L323`](TreeLean/Check/InfEmb.lean#L323) | `at?`, `lcp`, `IsInfEmb`, `InfEmb`, `emb_iff_infEmb` |
-| Uncountable base `Ω = ω₁` and base-`Ω` digits | [`TreeLean/Ordinal/Theta.lean`](TreeLean/Ordinal/Theta.lean#L362), [`L992`](TreeLean/Ordinal/Theta.lean#L992) | `dig`, `omegaOne` |
-| Collapsing function `ϑ` (Def. 2.4) | [`TreeLean/Ordinal/PublishedCollapse.lean`](TreeLean/Ordinal/PublishedCollapse.lean#L16-L34) | `big`, `weight`, `endpoint`, `affordable`, `candidates`, `collapse` |
-| Hardy recursion (2.1) | [`TreeLean/Ordinal/HardyRun.lean`](TreeLean/Ordinal/HardyRun.lean#L19-L25) | `LimitSteps`, `hardy` |
+| Uncountable base `Ω = ω₁` and base-`Ω` digits | [`TreeLean/Ordinal/BaseOmega.lean`](TreeLean/Ordinal/BaseOmega.lean#L133), [`L372`](TreeLean/Ordinal/BaseOmega.lean#L372) | `dig`, `omegaOne` |
+| Collapsing function `ϑ` (Def. 2.4) | [`TreeLean/Ordinal/PublishedCollapse.lean`](TreeLean/Ordinal/PublishedCollapse.lean#L16-L35) | `big`, `weight`, `endpoint`, `affordable`, `candidates`, `collapse`, `limitOrdinal` |
+| Hardy recursion (2.1) | [`TreeLean/Ordinal/HardyRun.lean`](TreeLean/Ordinal/HardyRun.lean#L14-L20) | `LimitSteps`, `hardy` |
 | Defining clauses (H1)–(H4) and `HardyOn` (Def. 2.6) | [`TreeLean/Proof/PublishedHardyIdentification.lean`](TreeLean/Proof/PublishedHardyIdentification.lean#L17-L53), [`L82-L86`](TreeLean/Proof/PublishedHardyIdentification.lean#L82-L86), [`L227-L235`](TreeLean/Proof/PublishedHardyIdentification.lean#L227-L235), [`L280-L283`](TreeLean/Proof/PublishedHardyIdentification.lean#L280-L283) | `Multiple`, `Fixed`, `Multiple.step`, `principalStep`, `CollapseOn`, `BracketsOn`, `HardyOn` |
-| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L35-L181) | `TREE_spec`, `main`, `extension_agrees`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `embeds_iff`, `literal_realizes`, `first_step_overshoot` |
+| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L35-L189) | `TREE_spec`, `main`, `extension_agrees`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `rank_exact`, `embeds_iff`, `literal_realizes`, `first_step_overshoot` |
 | Axiom check on all 20 public theorems | [`Audit.lean`](Audit.lean) | `#print axioms` for every theorem in `TreeHardy.lean` |
 
 Why this rules out hidden assumptions or vacuous clauses:
@@ -75,10 +79,11 @@ lake build
 lake env lean Audit.lean
 ```
 
-The development uses Lean `v4.36.0` and Mathlib `v4.36.0`. It contains no `sorry`, no
-`axiom` declarations, no `unsafe`, no `native_decide`, no `implemented_by`, and no
-`@[extern`. `Audit.lean` prints the axioms of all 20 public theorems in `TreeHardy.lean`,
-each depending only on `propext`, `Classical.choice`, and `Quot.sound`. The CI workflow
+The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (68 Lean files, 14,440 lines,
+plus `Audit.lean`). It contains no `sorry`, no `axiom` declarations, no `unsafe`, no
+`native_decide`, no `implemented_by`, and no `@[extern`. `Audit.lean` prints the axioms of
+all 20 public theorems in `TreeHardy.lean`, each depending only on `propext`,
+`Classical.choice`, and `Quot.sound`. The CI workflow
 ([`.github/workflows/build.yml`](.github/workflows/build.yml)) enforces both checks.
 
 ## AI generation and authorship disclosure

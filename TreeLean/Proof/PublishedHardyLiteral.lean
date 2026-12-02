@@ -1,5 +1,6 @@
 import TreeLean.Proof.PublishedHardyExistence
 import TreeLean.Proof.PublishedHardyIncreasing
+import Mathlib.Order.Filter.AtTopBot.Finset
 
 /-! Countermodel for the literal domain guard of FDW Definition 6.2 (Remark 2.11(1)).
 Modifying the fundamental sequences only at the diagonal ordinals `ϑ(Ω^ω·q + Ω^(q+1))`
@@ -37,8 +38,7 @@ theorem level_ne (n q : ℕ) : collapse (weight*n) ≠ diagonal q := by
 private theorem diag_lt (q : ℕ) : diagonal q < limitOrdinal := by
   have p := buchholzSteps.lt _ (eps_limit top_epsilon) (q+1)
   rw [buchholz_top] at p
-  have lim : IsSuccLimit (collapse (weight*(q+1 : ℕ))) := by
-    rw [collapse_level]; exact eps_limit (levelBase_eps _ _)
+  have lim : IsSuccLimit (collapse (weight*(q+1 : ℕ))) := eps_limit (collapse_level_eps q)
   exact ((buchholz_level q (q+1)) ▸ buchholzSteps.lt _ lim (q+1)).trans p
 
 private theorem diag_lim (q : ℕ) : IsSuccLimit (diagonal q) := (monomial_brackets q q).1
@@ -202,7 +202,7 @@ theorem level_row (q n : ℕ) : (steps extra).bracket (collapse (weight*(q+1 : �
   let t := VT.phi (q+1) [] .zero
   have hn : Normal t := by simp [t,Normal]
   have eq : raw t=collapse (weight*(q+1 : ℕ)) := by simp [t,raw,pack]
-  have lim : IsSuccLimit (raw t) := by rw [eq,collapse_level]; exact eps_limit (levelBase_eps q _)
+  have lim : IsSuccLimit (raw t) := eq ▸ eps_limit (collapse_level_eps q)
   rw [← eq,other_rule extra hn lim (fun i => eq ▸ level_ne _ i)]
   exact level_output_eq (steps extra) q n hn
 
@@ -217,7 +217,7 @@ theorem endpoint_eval (n : ℕ) : hardy (steps extra) limitOrdinal n = if n=0 th
     simp only [Nat.cast_zero,mul_zero,collapse_zero,ite_true]
     simpa only [zero_add,hardy_zero] using hardy_succ (steps extra) 0 0
   | succ q =>
-    have lim : IsSuccLimit (collapse (weight*(q+1 : ℕ))) := by rw [collapse_level]; exact eps_limit (levelBase_eps q _)
+    have lim : IsSuccLimit (collapse (weight*(q+1 : ℕ))) := eps_limit (collapse_level_eps q)
     rw [hardy_limit _ lim,level_row]
     change hardy (steps extra) (diagonal q) (q+1) = _
     rw [hardy_limit _ (diag_lim q),diagonal_row]

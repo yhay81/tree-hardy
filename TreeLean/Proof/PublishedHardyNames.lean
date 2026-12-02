@@ -8,15 +8,6 @@ namespace TreeLean.FDW.Codes
 open Ordinal Order Theta OrdinaryDiagonal
 noncomputable section
 
-theorem affordable_endpoint {b : Ordinal.{0}} (h : ω < b) : affordable endpoint b := by
-  refine ⟨omega0_pos.trans h,(div_le_of_le_mul (le_rfl : endpoint ≤ weight*ω)).trans_lt h,
-    fun _ => h,fun j => ?_⟩
-  have hz : dig big j endpoint = 0 := by
-    unfold dig endpoint weight
-    rw [← pow_mul_W (Ω := big) (j+1),mul_assoc,Ordinal.mul_mod]
-    simp
-  exact ⟨hz.trans_lt (omega0_pos.trans h),fun hn => (hn hz).elim⟩
-
 theorem principal_preimage {b : Ordinal.{0}} (h : b < limitOrdinal)
     (hp : ∃ e : Ordinal.{0}, b = ω ^ e) : ∃ a < endpoint, collapse a = b := by
   by_cases low : b ≤ ω
@@ -39,19 +30,6 @@ theorem principal_preimage {b : Ordinal.{0}} (h : b < limitOrdinal)
     exact hz.not_ge (csInf_le' (s := S) ⟨hz.le.trans he,hz',hn⟩)
   have eq := le_antisymm ((collapse_isLeast he).2 hc) hb
   exact ⟨_,he.lt_of_ne (fun e => h.ne (eq.symm.trans ((congrArg collapse e).trans collapse_endpoint))),eq⟩
-
-theorem pack_digs (n : ℕ) {x : Ordinal.{0}} (hx : x < big^(n+1)) :
-    pack (digs big n x ++ [dig big 0 x]) = x := by
-  induction n generalizing x with
-  | zero => simp [digs,pack,dig_zero,mod_eq_of_lt (by simpa using hx)]
-  | succ n ih =>
-    have hmod := mod_lt x (pow_ne_zero' goodOmega_omegaOne (n+1))
-    have hd := digs_congr (Ω := big) (n := n) (x := x % big^(n+1)) (y := x)
-      (fun j _ hj => dig_mod (by omega) x)
-    have hr := ih hmod
-    rw [hd,dig_mod (show 0 < n+1 by omega)] at hr
-    simp only [digs,List.cons_append,pack,List.length_append,digs_length,List.length_singleton,
-      dig_of_lt_succ hx,hr,div_add_mod]
 
 theorem exists_normal_name {a : Ordinal.{0}} (ha : a < limitOrdinal) :
     ∃ t : VT, Normal t ∧ raw t = a := by

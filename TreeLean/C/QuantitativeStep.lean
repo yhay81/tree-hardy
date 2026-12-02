@@ -1,4 +1,3 @@
-import TreeLean.C.NameNormalForm
 import TreeLean.C.ResidualImage
 
 /-! # A quantitative residual step
@@ -8,7 +7,6 @@ of the element being forbidden. The output name, the order-reflecting map and
 both estimates are obtained from the same construction.
 -/
 namespace TreeLean.C
-open OneLabel
 
 /-- A conservative uniform budget. Each recursive call removes a vertex of
 the forbidden element. Counting repeated labels gives a cubic factor. -/

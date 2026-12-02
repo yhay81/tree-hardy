@@ -95,9 +95,10 @@ theorem writtenNorm_le_iff {f : Ordinal.{0} → Ordinal.{0}} {b : Ordinal.{0}} {
   · rintro ⟨t,rfl,h⟩
     exact (writtenNorm_le f t).trans (by exact_mod_cast h)
 
-private theorem cost_epsilon (t : Term) : ω ^ levelBase (cost t) 0 = levelBase (cost t) 0 := by
-  obtain ⟨n,hn⟩ := Nat.exists_eq_succ_of_ne_zero (cost_pos t).ne'
-  rw [hn]; exact levelBase_eps _ _
+private theorem cost_epsilon (t : Term) :
+    ω ^ collapse (weight * (cost t : Ordinal.{0})) = collapse (weight * (cost t : Ordinal.{0})) := by
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (cost_pos t).ne'
+  rw [hn]; exact collapse_level_eps n
 
 /-- Short written terms below L are already below the corresponding finite
 level. The induction is on cost, since normalization exposes digits which
@@ -105,13 +106,13 @@ need not occur as subterms of the original expression. -/
 theorem written_below_level {f : Ordinal.{0} → Ordinal.{0}} (small : ∀ a, f a < big)
     (finite : ∀ a, f a < ω → f a ≤ 1)
     (preimage : ∀ a, f a < limitOrdinal → f a ≠ 0 → a < endpoint ∧ f a=collapse a)
-    (t : Term) (h : termValue f t < limitOrdinal) : termValue f t < levelBase (cost t) 0 := by
+    (t : Term) (h : termValue f t < limitOrdinal) : termValue f t < collapse (weight * (cost t : Ordinal.{0})) := by
   have ih (u : Term) (hs : cost u < cost t) (hu : termValue f u < limitOrdinal) :
-      termValue f u < levelBase (cost t) 0 :=
-    (written_below_level small finite preimage u hu).trans_le (levelBase_zero_mono hs.le)
+      termValue f u < collapse (weight * (cost t : Ordinal.{0})) :=
+    (written_below_level small finite preimage u hu).trans_le (collapse_level_mono hs.le)
   have addcase {a b : Term} (ha : cost a < cost t) (hb : cost b < cost t)
       (hv : termValue f a+termValue f b < limitOrdinal) :
-      termValue f a+termValue f b < levelBase (cost t) 0 :=
+      termValue f a+termValue f b < collapse (weight * (cost t : Ordinal.{0})) :=
     eps_principal (cost_epsilon t) (ih a ha (le_self_add.trans_lt hv)) (ih b hb (le_add_self.trans_lt hv))
   cases t with
   | marker _ _ _ => contradiction
@@ -133,9 +134,9 @@ theorem written_below_level {f : Ordinal.{0} → Ordinal.{0}} (small : ∀ a, f 
     have hk : termValue f p < weight*(cost (.theta p) : Ordinal.{0}) := by
       simpa only [cost,Nat.add_comm 1] using written_level_bound small finite p ha
     have he : weight*(cost (.theta p) : Ordinal.{0}) ≤ endpoint := mul_le_mul_right (natCast_lt_omega0 _).le _
-    rw [hf,← collapse_level]
+    rw [hf]
     apply (collapse_lt_iff hk he).2
-    rw [collapse_level,affordable_epsilon ha.le (cost_epsilon _)]
+    rw [affordable_epsilon ha.le (cost_epsilon _)]
     intro j
     obtain ⟨u,hu,hs⟩ := written_digit small p j
     have hd := ((collapse_isLeast ha.le).1.2.2.1.2.2.2 j).1

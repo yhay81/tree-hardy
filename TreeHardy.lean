@@ -63,12 +63,12 @@ noncomputable abbrev fs : TreeLean.FDW.LimitSteps := TreeLean.FDW.Codes.buchholz
 /-- The Hardy functions `H_α` along the fundamental sequences, equation (2.1). -/
 noncomputable abbrev H (α : Ordinal.{0}) : ℕ → ℕ := TreeLean.FDW.hardy fs α
 
-private theorem Lambda_eq : Lambda = TreeLean.OrdinaryDiagonal.limitOrdinal :=
+private theorem Lambda_eq : Lambda = TreeLean.FDW.limitOrdinal :=
   TreeLean.FDW.collapse_endpoint
 
 theorem Lambda_eq_sup : Lambda = ⨆ k : ℕ, Theta k := by
-  rw [Lambda_eq, TreeLean.OrdinaryDiagonal.limitOrdinal]
-  exact congrArg _ (funext fun k => (TreeLean.FDW.collapse_level k).symm)
+  rw [Lambda_eq]
+  exact TreeLean.FDW.collapse_endpoint_eq_sup
 
 /-! ### Lemma 2.5 and Proposition 2.7 -/
 
@@ -136,12 +136,20 @@ theorem H_clauses : TreeLean.FDW.Published.HardyOn H fs Lambda :=
 /-! ## Supporting statements and Proposition 2.10 -/
 
 /-- Lemma 3.2 (first leaf). `maxLength k N` is `L_k(N)` of Definition 2.3. -/
-theorem first_leaf (k : ℕ) : TREE (k + 1) = 1 + TreeLean.C.FiniteLabel.maxLength k 1 :=
+theorem first_leaf (k : ℕ) : TREE (k + 1) = 1 + TreeLean.OrdinaryDiagonal.maxLength k 1 :=
   TreeLean.OrdinaryDiagonal.treeNumber_succ k
 
-/-- Lemma 3.4: `Θ_k` is the start of level `k` of the finitary Veblen functions. -/
-theorem Theta_eq_levelBase (k : ℕ) : Theta k = TreeLean.levelBase k 0 :=
-  TreeLean.FDW.collapse_level k
+/-- Exact maximal order type of finite `(k + 1)`-labelled trees: there is an ordinal rank
+starting at `Θ_{k+1} = ϑ(Ω^ω · (k + 1))` that strictly decreases along every bad extension,
+and no strictly decreasing rank starts below `Θ_{k+1}`. -/
+theorem rank_exact (k : ℕ) :
+    (∃ ρ : List (Tree (Fin (k + 1))) → Ordinal.{0},
+      ρ [] = Theta (k + 1) ∧
+      ∀ s x, TreeLean.BadR Embeds (s ++ [x]) → ρ (s ++ [x]) < ρ s) ∧
+    (∀ ρ : List (Tree (Fin (k + 1))) → Ordinal.{0},
+      (∀ s x, TreeLean.BadR Embeds (s ++ [x]) → ρ (s ++ [x]) < ρ s) →
+      Theta (k + 1) ≤ ρ []) :=
+  ⟨TreeLean.C.finite_label_rank k, TreeLean.FDW.ThetaCode.tree_rank_lower k⟩
 
 /-- The recursive embedding is the label- and infimum-preserving embedding of Kruskal's
 theorem (remark after Definition 2.2). -/

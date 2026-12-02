@@ -1,4 +1,4 @@
-import TreeLean.Proof.NSum
+import TreeLean.Proof.PublishedHardySyntax
 
 /-!
 # M8-C3: names of quasi-orders (after Weiermann 1994, §5)

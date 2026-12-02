@@ -150,10 +150,38 @@ theorem rank_bad (Y : Nm) :
   rw [hc, step, dite_eq_left hmx]
   exact (bounding' hmx).choose_spec.choose_spec.lt
 
-/-! ## `TREE_k` -/
+/-! ## `TREE_k` exact rank upper bound -/
 
-theorem o_tree_range (k : ℕ) : o (.tree (Finset.range k) []) = levelBase k 1 := by
-  rw [o_tree]; simp [oT, oL, naddL, Phi]
+/-- For `k + 1` labels, the rank `s ↦ o (chainN (tree (range (k+1)) []) (s.map enc)).1`
+starts at `Θ_{k+1} = ϑ(Ω^ω · (k + 1))` and decreases strictly along every bad extension. -/
+theorem finite_label_rank (k : ℕ) :
+    ∃ ρ : List (T (Fin (k + 1))) → Ordinal.{0},
+      ρ [] = FDW.collapse (FDW.weight * ((k + 1 : ℕ) : Ordinal.{0})) ∧
+      ∀ s x, BadR T.Emb (s ++ [x]) → ρ (s ++ [x]) < ρ s := by
+  let Y : Nm := .tree (Finset.range (k + 1)) []
+  refine ⟨fun s => o (chainN Y (s.map enc)).1, ?_, fun s x hb => ?_⟩
+  · simpa only [List.map_nil, chainN, List.foldl_nil] using o_tree_range_succ k
+  · have hbad : BadR (le Y) ((s ++ [x]).map enc) :=
+      badR_enc fun i j hj hij => hb i j hij hj
+    have hmem : ∀ y ∈ (s ++ [x]).map enc, mem Y y := fun y hy => by
+      obtain ⟨t, _, rfl⟩ := List.mem_map.1 hy; exact mem_enc t
+    have hbad' : BadR (le Y) (s.map enc ++ [enc x]) := by simpa [List.map_append] using hbad
+    have hmem' : ∀ y ∈ s.map enc ++ [enc x], mem Y y := by simpa [List.map_append] using hmem
+    have hb_s : BadR (le Y) (s.map enc) := fun i j hij hj => by
+      have := hbad' i j hij (by simp at hj ⊢; omega)
+      simpa [List.getElem_append_left hj, List.getElem_append_left (hij.trans hj)] using this
+    obtain ⟨-, h2, -⟩ := chainN_inv Y (s.map enc) (fun y hy => hmem' y (by simp [hy])) hb_s
+    have hx : ∀ y ∈ s.map enc, ¬ le Y y (enc x) := by
+      intro y hy
+      obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hy
+      have := hbad' i (s.map enc).length hi (by simp)
+      simpa [List.getElem_append_left hi] using this
+    have hmx := h2 (enc x) (mem_enc x) hx
+    have hc : chainN Y ((s ++ [x]).map enc) = step (chainN Y (s.map enc)) (enc x) := by
+      simp [chainN, List.map_append, List.foldl_append]
+    dsimp only
+    rw [hc, step, dite_eq_left hmx]
+    exact (bounding' hmx).choose_spec.choose_spec.lt
 
 end
 

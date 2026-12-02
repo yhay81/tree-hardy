@@ -450,7 +450,7 @@ theorem o_tree (V : Finset ℕ) (Ys : List Nm) : o (.tree V Ys) = oT V.card (oL 
 
 theorem o_sumL (Bs : List Nm) : o (.sumL Bs) = naddL (oL Bs) := by rw [o]
 
-theorem o_prodL (Bs : List Nm) : o (.prodL Bs) = ω ^ naddL ((oL Bs).map fun a => ω ^ a) := by rw [o]
+theorem o_prodL (Bs : List Nm) : o (.prodL Bs) = FDW.collapse (FDW.big + naddL (oL Bs)) := by rw [o]
 
 theorem list_split {α : Type*} (l : List α) (j : ℕ) (hj : j < l.length) :
     l = l.take j ++ l[j] :: l.drop (j + 1) := by
@@ -470,20 +470,23 @@ theorem o_YsF_lt {V : Finset ℕ} (hj : j < Ys.length) (hF : o F' < o (Ys.getD j
   rw [o_tree, o_tree]
   rw [List.getD_eq_getElem _ _ hj] at hF
   have hFj : o F' < (oL Ys)[j]'(by rw [oL_eq]; simpa using hj) := by simpa [oL_eq] using hF
+  have hbig : ∀ a ∈ oL Ys, a < FDW.big := fun a ha => by
+    rw [oL_eq] at ha; obtain ⟨Y, _, rfl⟩ := List.mem_map.1 ha; exact o_lt_big Y
   unfold YsF
   split_ifs with h0
   · subst h0
     obtain ⟨Y0, Ys, rfl⟩ := List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hj)
     simp only [List.set_cons_zero, oL]
-    exact oT_lt_head _ _ (by simpa [oL] using hFj)
+    exact oT_lt_head _ (by simpa [oL] using hbig) (by simpa [oL] using hFj)
   · set m := V.card
     set l := oL Ys
     have hjl : j < l.length := by simp [l, oL_eq, hj]
-    have hR : ω ^ oT m l = oT m l := by
-      refine oT_fix (Or.inr ⟨l[j], ?_, (zero_le.trans_lt hFj).ne'⟩)
+    have hR : ω ^ oT m l = oT m l := oT_eps m hbig
+    have hhi : 0 < m ∨ ∃ a ∈ l.drop 1, a ≠ 0 := by
+      refine Or.inr ⟨l[j], ?_, (zero_le.trans_lt hFj).ne'⟩
       rw [List.mem_iff_getElem]
       exact ⟨j - 1, by simp; omega, by simp [show j - 1 + 1 = j by omega]⟩
-    have hlt : ∀ a ∈ l, a < oT m l := fun a ha => lt_oT ha
+    have hlt : ∀ a ∈ l, a < oT m l := fun a ha => lt_oT hbig ha
     have hnew : o (newL Ys j Z') < oT m l := by
       rw [newL, o_sumL]
       refine naddL_lt_fix hR fun a ha => ?_
@@ -496,26 +499,21 @@ theorem o_YsF_lt {V : Finset ℕ} (hj : j < Ys.length) (hF : o F' < o (Ys.getD j
         rw [oL_ofFn] at ha
         obtain ⟨i, rfl⟩ := List.mem_ofFn.1 ha
         rw [o_prodL]
-        refine opow_lt_fix hR (naddL_lt_fix hR fun b hb => ?_)
-        simp only [oL, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil,
-          or_false] at hb
+        refine collapse_big_add_lt_oT hbig hhi (naddL_lt_fix hR fun b hb => ?_)
+        simp only [oL, List.mem_cons, List.not_mem_nil, or_false] at hb
         rcases hb with rfl | rfl
-        · refine opow_lt_fix hR ?_
-          rw [List.getD_eq_getElem _ _ hj]; exact hlt _ (by simp only [l, oL_eq]; exact List.mem_map_of_mem (List.getElem_mem _))
-        · exact opow_lt_fix hR (by have := hZ i i.2; rwa [o_tree] at this)
+        · rw [List.getD_eq_getElem _ _ hj]
+          exact hlt _ (by simp only [l, oL_eq]; exact List.mem_map_of_mem (List.getElem_mem _))
+        · have := hZ i i.2; rwa [o_tree] at this
     have e1 : oL ((Ys.set j F').set (j - 1) (newL Ys j Z')) =
         (l.take j).set (j - 1) (o (newL Ys j Z')) ++ o F' :: l.drop (j + 1) := by
       rw [oL_set, oL_set]
       exact list_set_split l j (j - 1) hjl (by omega) _ _
     rw [e1]
-    conv_rhs => rw [list_split l j hjl]
-    have hne : l.take j ≠ [] := by
-      intro h
-      have := congrArg List.length h
-      rw [List.length_take, Nat.min_eq_left hjl.le, List.length_nil] at this
-      exact h0 this
-    refine oT_lt_mid m (List.length_set ..) hne hFj fun x hx => ?_
-    rw [← list_split l j hjl]
+    have hsplit := list_split l j hjl
+    conv_rhs => rw [hsplit]
+    refine oT_lt_mid m (List.length_set ..) (by rwa [← hsplit]) hFj fun x hx => ?_
+    rw [← hsplit]
     simp only [List.mem_append, List.mem_cons] at hx
     rcases hx with hx | rfl | hx
     · rcases List.mem_or_eq_of_mem_set hx with hx | rfl

@@ -1,6 +1,6 @@
 import TreeLean.Check.Small
-import TreeLean.Proof.Code1Tree
-import TreeLean.Proof.NSum
+import TreeLean.Proof.Invariants
+import TreeLean.Proof.PublishedHardySyntax
 import Mathlib.Data.Fin.Tuple.Basic
 
 /-!

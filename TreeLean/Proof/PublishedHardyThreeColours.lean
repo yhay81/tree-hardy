@@ -10,10 +10,10 @@ noncomputable section
 theorem strict_levels {k : ℕ} (t : VT) (ht : raw t < collapse (weight*(k+1 : ℕ))) :
     Levels k t := by
   induction t using VT.ind with
-  | hz => simp [Levels,levOK]
+  | hz => simp [Levels,VT.levOK]
   | ha p r ip ir =>
     rw [raw] at ht
-    rw [Levels,levOK]
+    rw [Levels,VT.levOK]
     exact Bool.and_eq_true_iff.2 ⟨ip (le_self_add.trans_lt ht),ir (le_add_self.trans_lt ht)⟩
   | hp q A g ih hg =>
     have hq : q ≤ k := by
@@ -31,7 +31,7 @@ theorem strict_levels {k : ℕ} (t : VT) (ht : raw t < collapse (weight*(k+1 : �
       · rw [raw_phi] at ht
         exact ht.ne (congrArg collapse eq.symm)
     have child {x} (hx : x ∈ A++[g]) := (coefficient_lt (q := q) hx).trans ht
-    simpa only [Levels,levOK,Bool.and_eq_true,decide_eq_true_eq,List.all_map,List.all_eq_true,Function.comp_def,id] using
+    simpa only [Levels,VT.levOK,Bool.and_eq_true,decide_eq_true_eq,List.all_map,List.all_eq_true,Function.comp_def,id] using
       And.intro (And.intro hq (fun x hx => ih x hx (child (List.mem_append_left _ hx)))) (hg (child (by simp)))
 
 /-- Any uniformly bounded code for the strict finite-level trace yields an
@@ -52,7 +52,7 @@ theorem bound_at_strict_level_code (c : ℕ) (code : ∀ k : ℕ, VT → T (Fin 
   obtain ⟨name,names⟩ := level_names_at_budget buchholzSteps clauseBudget
     clauseBudget_mono (name_bound_of_clauses _ buchholz_sum (cover_of_equation buchholz_principal))
   let b := collapse (weight*(k+1 : ℕ))
-  have lim : IsSuccLimit b := by rw [show b=levelBase (k+1) 0 from collapse_level _]; exact eps_limit (levelBase_eps k 0)
+  have lim : IsSuccLimit b := eps_limit (collapse_level_eps k)
   let a := buchholzSteps.bracket b (k+1)
   let xs := states buchholzSteps a (k+1)
   have split : states buchholzSteps b (k+1) = b::xs := by simp only [states,limitRecOn_limit _ _ _ _ lim]; rfl

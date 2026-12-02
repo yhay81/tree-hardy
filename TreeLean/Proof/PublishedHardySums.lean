@@ -1,5 +1,4 @@
 import TreeLean.Proof.PublishedHardyEndpoint
-import TreeLean.Proof.PublishedHardyReach
 
 /-! Addition, finite repetition and limit brackets on countable Cantor sums.
 All output names are normal and the bounds use unary syntax size. -/

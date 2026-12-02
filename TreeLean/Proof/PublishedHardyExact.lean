@@ -1,4 +1,4 @@
-import TreeLean.Proof.PublishedHardyDiagonal
+import TreeLean.C.OrdinaryGrowth
 import TreeLean.Proof.PublishedHardyStartup
 import TreeLean.Proof.PublishedHardyFirstMember
 

@@ -1,4 +1,6 @@
-import TreeLean.Proof.PublishedHardyGuarded
+import TreeLean.Proof.PublishedHardyThreeColours
+import TreeLean.Proof.ThetaTreeCode
+import TreeLean.Proof.TREE3
 
 /-! Explicit startup for simulating the finite-level trace. Ordinary TREE
 on the data labels alone supplies the initial budget. -/
@@ -16,6 +18,16 @@ private def g (k : ℕ) := sizeBound (levelBudget clauseBudget (k+1))+1
 private theorem base (k : ℕ) : 4*k+40 ≤ S k := by
   have h := three_mul_le_a 2 (4*k+16)
   unfold S; omega
+
+private theorem sq_le_two_pow : ∀ n : ℕ, 4 ≤ n → n ^ 2 ≤ 2 ^ n
+  | 0, h => by omega
+  | n + 1, h => by
+    by_cases hn : n = 3
+    · subst hn; decide
+    · have ih := sq_le_two_pow n (by omega)
+      have h1 : (n + 1) ^ 2 ≤ 2 * n ^ 2 := by nlinarith
+      rw [pow_succ' 2 n]
+      linarith
 
 private theorem square_step (j : ℕ) (h : 4 ≤ a 2 j) : (a 2 j)^2 ≤ a 2 (j+1) := by
   rw [a_two_succ]
@@ -204,13 +216,14 @@ private theorem two_opening {ys : List (T Colour)} (legal : BadWL (A 12) ys)
       simp only [body,List.getElem_map] at e
       apply hxs.no_emb i j (by simpa [body] using hj) hij
       exact of_not_not (fun no => not_emb_map f (fun c => if c=none then 0 else 1)
-        (fun i => by fin_cases i <;> decide) no (wrap_reflect blue (wrap_reflect none e)))
+        (fun i => by match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl) no
+        (wrap_reflect blue (wrap_reflect none e)))
   let pre := firstPair ++ body
   have hp : BadWL 1 pre := append_badWL pair_bad hb (by
     intro s hs t ht he
     obtain ⟨v,_,rfl⟩ := List.mem_map.1 ht
     have h := cnt_mono tag he
-    have z := cnt_map_avoid f tag (by intro i; fin_cases i <;> decide) v
+    have z := cnt_map_avoid f tag (fun i => by match i with | ⟨0, _⟩ => simp [f, tag] | ⟨1, _⟩ => simp [f, blue, tag]) v
     simp only [firstPair,List.mem_cons,List.not_mem_nil,or_false] at hs
     rcases hs with rfl|rfl <;> simp [fill,wrap,mix,cnt,cntL,T.leaf,z] at h)
   have room : A 12 ≤ pre.length := by
@@ -234,7 +247,7 @@ three colours exceeds the cost of starting the simulation. -/
 theorem lower (n : ℕ) (hn : 2 ≤ n) :
     hardy buchholzSteps limitOrdinal n < treeNumber (n+2) := by
   obtain ⟨k,rfl⟩ : ∃ k, n=k+1 := ⟨n-1,by omega⟩
-  apply bound_at_strict_level_code 0 Guarded.code Guarded.code_size Guarded.code_reflect k
+  apply bound_at_strict_level_code 0 ThetaCode.encode ThetaCode.encode_size ThetaCode.encode_reflect k
   intro a enc
   dsimp only
   intro size reflect

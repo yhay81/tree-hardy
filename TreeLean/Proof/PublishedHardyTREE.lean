@@ -31,9 +31,9 @@ theorem buchholz_extension_regular {F : Ordinal.{0} → Ordinal.{0}} [WrittenExt
   obtain ⟨t,rfl,ht⟩ := writtenNorm_le_iff.1 hn
   rcases ha.lt_or_eq with h|rfl
   · exact (buchholz_strict_below h hl t hb n ht).le
-  · rw [buchholz_top,collapse_level]
+  · rw [buchholz_top]
     apply (written_below_level (WrittenExtension.countable (F := F)) WrittenExtension.finite _ t hb).le.trans
-      (levelBase_zero_mono ht)
+      (collapse_level_mono ht)
     intro v h nz
     have e := WrittenExtension.agrees_low v h
     exact ⟨collapse_arg_below (e.symm.trans_lt h) (e.symm.trans_ne nz),e⟩
@@ -43,13 +43,6 @@ theorem buchholz_norm_regular : NormRegular buchholzSteps collapse := buchholz_e
 
 theorem buchholz_local_regular : LocalRegular buchholzSteps :=
   localRegular_of_writtenNorm (fun _ ha => collapse_isLeast ha) buchholz_norm_regular
-
-/-- The full checkpoint simulation on the concrete sequence, with a single
-input budget for the prescribed list of checkpoints. -/
-theorem buchholz_visits {x i : ℕ} {l : List VT} (h : CtrlFrom 7 x i l) (a : Ordinal.{0}) (ha : a ≤ limitOrdinal)
-    (hb : ∀ t ∈ l, imageOf t+32 < a) (n : ℕ) (hn : 32*x+100+32*i ≤ n) :
-    ∃ z, Visits buchholzSteps a n l z :=
-  visits_controlled _ buchholz_local_regular h a ha hb n hn
 
 end
 end TreeLean.FDW

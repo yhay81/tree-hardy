@@ -190,7 +190,7 @@ theorem buchholz_increasing {a : Ordinal.{0}} (ha : a≤limitOrdinal) (hl : IsSu
       rw [buchholz_top,buchholz_top]
       have hb : weight*(n+1 : ℕ) ≤ endpoint := mul_le_mul_right (natCast_lt_omega0 _).le _
       apply (collapse_lt_iff (mul_lt_mul_of_pos_left (by exact_mod_cast Nat.lt_succ_self n) (opow_pos _ (Omega_pos goodOmega_omegaOne))) hb).2
-      have ep : ω^collapse (weight*(n+1 : ℕ))=collapse (weight*(n+1 : ℕ)) := by rw [collapse_level]; exact levelBase_eps _ _
+      have ep : ω^collapse (weight*(n+1 : ℕ))=collapse (weight*(n+1 : ℕ)) := collapse_level_eps n
       exact dd_affordable (mul_le_mul_right (natCast_lt_omega0 _).le _) ep (collapse_isLeast hb).1.1.le (DD.W_mul goodOmega_omegaOne _)
 
 end

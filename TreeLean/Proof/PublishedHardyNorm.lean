@@ -1,4 +1,4 @@
-import TreeLean.Proof.PublishedHardyReach
+import TreeLean.Proof.PublishedHardySyntax
 
 /-! Transfer FDW Theorem 9.6, stated with its minimum written-term norm,
 to every checkpoint in the TREE simulation. A global collapse can be used

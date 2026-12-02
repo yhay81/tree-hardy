@@ -1,16 +1,11 @@
-import TreeLean.Proof.FGH
-import TreeLean.Proof.Levels
-import TreeLean.Proof.ONoteTree
-import TreeLean.Proof.Descent
-import TreeLean.Proof.Invariants
-import Mathlib.Tactic.IntervalCases
-import TreeLean.C.OrdinaryGrowth
+import Mathlib.SetTheory.Ordinal.Arithmetic
 
 /-! # Hardy evaluation with a stationary clock at limits
 
-The recursion is Definition 10.1 of Fernández-Duque and Weiermann (2024).
-Below `ω^ω` Lemma 6.9 gives an explicit machine on Cantor sums. Its stack
-is stored least exponent first, so the rightmost summand is popped first.
+The recursion is equation (2.1) of the paper:
+* `H_0(n) = n`,
+* `H_{α+1}(n) = H_α(n + 1)`,
+* `H_λ(n) = H_{λ{n}}(n)` at limits `λ`.
 -/
 
 namespace TreeLean.FDW

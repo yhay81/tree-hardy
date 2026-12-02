@@ -394,19 +394,21 @@ theorem o_YsV_lt {V : Finset ℕ} (ha : a ∈ V) (hZ : ∀ i, i < zs.length → 
   rw [o_tree, o_tree]
   set R := oT V.card (oL Ys)
   have hpos : 0 < V.card := Finset.card_pos.2 ⟨a, ha⟩
-  have hR : ω ^ R = R := oT_fix (Or.inl hpos)
+  have hbig : ∀ x ∈ oL Ys, x < FDW.big := fun x hx => by
+    rw [oL_eq] at hx; obtain ⟨Y, _, rfl⟩ := List.mem_map.1 hx; exact o_lt_big Y
+  have hR : ω ^ R = R := oT_eps V.card hbig
   have hZ' : ∀ i, i < zs.length → o (Z' i) < R := fun i hi => by
     have := hZ i hi; rwa [o_tree] at this
   have hget : ∀ p, o (Ys.getD p default) < R := by
     intro p
     by_cases hp : p < Ys.length
     · rw [List.getD_eq_getElem _ _ hp]
-      exact lt_oT (by rw [oL_eq]; exact List.mem_map_of_mem (List.getElem_mem _))
+      exact lt_oT hbig (by rw [oL_eq]; exact List.mem_map_of_mem (List.getElem_mem _))
     · rw [List.getD_eq_default _ _ (by omega)]
       show o (.sumL []) < R
       rw [o_sumL]; simp only [oL, naddL]
       exact zero_le.trans_lt (one_lt_of_fix hR)
-  refine oT_lt_cross (Finset.card_erase_lt_of_mem ha) fun x hx => ?_
+  refine oT_lt_cross (Finset.card_erase_lt_of_mem ha) hbig fun x hx => ?_
   rw [oL_eq, List.mem_map] at hx
   obtain ⟨Y, hY, rfl⟩ := hx
   rw [YsV, List.mem_ofFn] at hY
@@ -418,16 +420,15 @@ theorem o_YsV_lt {V : Finset ℕ} (ha : a ∈ V) (hZ : ∀ i, i < zs.length → 
     rcases hb with rfl | rfl
     · exact hget p
     · rw [Lp, o_prodL]
-      refine opow_lt_fix hR (naddL_lt_fix hR fun c hc => ?_)
-      rw [oL_ofFn, List.mem_map] at hc
-      obtain ⟨d, hd, rfl⟩ := hc
-      obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hd
-      refine opow_lt_fix hR ?_
+      refine collapse_big_add_lt_oT hbig (Or.inl hpos) (naddL_lt_fix hR fun c hc => ?_)
+      rw [oL_ofFn] at hc
+      obtain ⟨k, rfl⟩ := List.mem_ofFn.1 hc
       rw [o_wordN]
-      refine oT_lt_cross hpos fun e he => ?_
+      refine oT_lt_cross hpos hbig fun e he => ?_
       simp only [List.mem_cons, List.not_mem_nil, or_false] at he
       rcases he with rfl | rfl
-      · exact one_lt_of_fix hR
+      · rw [o_prodL]; simp only [oL, naddL]
+        exact collapse_big_add_lt_oT hbig (Or.inl hpos) (Theta.eps_pos hR)
       · exact hZ' k (by have := k.2; omega)
   · exact hget p
 

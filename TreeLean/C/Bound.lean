@@ -178,13 +178,15 @@ theorem good_prodL {Bs : List Nm} {xs : List U} (hxs : memP Bs xs) (B' : ℕ →
       (eProd Bs.length (fun i y => le (Bs.getD i default) (xs.getD i default) y) e) where
   lt := by
     simp only [o, oL_ofFn]
-    refine naddL_lt_opow fun a ha => ?_
+    refine naddL_lt_fix (o_prodL_eps Bs) fun a ha => ?_
     obtain ⟨i, rfl⟩ := List.mem_ofFn.1 ha
-    simp only [oL_set, List.map_set]
-    refine (opow_lt_opow_iff_right one_lt_omega0).2 (naddL_set_lt _ i (by simp [oL_eq]) ?_)
-    rw [List.getElem_map]
-    refine (opow_lt_opow_iff_right one_lt_omega0).2 ?_
-    simpa [oL_eq] using (hg i i.2).lt
+    simp only [oL_set]
+    have hsum : naddL (oL Bs) < FDW.big := by
+      rw [oL_eq]
+      exact naddL_lt_fix Theta.goodOmega_omegaOne.opow_eq fun x hx => by
+        obtain ⟨B, _, rfl⟩ := List.mem_map.1 hx; exact o_lt_big B
+    exact collapse_big_add_lt
+      (naddL_set_lt _ i (by simp [oL_eq]) (by simpa [oL_eq] using (hg i i.2).lt)) hsum
   mem := by
     intro u hu hz
     obtain ⟨ys, rfl, hys⟩ := mem_prodL_inv hu

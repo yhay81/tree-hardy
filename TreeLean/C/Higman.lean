@@ -212,8 +212,8 @@ theorem higI_of_le_chain (A : Nm) :
     ∀ x y, LeT (leL [.prodL [], A]) x y → ∀ w w', chain w = x → chain w' = y → HigI (le A) w w' :=
   higI_of_chain
 
-theorem o_wordN (A : Nm) : o (wordN A) = oT 0 [1, o A] := by
+theorem o_wordN (A : Nm) : o (wordN A) = oT 0 [o (.prodL []), o A] := by
   rw [wordN, o_tree]
-  simp [oL, o_prodL, naddL]
+  simp [oL]
 
 end TreeLean.C

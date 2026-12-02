@@ -170,5 +170,45 @@ theorem small_eVar (Ys a zs eZ) (hZ : ∀ i, SmallImage (eZ i)) :
     have := forest_map E cs h
     unfold Fvf; split <;> simp [T.size,T.sizeL] <;> omega
 
+theorem size_enc {k : ℕ} : ∀ t : T (Fin k), (enc t).size = 2 * t.size
+  | .node a cs => by
+    have h (x) (_hx : x ∈ cs) := size_enc x
+    have aux (l : List (T (Fin k))) (hl : ∀ x ∈ l, (enc x).size = 2 * x.size) :
+        T.sizeL (l.map enc) = 2 * T.sizeL l := by
+      induction l with
+      | nil => rfl
+      | cons c l ih =>
+        have := ih (fun y hy => hl y (List.mem_cons_of_mem _ hy))
+        simp [T.sizeL, hl c (by simp)]; omega
+    rw [enc_node]; simp [T.size, T.sizeL, aux cs h]; omega
+termination_by t => sizeOf t
+decreasing_by have := List.sizeOf_lt_of_mem _hx; simp_wf; omega
+
+mutual
+  /-- Constructor count of an order name. -/
+  def nameSize : Nm → ℕ
+    | .sumL xs | .prodL xs => namesSize xs + 1
+    | .tree v xs => namesSize xs + v.card + 1
+  def namesSize : List Nm → ℕ
+    | [] => 0
+    | x :: xs => nameSize x + namesSize xs
+end
+
+theorem namesSize_append (xs ys : List Nm) :
+    namesSize (xs ++ ys) = namesSize xs + namesSize ys := by
+  induction xs with
+  | nil => simp [namesSize]
+  | cons x xs ih => simp [namesSize, ih, Nat.add_assoc]
+
+theorem forest_weight (xs : List Nm) : xs.length ≤ namesSize xs ∧
+    ∀ x ∈ xs, nameSize x ≤ namesSize xs := by
+  induction xs with
+  | nil => simp [namesSize]
+  | cons x xs ih =>
+    have hp : 0 < nameSize x := by cases x <;> simp [nameSize]
+    simp only [List.length_cons, namesSize, List.mem_cons, forall_eq_or_imp]
+    refine ⟨by omega, by omega, fun x hx => ?_⟩
+    have := ih.2 x hx; omega
+
 end
 end TreeLean.C

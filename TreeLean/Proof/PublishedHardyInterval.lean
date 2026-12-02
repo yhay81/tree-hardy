@@ -40,7 +40,7 @@ theorem buchholz_cofinal {a : Ordinal.{0}} (ha : a ≤ limitOrdinal) (hl : IsSuc
   refine ⟨cost (writeRaw t),?_⟩
   rcases ha.lt_or_eq with h|rfl
   · exact he ▸ buchholz_strict_below h hl (writeRaw t) (he.trans_lt hb) _ le_rfl
-  · rw [buchholz_top,collapse_level,← he]
+  · rw [buchholz_top,← he]
     exact written_below_level collapse_countable (fun _ => collapse_finite)
       (fun _ h nz => ⟨collapse_arg_below h nz,rfl⟩) _ (he.trans_lt hb)
 

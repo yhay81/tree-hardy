@@ -150,7 +150,7 @@ theorem collapse_arg_below {a : Ordinal.{0}} (h : collapse a < limitOrdinal) (hz
     rcases hle.eq_or_lt with eq|gt
     · simp [← eq,collapse_endpoint] at h
     · have ho : ω < collapse a := ((mul_le_iff_le_div (W_ne_zero goodOmega_omegaOne)).1 hle).trans_lt hc.2.2.1.2.1
-      exact h.not_ge (collapse_endpoint ▸ (hc.2.2.2 endpoint gt (Codes.affordable_endpoint ho)).le)
+      exact h.not_ge (collapse_endpoint ▸ (hc.2.2.2 endpoint gt (affordable_endpoint ho)).le)
   · exact (hz hc).elim
 
 /-- How a full Section 3 interpretation can enter the written-norm proof.

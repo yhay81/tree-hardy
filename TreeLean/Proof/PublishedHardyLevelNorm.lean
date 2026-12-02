@@ -77,7 +77,7 @@ theorem buchholz_level (q n : ℕ) :
   let t := VT.phi (q+1) [] .zero
   have ht : Normal t := by simp [t,Normal]
   have he : raw t=collapse (weight*(q+1 : ℕ)) := by simp [t,raw,pack]
-  have hl : IsSuccLimit (raw t) := by rw [he,collapse_level]; exact eps_limit (levelBase_eps q 0)
+  have hl : IsSuccLimit (raw t) := he ▸ eps_limit (collapse_level_eps q)
   rw [← he,buchholz_principal _ _ _ ht hl,level_output_eq]
 
 end
