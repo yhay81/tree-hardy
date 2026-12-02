@@ -118,4 +118,16 @@ theorem isTREE_succ_iff (k m : ℕ) :
       have hn := (treege_succ_iff k n).1 ⟨xs, hx, hl⟩
       exact Nat.succ_le_succ (bound hn)
 
+theorem forest_vertex_bounds {L : Type} (xs : List (T L)) :
+    xs.length ≤ T.sizeL xs ∧ ∀ x ∈ xs, x.size ≤ T.sizeL xs := by
+  induction xs with
+  | nil => simp [T.sizeL]
+  | cons x xs ih =>
+    have hx : 1 ≤ x.size := by cases x; simp [T.size]
+    refine ⟨by simp only [List.length_cons, T.sizeL]; omega, fun y hy => ?_⟩
+    simp only [List.mem_cons, T.sizeL] at hy ⊢
+    rcases hy with rfl | hy
+    · omega
+    · have := ih.2 y hy; omega
+
 end TreeLean.C
