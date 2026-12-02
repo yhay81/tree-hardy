@@ -1,5 +1,4 @@
 import TreeLean.Proof.PublishedHardyGuarded
-import TreeLean.Proof.PublishedHardyNames
 
 /-! Explicit startup for simulating the finite-level trace. Ordinary TREE
 on the data labels alone supplies the initial budget. -/
@@ -99,40 +98,35 @@ private theorem small_budget {M : ℕ} (hm : M < 10^13) : A (M+1) ≤ graham := 
   have h6 := a_level_mono (four_le_grahamSeq 63) (by decide : 1 ≤ 3)
   exact h5.trans h6
 
-/-- At large offsets, the hexation-scale one-colour sequence covers `A K` for any `K ≤ 2M + 4`. -/
-private theorem clock_large {M K : ℕ} (hM : 10^13 ≤ M) (hK : K ≤ 2*M+4) :
-    ∃ cs : List (T Unit), BadWL M cs ∧ A K ≤ cs.length := by
-  let C := Cc 3
-  have hc : C = 309697 := by decide
-  let y := M/C-1
-  have hy : 8*C+100 ≤ y := by change 8*309697+100 ≤ M/309697-1; omega
-  have hpay : C*(y+1) ≤ M+1 := by
-    have := Nat.div_mul_le_self M C
-    have eq : y+1=M/C := Nat.sub_add_cancel (by dsimp only [y] at hy; omega)
-    rw [eq,Nat.mul_comm]; omega
-  obtain ⟨p,hp,d⟩ := V 3 (y+1) M (by omega) hpay
-  have bound : 4*K+30 ≤ a 4 y := by
-    have rem := Nat.lt_mul_div_succ M (by omega : 0<C)
-    have eq : M/C+1 = y+2 := by dsimp only [y] at *; omega
-    rw [eq] at rem
-    have hyM : M < C*(y+2) := by simpa only [Nat.mul_comm] using rem
-    have hh := sq_le_two_pow y (by omega)
-    have pwr := (Nat.pow_le_pow_left (by decide : 2 ≤ 3) y).trans
-      ((a_one y) ▸ a_level_mono (by decide : 1 ≤ 4) (by omega : 1 ≤ y))
-    exact (show 4*K+30 ≤ y^2 by rw [hc] at hy hyM; nlinarith [Nat.mul_le_mul_right y hy]).trans (hh.trans pwr)
-  have ba : A K ≤ p := (a_mono 3 bound).trans ((a_succ_succ 3 y).symm.le.trans hp)
-  obtain ⟨F,_,sz,desc⟩ := d.pairwise
-  refine ⟨List.ofFn (fun i : Fin (p+1) => F i), ⟨?_,?_⟩, by simpa using ba.trans (Nat.le_succ p)⟩
-  · intro i hi; simp only [List.getElem_ofFn]; have := sz i (by simpa using hi); omega
-  · intro i j hj hij; simp only [List.getElem_ofFn]; exact not_emb_of_ov_lt (desc i j hij (by simpa using hj))
-
 /-- An offset of twelve suffices throughout. At small offsets the fixed
 Graham-length sequence pays the budget, and at larger offsets level V 3 does. -/
 private theorem clock {M : ℕ} (hm : 12 ≤ M) :
     ∃ cs : List (T Unit), BadWL M cs ∧ A (M+1) ≤ cs.length := by
   let D := 10^13
   by_cases big : D ≤ M
-  · exact clock_large big (by omega)
+  · let C := Cc 3
+    have hc : C = 309697 := by decide
+    let y := M/C-1
+    have hy : 8*C+100 ≤ y := by change 8*309697+100 ≤ M/309697-1; change 10^13 ≤ M at big; omega
+    have hpay : C*(y+1) ≤ M+1 := by
+      have := Nat.div_mul_le_self M C
+      have eq : y+1=M/C := Nat.sub_add_cancel (by dsimp only [y] at hy; omega)
+      rw [eq,Nat.mul_comm]; omega
+    obtain ⟨p,hp,d⟩ := V 3 (y+1) M (by omega) hpay
+    have bound : 4*(M+1)+30 ≤ a 4 y := by
+      have rem := Nat.lt_mul_div_succ M (by omega : 0<C)
+      have eq : M/C+1 = y+2 := by dsimp only [y] at *; omega
+      rw [eq] at rem
+      have hyM : M < C*(y+2) := by simpa only [Nat.mul_comm] using rem
+      have hh := sq_le_two_pow y (by omega)
+      have pwr := (Nat.pow_le_pow_left (by decide : 2 ≤ 3) y).trans
+        ((a_one y) ▸ a_level_mono (by decide : 1 ≤ 4) (by omega : 1 ≤ y))
+      exact (show 4*(M+1)+30 ≤ y^2 by rw [hc] at hy hyM; nlinarith [Nat.mul_le_mul_right y hy]).trans (hh.trans pwr)
+    have ba : A (M+1) ≤ p := (a_mono 3 bound).trans ((a_succ_succ 3 y).symm.le.trans hp)
+    obtain ⟨F,_,sz,desc⟩ := d.pairwise
+    refine ⟨List.ofFn (fun i : Fin (p+1) => F i), ⟨?_,?_⟩, by simpa using ba.trans (Nat.le_succ p)⟩
+    · intro i hi; simp only [List.getElem_ofFn]; have := sz i (by simpa using hi); omega
+    · intro i j hj hij; simp only [List.getElem_ofFn]; exact not_emb_of_ov_lt (desc i j hij (by simpa using hj))
   · obtain ⟨cs,hs,hl⟩ := weakTree12_gt_graham
     exact ⟨cs,⟨fun i hi => (hs.size_le i hi).trans (by omega),hs.no_emb⟩,(small_budget (by dsimp [D] at big; omega)).trans hl.le⟩
 
@@ -276,67 +270,6 @@ theorem lower (n : ℕ) (hn : 2 ≤ n) :
       (prepend_data_opening legal shape' (treeNumber_spec n).1 (by omega))
   · obtain rfl : k=1 := by dsimp only [n] at big; omega
     exact two_opening legal shape'
-
-/-- Eventual dominance below `Λ`: for every `α < Λ` and every fixed shift `c`,
-`TREE(n)` eventually exceeds `H_α(n + c)` without assuming monotonicity of `H_α`. -/
-theorem dominates_below {α : Ordinal.{0}} (hα : α < limitOrdinal) (c : ℕ) :
-    ∃ N, ∀ n ≥ N, hardy buchholzSteps α (n + c) < treeNumber n := by
-  obtain ⟨t, ht, htr⟩ := exists_normal_name hα
-  have hsup : ∃ m₀ : ℕ, α < levelBase m₀ 0 := by
-    simpa only [limitOrdinal, Ordinal.lt_iSup_iff] using hα
-  obtain ⟨m₀, hm₀⟩ := hsup
-  obtain ⟨name, hname⟩ := names_from_budget buchholzSteps clauseBudget
-    clauseBudget_mono (name_bound_of_clauses _ buchholz_sum (cover_of_equation buchholz_principal))
-  refine ⟨max (10^13 + 3) (max m₀ (sizeOf t) + c + 100), fun n hn => ?_⟩
-  let q := n - 3
-  have hqn : q + 1 + 2 = n := by dsimp only [q]; omega
-  have hqBig : 10^13 ≤ q := by dsimp only [q]; omega
-  let k := n + c
-  have hcap : α < collapse (weight * (q + 1 : ℕ)) := by
-    rw [collapse_level]
-    exact hm₀.trans_le (levelBase_mono_level (by dsimp only [q]; omega) 0)
-  have hspec := hname α t k k ht htr le_rfl (by dsimp only [k]; omega)
-  let st := states_spec buchholzSteps α k
-  let enc (u : Ordinal.{0}) : T (Fin (q + 1)) := Guarded.code q (name u)
-  let xs := (states buchholzSteps α k).map enc
-  have mon : Monotone A := fun _ _ h => a_mono 3 (by omega)
-  have hlen_xs : xs.length = (states buchholzSteps α k).length := List.length_map ..
-  obtain ⟨ys, legal, len, shape⟩ := clock_blocks_of_pair (timed (0 : Fin (q + 1)))
-    (fun u d => by simp [timed, T.size, T.sizeL, size_map, Nat.add_assoc]) (timed_reflect _)
-    g A mon room 12 (fun M h => clock h) xs k (A k) (by dsimp only [k]; omega) le_rfl
-    (fun j hj => by
-      simp only [xs, List.getElem_map, enc]
-      have hj' : j < (states buchholzSteps α k).length := by rwa [← hlen_xs]
-      have h1 := Guarded.code_size q (name (states buchholzSteps α k)[j])
-      have h2 := (hspec j hj').2.2
-      have h3 : levelBudget clauseBudget (k + j) ≤ levelBudget clauseBudget (k + j + 1) :=
-        runBudget_mono _ _ (Nat.le_succ _)
-      exact h1.trans (Nat.succ_le_succ (sizeBound_mono (h2.trans h3))))
-    (fun i j hj hij => by
-      simp only [xs, List.getElem_map, enc]
-      have hj' : j < (states buchholzSteps α k).length := by rwa [← hlen_xs]
-      have hi' : i < (states buchholzSteps α k).length := hij.trans hj'
-      have hsi := hspec i hi'
-      have hsj := hspec j hj'
-      have hlt : (states buchholzSteps α k)[j] < (states buchholzSteps α k)[i] :=
-        List.pairwise_iff_getElem.1 st.2.1 i j hi' hj' hij
-      have hmem := st.2.2 _ (List.getElem_mem hi')
-      exact Guarded.code_reflect q hsi.1 hsj.1 (hsi.2.1.trans_lt (hmem.trans_lt hcap))
-        (hsj.2.1.trans_lt (hlt.trans_eq hsi.2.1.symm)))
-  have hs : hardy buchholzSteps α k ≤ k + xs.length := by simpa only [xs, List.length_map] using st.1
-  have hroom := room k
-  have short : hardy buchholzSteps α k ≤ A k + ys.length := by omega
-  obtain ⟨cs, hc, hcl⟩ := clock_large hqBig (K := k) (by dsimp only [q, k]; omega)
-  obtain ⟨os, hos, holen⟩ := clock_prefix_with_labels (r := q + 1) q (Nat.lt_succ_self q) hc
-  have hop : A k ≤ treeNumber (q + 1) := hcl.trans (by
-    have cap := (treeNumber_spec (q + 1)).2 os hos
-    omega)
-  have shape' : ∀ y ∈ ys, ∃ u d, y = timed 0 u d := by
-    intro y hy; obtain ⟨u, _, d, h⟩ := shape y hy; exact ⟨u, d, h⟩
-  have hgoal : hardy buchholzSteps α k < treeNumber (q + 1 + 2) :=
-    short.trans_lt ((Nat.add_le_add_right hop _).trans_lt
-      (prepend_data_opening legal shape' (treeNumber_spec (q + 1)).1 (by omega)))
-  simpa only [k, hqn] using hgoal
 
 end Startup
 end
