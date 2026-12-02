@@ -58,6 +58,71 @@ theorem not_le_child {lY : ℕ → U → U → Prop} {z : U} {b : ℕ} {ℓ : U}
     (h : ¬ LeT lY z (T.node b (ℓ :: cs))) {c : U} (hc : c ∈ cs) : ¬ LeT lY z c :=
   fun h' => h (LeT.sub hc h')
 
+theorem memT_fix_inv {V : Finset ℕ} {pY : ℕ → U → Prop} {k : ℕ} {g : U} {cs : List U}
+    (h : MemT V pY (T.node (k + 1) (g :: cs))) : cs.length = k ∧ pY k g := by
+  cases h with | fix hg hlen _ => exact ⟨hlen, hg⟩
+
+/-- An embedding of two images reflects to any residual elements that produced them. -/
+def ReflectsAt (V : Finset ℕ) (Ys : List Nm) (z : U) (E : U → U) (x y : U) : Prop :=
+  ∀ u u', MemT V (memL Ys) u → ¬ LeT (leL Ys) z u → MemT V (memL Ys) u' →
+    ¬ LeT (leL Ys) z u' → E u = x → E u' = y → LeT (leL Ys) u u'
+
+section Reflection
+
+variable {V : Finset ℕ} {Ys Ys' : List Nm} {z : U} {E : U → U}
+
+theorem ReflectsAt.children {x y : U} (h : ReflectsAt V Ys z E x y)
+    {b b' : ℕ} {g g' c d : U} {cs ds : List U}
+    (hu : MemT V (memL Ys) (T.node b (g :: cs))) (hzu : ¬ LeT (leL Ys) z (T.node b (g :: cs)))
+    (hc : c ∈ cs) (hv : MemT V (memL Ys) (T.node b' (g' :: ds)))
+    (hzv : ¬ LeT (leL Ys) z (T.node b' (g' :: ds))) (hd : d ∈ ds)
+    (hx : E c = x) (hy : E d = y) : LeT (leL Ys) c d :=
+  h c d (memT_kids hu hc) (not_le_child hzu hc) (memT_kids hv hd) (not_le_child hzv hd) hx hy
+
+/-- A retained fixed root is reflected once its label relation is recovered. -/
+theorem reflect_mapped_fix {k : ℕ} {g g' : U} {cs ds : List U}
+    (hu : MemT V (memL Ys) (T.node (k + 1) (g :: cs)))
+    (hzu : ¬ LeT (leL Ys) z (T.node (k + 1) (g :: cs)))
+    (hv : MemT V (memL Ys) (T.node (k + 1) (g' :: ds)))
+    (hzv : ¬ LeT (leL Ys) z (T.node (k + 1) (g' :: ds))) (hlab : leL Ys k g g')
+    (hlen : (cs.map E).length = (ds.map E).length)
+    (ih : ∀ i, ReflectsAt V Ys z E ((cs.map E).get i) ((ds.map E).get (Fin.cast hlen i))) :
+    LeT (leL Ys) (T.node (k + 1) (g :: cs)) (T.node (k + 1) (g' :: ds)) := by
+  refine LeT.fix (by simpa using hlen) hlab fun i => ?_
+  exact (ih (Fin.cast (by simp) i)).children hu hzu (List.getElem_mem _)
+    hv hzv (List.getElem_mem _) (by simp) (by simp)
+
+/-- Common reflection induction for tree residuals. An image child comes from a source child,
+and variadic image roots preserve the label and child order. Only fixed image roots need
+a decoding argument specific to the residual. -/
+theorem reflect_tree_residual
+    (kids : ∀ {u}, MemT V (memL Ys) u → ¬ LeT (leL Ys) z u → ∀ {b g ds},
+      E u = T.node b (g :: ds) → ∀ {d}, d ∈ ds →
+      ∃ b' g' cs, u = T.node b' (g' :: cs) ∧ ∃ c ∈ cs, d = E c)
+    (varInv : ∀ {u}, MemT V (memL Ys) u → ¬ LeT (leL Ys) z u → ∀ {g cs},
+      E u = T.node 0 (g :: cs) → ∃ cs₀, u = T.node 0 (g :: cs₀) ∧ cs = cs₀.map E)
+    (fixed : ∀ {j g g' cs ds} (hlen : cs.length = ds.length), leL Ys' j g g' →
+      (∀ i, ReflectsAt V Ys z E (cs.get i) (ds.get (Fin.cast hlen i))) →
+      ReflectsAt V Ys z E (T.node (j + 1) (g :: cs)) (T.node (j + 1) (g' :: ds))) :
+    ∀ x y, LeT (leL Ys') x y → ReflectsAt V Ys z E x y := by
+  intro x y h
+  induction h with
+  | sub hd _ ih =>
+    intro u u' hu hzu hu' hzu' hx hy
+    obtain ⟨b, g, cs, rfl, c, hc, rfl⟩ := kids hu' hzu' hy hd
+    exact LeT.sub hc (ih u c hu hzu (memT_kids hu' hc) (not_le_child hzu' hc) hx rfl)
+  | var f hf _ ih =>
+    intro u u' hu hzu hu' hzu' hx hy
+    obtain ⟨cs, rfl, rfl⟩ := varInv hu hzu hx
+    obtain ⟨ds, rfl, rfl⟩ := varInv hu' hzu' hy
+    refine LeT.var (fun i => Fin.cast (by simp) (f (Fin.cast (by simp) i)))
+      (fun _ _ hab => by simpa using hf (by simpa using hab)) fun i => ?_
+    exact (ih (Fin.cast (by simp) i)).children hu hzu (List.getElem_mem _)
+      hu' hzu' (List.getElem_mem _) (by simp) (by simp)
+  | fix hlen hlab _ ih => exact fixed hlen hlab ih
+
+end Reflection
+
 theorem leL_congr {Ys Ys' : List Nm} {k : ℕ} (hk : k < Ys.length) (hk' : k < Ys'.length)
     (h : Ys'[k] = Ys[k]) (x y : U) : leL Ys' k x y ↔ leL Ys k x y := by
   rw [leL_iff, leL_iff]
@@ -138,6 +203,25 @@ theorem YsF_other {k : ℕ} (hk : k < Ys.length) (h1 : k ≠ j) (h2 : k + 1 ≠ 
 
 variable {Ys j f zs F' eF Z' eZ}
 
+private theorem le_predecessor_label {k : ℕ} {u v : U} (hk : k + 1 < Ys.length)
+    (h : leL (YsF Ys (k + 1) F' Z') k u v) : le (newL Ys (k + 1) Z') u v := by
+  obtain ⟨_, h⟩ := (leL_iff _ _ _ _).1 h
+  have hpred := YsF_pred (F' := F') (Z' := Z') Ys (k + 1) hk (by omega)
+  simp only [Nat.add_sub_cancel] at hpred
+  rwa [hpred] at h
+
+/-- When the root labels match and the fixed-root rule fails, some coordinate must fail. -/
+private theorem exists_failing_child {k : ℕ} {g : U} {cs : List U} (hk : k < Ys.length)
+    (hzl : zs.length = k) (hl : cs.length = k) (hfg : le (Ys.getD k default) f g)
+    (hzu : ¬ LeT (leL Ys) (T.node (k + 1) (f :: zs)) (T.node (k + 1) (g :: cs))) :
+    ∃ i, i < k ∧ ¬ LeT (leL Ys) (zs.getD i default) (cs.getD i default) := by
+  by_contra! hall
+  apply hzu
+  refine LeT.fix (hzl.trans hl.symm) ((leL_iff _ _ _ _).2 ⟨hk, ?_⟩) fun i => ?_
+  · rwa [List.getD_eq_getElem _ _ hk] at hfg
+  · have h := hall i (hzl ▸ i.isLt)
+    rwa [List.getD_eq_getElem _ _ i.isLt, List.getD_eq_getElem _ _ (hzl.trans hl.symm ▸ i.isLt)] at h
+
 /-- **Membership** of the residual map in the fixed-arity case. -/
 theorem memT_eFix {V : Finset ℕ} (hj : j < Ys.length) (hzl : zs.length = j)
     (hF : Good (Ys.getD j default) f F' eF)
@@ -168,15 +252,7 @@ theorem memT_eFix {V : Finset ℕ} (hj : j < Ys.length) (hzl : zs.length = j)
       have hg : mem Ys[k] g := ((memL_iff _ _ _).1 hp).2
       by_cases hfg : le (Ys.getD k default) f g
       · rw [ite_eq_left hfg]
-        have hex : ∃ i, i < k ∧ ¬ LeT (leL Ys) (zs.getD i default) (cs.getD i default) := by
-          by_contra hne
-          push Not at hne
-          apply hzu
-          refine LeT.fix (by rw [hzl, hl]) ((leL_iff _ _ _ _).2 ⟨hj, ?_⟩) fun i => ?_
-          · rwa [List.getD_eq_getElem _ _ hj] at hfg
-          · have := hne i (by rw [← hzl]; exact i.2)
-            rwa [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ (by rw [hl, ← hzl]; exact i.2)]
-              at this
+        have hex := exists_failing_child hj hzl hl hfg hzu
         rw [dite_eq_left hex]
         set i := Nat.find hex
         have hi : i < k := (Nat.find_spec hex).1
@@ -244,16 +320,7 @@ theorem eFix_cases {V : Finset ℕ} (hzl : zs.length = j) {u : U} (hu : MemT V (
       rw [ite_eq_left rfl]
       by_cases hfg : le (Ys.getD k default) f g
       · rw [ite_eq_left hfg]
-        have hex : ∃ i, i < k ∧ ¬ LeT (leL Ys) (zs.getD i default) (cs.getD i default) := by
-          by_contra hne
-          push Not at hne
-          apply hzu
-          have hj : k < Ys.length := ((memL_iff _ _ _).1 hp).1
-          refine LeT.fix (by rw [hzl, hl]) ((leL_iff _ _ _ _).2 ⟨hj, ?_⟩) fun i => ?_
-          · rwa [List.getD_eq_getElem _ _ hj] at hfg
-          · have := hne i (by rw [← hzl]; exact i.2)
-            rwa [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ (by rw [hl, ← hzl]; exact i.2)]
-              at this
+        have hex := exists_failing_child ((memL_iff _ _ _).1 hp).1 hzl hl hfg hzu
         rw [dite_eq_left hex]
         exact Or.inr (Or.inr (Or.inl ⟨g, cs, _, rfl, (Nat.find_spec hex).1, (Nat.find_spec hex).2, rfl⟩))
       · rw [ite_eq_right hfg]
@@ -272,11 +339,9 @@ theorem eFix_kids {V : Finset ℕ} (hzl : zs.length = j) {u : U} (hu : MemT V (m
     ⟨k, g, cs, rfl, -, h⟩ | ⟨k, g, cs, rfl, -, -, h⟩ <;>
   rw [h] at he <;> simp only [T.node.injEq, List.cons.injEq] at he <;> obtain ⟨-, -, rfl⟩ := he <;>
   refine ⟨_, _, cs, rfl, ?_⟩
-  · exact List.mem_map.1 hd |>.imp fun c h => ⟨h.1, h.2.symm⟩
-  · exact List.mem_map.1 hd |>.imp fun c h => ⟨h.1, h.2.symm⟩
-  · exact List.mem_map.1 (List.mem_of_mem_eraseIdx hd) |>.imp fun c h => ⟨h.1, h.2.symm⟩
-  · exact List.mem_map.1 hd |>.imp fun c h => ⟨h.1, h.2.symm⟩
-  · exact List.mem_map.1 hd |>.imp fun c h => ⟨h.1, h.2.symm⟩
+  all_goals
+    apply List.mem_map.1 _ |>.imp fun c h => ⟨h.1, h.2.symm⟩
+    first | exact hd | exact List.mem_of_mem_eraseIdx hd
 
 theorem eFix_var_inv {V : Finset ℕ} (hzl : zs.length = j) {u : U} (hu : MemT V (memL Ys) u)
     (hzu : ¬ LeT (leL Ys) (T.node (j + 1) (f :: zs)) u) {ℓ : U} {cs : List U}
@@ -324,127 +389,88 @@ theorem refl_eFix {V : Finset ℕ} (hj : j < Ys.length) (hzl : zs.length = j)
       ¬ LeT (leL Ys) (T.node (j + 1) (f :: zs)) u → MemT V (memL Ys) u' →
       ¬ LeT (leL Ys) (T.node (j + 1) (f :: zs)) u' → eFix Ys j f zs eF eZ u = x →
       eFix Ys j f zs eF eZ u' = y → LeT (leL Ys) u u' := by
-  intro x y h
-  induction h with
-  | @sub s b ℓ ds d hd _ ih =>
-    intro u u' hu hzu hu' hzu' hx hy
-    obtain ⟨b', ℓ', cs, rfl, c, hc, rfl⟩ := eFix_kids hzl hu' hzu' hy hd
-    exact LeT.sub hc (ih u c hu hzu (memT_kids hu' hc) (not_le_child hzu' hc) hx rfl)
-  | @var ℓ cs ds f' hf _ ih =>
-    intro u u' hu hzu hu' hzu' hx hy
-    obtain ⟨cs0, rfl, rfl⟩ := eFix_var_inv hzl hu hzu hx
-    obtain ⟨ds0, rfl, rfl⟩ := eFix_var_inv hzl hu' hzu' hy
-    refine LeT.var (fun i => Fin.cast (by simp) (f' (Fin.cast (by simp) i)))
-      (fun a b hab => by simpa using hf (by simpa using hab)) fun i => ?_
-    refine ih (Fin.cast (by simp) i) _ _ (memT_kids hu (List.getElem_mem _))
-      (not_le_child hzu (List.getElem_mem _)) (memT_kids hu' (List.getElem_mem _))
-      (not_le_child hzu' (List.getElem_mem _)) (by simp) (by simp)
-  | @fix j' ℓ ℓ' cs ds hlen hlab _ ih =>
-    intro u u' hu hzu hu' hzu' hx hy
-    have kidsOK : ∀ (g g' : U) (cs0 ds0 : List U) (b : ℕ), u = T.node b (g :: cs0) →
-        u' = T.node b (g' :: ds0) → ∀ p (hp : p < cs0.length) (hp' : p < ds0.length) q
-        (hq : q < cs.length), cs[q] = eFix Ys j f zs eF eZ cs0[p] →
-        ds[q]'(hlen ▸ hq) = eFix Ys j f zs eF eZ ds0[p] → LeT (leL Ys) cs0[p] ds0[p] := by
-      intro g g' cs0 ds0 b hu0 hu0' p hp hp' q hq h1 h2
-      subst hu0 hu0'
-      exact ih ⟨q, hq⟩ _ _ (memT_kids hu (List.getElem_mem _)) (not_le_child hzu (List.getElem_mem _))
-        (memT_kids hu' (List.getElem_mem _)) (not_le_child hzu' (List.getElem_mem _)) h1.symm
-        (by simpa using h2.symm)
-    have hlenU : ∀ {b g cs0}, MemT V (memL Ys) (T.node (b + 1) (g :: cs0)) → cs0.length = b ∧
-        memL Ys b g := by
-      intro b g cs0 h
-      cases h with
-      | fix hp hl _ => exact ⟨hl, hp⟩
-    rcases eFix_fix_inv hzl hu hzu hx with ⟨hjj, g, cs0, rfl, hfg, rfl, rfl⟩ |
-      ⟨hjj, g, cs0, i, rfl, hi, hzi, rfl, rfl⟩ | ⟨hjj, g, cs0, rfl, rfl, rfl⟩ |
-      ⟨h1, h2, g, cs0, rfl, rfl, rfl⟩ <;>
-    rcases eFix_fix_inv hzl hu' hzu' hy with ⟨hjj', g', ds0, rfl, hfg', rfl, rfl⟩ |
-      ⟨hjj', g', ds0, i', rfl, hi', hzi', rfl, rfl⟩ | ⟨hjj', g', ds0, rfl, rfl, rfl⟩ |
-      ⟨h1', h2', g', ds0, rfl, rfl, rfl⟩ <;>
-    try omega
-    · -- both: label `g ≱ f` residualised into `F'`
-      subst hjj
-      obtain ⟨hl0, hp0⟩ := hlenU hu
-      obtain ⟨hl0', hp0'⟩ := hlenU hu'
-      rw [leL_iff] at hlab
-      obtain ⟨_, hlab⟩ := hlab
-      rw [YsF_j _ _ _ _ hj] at hlab
-      have hgg := hF.refl g g' (by rw [List.getD_eq_getElem _ _ hj]; exact ((memL_iff _ _ _).1 hp0).2)
-        hfg (by rw [List.getD_eq_getElem _ _ hj]; exact ((memL_iff _ _ _).1 hp0').2) hfg' hlab
-      rw [List.getD_eq_getElem _ _ hj] at hgg
-      refine LeT.fix (hl0.trans hl0'.symm) ((leL_iff _ _ _ _).2 ⟨hj, hgg⟩) fun p => ?_
-      exact kidsOK g g' cs0 ds0 _ rfl rfl p p.2 (by have := p.2; omega) p
-        (by simp) (by simp) (by simp)
-    · -- both: a failing child recorded in the label
-      subst hjj
-      obtain ⟨hl0, hp0⟩ := hlenU hu
-      obtain ⟨hl0', hp0'⟩ := hlenU hu'
-      obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
-      have hpr := YsF_pred (F' := F') (Z' := Z') Ys (j' + 1) hj (by omega)
-      simp only [Nat.add_sub_cancel] at hpr
-      rw [hpr, newL, le_sumL] at hlab
-      obtain ⟨-, hlab⟩ := hlab
-      simp only [leL] at hlab
-      rw [le_sumL, leL_iff] at hlab
-      obtain ⟨rfl, _, hlab⟩ := hlab
-      simp only [List.getElem_ofFn, le_prodL_pair] at hlab
-      obtain ⟨hgg, hzz⟩ := hlab
-      have hci : i < cs0.length := by omega
-      have hdi : i < ds0.length := by omega
-      have hz1 := (hZ i hi).refl (cs0.getD i default) (ds0.getD i default)
-        (by rw [mem_tree, List.getD_eq_getElem _ _ hci]; exact memT_kids hu (List.getElem_mem _)) hzi
-        (by rw [mem_tree, List.getD_eq_getElem _ _ hdi]; exact memT_kids hu' (List.getElem_mem _)) hzi'
-        hzz
-      rw [le_tree, List.getD_eq_getElem _ _ hci, List.getD_eq_getElem _ _ hdi] at hz1
-      refine LeT.fix (hl0.trans hl0'.symm)
-        ((leL_iff _ _ _ _).2 ⟨hj, by rwa [List.getD_eq_getElem _ _ hj] at hgg⟩) fun p => ?_
-      by_cases hpi : (p : ℕ) = i
-      · simp only [List.get_eq_getElem, Fin.val_cast, hpi]; exact hz1
-      · have hp := p.2
-        simp only [List.get_eq_getElem, Fin.val_cast]
-        by_cases hlt : (p : ℕ) < i
-        · refine kidsOK g g' cs0 ds0 _ rfl rfl p p.2 (by omega) p
-            (by rw [List.length_eraseIdx_of_lt (by simp; omega)]; simp; omega) ?_ ?_
-          · rw [List.getElem_eraseIdx_of_lt _ hlt]; simp
-          · rw [List.getElem_eraseIdx_of_lt _ hlt]; simp
-        · refine kidsOK g g' cs0 ds0 _ rfl rfl p p.2 (by omega) (p - 1)
-            (by rw [List.length_eraseIdx_of_lt (by simp; omega)]; simp; omega) ?_ ?_
-          · rw [List.getElem_eraseIdx_of_ge _ (by omega)]; simp [show (p : ℕ) - 1 + 1 = p by omega]
-          · rw [List.getElem_eraseIdx_of_ge _ (by omega)]; simp [show (p : ℕ) - 1 + 1 = p by omega]
-    · -- tags differ
-      subst hjj
-      obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
-      have hpr := YsF_pred (F' := F') (Z' := Z') Ys (j' + 1) hj (by omega)
-      simp only [Nat.add_sub_cancel] at hpr
-      rw [hpr, newL, le_sumL] at hlab
-      exact absurd hlab.1 (by omega)
-    · obtain rfl := hjj'
-      obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
-      have hpr := YsF_pred (F' := F') (Z' := Z') Ys (j' + 1) hj (by omega)
-      simp only [Nat.add_sub_cancel] at hpr
-      rw [hpr, newL, le_sumL] at hlab
-      exact absurd hlab.1 (by omega)
-    · -- both: label of arity `j - 1`
-      obtain rfl := hjj
-      obtain ⟨hl0, hp0⟩ := hlenU hu
-      obtain ⟨hl0', hp0'⟩ := hlenU hu'
-      obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
-      have hpr := YsF_pred (F' := F') (Z' := Z') Ys (j' + 1) hj (by omega)
-      simp only [Nat.add_sub_cancel] at hpr
-      rw [hpr, newL, le_sumL] at hlab
-      obtain ⟨-, hlab⟩ := hlab
-      simp only [leL, Nat.add_sub_cancel] at hlab
-      have hk : j' < Ys.length := by omega
-      rw [List.getD_eq_getElem _ _ hk] at hlab
-      refine LeT.fix (hl0.trans hl0'.symm) ((leL_iff _ _ _ _).2 ⟨hk, hlab⟩) fun p => ?_
-      exact kidsOK g g' cs0 ds0 _ rfl rfl p p.2 (by have := p.2; omega) p (by simp) (by simp) (by simp)
-    · -- both untouched
-      obtain ⟨hl0, hp0⟩ := hlenU hu
-      obtain ⟨hl0', hp0'⟩ := hlenU hu'
-      have hk : j' < Ys.length := ((memL_iff _ _ _).1 hp0).1
-      rw [leL_congr hk (by rw [YsF_length]; exact hk) (YsF_other _ _ _ _ hk h1 h2)] at hlab
-      refine LeT.fix (hl0.trans hl0'.symm) hlab fun p => ?_
-      exact kidsOK _ _ cs0 ds0 _ rfl rfl p p.2 (by have := p.2; omega) p (by simp) (by simp) (by simp)
+  apply reflect_tree_residual (E := eFix Ys j f zs eF eZ)
+    (fun hu hzu => eFix_kids hzl hu hzu)
+    (fun hu hzu => eFix_var_inv hzl hu hzu)
+  intro j' ℓ ℓ' cs ds hlen hlab ih u u' hu hzu hu' hzu' hx hy
+  rcases eFix_fix_inv hzl hu hzu hx with ⟨hjj, g, cs0, rfl, hfg, rfl, rfl⟩ |
+    ⟨hjj, g, cs0, i, rfl, hi, hzi, rfl, rfl⟩ | ⟨hjj, g, cs0, rfl, rfl, rfl⟩ |
+    ⟨h1, h2, g, cs0, rfl, rfl, rfl⟩ <;>
+  rcases eFix_fix_inv hzl hu' hzu' hy with ⟨hjj', g', ds0, rfl, hfg', rfl, rfl⟩ |
+    ⟨hjj', g', ds0, i', rfl, hi', hzi', rfl, rfl⟩ | ⟨hjj', g', ds0, rfl, rfl, rfl⟩ |
+    ⟨h1', h2', g', ds0, rfl, rfl, rfl⟩ <;>
+  try omega
+  · -- both: label `g ≱ f` residualised into `F'`
+    subst hjj
+    have hp0 := (memT_fix_inv hu).2
+    have hp0' := (memT_fix_inv hu').2
+    rw [leL_iff] at hlab
+    obtain ⟨_, hlab⟩ := hlab
+    rw [YsF_j _ _ _ _ hj] at hlab
+    have hgg := hF.refl g g' (by rw [List.getD_eq_getElem _ _ hj]; exact ((memL_iff _ _ _).1 hp0).2)
+      hfg (by rw [List.getD_eq_getElem _ _ hj]; exact ((memL_iff _ _ _).1 hp0').2) hfg' hlab
+    rw [List.getD_eq_getElem _ _ hj] at hgg
+    exact reflect_mapped_fix hu hzu hu' hzu' ((leL_iff _ _ _ _).2 ⟨hj, hgg⟩) hlen ih
+  · -- both: a failing child recorded in the label
+    subst hjj
+    obtain ⟨hl0, hp0⟩ := memT_fix_inv hu
+    obtain ⟨hl0', hp0'⟩ := memT_fix_inv hu'
+    have hlab := le_predecessor_label hj hlab
+    rw [newL, le_sumL] at hlab
+    obtain ⟨-, hlab⟩ := hlab
+    simp only [leL] at hlab
+    rw [le_sumL, leL_iff] at hlab
+    obtain ⟨rfl, _, hlab⟩ := hlab
+    simp only [List.getElem_ofFn, le_prodL_pair] at hlab
+    obtain ⟨hgg, hzz⟩ := hlab
+    have hci : i < cs0.length := by omega
+    have hdi : i < ds0.length := by omega
+    have hz1 := (hZ i hi).refl (cs0.getD i default) (ds0.getD i default)
+      (by rw [mem_tree, List.getD_eq_getElem _ _ hci]; exact memT_kids hu (List.getElem_mem _)) hzi
+      (by rw [mem_tree, List.getD_eq_getElem _ _ hdi]; exact memT_kids hu' (List.getElem_mem _)) hzi'
+      hzz
+    rw [le_tree, List.getD_eq_getElem _ _ hci, List.getD_eq_getElem _ _ hdi] at hz1
+    refine LeT.fix (hl0.trans hl0'.symm)
+      ((leL_iff _ _ _ _).2 ⟨hj, by rwa [List.getD_eq_getElem _ _ hj] at hgg⟩) fun p => ?_
+    by_cases removed : (p : ℕ) = i
+    · simpa only [List.get_eq_getElem, Fin.val_cast, removed] using hz1
+    · -- Coordinates after the erased child shift left by one.
+      let q := if p.val < i then p.val else p.val - 1
+      have hp := p.isLt
+      have hq : q < ((cs0.map (eFix Ys (j' + 1) f zs eF eZ)).eraseIdx i).length := by
+        rw [List.length_eraseIdx_of_lt (by simpa using hci), List.length_map]
+        dsimp only [q]; split <;> omega
+      have recover (l : List U) (hp' : p.val < l.length)
+          (hq' : q < ((l.map (eFix Ys (j' + 1) f zs eF eZ)).eraseIdx i).length) :
+          eFix Ys (j' + 1) f zs eF eZ l[p.val] = ((l.map (eFix Ys (j' + 1) f zs eF eZ)).eraseIdx i)[q] := by
+        obtain ⟨before, eq⟩ | ⟨after, eq⟩ :
+            (q < i ∧ q = p.val) ∨ (i ≤ q ∧ q + 1 = p.val) := by dsimp only [q]; split <;> omega
+        · rw [List.getElem_eraseIdx_of_lt _ before]; simp [eq]
+        · rw [List.getElem_eraseIdx_of_ge _ after]; simp [eq]
+      exact (ih ⟨q, hq⟩).children hu hzu (List.getElem_mem _) hu' hzu' (List.getElem_mem _)
+        (recover cs0 hp hq) (recover ds0 (by omega) (hlen ▸ hq))
+  · -- tags differ
+    subst hjj
+    have hlab := le_predecessor_label hj hlab
+    rw [newL, le_sumL] at hlab
+    exact absurd hlab.1 (by omega)
+  · obtain rfl := hjj'
+    have hlab := le_predecessor_label hj hlab
+    rw [newL, le_sumL] at hlab
+    exact absurd hlab.1 (by omega)
+  · -- both: label of arity `j - 1`
+    obtain rfl := hjj
+    have hlab := le_predecessor_label hj hlab
+    rw [newL, le_sumL] at hlab
+    obtain ⟨-, hlab⟩ := hlab
+    simp only [leL, Nat.add_sub_cancel] at hlab
+    have hk : j' < Ys.length := by omega
+    rw [List.getD_eq_getElem _ _ hk] at hlab
+    exact reflect_mapped_fix hu hzu hu' hzu' ((leL_iff _ _ _ _).2 ⟨hk, hlab⟩) hlen ih
+  · -- both untouched
+    have hk : j' < Ys.length := ((memL_iff _ _ _).1 (memT_fix_inv hu).2).1
+    rw [leL_congr hk (by rw [YsF_length]; exact hk) (YsF_other _ _ _ _ hk h1 h2)] at hlab
+    exact reflect_mapped_fix hu hzu hu' hzu' hlab hlen ih
 
 theorem o_tree (V : Finset ℕ) (Ys : List Nm) : o (.tree V Ys) = oT V.card (oL Ys) := by rw [o]
 

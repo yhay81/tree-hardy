@@ -31,7 +31,7 @@ private theorem weight_getD (xs : List Nm) (i : ℕ) :
   · rw [List.getD_eq_default _ _ (by omega : xs.length ≤ i)]
     change 1 ≤ _; omega
 
-private theorem weight_list (xs : List Nm) (m : ℕ) (hw : ∀ x ∈ xs, nameSize x ≤ m) :
+theorem namesSize_le_length_mul (xs : List Nm) (m : ℕ) (hw : ∀ x ∈ xs, nameSize x ≤ m) :
     namesSize xs ≤ xs.length * m := by
   induction xs with
   | nil => simp [namesSize]
@@ -42,9 +42,9 @@ private theorem weight_list (xs : List Nm) (m : ℕ) (hw : ∀ x ∈ xs, nameSiz
 
 private theorem weight_ofFn {n : ℕ} (f : Fin n → Nm) (m : ℕ) (h : ∀ i, nameSize (f i) ≤ m) :
     namesSize (List.ofFn f) ≤ n*m := by
-  simpa using weight_list (List.ofFn f) m (by simpa using h)
+  simpa using namesSize_le_length_mul (List.ofFn f) m (by simpa using h)
 
-private theorem vertices (xs : List U) : xs.length ≤ T.sizeL xs ∧ ∀ x ∈ xs, x.size ≤ T.sizeL xs := by
+theorem forest_vertex_bounds {L : Type} (xs : List (T L)) : xs.length ≤ T.sizeL xs ∧ ∀ x ∈ xs, x.size ≤ T.sizeL xs := by
   induction xs with
   | nil => simp [T.sizeL]
   | cons x xs ih =>
@@ -140,7 +140,7 @@ theorem quantitative_step (K : ℕ) : ∀ (h : ℕ) (Y : Nm) (z : U),
   | h+1, Y, z, hY, hs, hz => by
     classical
     have kid {a : ℕ} {cs : List U} (hx : (T.node a cs).size ≤ h+1) (c : U) (hc : c ∈ cs) :
-        c.size ≤ h := by have := (vertices cs).2 c hc; simp only [T.size] at hx; omega
+        c.size ≤ h := by have := (forest_vertex_bounds cs).2 c hc; simp only [T.size] at hx; omega
     cases Y with
     | sumL ys =>
       obtain ⟨i,x,rfl,hx⟩ := mem_sumL_inv hz
@@ -180,7 +180,7 @@ theorem quantitative_step (K : ℕ) : ∀ (h : ℕ) (Y : Nm) (z : U),
       rcases memT_inv hz with ⟨a,zs,rfl,ha,hcs⟩ | ⟨j,f,zs,rfl,hp,hl,hcs⟩
       · obtain ⟨Z,e,he,hg⟩ := children zs hcs (fun c hc => kid hs c (List.mem_cons_of_mem _ hc))
         refine ⟨_,_,good_var ha (fun i hi => (hg i hi).1),small_eVar _ _ _ _ he,weight_var hY ?_ (fun i hi => (hg i hi).2)⟩
-        have := (vertices zs).1; simp only [T.size,T.sizeL] at hs; omega
+        have := (forest_vertex_bounds zs).1; simp only [T.size,T.sizeL] at hs; omega
       · obtain ⟨Z,e,he,hg⟩ := children zs hcs (fun c hc => kid hs c (List.mem_cons_of_mem _ hc))
         obtain ⟨hj,hf⟩ := (memL_iff ..).1 hp
         have hw := (forest_weight ys).2 _ (List.getElem_mem hj)

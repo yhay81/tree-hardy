@@ -97,6 +97,10 @@ def eSum (i : ℕ) (e : U → U) : U → U
   | T.node k [y] => if k = i then T.node i [e y] else T.node k [y]
   | u => u
 
+private theorem eSum_node (i k : ℕ) (e : U → U) (y : U) :
+    eSum i e (T.node k [y]) = T.node k [if k = i then e y else y] := by
+  by_cases h : k = i <;> simp [eSum, h]
+
 theorem good_sumL {Bs : List Nm} {i : ℕ} {x : U} (hi : i < Bs.length) {B' : Nm} {e : U → U}
     (hg : Good Bs[i] x B' e) : Good (.sumL Bs) (T.node i [x]) (.sumL (Bs.set i B')) (eSum i e) where
   lt := by
@@ -105,49 +109,31 @@ theorem good_sumL {Bs : List Nm} {i : ℕ} {x : U} (hi : i < Bs.length) {B' : Nm
   mem := by
     intro u hu hz
     obtain ⟨k, y, rfl, hy⟩ := mem_sumL_inv hu
-    rw [eSum]
-    rw [memL_iff] at hy
-    obtain ⟨hk, hy⟩ := hy
-    split_ifs with hki
-    · subst hki
-      rw [mem_sumL, memL_iff]
-      refine ⟨by simpa using hk, ?_⟩
+    obtain ⟨hk, hy⟩ := (memL_iff ..).1 hy
+    rw [eSum_node, mem_sumL, memL_iff]
+    refine ⟨by simpa using hk, ?_⟩
+    by_cases h : k = i
+    · subst k
       simp only [List.getElem_set_self]
-      refine hg.mem y hy fun hle => hz ?_
-      rw [le_sumL, leL_iff]; exact ⟨rfl, hk, hle⟩
-    · rw [mem_sumL, memL_iff]
-      refine ⟨by simpa using hk, ?_⟩
-      rwa [List.getElem_set_ne (Ne.symm hki)]
+      exact hg.mem y hy fun hle => hz ((le_sumL ..).2 ⟨rfl, (leL_iff ..).2 ⟨hi, hle⟩⟩)
+    · simpa only [ite_eq_right h, List.getElem_set_ne (Ne.symm h)] using hy
   refl := by
     intro u u' hu hz hu' hz' hle
     obtain ⟨k, y, rfl, hy⟩ := mem_sumL_inv hu
     obtain ⟨k', y', rfl, hy'⟩ := mem_sumL_inv hu'
-    rw [memL_iff] at hy hy'
-    obtain ⟨hk, hy⟩ := hy
-    obtain ⟨hk', hy'⟩ := hy'
-    simp only [eSum] at hle
-    rw [le_sumL, leL_iff]
-    by_cases hki : k = i
-    · subst hki
-      rw [ite_eq_left rfl] at hle
-      by_cases hki' : k' = k
-      · subst hki'
-        rw [ite_eq_left rfl, le_sumL, leL_iff] at hle
-        obtain ⟨_, hk2, hle⟩ := hle
-        simp only [List.getElem_set_self] at hle
-        refine ⟨rfl, hk, hg.refl y y' hy ?_ hy' ?_ hle⟩
-        · exact fun h => hz (by rw [le_sumL, leL_iff]; exact ⟨rfl, hk, h⟩)
-        · exact fun h => hz' (by rw [le_sumL, leL_iff]; exact ⟨rfl, hk', h⟩)
-      · rw [ite_eq_right hki', le_sumL] at hle
-        exact absurd hle.1.symm hki'
-    · rw [ite_eq_right hki] at hle
-      by_cases hki' : k' = i
-      · rw [ite_eq_left hki', le_sumL] at hle
-        exact absurd hle.1 hki
-      · rw [ite_eq_right hki', le_sumL, leL_iff] at hle
-        obtain ⟨rfl, hk2, hle⟩ := hle
-        rw [List.getElem_set_ne (Ne.symm hki)] at hle
-        exact ⟨rfl, hk, hle⟩
+    simp only [eSum_node, le_sumL] at hle ⊢
+    obtain ⟨rfl, hle⟩ := hle
+    obtain ⟨hk, hy⟩ := (memL_iff ..).1 hy
+    obtain ⟨_, hy'⟩ := (memL_iff ..).1 hy'
+    obtain ⟨_, hle⟩ := (leL_iff ..).1 hle
+    refine ⟨rfl, (leL_iff ..).2 ⟨hk, ?_⟩⟩
+    by_cases h : k = i
+    · subst k
+      simp only [List.getElem_set_self] at hle
+      have avoid {v} (hv : ¬ le (.sumL Bs) (T.node i [x]) (T.node i [v])) :
+          ¬ le Bs[i] x v := fun h => hv ((le_sumL ..).2 ⟨rfl, (leL_iff ..).2 ⟨hi, h⟩⟩)
+      exact hg.refl y y' hy (avoid hz) hy' (avoid hz') hle
+    · simpa only [ite_eq_right h, List.getElem_set_ne (Ne.symm h)] using hle
 
 /-! ## Products -/
 

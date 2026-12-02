@@ -342,16 +342,13 @@ theorem stepBudget_le_pow (K : ℕ) : ∀ h : ℕ, stepBudget K h ≤ (K + h + 5
     have hprev : stepBudget K h ≤ B ^ (4 * h) :=
       ih.trans (Nat.pow_le_pow_left (by omega) _)
     have hsum : K + stepBudget K h + 5 ≤ B * B ^ (4 * h) := by
-      cases h with
-      | zero =>
-        simp only [stepBudget, Nat.mul_zero, Nat.pow_zero, Nat.mul_one]
-        omega
-      | succ h' =>
-        have hBp : B ≤ B ^ (4 * (h' + 1)) :=
-          le_trans (by simp) (Nat.pow_le_pow_right (by omega) (show 1 ≤ 4 * (h' + 1) by omega))
-        have h2 : 2 * B ^ (4 * (h' + 1)) ≤ B * B ^ (4 * (h' + 1)) :=
-          Nat.mul_le_mul_right _ (by omega)
-        omega
+      have hpos : 1 ≤ B ^ (4 * h) := Nat.one_le_pow _ _ (by omega)
+      calc
+        K + stepBudget K h + 5 ≤ (K + 5) * B ^ (4 * h) + B ^ (4 * h) := by
+          have := Nat.mul_le_mul_left (K + 5) hpos
+          omega
+        _ = (K + 6) * B ^ (4 * h) := by ring
+        _ ≤ B * B ^ (4 * h) := Nat.mul_le_mul_right _ (by omega)
     calc
       stepBudget K (h + 1) = (K + h + 4) ^ 3 * (K + stepBudget K h + 5) := rfl
       _ ≤ B ^ 3 * (B * B ^ (4 * h)) := Nat.mul_le_mul (Nat.pow_le_pow_left hbase 3) hsum
@@ -712,40 +709,12 @@ theorem first_step_below_marker {q : ℕ} (hq : 1 ≤ q) (t₀ : T (Fin (q + 1))
   have hcard_a : ((Finset.range (q + 1)).erase a.val).card = q := by
     rw [Finset.card_erase_of_mem ha, Finset.card_range]; omega
   have hcs_sizeL : T.sizeL cs ≤ 1 := by simp only [T.size] at ht₀; omega
-  have hcs_len : cs.length ≤ 1 := by
-    cases cs with
-    | nil => simp
-    | cons c cs' =>
-      cases cs' with
-      | nil => simp
-      | cons d _ =>
-        have hc := T.size_pos c
-        have hd := T.size_pos d
-        simp [T.sizeL] at hcs_sizeL; omega
-  have hchild : ∀ i : ℕ, ∃ Z eZ, SmallImage eZ ∧ nameSize Z = q + 1 ∧ o Z < markerB q ∧
-      (∀ hi : i < cs.length, Good (.tree (Finset.range (q + 1)) []) (enc cs[i]) Z eZ) := by
-    intro i
-    by_cases hi : i < cs.length
-    · cases hcsi : cs[i] with
-      | node b bs =>
-        have hbs_sz : (T.node b bs).size ≤ 1 := by
-          have hi0 : i = 0 := by omega
-          cases cs with
-          | nil => simp at hi
-          | cons c cs' =>
-            have hnil : cs' = [] := List.eq_nil_of_length_eq_zero (by simpa using hcs_len)
-            subst hnil hi0
-            simp only [List.getElem_cons_zero] at hcsi
-            rw [← hcsi]
-            simpa [T.sizeL] using hcs_sizeL
-        have hbs : bs = [] := T.eq_nil_of_size_le_one hbs_sz
-        obtain ⟨Z, eZ, hg, heZ, hsz, ho⟩ := leaf_step_below_marker hq b
-        exact ⟨Z, eZ, heZ, hsz, ho, fun hi' => by
-          have heq : cs[i]'hi' = T.node b [] := hcsi.trans (congrArg (T.node b) hbs)
-          rwa [heq]⟩
-    · obtain ⟨Z, eZ, _, heZ, hsz, ho⟩ := leaf_step_below_marker hq ⟨0, Nat.succ_pos q⟩
-      exact ⟨Z, eZ, heZ, hsz, ho, fun h => absurd h hi⟩
-  choose Z eZ heZ hszZ hoZ hgZ using hchild
+  have hcs_len := (forest_vertex_bounds cs).1.trans hcs_sizeL
+  -- At most one child is present, so one leaf residual suffices for every valid index.
+  let b := (cs.getD 0 (T.leaf a)).label
+  obtain ⟨Zc, ec, hgZ, heZ, hszZ, hoZ⟩ := leaf_step_below_marker hq b
+  let Z := fun _ : ℕ => Zc
+  let eZ := fun _ : ℕ => ec
   let zs := cs.map enc
   let N₀ : Nm := .tree ((Finset.range (q + 1)).erase a.val) (YsV [] zs Z)
   let e₀ : U → U := eVar [] a.val zs eZ
@@ -754,9 +723,18 @@ theorem first_step_below_marker {q : ℕ} (hq : 1 ≤ q) (t₀ : T (Fin (q + 1))
     rw [enc_node]
     refine good_var ha fun i hi => ?_
     have hi' : i < cs.length := by simpa [zs] using hi
-    rw [List.getD_eq_getElem _ _ hi]
-    simpa only [zs, List.getElem_map] using hgZ i hi'
-  have he₀ : SmallImage e₀ := small_eVar _ _ _ _ heZ
+    have hi0 : i = 0 := by omega
+    subst i
+    have hsize := ((forest_vertex_bounds cs).2 _ (List.getElem_mem hi')).trans hcs_sizeL
+    have hleaf : cs[0] = T.leaf b := by
+      simp only [b, List.getD_eq_getElem _ _ hi']
+      cases hc : cs[0] with
+      | node c ds =>
+        have hsmall : (T.node c ds).size ≤ 1 := hc ▸ hsize
+        rw [T.eq_nil_of_size_le_one hsmall]
+        rfl
+    simpa only [List.getD_eq_getElem _ _ hi, zs, List.getElem_map, hleaf, Z, eZ] using hgZ
+  have he₀ : SmallImage e₀ := small_eVar _ _ _ _ fun _ => heZ
   have hYs_len : (YsV [] zs Z).length ≤ 1 := by rw [YsV_length]; simp [hzs_len]
   have hentry : ∀ Y ∈ YsV [] zs Z, nameSize Y ≤ q + 6 ∧ o Y < markerB q := by
     intro Y hY
@@ -771,7 +749,7 @@ theorem first_step_below_marker {q : ℕ} (hq : 1 ≤ q) (t₀ : T (Fin (q + 1))
     have hdef_sz : nameSize (default : Nm) = 1 := rfl
     have hdef_o : o (default : Nm) = 0 := rfl
     refine ⟨?_, ?_⟩
-    · simp only [wordN, nameSize, namesSize, hszZ 0, hdef_sz, Finset.card_empty, Nat.add_zero]
+    · simp only [wordN, nameSize, namesSize, Z, hszZ, hdef_sz, Finset.card_empty, Nat.add_zero]
       omega
     · have hoProd0 : o (.prodL []) < markerB q := by
         rw [o, oL, naddL]; exact collapse_big_add_lt_markerB hq h0_lt
@@ -781,19 +759,15 @@ theorem first_step_below_marker {q : ℕ} (hq : 1 ≤ q) (t₀ : T (Fin (q + 1))
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
         rcases hx with rfl | rfl
         · exact hoProd0
-        · exact hoZ 0
+        · exact hoZ
       rw [o, oL, oL, oL, hdef_o, naddL, naddL, naddL, nadd_zero, zero_nadd,
         o, oL, oL, naddL, naddL, nadd_zero]
       exact collapse_big_add_lt_markerB hq hoWord
   have hsz : nameSize N₀ ≤ 2 * q + 7 := by
     simp only [N₀, nameSize, hcard_a]
-    cases hYs : YsV [] zs Z with
-    | nil => simp [namesSize]; omega
-    | cons Y rest =>
-      have hrest : rest = [] := List.eq_nil_of_length_eq_zero (by rw [hYs] at hYs_len; simpa using hYs_len)
-      subst hrest
-      have hY := (hentry Y (by rw [hYs]; simp)).1
-      simp [namesSize]; omega
+    have hsum := namesSize_le_length_mul _ (q + 6) fun Y hY => (hentry Y hY).1
+    have hbound := hsum.trans (Nat.mul_le_mul_right _ hYs_len)
+    omega
   have ho : o N₀ < markerB q := by
     simp only [N₀, o, oT, hcard_a, oL_eq]
     obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩

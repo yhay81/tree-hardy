@@ -120,123 +120,78 @@ theorem lt_oT {m : ℕ} {as : List Ordinal.{0}} (hbig : ∀ a ∈ as, a < big)
     rw [big_add_weight_mul_succ q, dig_W_mul_add, hd] at hdj
     exact hdj
 
-/-- **Cross-level comparison.** -/
+private theorem oT_lt_big {m : ℕ} {as : List Ordinal.{0}} (h : ∀ a ∈ as, a < big) :
+    oT m as < big :=
+  (collapse_isLeast (oT_arg_lt m fun a ha => h a (List.mem_reverse.1 ha)).le).1.1
+
+/-- Compare the arguments before collapsing, and bound the new digits by the old rank. -/
+private theorem oT_lt_of_arg_lt {m' m : ℕ} {as' as : List Ordinal.{0}}
+    (hbig : ∀ a ∈ as, a < big) (hdigits : ∀ a ∈ as', a < oT m as)
+    (harg : big + weight * (m' : Ordinal.{0}) + pack as'.reverse <
+      big + weight * (m : Ordinal.{0}) + pack as.reverse) : oT m' as' < oT m as := by
+  apply (collapse_lt_iff harg (oT_arg_lt m fun a ha => hbig a (List.mem_reverse.1 ha)).le).2
+  exact affordable_big_add_weight_pack m' (oT_eps m hbig) (oT_lt_big hbig).le
+    fun a ha => hdigits a (List.mem_reverse.1 ha)
+
+/-- A lower variadic-label count outweighs any finite list of admissible digits. -/
 theorem oT_lt_cross {m' m : ℕ} (hm : m' < m) {as' as : List Ordinal.{0}}
     (hbig : ∀ a ∈ as, a < big) (h : ∀ a ∈ as', a < oT m as) : oT m' as' < oT m as := by
-  have hbigR : ∀ a ∈ as.reverse, a < big := fun a ha => hbig a (List.mem_reverse.1 ha)
-  have hR_lt : oT m as < big := (collapse_isLeast (oT_arg_lt m hbigR).le).1.1
-  have hbigL : ∀ a ∈ as'.reverse, a < big := fun a ha => (h a (List.mem_reverse.1 ha)).trans hR_lt
-  obtain ⟨q, rfl⟩ : ∃ q, m = q + 1 := ⟨m - 1, by omega⟩
-  have harg : big + weight * (m' : Ordinal.{0}) + pack as'.reverse <
-      big + weight * ((q + 1 : ℕ) : Ordinal.{0}) + pack as.reverse := by
-    rw [big_add_weight_mul_succ q]
-    cases m' with
-    | zero =>
-      simp only [Nat.cast_zero, mul_zero, add_zero]
-      exact (big_add_pack_lt_weight hbigL).trans_le
-        ((le_mul_left _ (by exact_mod_cast Nat.succ_pos q)).trans le_self_add)
-    | succ r =>
-      rw [big_add_weight_mul_succ r]
-      exact (W_mul_add_lt ((pack_bound hbigL).trans (pow_lt_W goodOmega_omegaOne _)) hm).trans_le le_self_add
-  refine (collapse_lt_iff harg (oT_arg_lt (q + 1) hbigR).le).2 ?_
-  exact affordable_big_add_weight_pack m' (oT_eps (q + 1) hbig) hR_lt.le
-    fun a ha => h a (List.mem_reverse.1 ha)
+  have hpack := pack_bound (l := as'.reverse) fun a ha =>
+    (h a (List.mem_reverse.1 ha)).trans (oT_lt_big hbig)
+  apply oT_lt_of_arg_lt hbig h
+  rw [add_assoc, add_assoc]
+  exact (add_lt_add_iff_left big).2
+    ((W_mul_add_lt (hpack.trans (pow_lt_W goodOmega_omegaOne _)) hm).trans_le le_self_add)
 
-/-- **Decrease in the constant digit (head of `as`).** -/
-theorem oT_lt_head (m : ℕ) {a' a : Ordinal.{0}} {B : List Ordinal.{0}}
-    (hbig : ∀ x ∈ a :: B, x < big) (h : a' < a) :
-    oT m (a' :: B) < oT m (a :: B) := by
-  have hbigR : ∀ x ∈ (a :: B).reverse, x < big := fun x hx => hbig x (List.mem_reverse.1 hx)
-  have hR_lt : oT m (a :: B) < big := (collapse_isLeast (oT_arg_lt m hbigR).le).1.1
-  have hpack : pack (a' :: B).reverse < pack (a :: B).reverse := by
-    simp only [List.reverse_cons]
-    exact pack_prefix B.reverse [] [] a' a h rfl (by simp)
-  have harg : big + weight * (m : Ordinal.{0}) + pack (a' :: B).reverse <
-      big + weight * (m : Ordinal.{0}) + pack (a :: B).reverse :=
-    (add_lt_add_iff_left _).2 hpack
-  refine (collapse_lt_iff harg (oT_arg_lt m hbigR).le).2 ?_
-  refine affordable_big_add_weight_pack m (oT_eps m hbig) hR_lt.le fun x hx => ?_
-  rw [List.mem_reverse, List.mem_cons] at hx
-  rcases hx with rfl | hx
-  · exact h.trans (lt_oT hbig (by simp))
-  · exact lt_oT hbig (List.mem_cons_of_mem _ hx)
-
-/-- **Decrease at a positive-power position**, lower positions arbitrary below `oT m (A ++ a :: B)`. -/
+/-- Decrease any one digit, allowing arbitrary lower digits bounded by the old rank. -/
 theorem oT_lt_mid (m : ℕ) {A A' B : List Ordinal.{0}} {a' a : Ordinal.{0}}
     (hl : A'.length = A.length) (hbig : ∀ x ∈ A ++ a :: B, x < big) (h : a' < a)
     (hb : ∀ x ∈ A' ++ a' :: B, x < oT m (A ++ a :: B)) :
     oT m (A' ++ a' :: B) < oT m (A ++ a :: B) := by
-  have hbigR : ∀ x ∈ (A ++ a :: B).reverse, x < big := fun x hx => hbig x (List.mem_reverse.1 hx)
-  have hR_lt : oT m (A ++ a :: B) < big := (collapse_isLeast (oT_arg_lt m hbigR).le).1.1
-  have hpack : pack (A' ++ a' :: B).reverse < pack (A ++ a :: B).reverse := by
-    simp only [List.reverse_append, List.reverse_cons, List.append_assoc, List.singleton_append]
-    exact pack_prefix B.reverse A'.reverse A.reverse a' a h (by simp [hl])
-      fun x hx => (hb x (List.mem_append_left _ (List.mem_reverse.1 hx))).trans hR_lt
-  have harg : big + weight * (m : Ordinal.{0}) + pack (A' ++ a' :: B).reverse <
-      big + weight * (m : Ordinal.{0}) + pack (A ++ a :: B).reverse :=
-    (add_lt_add_iff_left _).2 hpack
-  refine (collapse_lt_iff harg (oT_arg_lt m hbigR).le).2 ?_
-  exact affordable_big_add_weight_pack m (oT_eps m hbig) hR_lt.le
-    fun x hx => hb x (List.mem_reverse.1 hx)
+  apply oT_lt_of_arg_lt hbig hb
+  apply (add_lt_add_iff_left _).2
+  simp only [List.reverse_append, List.reverse_cons, List.append_assoc, List.singleton_append]
+  exact pack_prefix B.reverse A'.reverse A.reverse a' a h (by simp [hl])
+    fun x hx => (hb x (List.mem_append_left _ (List.mem_reverse.1 hx))).trans (oT_lt_big hbig)
+
+/-- The constant digit is the special case with no lower digits. -/
+theorem oT_lt_head (m : ℕ) {a' a : Ordinal.{0}} {B : List Ordinal.{0}}
+    (hbig : ∀ x ∈ a :: B, x < big) (h : a' < a) :
+    oT m (a' :: B) < oT m (a :: B) := by
+  apply oT_lt_mid m (A := []) (A' := []) rfl hbig h
+  intro x hx
+  rcases List.mem_cons.1 hx with rfl | hx
+  · exact h.trans (lt_oT hbig List.mem_cons_self)
+  · exact lt_oT hbig (List.mem_cons_of_mem _ hx)
+
+/-- A nonzero coefficient before the constant term contributes at least Ω. -/
+private theorem big_le_pack_of_nonzero {a : Ordinal.{0}} (ha : a ≠ 0) (c : Ordinal.{0}) :
+    ∀ {l : List Ordinal.{0}}, a ∈ l → big ≤ pack (l ++ [c])
+  | [], h => by simp at h
+  | b :: bs, h => by
+    rcases List.mem_cons.1 h with rfl | h
+    · have hp : big ≤ big ^ (bs ++ [c]).length := by
+        simpa only [pow_one] using pow_le_pow' goodOmega_omegaOne (show 1 ≤ (bs ++ [c]).length by simp)
+      exact (hp.trans (le_mul_left _ (pos_iff_ne_zero.2 ha))).trans le_self_add
+    · exact (big_le_pack_of_nonzero ha c h).trans le_add_self
 
 /-- Closure under `α ↦ ϑ(Ω + α)` whenever `m ≥ 1` or some positive-power digit is nonzero. -/
 theorem collapse_big_add_lt_oT {m : ℕ} {as : List Ordinal.{0}}
     (hbig : ∀ x ∈ as, x < big) (hhi : 0 < m ∨ ∃ a ∈ as.drop 1, a ≠ 0)
     {α : Ordinal.{0}} (hα : α < oT m as) :
     collapse (big + α) < oT m as := by
-  have hbigR : ∀ x ∈ as.reverse, x < big := fun x hx => hbig x (List.mem_reverse.1 hx)
-  have hR_lt : oT m as < big := (collapse_isLeast (oT_arg_lt m hbigR).le).1.1
-  have hR_eps := oT_eps m hbig
-  have hα_big : α < big := hα.trans hR_lt
-  have h2 : big + big ≤ big + weight * (m : Ordinal.{0}) + pack as.reverse := by
+  have harg : big ≤ weight * (m : Ordinal.{0}) + pack as.reverse := by
     rcases hhi with hm | ⟨a, ha, ha0⟩
-    · obtain ⟨q, rfl⟩ : ∃ q, m = q + 1 := ⟨m - 1, by omega⟩
-      rw [big_add_weight_mul_succ q]
-      have hbw : big + big < weight :=
-        ((pow_principal goodOmega_omegaOne 2)
-          (by simpa only [pow_one] using pow_lt_pow' goodOmega_omegaOne (show 1 < 2 by decide))
-          (by simpa only [pow_one] using pow_lt_pow' goodOmega_omegaOne (show 1 < 2 by decide))).trans
-          (pow_lt_W goodOmega_omegaOne 2)
-      exact (hbw.le.trans (le_mul_left _ (by exact_mod_cast Nat.succ_pos q))).trans le_self_add
-    · obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ha
-      have hpos : 0 < (as.drop 1)[j] := pos_iff_ne_zero.2 ha0
-      have hpack_ge : big ≤ pack as.reverse := by
-        have hmem_rev : (as.drop 1)[j] ∈ as.reverse :=
-          List.mem_reverse.2 (List.mem_of_mem_drop (List.getElem_mem hj))
-        -- Write `as.reverse = P ++ a :: Q` with `Q.length ≥ 1` (since `as[0]` sits at the end).
-        have hj1 : j + 1 < as.length := by simp at hj; omega
-        have hlen_rev : as.reverse.length = as.length := List.length_reverse
-        have hidx : as.length - 1 - (j + 1) < as.reverse.length := by omega
-        have hsplit : as.reverse = as.reverse.take (as.length - 1 - (j + 1)) ++
-            as.reverse[as.length - 1 - (j + 1)] :: as.reverse.drop (as.length - 1 - (j + 1) + 1) := by
-          conv_lhs => rw [← List.take_append_drop (as.length - 1 - (j + 1)) as.reverse,
-            List.drop_eq_getElem_cons hidx]
-        have hval_eq : as.reverse[as.length - 1 - (j + 1)] = (as.drop 1)[j] := by
-          rw [List.getElem_reverse, List.getElem_drop]
-          congr 1; omega
-        have hdrop_len : (as.reverse.drop (as.length - 1 - (j + 1) + 1)).length = j + 1 := by
-          simp only [List.length_drop, List.length_reverse]; omega
-        have hpack_append : ∀ (P : List Ordinal.{0}) (v : Ordinal.{0}) (Q : List Ordinal.{0}),
-            big ^ Q.length * v ≤ pack (P ++ v :: Q) := by
-          intro P v Q
-          induction P with
-          | nil => exact le_self_add
-          | cons p P ih => exact ih.trans le_add_self
-        have hge := hpack_append (as.reverse.take (as.length - 1 - (j + 1)))
-          as.reverse[as.length - 1 - (j + 1)] (as.reverse.drop (as.length - 1 - (j + 1) + 1))
-        rw [← hsplit, hval_eq, hdrop_len] at hge
-        have hpow : big ≤ big ^ (j + 1) := by
-          simpa only [pow_one] using pow_le_pow' goodOmega_omegaOne (Nat.succ_pos j)
-        exact (hpow.trans (le_mul_left _ hpos)).trans hge
-      have h1 : big + big ≤ big + pack as.reverse := add_le_add_right hpack_ge big
-      exact h1.trans (add_le_add_left le_self_add _)
-  have harg : big + α < big + weight * (m : Ordinal.{0}) + pack as.reverse :=
-    ((add_lt_add_iff_left big).2 hα_big).trans_le h2
-  refine (collapse_lt_iff harg (oT_arg_lt m hbigR).le).2 ?_
-  have hba : big + α = big + weight * (0 : ℕ) + pack [α] := by simp [pack]
-  rw [hba]
-  change affordable (big + weight * (0 : ℕ) + pack [α]) (oT m as)
-  exact affordable_big_add_weight_pack 0 hR_eps hR_lt.le (by simpa using hα)
+    · exact (big_le_weight.trans (le_mul_left _ (by exact_mod_cast hm))).trans le_self_add
+    · cases as with
+      | nil => simp at ha
+      | cons c cs =>
+        rw [List.reverse_cons]
+        exact (big_le_pack_of_nonzero ha0 c (List.mem_reverse.2 ha)).trans le_add_self
+  suffices oT 0 [α] < oT m as by simpa [oT, pack] using this
+  apply oT_lt_of_arg_lt hbig (by simpa using hα)
+  simpa [add_assoc, pack] using
+    (add_lt_add_iff_left big).2 ((hα.trans (oT_lt_big hbig)).trans_le harg)
 
 /-! ## The ordinal assignment `o : Nm → Ordinal.{0}` -/
 

@@ -266,120 +266,93 @@ theorem refl_eVar {V : Finset ℕ}
       ¬ LeT (leL Ys) (T.node 0 (T.node a [] :: zs)) u → MemT V (memL Ys) u' →
       ¬ LeT (leL Ys) (T.node 0 (T.node a [] :: zs)) u' → eVar Ys a zs eZ u = x →
       eVar Ys a zs eZ u' = y → LeT (leL Ys) u u' := by
-  intro x y h
-  induction h with
-  | @sub s b ℓ ds d hd _ ih =>
-    intro u u' hu hzu hu' hzu' hx hy
-    obtain ⟨b', ℓ', cs, rfl, c, hc, rfl⟩ := eVar_kids hu' hzu' hy hd
-    exact LeT.sub hc (ih u c hu hzu (memT_kids hu' hc) (not_le_child hzu' hc) hx rfl)
-  | @var ℓ cs ds f' hf _ ih =>
-    intro u u' hu hzu hu' hzu' hx hy
-    obtain ⟨cs0, rfl, rfl⟩ := eVar_var_inv hu hzu hx
-    obtain ⟨ds0, rfl, rfl⟩ := eVar_var_inv hu' hzu' hy
-    refine LeT.var (fun i => Fin.cast (by simp) (f' (Fin.cast (by simp) i)))
-      (fun a b hab => by simpa using hf (by simpa using hab)) fun i => ?_
-    refine ih (Fin.cast (by simp) i) _ _ (memT_kids hu (List.getElem_mem _))
-      (not_le_child hzu (List.getElem_mem _)) (memT_kids hu' (List.getElem_mem _))
-      (not_le_child hzu' (List.getElem_mem _)) (by simp) (by simp)
-  | @fix j' ℓ ℓ' cs ds hlen hlab _ ih =>
-    intro u u' hu hzu hu' hzu' hx hy
-    rcases eVar_fix_inv hu hzu hx with ⟨cs0, rfl, hS, hj', rfl, rfl⟩ | ⟨g, cs0, rfl, rfl, rfl⟩ <;>
-    rcases eVar_fix_inv hu' hzu' hy with ⟨ds0, rfl, hS', hj'', rfl, rfl⟩ | ⟨g', ds0, rfl, rfl, rfl⟩
-    · -- two converted variadic nodes: the new case
-      set E := eVar Ys a zs eZ
-      set L := cs0.map fun c => (c, E c)
-      set L' := ds0.map fun c => (c, E c)
-      set S := spV Ys zs L
-      set S' := spV Ys zs L'
-      have hmem := spV_mem (Ys := Ys) (zs := zs) (L := L)
-      have hmem' := spV_mem (Ys := Ys) (zs := zs) (L := L')
-      have hT : ∀ q ∈ L, MemT V (memL Ys) q.1 ∧ ¬ LeT (leL Ys) (T.node 0 (T.node a [] :: zs)) q.1 :=
-        fun q hq => ⟨memT_kids hu (mem_pairs hq).1, not_le_child hzu (mem_pairs hq).1⟩
-      have hT' : ∀ q ∈ L', MemT V (memL Ys) q.1 ∧ ¬ LeT (leL Ys) (T.node 0 (T.node a [] :: zs)) q.1 :=
-        fun q hq => ⟨memT_kids hu' (mem_pairs hq).1, not_le_child hzu' (mem_pairs hq).1⟩
-      -- the labels: componentwise Higman domination of the words
+  apply reflect_tree_residual (E := eVar Ys a zs eZ) (kids := fun hu hz => eVar_kids hu hz)
+    (varInv := fun hu hz => eVar_var_inv hu hz)
+  intro j' ℓ ℓ' cs ds hlen hlab ih u u' hu hzu hu' hzu' hx hy
+  rcases eVar_fix_inv hu hzu hx with ⟨cs0, rfl, hS, hj', rfl, rfl⟩ | ⟨g, cs0, rfl, rfl, rfl⟩ <;>
+  rcases eVar_fix_inv hu' hzu' hy with ⟨ds0, rfl, hS', hj'', rfl, rfl⟩ | ⟨g', ds0, rfl, rfl, rfl⟩
+  · -- two converted variadic nodes: the new case
+    set E := eVar Ys a zs eZ
+    set L := cs0.map fun c => (c, E c)
+    set L' := ds0.map fun c => (c, E c)
+    set S := spV Ys zs L
+    set S' := spV Ys zs L'
+    have hmem := spV_mem (Ys := Ys) (zs := zs) (L := L)
+    have hmem' := spV_mem (Ys := Ys) (zs := zs) (L := L')
+    -- the labels: componentwise Higman domination of the words
+    obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
+    rw [YsV_lt _ _ _ hj', labV, labV, le_sumL] at hlab
+    obtain ⟨-, hlab⟩ := hlab
+    simp only [leL] at hlab
+    rw [Lp, le, leP_iff] at hlab
+    obtain ⟨_, _, hc⟩ := hlab
+    have hword : ∀ k (hk : k < j' + 1) (w w' : List (U × U)), (∀ q ∈ w, q ∈ L ∧ ¬ Pz Ys zs k q.1) →
+        (∀ q ∈ w', q ∈ L' ∧ ¬ Pz Ys zs k q.1) →
+        le (wordN (Z' k)) (chain (w.map fun q => eZ k q.1)) (chain (w'.map fun q => eZ k q.1)) →
+        HigI (fun q q' : U × U => LeT (leL Ys) q.1 q'.1) w w' := by
+      intro k hk w w' hw hw' hle
+      rw [le_wordN] at hle
+      have hk' : k < zs.length := by omega
+      refine HigI.of_map (higI_of_le_chain _ _ _ hle _ _ rfl rfl) fun q hq q' hq' h => ?_
+      have := (hZ k hk').refl q.1 q'.1 (by rw [mem_tree]; exact memT_kids hu (mem_pairs (hw q hq).1).1)
+        (fun h' => (hw q hq).2 ⟨hk', by rwa [le_tree] at h'⟩)
+        (by rw [mem_tree]; exact memT_kids hu' (mem_pairs (hw' q' hq').1).1)
+        (fun h' => (hw' q' hq').2 ⟨hk', by rwa [le_tree] at h'⟩) h
+      rwa [le_tree] at this
+    have hw0 : HigI (fun q q' : U × U => LeT (leL Ys) q.1 q'.1) S.1 S'.1 := by
+      have h0 := hc 0 (by simp)
+      simp only [List.getElem_ofFn, List.getElem_cons_zero] at h0
+      exact hword 0 (by omega) _ _
+        (fun q hq => ⟨hmem.1 q hq, sp_w0 (fun k (q : U × U) => Pz Ys zs k q.1) 0 L q hq⟩)
+        (fun q hq => ⟨hmem'.1 q hq, sp_w0 (fun k (q : U × U) => Pz Ys zs k q.1) 0 L' q hq⟩) h0
+    have hlenS : S.2.length = S'.2.length := hS.trans hS'.symm
+    have hflat := higI_flatMap (R := fun q q' : U × U => LeT (leL Ys) q.1 q'.1) S.2 S'.2 hlenS
+      fun k hk => by
+        constructor
+        · -- pivots, by induction
+          have hq := hmem.2 _ (List.getElem_mem hk)
+          have hq' := hmem'.2 _ (List.getElem_mem (hlenS ▸ hk))
+          refine (ih ⟨k, by simpa using hk⟩).children hu hzu (mem_pairs hq.1).1
+            hu' hzu' (mem_pairs hq'.1).1 ?_ ?_
+          · simp only [List.get_eq_getElem, List.getElem_map]
+            exact (mem_pairs hq.1).2.symm
+          · simp only [List.get_eq_getElem, List.getElem_map, Fin.val_cast]
+            exact (mem_pairs hq'.1).2.symm
+        · have hk1 := hc (k + 1) (by simp; omega)
+          simp only [List.getElem_ofFn, List.getElem_cons_succ, List.getElem_mapIdx] at hk1
+          refine hword (k + 1) (by omega) _ _ (fun q hq => ⟨(hmem.2 _ (List.getElem_mem hk)).2 q hq,
+            ?_⟩) (fun q hq => ⟨(hmem'.2 _ (List.getElem_mem (hlenS ▸ hk))).2 q hq, ?_⟩) hk1
+          · have := (sp_prs (fun k (q : U × U) => Pz Ys zs k q.1) 0 L k hk).2 q hq
+            rwa [show 0 + k + 1 = k + 1 by omega] at this
+          · have := (sp_prs (fun k (q : U × U) => Pz Ys zs k q.1) 0 L' k (hlenS ▸ hk)).2 q hq
+            rwa [show 0 + k + 1 = k + 1 by omega] at this
+    have hall := HigI.append hw0 hflat
+    have e1 : L = S.1 ++ S.2.flatMap fun q => q.1 :: q.2 := sp_recon _ 0 L
+    have e2 : L' = S'.1 ++ S'.2.flatMap fun q => q.1 :: q.2 := sp_recon _ 0 L'
+    rw [← e1, ← e2] at hall
+    have hcs : HigI (LeT (leL Ys)) cs0 ds0 := HigI.of_map hall fun x _ y _ h => h
+    obtain ⟨f, hf, hR⟩ := hcs.toHig
+    exact LeT.var f hf hR
+  · obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
+    rw [YsV_lt _ _ _ hj', ite_eq_left hj', labV, le_sumL] at hlab
+    exact absurd hlab.1 (by omega)
+  · obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
+    rw [YsV_lt _ _ _ hj'', ite_eq_left hj'', labV, le_sumL] at hlab
+    exact absurd hlab.1 (by omega)
+  · -- two fixed-arity nodes
+    have hp0 := (memT_fix_inv hu).2
+    have hk : j' < Ys.length := ((memL_iff _ _ _).1 hp0).1
+    have hlab' : leL Ys j' g g' := by
       obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
-      rw [YsV_lt _ _ _ hj', labV, labV, le_sumL] at hlab
-      obtain ⟨-, hlab⟩ := hlab
-      simp only [leL] at hlab
-      rw [Lp, le, leP_iff] at hlab
-      obtain ⟨_, _, hc⟩ := hlab
-      have hword : ∀ k (hk : k < j' + 1) (w w' : List (U × U)), (∀ q ∈ w, q ∈ L ∧ ¬ Pz Ys zs k q.1) →
-          (∀ q ∈ w', q ∈ L' ∧ ¬ Pz Ys zs k q.1) →
-          le (wordN (Z' k)) (chain (w.map fun q => eZ k q.1)) (chain (w'.map fun q => eZ k q.1)) →
-          HigI (fun q q' : U × U => LeT (leL Ys) q.1 q'.1) w w' := by
-        intro k hk w w' hw hw' hle
-        rw [le_wordN] at hle
-        have hk' : k < zs.length := by omega
-        refine HigI.of_map (higI_of_le_chain _ _ _ hle _ _ rfl rfl) fun q hq q' hq' h => ?_
-        have := (hZ k hk').refl q.1 q'.1 (by rw [mem_tree]; exact (hT q (hw q hq).1).1)
-          (fun h' => (hw q hq).2 ⟨hk', by rwa [le_tree] at h'⟩)
-          (by rw [mem_tree]; exact (hT' q' (hw' q' hq').1).1)
-          (fun h' => (hw' q' hq').2 ⟨hk', by rwa [le_tree] at h'⟩) h
-        rwa [le_tree] at this
-      have hw0 : HigI (fun q q' : U × U => LeT (leL Ys) q.1 q'.1) S.1 S'.1 := by
-        have h0 := hc 0 (by simp)
-        simp only [List.getElem_ofFn, List.getElem_cons_zero] at h0
-        exact hword 0 (by omega) _ _
-          (fun q hq => ⟨hmem.1 q hq, sp_w0 (fun k (q : U × U) => Pz Ys zs k q.1) 0 L q hq⟩)
-          (fun q hq => ⟨hmem'.1 q hq, sp_w0 (fun k (q : U × U) => Pz Ys zs k q.1) 0 L' q hq⟩) h0
-      have hlenS : S.2.length = S'.2.length := hS.trans hS'.symm
-      have hflat := higI_flatMap (R := fun q q' : U × U => LeT (leL Ys) q.1 q'.1) S.2 S'.2 hlenS
-        fun k hk => by
-          constructor
-          · -- pivots, by induction
-            have hq := hmem.2 _ (List.getElem_mem hk)
-            have hq' := hmem'.2 _ (List.getElem_mem (hlenS ▸ hk))
-            refine ih ⟨k, by simpa using hk⟩ _ _ (hT _ hq.1).1 (hT _ hq.1).2 (hT' _ hq'.1).1
-              (hT' _ hq'.1).2 ?_ ?_
-            · simp only [List.get_eq_getElem, List.getElem_map]
-              exact (mem_pairs hq.1).2.symm
-            · simp only [List.get_eq_getElem, List.getElem_map, Fin.val_cast]
-              exact (mem_pairs hq'.1).2.symm
-          · have hk1 := hc (k + 1) (by simp; omega)
-            simp only [List.getElem_ofFn, List.getElem_cons_succ, List.getElem_mapIdx] at hk1
-            refine hword (k + 1) (by omega) _ _ (fun q hq => ⟨(hmem.2 _ (List.getElem_mem hk)).2 q hq,
-              ?_⟩) (fun q hq => ⟨(hmem'.2 _ (List.getElem_mem (hlenS ▸ hk))).2 q hq, ?_⟩) hk1
-            · have := (sp_prs (fun k (q : U × U) => Pz Ys zs k q.1) 0 L k hk).2 q hq
-              rwa [show 0 + k + 1 = k + 1 by omega] at this
-            · have := (sp_prs (fun k (q : U × U) => Pz Ys zs k q.1) 0 L' k (hlenS ▸ hk)).2 q hq
-              rwa [show 0 + k + 1 = k + 1 by omega] at this
-      have hall := HigI.append hw0 hflat
-      have e1 : L = S.1 ++ S.2.flatMap fun q => q.1 :: q.2 := sp_recon _ 0 L
-      have e2 : L' = S'.1 ++ S'.2.flatMap fun q => q.1 :: q.2 := sp_recon _ 0 L'
-      rw [← e1, ← e2] at hall
-      have hcs : HigI (LeT (leL Ys)) cs0 ds0 := HigI.of_map hall fun x _ y _ h => h
-      obtain ⟨f, hf, hR⟩ := hcs.toHig
-      exact LeT.var f hf hR
-    · obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
-      rw [YsV_lt _ _ _ hj', ite_eq_left hj', labV, le_sumL] at hlab
-      exact absurd hlab.1 (by omega)
-    · obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
-      rw [YsV_lt _ _ _ hj'', ite_eq_left hj'', labV, le_sumL] at hlab
-      exact absurd hlab.1 (by omega)
-    · -- two fixed-arity nodes
-      have hlenU : ∀ {b g cs0}, MemT V (memL Ys) (T.node (b + 1) (g :: cs0)) → cs0.length = b ∧
-          memL Ys b g := by
-        intro b g cs0 h
-        cases h with
-        | fix hp hl _ => exact ⟨hl, hp⟩
-      obtain ⟨hl0, hp0⟩ := hlenU hu
-      obtain ⟨hl0', hp0'⟩ := hlenU hu'
-      have hk : j' < Ys.length := ((memL_iff _ _ _).1 hp0).1
-      have hlab' : leL Ys j' g g' := by
-        obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
-        refine (leL_iff _ _ _ _).2 ⟨hk, ?_⟩
-        by_cases hjr : j' < zs.length
-        · rw [YsV_lt _ _ _ hjr, ite_eq_left hjr, ite_eq_left hjr, le_sumL] at hlab
-          simp only [leL] at hlab
-          rw [List.getD_eq_getElem _ _ hk] at hlab
-          exact hlab.2
-        · rw [YsV_ge _ _ _ (by omega) hk, ite_eq_right hjr, ite_eq_right hjr] at hlab
-          exact hlab
-      refine LeT.fix (hl0.trans hl0'.symm) hlab' fun p => ?_
-      exact ih (Fin.cast (by simp) p) _ _ (memT_kids hu (List.getElem_mem _))
-        (not_le_child hzu (List.getElem_mem _)) (memT_kids hu' (List.getElem_mem _))
-        (not_le_child hzu' (List.getElem_mem _)) (by simp) (by simp)
+      refine (leL_iff _ _ _ _).2 ⟨hk, ?_⟩
+      by_cases hjr : j' < zs.length
+      · rw [YsV_lt _ _ _ hjr, ite_eq_left hjr, ite_eq_left hjr, le_sumL] at hlab
+        simp only [leL] at hlab
+        rw [List.getD_eq_getElem _ _ hk] at hlab
+        exact hlab.2
+      · rw [YsV_ge _ _ _ (by omega) hk, ite_eq_right hjr, ite_eq_right hjr] at hlab
+        exact hlab
+    exact reflect_mapped_fix hu hzu hu' hzu' hlab' hlen ih
 
 theorem one_lt_of_fix {R : Ordinal.{0}} (hR : ω ^ R = R) : 1 < R := by
   rcases lt_or_ge 1 R with h | h

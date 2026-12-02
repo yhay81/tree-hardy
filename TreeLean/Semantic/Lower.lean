@@ -824,14 +824,7 @@ private theorem size_pos {L : Type} (t : T L) : 1 ≤ t.size := by
   cases t; simp [T.size]
 
 private theorem size_le_sizeL {L : Type} {t : T L} {ts : List (T L)} (hm : t ∈ ts) :
-    t.size ≤ T.sizeL ts := by
-  induction ts with
-  | nil => simp at hm
-  | cons x xs ih =>
-    simp only [T.sizeL]
-    rcases List.mem_cons.1 hm with rfl | h
-    · omega
-    · have := ih h; omega
+    t.size ≤ T.sizeL ts := (forest_vertex_bounds ts).2 t hm
 
 private theorem emb_refl {L : Type} : ∀ t : T L, T.Emb t t
   | .node a ts =>
