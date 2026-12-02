@@ -5,7 +5,9 @@ The manuscript and its Lean 4 formalization are maintained together here.
 > Yusuke Hayashi, *TREE between two consecutive values of the Hardy function at
 > ϑ(Ω^ω ω)*, 2026.
 
-The [manuscript](paper/main.tex) can be built from this checkout alone using
+[Read the paper (PDF)](paper/tree-hardy.pdf) · [LaTeX source](paper/main.tex)
+
+The manuscript can be built from this checkout alone using
 `./paper/build.sh` (pdfLaTeX and latexmk). This produces the preprint
 `paper/main.pdf`, the TeX submission archive, and the journal review copy.
 Section 7 traces each proof to a declaration in the
@@ -143,4 +145,5 @@ supported this work.
 
 ## License
 
-Apache License 2.0, see [`LICENSE`](LICENSE).
+The Lean formalization is distributed under the [Apache License 2.0](LICENSE).
+The author selects the distribution license for the manuscript separately on arXiv.
