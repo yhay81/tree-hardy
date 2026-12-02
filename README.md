@@ -48,7 +48,9 @@ The Lean kernel, Mathlib, and the following definitions:
 * trees, embedding and bad sequences: [`TreeLean/Spec/Defs.lean`](TreeLean/Spec/Defs.lean)
   (`T`, `T.Emb`, `Bad`, `IsTREE`);
 * the collapsing function: `collapse` with `candidates` and `affordable` in
-  [`TreeLean/Ordinal/PublishedCollapse.lean`](TreeLean/Ordinal/PublishedCollapse.lean);
+  [`TreeLean/Ordinal/PublishedCollapse.lean`](TreeLean/Ordinal/PublishedCollapse.lean), using
+  the two one-line helpers `omegaOne = (Cardinal.aleph 1).ord` and
+  `dig m x = x % Ω ^ (m + 1) / Ω ^ m` from [`TreeLean/Ordinal/Theta.lean`](TreeLean/Ordinal/Theta.lean);
 * the Hardy functions: `hardy` in [`TreeLean/Ordinal/HardyRun.lean`](TreeLean/Ordinal/HardyRun.lean).
 
 The fundamental sequences `fs` are constructed along notations, which is not how the

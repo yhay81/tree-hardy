@@ -16,7 +16,7 @@ jobs:
           use-mathlib-cache: true
       - name: Check for sorry, axiom declarations and native_decide
         run: |
-          ! grep -rnE '\bsorry\b|^\s*axiom\s|native_decide|implemented_by|@\[extern' --include='*.lean' TreeLean TreeHardy.lean
+          ! grep -rnE '\bsorry\b|^\s*axiom\s|^\s*unsafe\s|native_decide|implemented_by|@\[extern' --include='*.lean' TreeLean TreeHardy.lean
       - name: Print the axioms of the main statements
         run: |
           lake env lean Audit.lean | tee audit.txt
@@ -26,5 +26,5 @@ jobs:
           lines = [l for l in open("audit.txt") if l.strip()]
           bad = [l for l in lines if not re.search(r"does not depend on any axioms|depends on axioms: \[(.*)\]", l)
                  or (m := re.search(r"axioms: \[(.*)\]", l)) and not set(x.strip() for x in m.group(1).split(",")) <= ok]
-          print("".join(bad)); sys.exit(1 if bad or len(lines) < 20 else 0)
+          print("".join(bad)); sys.exit(1 if bad or len(lines) < 23 else 0)
           PY
