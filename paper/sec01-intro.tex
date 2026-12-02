@@ -9,7 +9,8 @@ is $\TREE(n)$. With one label the first leaf ends the sequence, so $\TREE(1)=1$.
 With two colors a longest sequence consists of a red leaf, a blue two-vertex chain,
 and a blue leaf. The red leaf rules out red thereafter. A blue leaf in second place
 ends the sequence. The only other choice is the blue chain, which embeds into every
-blue tree with an edge. Thus $\TREE(2)=3$.
+blue tree with an edge. Thus $\TREE(2)=3$ (the value $2$ printed in
+\cite{Friedman-FOM} is inconsistent with the definition given there).
 
 \subsection{The result}
 
@@ -93,8 +94,13 @@ $\Hh{\omega^\omega}(\TREE(n))$ for every $n\ge3$ (\cref{cor:minimality}).
 
 For one label the maximal order type $\Th{1}$ is the small Veblen ordinal
 \cite{Veblen08,Schuette77}. Over $\mathsf{ACA}_0$, Kruskal's theorem for unlabeled
-trees is equivalent to the well-foundedness of $\Th{1}$ \cite{RathjenWeiermann93}.
-See \cite{Simpson85,Gallier91} for the independence results for finite trees.
+trees is equivalent to the well-foundedness of a recursive notation system for
+$\Th{1}$ \cite{RathjenWeiermann93}. See \cite{Simpson85,Gallier91} for the
+independence results for finite trees. For $\TREE(3)$ itself, Friedman
+\cite{Friedman-FOM} gave a lower bound in terms of running times of machines with
+short termination proofs. In \cref{thm:main} the left side at $n=3$ is only $2$.
+The sharpness of that theorem concerns the input to a single Hardy function as
+the number of labels varies.
 
 Length bounds for controlled bad sequences are known for Dickson's and Higman's lemmas
 \cite{FigueiraFSS11,SchmitzSchnoebelen11,Schmitz16}. For terms over a finite signature,

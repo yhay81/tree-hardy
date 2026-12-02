@@ -108,7 +108,10 @@ vertex injections and characterize the offset-one maximum in \cref{lem:leaf}.
 \item \emph{Ordinals.} The specification defines $\Omega$ as the first uncountable ordinal
 in Mathlib and computes base-$\Omega$ coefficients with \texttt{dig}. The least-candidate
 definition of \texttt{FDW.collapse} implements \cref{def:collapse}, and
-\texttt{Lambda\_eq\_sup} identifies its endpoint with $\sup_k\Th{k}$.
+\texttt{Lambda\_eq\_sup} proves $\vt(\OmE)=\sup_k\vt(\OmW k)$.
+The interpretation of $\vt(\OmW k)$ as the maximal order type of unordered
+$k$-label trees for $k\ge1$ also uses Schmidt's calculation for ordered trees
+and the order-reflecting code, as explained in \cref{sec:intro}.
 The norm of \cref{hardy:norm} is defined directly on Mathlib ordinals.
 \item \emph{Fundamental sequences.} \texttt{CollapseOn}, \texttt{BracketsOn}, and
 \texttt{HardyOn} state the defining clauses, including the fixed-point convention of

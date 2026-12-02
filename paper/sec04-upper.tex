@@ -222,14 +222,33 @@ $u\in\U$.
 \end{proposition}
 
 \begin{proof}
-For \ref{upper:q-step}, count constructors and vertices in the proof of
-\cref{upper:bounding}. The largest overhead comes from storing the skipped words at
-a variadic root. For $h\ge1$ there are at most $K+h-1$ arity entries, each of size
-at most $K+3+(h-1)(\sigma_K(h-1)+2)$. For the vertex bound, every child is encoded
-once, either as a pivot or as a letter. A word uses one vertex per encoded letter
-and two more for its end. The reserve of two vertices in
-$\size{e(u)}+2\le8\size{u}$ lets each pivot pay for the end of the word following
-it. The root pays for the end of the first word (\texttt{C.quantitative\_step}).
+For \ref{upper:q-step}, induct on the vertex bound. At bound $0$ there is no tree.
+For a bound $h+1$, put $Q=\sigma_K(h)$. Each recursive call concerns a proper
+subtree of the forbidden code, with at most $h$ vertices. Hence every residual
+name supplied by induction has size at most $Q$. For a sum the new name has size
+at most $K+Q$. For a product it has size at most $1+K(K+Q+2)$, since at most
+$K$ product names are formed and each replaces one coordinate. For a fixed root
+the bound is $2K+Q+4+K(K+Q+2)$: one residual replaces the label name, and at
+most $K$ pair names, each of size at most $K+Q+2$, enter the lower arity.
+For a variadic root there are at most $K+h$ arity entries. Each has size at most
+$K+3+h(Q+2)$, since at most $h$ words are grouped and each word name has size
+at most $Q+2$. The root and the surviving symbols add at most $K$.
+
+To see that the recurrence covers all four cases, put $D=K+Q+5$.
+The first three bounds are at most $(K+2)D$. The variadic bound is at most
+$K+(K+h)(h+1)D\le (K+h+4)^2 D$. Both fit within $\sigma_K(h+1)$.
+
+For the vertex bound, every child at a variadic root is encoded exactly once,
+either as a pivot or as a letter. A word adds one vertex per letter and two for
+its end. Thus the code for a word $w$ has at most $2+8\sum_{c\in w}\size{c}$
+vertices. Each pivot contributes at most $8\size{b_i}-2$, paying the two extra
+vertices of its following word. Only the end of the first word, the new root,
+its tag and the tuple constructor remain to be charged to the original root
+and label. At a fixed root a moved child likewise occurs only once, inside
+the tagged pair, and the root and label cover the new constructors. Outside
+$D_z$ a single leaf satisfies the same bound. This proves
+$\size{e(u)}+2\le8\size{u}$ (\texttt{C.quantitative\_step}).
+
 For \ref{upper:q-pow}, the base case is $1=1$. In the induction step put
 $B=K+h+6$ and $P=B^{4h}\ge1$. Then $\sigma_K(h)\le P$ and
 $K+\sigma_K(h)+5\le(K+5)P+P\le BP$. The recurrence gives

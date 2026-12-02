@@ -65,6 +65,15 @@ $\zeta<\xi$ with $\mc{\zeta}<\beta$. We set
 \]
 \end{definition}
 
+To see that a candidate exists at $\xi$, suppose $\vt(\zeta)$ has been defined for
+all $\zeta<\xi$. For each countable $b$, only countably many such $\zeta$ have
+$\mc{\zeta}<b$, since their base-$\Omega$ expansions are finite lists of
+coefficients below $b$ together with $q<\omega$. Start with a countable
+$b_0>\mc{\xi}$ and choose a countable power of $\omega$ for $b_{i+1}$ above both
+$b_i$ and all $\vt(\zeta)$ with $\zeta<\xi$ and $\mc{\zeta}<b_i$. Then
+$\sup_i b_i$ is a countable power of $\omega$. It is a candidate because every
+$\mc{\zeta}<\sup_i b_i$ lies below some $b_i$.
+
 This is the collapsing function of \cite[Section~3]{FDW24} for additively principal ordinals,
 restricted to $\xi\le\OmE$. Compared with the function $\vtRW$ of \cite{RathjenWeiermann93},
 whose values are epsilon numbers, it shifts by $\Omega$: $\vt(\Omega+\xi)=\vtRW(\xi)$ for all
@@ -86,12 +95,19 @@ unique $\xi<\OmE$.
 
 \begin{proof}[Idea of proof]
 \ref{v:small} follows by induction on $n$, since $\mc{n}=n<\omega^n$ for all $n\in\N$.
-\ref{v:order} is immediate from the defining minimality of $\vt(\xi)$: if $\mc{\zeta}<\vt(\xi)$
-then $\vt(\zeta)<\vt(\xi)$ by definition, and conversely $\vt(\zeta)<\vt(\xi)$ gives
-$\mc{\zeta}<\vt(\zeta)<\vt(\xi)$; injectivity and $\Th{0}<\Th{1}<\cdots$ follow, and
-$\sup_k\Th{k}$ satisfies the closure condition at $\OmE$. For \ref{v:eps}, if $\beta=\omega^{\eta}$
-with $\eta<\beta$ then $\eta<\Omega\le\xi$ and $\mc{\eta}=\eta<\beta$, forcing
-$\omega^{\eta}\le\vt(\eta)<\beta$, a contradiction; once $\omega^\beta=\beta$, every $\zeta<\beta$
+\ref{v:order} follows from the defining closure condition in one direction and from
+$\mc{\zeta}<\vt(\zeta)$ in the other. These inequalities also give injectivity.
+The coefficients of $\OmW k$ are at most $\omega$, and $\Th{k}>\omega$ for $k>0$.
+Hence the $\Th{k}$ increase strictly and lie below $\Lam$. Put $B=\sup_k\Th{k}$.
+If $\zeta<\OmE$ and $\mc{\zeta}<B$, choose $k$ large enough that both
+$\zeta<\OmW k$ and $\mc{\zeta}<\Th{k}$. Then $\vt(\zeta)<\Th{k}<B$, making
+$B$ a candidate at $\OmE$ and proving equality.
+
+On countable arguments $\eta$, \ref{v:order} gives a strictly increasing map
+$\eta\mapsto\vt(\eta)$ into the powers of $\omega$, so $\omega^\eta\le\vt(\eta)$.
+For \ref{v:eps}, if $\beta=\omega^{\eta}$ with $\eta<\beta$, then
+$\eta<\Omega\le\xi$ and $\mc{\eta}=\eta<\beta$ give $\omega^{\eta}\le\vt(\eta)<\beta$,
+a contradiction. Once $\omega^\beta=\beta$, every $\zeta<\beta$
 satisfies $\zeta<\Omega\le\xi$ and $\mc{\zeta}=\zeta<\beta$, giving $\vt(\zeta)<\beta$, so the
 least additively principal ordinal above $\beta$, namely $\omega^{\beta+1}=\beta\cdot\omega$,
 satisfies the closure condition at $\beta$. For \ref{v:onto}, let $b<\Lam$ be additively principal. The only possibilities at or below $\omega$ are $1$ and $\omega$, which follow from
@@ -151,8 +167,11 @@ The \emph{Hardy functions} $\Hh{\alpha}\colon\N\to\N$, $\alpha\le\Lam$, are defi
 
 Three examples illustrate the seed. At $\omega=\vt(1)$ the seed is $1$, so
 \ref{H4b} gives $\omega\{n\}=n$ and $\Hh{\omega}(n)=2n$.
-At $\varepsilon_0=\vt(\Omega)$, clause \ref{H4e} iterates $u\mapsto\vt(u)$ starting
-at $0$. The first four values are $0,1,\omega,\omega^{\omega}$.
+Below the first epsilon number $\varepsilon_0$, induction gives $\vt(\eta)=\omega^\eta$:
+$\omega^\eta>\eta$ is a candidate at $\eta$, and the reverse inequality was proved above.
+It follows that $\varepsilon_0$ is a candidate at $\Omega$, and \ref{v:eps} gives
+$\vt(\Omega)=\varepsilon_0$. Here \ref{H4e} iterates $u\mapsto\vt(u)$ starting
+at $0$. The first four entries of this row are $0,1,\omega,\omega^{\omega}$.
 Finally, $\varepsilon_0$ itself is a fixed argument with witness $\Omega>\varepsilon_0$.
 Here $U=0$ and the seed is $\varepsilon_0$, so \ref{v:eps} and \ref{H4b} give
 $(\varepsilon_0\cdot\omega)\{n\}=\varepsilon_0\cdot n$.
@@ -164,12 +183,15 @@ $(\alpha\{n\})_{n\in\N}$ is strictly increasing with supremum $\alpha$. Conseque
 \eqref{eq:hardy} determines $\Hh{\alpha}$ uniquely for all $\alpha\le\Lam$.
 \end{proposition}
 
-Uniqueness follows immediately by transfinite induction on $\alpha$: every recursive call on the
-right-hand side of \ref{H2}, \ref{H4a}, or \ref{H4d} is at a strictly smaller ordinal ($\rho<\alpha$,
-$g\le\mc{\xi}<\alpha$, or $c\le\mc{\xi}<\alpha$). Because those same inequalities make the
-clauses well-founded as a transfinite recursion directly on $[0,\Lam]$, existence, strict
-monotonicity, and cofinality reduce to checking directly on ordinals that the right-hand sides
-remain below $\alpha$ and approach $\alpha$ (\cref{sec:formal}).
+The clauses determine an assignment by transfinite recursion on $\alpha$. The only
+recursive calls are in \ref{H2}, \ref{H4a}, and \ref{H4d}, respectively at
+$\rho<\alpha$, $g\le\mc{\xi}<\alpha$, and $c\le\mc{\xi}<\alpha$. The same induction
+gives uniqueness. The check that the limit rows are strictly increasing and stay
+below their indices is carried out clause by clause in the formalization
+(\cref{tab:lean}). For cofinality below $\Lam$, the stronger estimate in
+\cref{hardy:regular}\ref{hardy:reg-strict} places each $\beta<\alpha$ strictly below
+$\alpha\{n\}$ as soon as $n$ reaches the norm of $\beta$. At $\Lam$ cofinality
+follows from \ref{H3} and \cref{lem:values}\ref{v:order}.
 
 \subsection{The main theorem}
 
@@ -220,8 +242,12 @@ The input bound in \ref{win:minimality} eventually exceeds every primitive recur
 function of $n$ by the majorization theorem for the finite levels $\Hh{\omega^d}$
 \cite{Schmitz16} and \cref{lower:ss-opening}. It also eventually exceeds every fixed
 finite composition of Hardy functions with indices below $\Lam$ (\cref{lower:ss-opening}).
-The upper estimates, including \ref{win:gap}, use two iterations at a single ordinal in
-\cref{sec:hardy}. The lower estimates use the final clock block in \cref{sec:lower}.
+In particular, taking $x=n$ in \ref{win:minimality} for sufficiently large $n$ gives
+$\Hh{\alpha}(n)<\TREE(n)$ for each fixed $\alpha<\Lam$. Since
+$\TREE(n)<\Hh{\Lam}(n-1)<\Hh{\Lam}(n)$ for $n\ge3$, $\Lam$ is the least index in
+this hierarchy whose Hardy function eventually dominates $\TREE$ at the same input.
+The upper estimates, including \ref{win:gap}, follow from \cref{hardy:upper}.
+The lower estimates are proved in \cref{lower:ss-opening}.
 
 One can see the effect of the endpoint convention by changing just its row.
 Let $f\colon\N\to\N$ be strictly increasing with $f(0)=0$, and replace
@@ -282,16 +308,41 @@ to $\beta\{n\}\ge j$. At a successor and $j>0$ one applies the induction hypothe
 the predecessor with input $n+1$ and bound $j-1$; for $j=0$ the Hardy recursion gives
 $\Hh{\beta}(n)\ge n$. Taking $\beta=\Lam$ and $j=n$ proves the required lower bound.
 
-For sufficiency, by \ref{H3} and \ref{H4c}, $\Hh{\Lam}(n)$ passes through $\alpha_n$ at step~2 for
-every $n\ge1$, and the argument $\OmW(n-1)+\Omega^{n}$ of $\alpha_n$ has terminal part $\Omega$, so
-the printed quantifier in \cite[Definition~6.2]{FDW24} leaves the entries at $\alpha_n$ open. At
-each $\alpha_n$, pick $N_n>n$ with $\alpha_n\{N_n\}>\omega$ in the standard system, replace the
-entries $\alpha_n\{m\}$ for $m<N_n$ by the finite ordinals $m$ ($m<n$) and $m+h(n)-2n$
-($n\le m<N_n$) while keeping the tail $m\ge N_n$ unchanged, and propagate the remaining clauses by
-recursion on $\alpha$. Then $\Hh{\Lam}(n)=\Hh{\alpha_n}(n)=\Hh{h(n)-n}(n)=h(n)$
-(\texttt{TreeHardy.literal\_realizes\_iff}). Choosing $h(n)=2n$ ($n>0$) falsifies the upper bound of
-\cref{thm:main} for all $n\ge3$ (since $\TREE(n)\ge2^{n}-1$ using monochromatic paths of decreasing
-sizes), while taking $h(0)=1$ and $h(n)=\TREE(n+2)$ for $n>0$ falsifies the lower bound for all $n\ge3$.
+For sufficiency, fix $n\ge1$. The first two steps from $\Lam$ at input $n$ lead to
+$\Th{n}$ and then to $\alpha_n$ by \ref{H3} and \ref{H4c}. The argument
+$\OmW(n-1)+\Omega^n$ of $\alpha_n$ has terminal part $\Omega$, so the quantifier in
+\cite[Definition~6.2]{FDW24} leaves this row open. Choose $N_n>n$ such that
+$\alpha_n\{N_n\}>\omega$ in the system of \cref{def:seq}. Prescribe the new row by
+\[
+  \alpha_n\{m\}'=
+  \begin{cases}
+    m & m<n,\\
+    m+h(n)-2n & n\le m<N_n,\\
+    \alpha_n\{m\} & m\ge N_n .
+  \end{cases}
+\]
+Since $h(n)\ge2n$, the finite prefix increases strictly and lies below the first
+unchanged entry. Define every other row by the recursion of \cref{def:seq}.
+The same induction on the row index as in \cref{prop:unique} gives strict increase,
+using the displayed formula whenever the induction reaches an exceptional row.
+
+To check cofinality after propagating these changes, fix $k$. By
+\cref{lem:values}\ref{v:order}, $\Th{n-1}<\alpha_n<\Th{n}$, so only finitely
+many exceptional rows lie below $\Th{k}$. Take $M$ at least as large as their
+cutoffs $N_n$. For each $m\ge M$, induction on $\beta<\Th{k}$ gives
+$\beta\{m\}'=\beta\{m\}$: the exceptional rows agree by construction and every
+recursive call elsewhere uses the same $m$ at a smaller index. As
+$\sup_k\Th{k}=\Lam$, each row below $\Lam$ therefore agrees with the original row
+on a tail. At $\Lam$ the entire row is prescribed by \ref{H3}. The new system
+is thus cofinal at every limit.
+
+Writing $H'$ for its Hardy hierarchy, the prescribed entry gives
+$H'_{\Lam}(n)=H'_{\alpha_n}(n)=H'_{h(n)-n}(n)=h(n)$.
+For $n>0$ choose $h(n)=2n$ to falsify the upper bound of \cref{thm:main} at every
+$n\ge3$, since $\TREE(n)\ge2^n-1$: with each fresh label one may append monochromatic
+paths of lengths $2^j,2^j-1,\ldots,1$ after the first $2^j-1$ trees.
+Choosing $h(n)=\TREE(n+2)$ for $n>0$ gives equality in the claimed strict lower
+bound at every $n\ge3$. In both cases set $h(0)=1$.
 
 \ref{prop:overshoot} For $\alpha=\Th{q+1}=\vt(\OmW(q+1))$, clause \ref{H4c} gives
 $\alpha\{x\}=\vt(\OmW q+\Omega^{i+1})$ and $\gamma=\alpha\{i+2\}=\vt(\OmW q+\Omega^{i+2})$, which

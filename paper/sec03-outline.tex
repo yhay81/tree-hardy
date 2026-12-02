@@ -42,8 +42,9 @@ $\TREE(k+1)=1+\LL{k}{1}$ for all $k\in\N$.
 In a nonempty $0$-controlled bad sequence $t_0,\dots,t_{m-1}$ in $\Tr{k+1}$, we have $t_0=\lf{a}$
 for some label $a$. By rules \ref{emb:root} and \ref{emb:sub} of \cref{def:emb}, $\lf{a}$ embeds
 into every tree containing $a$, so $t_1,\dots,t_{m-1}$ avoid $a$ and, after relabeling, form a
-$1$-controlled bad sequence in $\Tr{k}$ (since $\size{t_{i+1}}\le(i+1)+1=i+1+1$). Prepending
-$\lf{k}$ gives the converse.
+$1$-controlled bad sequence in $\Tr{k}$: its term at index $i$ has size at most
+$i+2$. Conversely, prepending a leaf with the unused label $k$ to any such
+sequence gives a $0$-controlled bad sequence in $\Tr{k+1}$.
 \end{proof}
 
 \medskip\noindent\emph{Upper bound.}

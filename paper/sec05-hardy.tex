@@ -85,14 +85,17 @@ For \ref{hardy:reg-strict}, proceed by transfinite induction on the limit $\alph
 each $\alpha$ by strong induction on $k\defeq\onorm{\beta}\le x$ simultaneously over all $x\ge k$
 (fully verified in Lean as \texttt{Semantic.sem\_strict\_regular}; \cref{tab:lean}). If $\beta=0$,
 then $\alpha\{x\}>0$ for $x\ge\onorm{0}=1$ because $(\alpha\{n\})$ is strictly increasing from
-$\alpha\{0\}\ge0$. If $\beta=\omega^{\eta}+\rho$ ($0<\rho$) is not additively principal, then
-$\onorm{\omega^{\eta}}<k$ and $\onorm{\rho}<k$: under \ref{H2} ($\alpha=\omega^{\eta'}+\rho'$),
-either $\eta<\eta'$ (giving $\beta<\omega^{\eta'}\le\alpha\{x\}$) or $\eta=\eta'$ (reducing to
-$\rho<\rho'$ by the outer induction hypothesis); under \ref{H4b} ($\alpha=z\cdot\omega$,
-$\alpha\{x\}=z\cdot x$ with $z$ additively principal), $\beta=z\cdot r+\delta$ ($\delta<z$) has at
-least $r$ summands $z$, forcing $r<x$ and $\beta<z\cdot(r+1)\le\alpha\{x\}$; and in the remaining
-subclauses of \ref{H4}, $\alpha\{x\}=\vt(\cdots)$ is additively principal, so $\omega^{\eta}<\alpha\{x\}$
-and $\rho<\alpha\{x\}$ by the inner induction hypothesis yield $\beta<\alpha\{x\}$.
+$\alpha\{0\}\ge0$. Suppose $\beta=\omega^{\eta}+\rho$ with $\rho>0$ is in the
+nonprincipal case of \cref{hardy:norm}. Both $\omega^{\eta}$ and $\rho$ have
+norm below $k$. In \ref{H2}, write $\alpha=\omega^{\eta'}+\rho'$. If
+$\eta<\eta'$, then $\beta<\omega^{\eta'}\le\alpha\{x\}$. Otherwise
+$\eta=\eta'$ and $\rho<\rho'$, so the outer induction gives $\rho<\rho'\{x\}$.
+In \ref{H4b}, write $\beta=z\cdot r+\delta$ with $r<\omega$ and $\delta<z$.
+Each of the $r$ summands $z$ has norm at least $2$, so $2r\le k\le x$.
+As $x\ge1$, this gives $r<x$ and $\beta<z\cdot(r+1)\le z\cdot x=\alpha\{x\}$.
+In the remaining subclauses of \ref{H4}, $\alpha\{x\}$ is additively principal
+for $x\ge1$. The inner induction puts both $\omega^{\eta}$ and $\rho$ below it,
+and hence also their sum.
 
 If $\beta$ is principal and $\alpha=\omega^{\eta'}+\rho'$ is not, then
 $\beta\le\omega^{\eta'}<\omega^{\eta'}+\rho'\{x\}=\alpha\{x\}$, since $\rho'$ is a
@@ -100,34 +103,72 @@ limit and $x\ge1$. It remains to compare two principal ordinals. Write
 $\beta=\vt(\xi)<\alpha$. Then $k=\onorm{\beta}\ge2$ gives the
 \emph{principal budget} of $\xi=\OmW q'+\zeta$ ($\zeta<\OmW$): we have $\zeta<\Omega^{k}$ (since
 every nonzero digit position $j$ satisfies $j\le k-1$), and every base-$\Omega$ digit $c_j$ of
-$\zeta$ satisfies either $\onorm{c_j}<k$ or ($c_j=1$ and $q'\ge1$). Each subclause of \ref{H4} then
-preserves $\beta<\alpha\{x\}$ via \cref{lem:values}\ref{v:order}:
+$\zeta$ satisfies either $\onorm{c_j}<k$ or ($c_j=1$ and $q'\ge1$). For \ref{H4b}, the principal ordinals below $z\cdot\omega$ are
+at most $z=\alpha\{1\}<\alpha\{x\}$. In the other cases write
+$\alpha=\vt(U+g)$ and $\alpha\{x\}=\vt(A_x)$.
+
+First suppose $\xi<A_x$. If $A_x<\Omega$, then
+$\mc{\xi}=\xi<A_x<\vt(A_x)$. If $A_x\ge\Omega$, then $\vt(A_x)$ is an
+epsilon number. It exceeds the unit digits of $\xi$, all finite positions and
+the entries $q',\omega$ from its leading term. Each remaining digit is below
+$\beta<\alpha$ and has norm below $k$, so the inner induction hypothesis puts
+it below $\alpha\{x\}$. In both cases \cref{lem:values}\ref{v:order}
+gives $\beta<\vt(A_x)$. We can therefore finish each case by showing either
+$\xi<A_x$ or $\beta<\vt(A_x)$ directly.
+
+In \ref{H4a}, $A_x=U+g\{x\}$. If $\xi<U$, then $\xi<A_x$. If
+$U\le\xi<U+g$, write $\xi=U+a$. The last digit $a<g$ has norm at most $x$,
+including when $a=1$ since $\onorm{1}=2\le x$. The outer induction at $g$
+gives $a<g\{x\}$. Equality $\xi=U+g$ would give $\beta=\alpha$.
+If $\xi>U+g$, then $\xi\ge\Omega$: otherwise
+$\mc{U+g}=U+g<\xi<\beta$ would imply $\alpha<\beta$.
+Hence $\beta$ is an epsilon number. If a digit of $U$ is at least $\beta$,
+it persists in $A_x$ and $\beta<\vt(A_x)$. Otherwise $\mc{U}<\beta$.
+Now $g<\beta$ would give $\alpha<\beta$, and $g=\beta=\vt(\xi)$ would
+make $U+g$ fixed. Thus $\beta<g$, and the outer induction gives
+$\beta<g\{x\}<\vt(A_x)$.
+
+In \ref{H4c}--\ref{H4e}, $U\ge\Omega$. For $\xi<U$, compare at the
+first changed position:
 \begin{itemize}
-\item In \ref{H4c} put $U=\OmW(q+1)$. If $\xi<U$, then $q'\le q$ and
-  $\zeta<\Omega^k\le\Omega^x$, so $\xi<\OmW q+\Omega^x+z$. The digits of $\xi$ of
-  norm below $k$ lie below $\alpha\{x\}$ by the inner induction hypothesis. The other
-  entries in $\mc{\xi}$ are at most $\omega$, below the epsilon number $\alpha\{x\}$.
-  Thus \cref{lem:values}\ref{v:order} gives the claim.
-  If $U\le\xi<U+g$, compare $\xi$ with $U+v$ when $g=v+1$, or with a witness
-  $\gamma>U+g$ for $\vt(\gamma)=g$ when $g$ is a limit and $U+g$ is fixed. In both cases
-  \cref{lem:values}\ref{v:order} gives $\beta\le z$.
-  Equality $\xi=U+g$ is impossible. If $\xi>U+g$ and $\beta>z$, then
-  $(U+g)^*=\max\{\omega,g\}<\beta$, since $g\le z$ and $\beta$ is an epsilon number.
-  This would give $\alpha<\beta$. Hence whenever $\xi\ge U$ we have
-  $\beta\le z<\alpha\{x\}$, the last inequality holding because $z$ is a coefficient
-  of $\OmW q+\Omega^x+z$.
-\item \ref{H4a} and \ref{H4d} apply the outer induction hypothesis at the smaller limit $g$ or $c$
-both to digits with $\onorm{c_j}<k\le x$ and to $1=\vt(0)$ (since $\onorm{1}=2\le k\le x$ gives
-$1<g\{x\}$ and $1<c\{x\}$);
-\item in \ref{H4e}, where $\alpha=\vt(V+\Omega^{d+1}(v+1)+g)$ and
-$\alpha\{x\}=F^{x}(z)=\vt(V+\Omega^{d+1}v+\Omega^{d}F^{x-1}(z))$ for $x\ge k\ge2$, if $\xi$
-reached $V+\Omega^{d+1}v+\Omega^{d}F^{x-1}(z)$ while staying below $V+\Omega^{d+1}(v+1)$, its
-digit $c_d$ would satisfy $c_d\ge F^{x-1}(z)$---impossible both when $\onorm{c_d}\le k-1\le x-1$
-(by the inner induction hypothesis at $F^{x-1}(z)$) and when $c_d=1$ with $q'\ge1$ (which forces
-$V+\Omega^{d+1}v>0$, hence $1=\vt(0)<F^{1}(z)\le F^{x-1}(z)$);
-\item \ref{H4b} bounds an additively principal $\beta<z\cdot\omega$ by $z=\alpha\{1\}<\alpha\{x\}$
-for $x\ge2$, since the seed $z$ is additively principal.\qedhere
+\item In \ref{H4c}, $U=\OmW(q+1)$ gives $q'\le q$ and
+$\zeta<\Omega^k\le\Omega^x$, hence $\xi<\OmW q+\Omega^x+z=A_x$.
+\item In \ref{H4d}, write $U=V+\Omega^{d+1}c$. If $\xi\ge V$, its digit
+$a$ at $d+1$ is below $c$ and has norm at most $x$. By the outer induction
+$a<c\{x\}$, so $\xi<V+\Omega^{d+1}c\{x\}\le A_x$. If $\xi<V$ this
+inequality already holds.
+\item In \ref{H4e}, put $D=V+\Omega^{d+1}v$, so $U=D+\Omega^{d+1}$ and
+$A_x=D+\Omega^d F^{x-1}(z)$. For $D\le\xi<U$, let $a$ be its digit at $d$.
+If $\onorm{a}<k$, apply the inner induction at the same $\alpha$ with input
+$x-1$ to get $a<\alpha\{x-1\}=F^{x-1}(z)$. In the exceptional case
+$a=1$, $q'\ge1$ implies $V\ge\OmW$, so $F^{x-1}(z)$ is an epsilon number
+as $x-1\ge1$. Thus $\xi<A_x$ in either case, and this also holds for $\xi<D$.
 \end{itemize}
+
+It remains to treat $\xi\ge U$ in these three clauses. Here $\beta$ is an
+epsilon number, and $\xi=U+g$ would give $\beta=\alpha$. For $g>0$, the
+seed $z$ is a digit of $A_1$ in each clause, so $z<\alpha\{1\}\le\alpha\{x\}$.
+Suppose first $\mc{U}<\beta$. We claim $\beta\le z$.
+For $U\le\xi<U+g$, write $\xi=U+a$. If $g=v+1$, then $a\le v$ and
+comparison with $U+v$ gives $\beta\le\vt(U+v)=z$ (all digits of $U$ and $v$
+are below $z$). If $g$ is a fixed limit tail, then $a<g$, $\mc{U}<g$ and
+$g=\vt(\gamma)$ for some $\gamma>U+g$, giving $\beta<g=z$.
+For $\xi>U+g$, the alternative $\beta>z$ implies $g<\beta$ and hence
+$\mc{U+g}<\beta$, contradicting $\beta<\alpha$ by \cref{lem:values}\ref{v:order}.
+This proves the claim. It excludes $g=0$, since then $z=0$, and gives
+$\beta\le z<\alpha\{x\}$ for $g>0$.
+
+Finally suppose $\mc{U}\ge\beta$. This cannot occur in \ref{H4c}, where
+$\mc{U}=\omega$. In \ref{H4d} and \ref{H4e}, any digit of $V$ at least
+$\beta$ persists in $A_x$. We may thus assume $\mc{V}<\beta$ and the
+coefficient at $d+1$ is at least $\beta$. For the successor coefficient
+$v+1$ in \ref{H4e}, $\beta$ is a limit, so $\beta\le v<\vt(A_x)$.
+For the limit coefficient $c$ in \ref{H4d}, if $\beta<c$ the outer induction
+gives $\beta<c\{x\}<\vt(A_x)$. If $\beta=c$ and $g>0$, then $c<z$ by
+the definition of the seed. If $\beta=c$ and $g=0$, then $\xi>U$
+because $\beta<\alpha=\vt(U)$. Thus $c=\vt(\xi)$ and $\mc{V}<c$ witness
+that $U$ is fixed. This is exactly the case in which \ref{H4d} sets
+$z'=c$, giving $\beta=c<\vt(A_x)$ through its last digit.
 \end{proof}
 
 Notice that \cref{hardy:regular}\ref{hardy:reg-strict} requires $\alpha<\Lam$: at $\alpha=\Lam$, for each $x\ge2$
@@ -287,12 +328,17 @@ $\ot{N_0}>\dots>\ot{N_L}$ with $\nsize{N_i}\le K_i$,
 $K_{i+1}=\sigma_{K_i}(h_i)$ and $F_{i+1}=8F_i$.
 
 Set $\alpha_i\defeq\ot{N_i}$ and $B_i\defeq6K_i+F_i+i+60$ ($i\le L$). By \cref{hardy:write},
-$2\onorm{M(\alpha_i)}+7\le2(3K_i+2)+7=6K_i+11\le B_i$. For any $i<L$ and $y>B_i$, we have $y>60$,
-$h_i\le y^{2}$, and $K_i+h_i+5\le2y^{2}\le2^{y}$; since $4y^{2}+1\le2^{y}$,
-\cref{upper:quant}\ref{upper:q-pow} gives
+$2\onorm{M(\alpha_i)}+7\le2(3K_i+2)+7=6K_i+11\le B_i$. For any $i<L$ and $y>B_i$, we have
+$K_i,F_i,i+3<y$, so $h_i=F_i(i+3)\le y^2$. Since $y>60$,
+$K_i+h_i+5\le2y^2\le 2^y$. By \cref{upper:quant}\ref{upper:q-pow},
 \[
-  B_{i+1}\ =\ 6\sigma_{K_i}(h_i)+8F_i+(i+1)+60\ \le\ 2^{4y^{3}+4}\ \le\ 2^{f_2(y)}\ \le\
-  f_2^{\,2}(y)\ \le\ f_3(y).
+  \sigma_{K_i}(h_i)\le (2^y)^{4h_i}\le 2^{4y^3}\defeq T .
+\]
+Also $8F_i+(i+1)+60\le10y\le10T$, hence $B_{i+1}\le16T=2^{4y^3+4}$.
+The elementary bound $4y^2+1\le2^y$ for $y\ge 9$ (by induction) gives
+$4y^3+4\le y2^y=f_2(y)$ for $y>60$. Consequently
+\[
+   B_{i+1}\le2^{f_2(y)}\le f_2(f_2(y))\le f_2^{\,y}(y)=f_3(y).
 \]
 By \cref{hardy:descent} the computation from $(b_q,m_1)$ reaches
 $M(\alpha_L)\cdot2$ with input $v>m_1+L\ge L+2=\size{s}$. Here $M(\alpha_L)$ is an
