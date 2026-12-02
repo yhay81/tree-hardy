@@ -21,3 +21,5 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.rank_exact
 #print axioms TreeHardy.embeds_iff
 #print axioms TreeHardy.literal_realizes
+#print axioms TreeHardy.first_step_overshoot
+#print axioms TreeHardy.first_step_overshoot_values

@@ -33,6 +33,7 @@ numbering. It is the only file a reader needs to check against the paper; all fi
 | Corollary 2.9 | `main_lower`, `least_input`, `least_input_two`, `TREE_three` |
 | `TREE(1) = 1`, `TREE(2) = 3` | `TREE_one`, `TREE_two` |
 | Remark 2.11(1) (indeterminacy without Convention 2.10) | `literal_realizes` |
+| Remark 2.11(2) (the inequality `α{x} ≤ γ{1}` fails) | `first_step_overshoot`, `first_step_overshoot_values` |
 | Lemma 3.2 (first leaf) | `first_leaf` |
 | Lemma 3.4 | `Theta_eq_levelBase`, `Lambda_eq_sup` |
 | Remark 4.7 (least rank) | `rank_exact` |

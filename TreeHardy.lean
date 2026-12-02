@@ -173,4 +173,22 @@ theorem literal_realizes (h : ℕ → ℕ) (hz : h 0 = 1) (lo : ∀ n > 0, 2 * n
   rw [Lambda_eq]
   exact TreeLean.FDW.Literal.realizes_profile h hz lo
 
+/-- Remark 2.11(2): for `α = Θ_{q+1}`, `x = i+1` and `γ = α{i+2}`, the ordinal `γ` is a limit
+with `γ{1} < α{x} < γ < α`. So the inequality `α{x} ≤ γ{1}` fails for the sequences of
+Definition 2.6. -/
+theorem first_step_overshoot (q i : ℕ) :
+    Order.IsSuccLimit (fs.bracket (Theta (q + 1)) (i + 2)) ∧
+    fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 1 < fs.bracket (Theta (q + 1)) (i + 1) ∧
+    fs.bracket (Theta (q + 1)) (i + 1) < fs.bracket (Theta (q + 1)) (i + 2) ∧
+    fs.bracket (Theta (q + 1)) (i + 2) < Theta (q + 1) := by
+  have h := TreeLean.FDW.finite_level_first_overshoot q i
+  exact ⟨h.1, h.2.2.2, h.2.1, h.2.2.1⟩
+
+/-- The values in the instance `q = i = 0` of Remark 2.11(2): `Θ_1{1} = ϑ(Ω)`,
+`Θ_1{2} = ϑ(Ω²)` and `ϑ(Ω²){1} = 1 < ϑ(Ω)`. -/
+theorem first_step_overshoot_values :
+    fs.bracket (Theta 1) 1 = theta Omega ∧ fs.bracket (Theta 1) 2 = theta (Omega ^ 2) ∧
+    fs.bracket (theta (Omega ^ 2)) 1 = 1 ∧ 1 < theta Omega :=
+  TreeLean.FDW.first_level_values
+
 end TreeHardy
