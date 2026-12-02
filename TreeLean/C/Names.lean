@@ -1,4 +1,6 @@
-import TreeLean.Proof.PublishedHardySyntax
+import TreeLean.Ordinal.PublishedCollapse
+import TreeLean.Proof.Invariants
+import TreeLean.Check.Small
 
 /-!
 # M8-C3: names of quasi-orders (after Weiermann 1994, §5)

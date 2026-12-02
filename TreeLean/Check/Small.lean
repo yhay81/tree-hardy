@@ -1,4 +1,4 @@
-import TreeLean.Spec.Defs
+import TreeLean.Spec
 
 /-!
 # Sanity checks: TREE(1) = 1 and TREE(2) = 3

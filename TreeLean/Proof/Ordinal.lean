@@ -1,7 +1,7 @@
 import Mathlib.SetTheory.Ordinal.Principal
 import Mathlib.Data.List.Sort
 import Mathlib.Data.List.FinRange
-import TreeLean.Spec.Defs
+import TreeLean.Spec
 
 /-!
 # The canonical ordinal of a finite tree

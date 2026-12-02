@@ -1,6 +1,5 @@
 import TreeLean.Proof.Invariants
 import TreeLean.Ordinal.HardyRun
-import TreeLean.Proof.PublishedHardySyntax
 
 /-!
 # Uniform one-label clock and `TREE(3)` opening via the fast-growing hierarchy

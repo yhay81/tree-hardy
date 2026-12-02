@@ -1,4 +1,4 @@
-import TreeLean.Spec.Defs
+import TreeLean.Spec
 
 /-!
 # Check: the recursive embedding is Friedman's inf-preserving embedding
@@ -12,30 +12,6 @@ with infima. We prove `Emb s t ↔ InfEmb s t`.
 namespace TreeLean
 namespace T
 variable {L : Type}
-
-/-- Root label. -/
-def label : T L → L
-  | node a _ => a
-
-/-- Subtree at a path, if the path is a vertex of the tree. -/
-def at? : T L → List Nat → Option (T L)
-  | t, [] => some t
-  | node _ ts, i :: p => (ts[i]?).bind (fun t' => at? t' p)
-
-/-- Longest common prefix: the infimum of two vertices. -/
-def lcp : List Nat → List Nat → List Nat
-  | a :: x, b :: y => if a = b then a :: lcp x y else []
-  | _, _ => []
-
-/-- `h` is an injective, label-preserving, inf-preserving map from the vertices of `s`
-to the vertices of `t`. -/
-structure IsInfEmb (s t : T L) (h : List Nat → List Nat) : Prop where
-  map : ∀ p u, s.at? p = some u → ∃ v, t.at? (h p) = some v ∧ v.label = u.label
-  inj : ∀ p q u v, s.at? p = some u → s.at? q = some v → h p = h q → p = q
-  inf : ∀ p q u v, s.at? p = some u → s.at? q = some v → h (lcp p q) = lcp (h p) (h q)
-
-/-- Friedman's inf-preserving embeddability. -/
-def InfEmb (s t : T L) : Prop := ∃ h, IsInfEmb s t h
 
 /-! ## Basic lemmas -/
 

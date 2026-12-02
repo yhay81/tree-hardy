@@ -1,6 +1,5 @@
+import TreeLean.Spec
 import Mathlib.SetTheory.Cardinal.Regular
-import Mathlib.SetTheory.Cardinal.Ordinal
-import Mathlib.SetTheory.Ordinal.Exponential
 
 /-!
 # Base-`Ω` positional arithmetic on `[0, Ω^ω · ω]`
@@ -126,11 +125,6 @@ theorem exists_lt_pow_of_lt_W {η : Ordinal.{0}} (h : η < Ω ^ ω) : ∃ n : �
   obtain ⟨k, rfl⟩ := lt_omega0.1 hc
   rw [opow_natCast] at hη
   exact ⟨k, hη.trans_le (pow_le_pow' hΩ (by omega))⟩
-
-variable (Ω) in
-omit hΩ in
-/-- The base-`Ω` digit at position `m`. -/
-def dig (m : ℕ) (x : Ordinal.{0}) : Ordinal.{0} := x % Ω ^ (m + 1) / Ω ^ m
 
 variable (Ω) in
 omit hΩ in
@@ -367,9 +361,6 @@ theorem dd_iff_finite_digits {β ξ : Ordinal.{0}} (he : ω ^ β = β) (hb : β 
 end Digits
 
 /-! ## The first uncountable ordinal -/
-
-/-- The first uncountable ordinal `ω₁`. -/
-abbrev omegaOne : Ordinal.{0} := (Cardinal.aleph 1).ord
 
 /-- Functions sending countable ordinals to countable ordinals. -/
 def Pres (F : Ordinal.{0} → Ordinal.{0}) : Prop := ∀ x < omegaOne, F x < omegaOne

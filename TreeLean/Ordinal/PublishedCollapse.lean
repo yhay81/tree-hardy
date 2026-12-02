@@ -13,27 +13,6 @@ namespace TreeLean.FDW
 open Ordinal Order Theta
 noncomputable section
 
-abbrev big : Ordinal.{0} := omegaOne
-abbrev weight : Ordinal.{0} := big ^ ω
-abbrev endpoint : Ordinal.{0} := weight * ω
-
-/-- The test `ξ* < b` on `[0, Ω^ω · ω]`, in base-`Ω` positional notation. -/
-def affordable (a b : Ordinal.{0}) : Prop :=
-  0 < b ∧ a / weight < b ∧ (a / weight ≠ 0 → ω < b) ∧
-    ∀ j : ℕ, dig big j a < b ∧ (dig big j a ≠ 0 → (j : Ordinal.{0}) < b)
-
-def candidates (f : Ordinal.{0} → Ordinal.{0}) (a : Ordinal.{0}) : Set Ordinal.{0} :=
-  {b | b < big ∧ (∃ e : Ordinal.{0}, b = ω ^ e) ∧ affordable a b ∧
-    ∀ z < a, affordable z b → f z < b}
-
-/-- The collapsing function `ϑ` on `[0, Ω^ω · ω]`. -/
-def collapse (a : Ordinal.{0}) : Ordinal.{0} :=
-  sInf (candidates (fun z => if _h : z < a then collapse z else 0) a)
-termination_by a
-
-/-- The endpoint ordinal `Λ = ϑ(Ω^ω · ω)`. -/
-abbrev limitOrdinal : Ordinal.{0} := collapse endpoint
-
 theorem collapse_endpoint : collapse endpoint = limitOrdinal := rfl
 
 theorem collapse_eq (a : Ordinal.{0}) : collapse a = sInf (candidates collapse a) := by

@@ -1,4 +1,4 @@
-import Mathlib.SetTheory.Ordinal.Arithmetic
+import TreeLean.Spec
 
 /-! # Hardy evaluation with a stationary clock at limits
 
@@ -10,14 +10,6 @@ The recursion is equation (2.1) of the paper:
 
 namespace TreeLean.FDW
 open Ordinal Order
-
-structure LimitSteps where
-  bracket : Ordinal.{0} → ℕ → Ordinal.{0}
-  lt : ∀ a, IsSuccLimit a → ∀ n, bracket a n < a
-
-noncomputable def hardy (s : LimitSteps) (a : Ordinal.{0}) : ℕ → ℕ :=
-  a.limitRecOn (motive := fun _ => ℕ → ℕ) id (fun _ f n => f (n+1))
-    (fun a ha ih n => ih _ (s.lt a ha n) n)
 
 @[simp] theorem hardy_zero (s : LimitSteps) (n : ℕ) : hardy s 0 n = n := by
   simp [hardy]
@@ -36,11 +28,6 @@ theorem le_hardy (s : LimitSteps) (a : Ordinal.{0}) (n : ℕ) : n ≤ hardy s a 
   | limit a ha ih => rw [hardy_limit s ha]; exact ih _ (s.lt _ ha _) _
 
 /-! ## Finite fast-growing hierarchy `fgh k = H_{ω^k}` -/
-
-/-- Fast-growing hierarchy at finite indices: `fgh 0 n = n + 1`, `fgh (k + 1) n = (fgh k)^[n] n`. -/
-def fgh : ℕ → ℕ → ℕ
-  | 0, n => n + 1
-  | k + 1, n => (fgh k)^[n] n
 
 theorem fgh_zero (n : ℕ) : fgh 0 n = n + 1 := rfl
 

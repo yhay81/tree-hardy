@@ -1,4 +1,4 @@
-import TreeLean.C.Rank
+import TreeLean.C.BoundVar
 
 /-! # The size of the images used to form the next residual
 
@@ -9,6 +9,14 @@ Sizes count vertices, including tag vertices, independently of the natural-numbe
 namespace TreeLean.C
 noncomputable section
 open Classical
+
+theorem sizeOf_lt_node {b : ℕ} {l : List U} {c : U} (h : c ∈ l) :
+    sizeOf c < sizeOf (T.node b l) := by
+  have := List.sizeOf_lt_of_mem h
+  simp only [T.node.sizeOf_spec]; omega
+
+theorem getD_mem_of_lt {l : List U} {i : ℕ} (h : i < l.length) : l.getD i default ∈ l := by
+  rw [List.getD_eq_getElem _ _ h]; exact List.getElem_mem _
 
 /-- The additive reserve pays for a word terminator in an enclosing map. -/
 def SmallImage (e : U → U) := ∀ t, (e t).size + 2 ≤ 8 * t.size

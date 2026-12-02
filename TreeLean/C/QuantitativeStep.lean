@@ -132,21 +132,11 @@ theorem indexed_witness {n Q : ℕ} {P : ℕ → Nm → (U → U) → Prop}
   choose B e he hp using aux
   exact ⟨B,e,he,hp⟩
 
-/-- Conditions under which the four residual constructions decrease a second measure. -/
-structure ResidualRules (D : Nm → Nm → Prop) : Prop where
-  sum : ∀ {xs : List Nm} {i y} (hi : i < xs.length), D y xs[i] → D (.sumL (xs.set i y)) (.sumL xs)
-  prod : ∀ {xs : List Nm} {Y : ℕ → Nm}, (∀ i (hi : i < xs.length), D (Y i) xs[i]) →
-    D (.sumL (List.ofFn fun i : Fin xs.length => Nm.prodL (xs.set i (Y i)))) (.prodL xs)
-  var : ∀ {v : Finset ℕ} {a xs zs} {Z : ℕ → Nm}, a ∈ v → (∀ i, i < List.length zs → D (Z i) (.tree v xs)) →
-    D (.tree (v.erase a) (YsV xs zs Z)) (.tree v xs)
-  fix : ∀ {v : Finset ℕ} {xs : List Nm} {j F} {Z : ℕ → Nm}, j < xs.length → D F (xs.getD j default) →
-    (∀ i, i < j → D (Z i) (.tree v xs)) → D (.tree v (YsF xs j F Z)) (.tree v xs)
-
 /-- A decreasing residual name and a size-controlled map, uniformly for every order name. -/
-theorem quantitative_step_with (D : Nm → Nm → Prop) (rules : ResidualRules D) (K : ℕ) : ∀ (h : ℕ) (Y : Nm) (z : U),
+theorem quantitative_step (K : ℕ) : ∀ (h : ℕ) (Y : Nm) (z : U),
     nameSize Y ≤ K → z.size ≤ h → mem Y z →
-    ∃ B e, (Good Y z B e ∧ D B Y) ∧ SmallImage e ∧ nameSize B ≤ stepBudget K h
-  | 0, Y, .node a cs, _, hs, _ => by simp [T.size] at hs
+    ∃ B e, Good Y z B e ∧ SmallImage e ∧ nameSize B ≤ stepBudget K h
+  | 0, _, .node _ _, _, hs, _ => by simp [T.size] at hs
   | h+1, Y, z, hY, hs, hz => by
     classical
     have kid {a : ℕ} {cs : List U} (hx : (T.node a cs).size ≤ h+1) (c : U) (hc : c ∈ cs) :
@@ -157,8 +147,8 @@ theorem quantitative_step_with (D : Nm → Nm → Prop) (rules : ResidualRules D
       obtain ⟨hi,hx⟩ := (memL_iff ..).1 hx
       have hw := (forest_weight ys).2 _ (List.getElem_mem hi)
       simp only [nameSize] at hY
-      obtain ⟨B,e,hg,he,hb⟩ := quantitative_step_with D rules K h _ x (by omega) (kid hs _ (by simp)) hx
-      refine ⟨_,_,⟨good_sumL hi hg.1,rules.sum hi hg.2⟩,small_eSum i he,?_⟩
+      obtain ⟨B,e,hg,he,hb⟩ := quantitative_step K h _ x (by omega) (kid hs _ (by simp)) hx
+      refine ⟨_,_,good_sumL hi hg,small_eSum i he,?_⟩
       have := weight_set ys i B
       rw [nameSize]; have := budget_room K h; dsimp only at this; omega
     | prodL ys =>
@@ -166,14 +156,13 @@ theorem quantitative_step_with (D : Nm → Nm → Prop) (rules : ResidualRules D
       obtain ⟨hl,hk⟩ := (memP_iff ..).1 hxs
       simp only [nameSize] at hY
       obtain ⟨B,e,he,hg⟩ := indexed_witness (n := ys.length)
-        (P := fun i B e => Good (ys.getD i default) (xs.getD i default) B e ∧ D B (ys.getD i default)) (Q := stepBudget K h) (by
+        (P := fun i B e => Good (ys.getD i default) (xs.getD i default) B e) (Q := stepBudget K h) (by
           intro i hi
           rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ (hl ▸ hi)]
           have hw := (forest_weight ys).2 _ (List.getElem_mem hi)
-          exact quantitative_step_with D rules K h _ _ (by omega) (kid hs _ (List.getElem_mem _)) (hk i hi))
-      refine ⟨_,_,⟨good_prodL hxs B e (fun i hi => by
-        simpa only [List.getD_eq_getElem _ _ hi] using (hg i hi).1.1),
-        rules.prod (fun i hi => by simpa only [List.getD_eq_getElem _ _ hi] using (hg i hi).1.2)⟩,small_eProd _ _ _ he,?_⟩
+          exact quantitative_step K h _ _ (by omega) (kid hs _ (List.getElem_mem _)) (hk i hi))
+      refine ⟨_,_,good_prodL hxs B e (fun i hi => by
+        simpa only [List.getD_eq_getElem _ _ hi] using (hg i hi).1),small_eProd _ _ _ he,?_⟩
       have H (i : Fin ys.length) : nameSize (.prodL (ys.set i (B i))) ≤ K+stepBudget K h+2 := by
         have := (hg i i.isLt).2; have := weight_set ys i (B i); simp only [nameSize]; omega
       have := weight_ofFn _ _ H
@@ -183,23 +172,23 @@ theorem quantitative_step_with (D : Nm → Nm → Prop) (rules : ResidualRules D
       rw [mem_tree] at hz
       have children (zs : List U) (hc : ∀ c ∈ zs, MemT v (memL ys) c) (ht : ∀ c ∈ zs, c.size ≤ h) :
           ∃ (Z : ℕ → Nm) (e : ℕ → U → U), (∀ i, SmallImage (e i)) ∧ ∀ i, i < zs.length →
-            (Good (.tree v ys) (zs.getD i default) (Z i) (e i) ∧ D (Z i) (.tree v ys)) ∧ nameSize (Z i) ≤ stepBudget K h := by
-        apply indexed_witness (P := fun i B e => Good (.tree v ys) (zs.getD i default) B e ∧ D B (.tree v ys))
+            Good (.tree v ys) (zs.getD i default) (Z i) (e i) ∧ nameSize (Z i) ≤ stepBudget K h := by
+        apply indexed_witness (P := fun i B e => Good (.tree v ys) (zs.getD i default) B e)
         intro i hi
         have hm := getD_mem_of_lt (l := zs) hi
-        exact quantitative_step_with D rules K h _ _ hY (ht _ hm) (by rw [mem_tree]; exact hc _ hm)
+        exact quantitative_step K h _ _ hY (ht _ hm) (by rw [mem_tree]; exact hc _ hm)
       rcases memT_inv hz with ⟨a,zs,rfl,ha,hcs⟩ | ⟨j,f,zs,rfl,hp,hl,hcs⟩
       · obtain ⟨Z,e,he,hg⟩ := children zs hcs (fun c hc => kid hs c (List.mem_cons_of_mem _ hc))
-        refine ⟨_,_,⟨good_var ha (fun i hi => (hg i hi).1.1),rules.var ha (fun i hi => (hg i hi).1.2)⟩,small_eVar _ _ _ _ he,weight_var hY ?_ (fun i hi => (hg i hi).2)⟩
+        refine ⟨_,_,good_var ha (fun i hi => (hg i hi).1),small_eVar _ _ _ _ he,weight_var hY ?_ (fun i hi => (hg i hi).2)⟩
         have := (vertices zs).1; simp only [T.size,T.sizeL] at hs; omega
       · obtain ⟨Z,e,he,hg⟩ := children zs hcs (fun c hc => kid hs c (List.mem_cons_of_mem _ hc))
         obtain ⟨hj,hf⟩ := (memL_iff ..).1 hp
         have hw := (forest_weight ys).2 _ (List.getElem_mem hj)
-        obtain ⟨F,ef,hgf,hef,hbf⟩ := quantitative_step_with D rules K h _ f
+        obtain ⟨F,ef,hgf,hef,hbf⟩ := quantitative_step K h _ f
           (by simp only [nameSize] at hY; omega) (kid hs _ (by simp)) hf
         rw [← List.getD_eq_getElem _ default hj] at hgf
-        exact ⟨_,_,⟨good_fix hj hl hgf.1 (fun i hi => (hg i (hl ▸ hi)).1.1),
-          rules.fix hj hgf.2 (fun i hi => (hg i (hl ▸ hi)).1.2)⟩,small_eFix _ _ _ _ _ _ hef he,
+        exact ⟨_,_,good_fix hj hl hgf (fun i hi => (hg i (hl ▸ hi)).1),
+          small_eFix _ _ _ _ _ _ hef he,
           weight_fixed hY hj hbf (fun i hi => (hg i (hl ▸ hi)).2)⟩
 
 end TreeLean.C

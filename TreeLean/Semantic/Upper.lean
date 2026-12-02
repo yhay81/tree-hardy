@@ -413,9 +413,6 @@ private theorem fgh3_dominates {K F i h y : ℕ}
 
 /-! ## 3. Residual descent chain along a bad tail -/
 
-private theorem trivial_residualRules : ResidualRules (fun _ _ => True) :=
-  ⟨fun _ _ => trivial, fun _ => trivial, fun _ _ => trivial, fun _ _ _ => trivial⟩
-
 private theorem residual_chain {q : ℕ} :
     ∀ (us : List (T (Fin (q + 1)))) (N : Nm) (e : U → U) (K F i : ℕ),
       nameSize N ≤ K →
@@ -441,8 +438,8 @@ private theorem residual_chain {q : ℕ} :
       simpa using h0
     let h := F * (i + 3)
     have hz_size : (e (enc u)).size ≤ h := (hF u).trans (Nat.mul_le_mul_left F hu_size)
-    obtain ⟨N₁, e₁, ⟨hg, -⟩, he₁, hN₁⟩ := quantitative_step_with (fun _ _ => True)
-      trivial_residualRules K h N (e (enc u)) hK hz_size (hmem u (by simp))
+    obtain ⟨N₁, e₁, hg, he₁, hN₁⟩ :=
+      quantitative_step K h N (e (enc u)) hK hz_size (hmem u (by simp))
     have hF1 : ∀ t : T (Fin (q + 1)), ((e₁ ∘ e) (enc t)).size ≤ (8 * F) * t.size := fun t => by
       have h1 := he₁ (e (enc t))
       have h2 := hF t
@@ -967,10 +964,6 @@ theorem existsUnique_isTREE (k : ℕ) : ∃! m, IsTREE k m := by
       exact le_csSup hup ⟨xs, hxs, rfl⟩
     obtain ⟨m, hm⟩ := hex
     exact ⟨m, hm, fun m' hm' => (uniq m m' hm hm').symm⟩
-
-/-- Maximum bad length as a function of the label count `k` and vertex offset `N`. -/
-noncomputable def maxLength (k N : ℕ) : ℕ :=
-  sSup {n | ∃ xs : List (T (Fin k)), BadWL N xs ∧ xs.length = n}
 
 /-- The unique Friedman maximum `TREE(k)`. -/
 noncomputable def treeNumber (k : ℕ) : ℕ := (existsUnique_isTREE k).exists.choose
