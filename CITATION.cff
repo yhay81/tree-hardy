@@ -28,7 +28,7 @@ abstract: >-
   sequences of Fernández-Duque and Weiermann (2024) with the domain convention stated
   in the paper. A single ordinal norm controls both the residuals used for the upper
   bound and the tree codes used for the lower bound.
-  All 30 public theorems in TreeHardy.lean depend only on the standard axioms
+  The public theorems audited in Audit.lean depend only on the standard axioms
   (propext, Classical.choice, Quot.sound) with no sorry, custom axioms, unsafe
   declarations, or native_decide.
 preferred-citation:

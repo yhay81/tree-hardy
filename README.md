@@ -1,9 +1,18 @@
 # TREE between two consecutive values of the Hardy function
 
-This repository contains the Lean 4 formalization that accompanies the paper
+The manuscript and its Lean 4 formalization are maintained together here.
 
 > Yusuke Hayashi, *TREE between two consecutive values of the Hardy function at
-> ϑ(Ω^ω ω)*, 2026. (arXiv link to be added.)
+> ϑ(Ω^ω ω)*, 2026.
+
+The [manuscript](paper/main.tex) can be built from this checkout alone using
+`./paper/build.sh` (pdfLaTeX and latexmk). This produces the preprint
+`paper/main.pdf`, the TeX submission archive, and the journal review copy.
+Section 7 traces each proof to a declaration in the
+[paper's fixed Lean revision](https://github.com/yhay81/tree-hardy/tree/5767a72695cceb462e94cadc8b529fd487779d9a).
+That revision contains the residual construction described in Sections 4 and 5.
+The current Lean sources include a subsequent implementation of the upper bound.
+The verification commands below work at either revision.
 
 The main theorem is
 
@@ -118,10 +127,11 @@ all 35 public theorems in `TreeHardy.lean`, each depending only on `propext`,
 
 This repository and the accompanying manuscript were produced through an AI-driven workflow:
 under the human author's problem formulation, direction, and execution management, large
-language models — specifically Claude (Anthropic), ChatGPT/Codex (OpenAI), and Gemini
-(Google) — carried out the proof search, Lean 4 formalization and refactoring, and the full
+language models carried out the proof search, Lean 4 formalization and refactoring, and the full
 drafting and editing of the manuscript text, and also assisted with checking the
-correspondence between the prose and the Lean specifications.
+correspondence between the prose and the Lean specifications. The tools used included Claude Fable 5.2
+and Claude Opus 5.5 (Anthropic), ChatGPT-6.2 Astro and Codex (OpenAI, with
+`gpt-6.2-astra` in the Codex run logs), and Gemini 4 Neon (Google).
 
 Because both the proof scripts and the manuscript prose were written by AI, the informal
 exposition in the paper should not be treated as an independent human-verified proof. The

@@ -1,0 +1,19 @@
+\begin{abstract}
+Friedman's $\TREE(n)$ is the greatest length of a sequence of finite rooted unordered
+trees on $n$ labels in which the $i$-th tree has at most $i$ vertices, counting from $1$,
+and no earlier tree embeds into a later one by a label- and infimum-preserving injection.
+Let $\Lam=\vt(\OmE)$ be the supremum of the maximal order types over all finite label sets.
+We specify a Hardy hierarchy on $[0,\Lam]$ using the fundamental sequences of
+Fern\'andez-Duque and Weiermann, extending their iteration rule to collapse arguments
+with uncountable terminal part. For this hierarchy we prove
+\[
+  \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1)\qquad(n\ge3).
+\]
+Thus $n-1$ is the least input at which $\Hh{\Lam}$ reaches $\TREE(n)$.
+One ordinal norm controls both proofs. It allows a single Hardy computation to follow
+the decreasing ranks of the possible continuations of a bad tree sequence. In the
+other direction it bounds the sizes of trees encoding the successive Hardy states,
+so that one extra label can serve as a clock and a fresh label supplies the first leaf.
+The upper bound still holds with $\Hh{\omega^\omega}(\TREE(n))$ in place of $\TREE(n)$.
+Both bounds are verified in Lean~4 with Mathlib.
+\end{abstract}

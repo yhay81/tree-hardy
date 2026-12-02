@@ -1,0 +1,46 @@
+% Macros for "TREE between two consecutive values of the Hardy function at \vartheta(\Omega^\omega \omega)".
+
+% --- Sets and numbers -------------------------------------------------------
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Tr}[1]{\mathbb{T}_{#1}}          % trees with #1 labels
+\newcommand{\TrL}[1]{\mathbb{T}(#1)}          % trees with labels in the set #1
+\newcommand{\size}[1]{\lvert #1\rvert}        % number of vertices
+\newcommand{\emb}{\trianglelefteq}            % homeomorphic embedding
+\newcommand{\nemb}{\ntrianglelefteq}
+\newcommand{\nd}[2]{#1\langle #2\rangle}      % tree with root label #1 and children #2
+\newcommand{\lf}[1]{#1\langle\,\rangle}       % leaf with label #1
+
+% --- Length functions -------------------------------------------------------
+\newcommand{\LL}[2]{L_{#1}(#2)}               % maximal length, #1 labels, offset #2
+\newcommand{\TREE}{\operatorname{TREE}}
+
+% --- Ordinals ---------------------------------------------------------------
+\newcommand{\Th}[1]{\Theta_{#1}}              % \vartheta(\Omega^\omega k)
+\newcommand{\Lam}{\Lambda}                    % sup_k \Theta_k = \vartheta(\Omega^\omega \omega)
+\newcommand{\vt}{\vartheta}                   % the collapsing function (FDW; Lean FDW.collapse)
+\newcommand{\vtRW}{\vartheta^{\mathrm{RW}}}     % the function of Rathjen and Weiermann (remark only)
+\newcommand{\OmW}{\Omega^{\omega}}             % Omega^omega
+\newcommand{\OmE}{\Omega^{\omega}\omega}       % Omega^omega * omega, the argument of Lambda
+\newcommand{\mc}[1]{#1^{*}}                   % maximal coefficient
+\newcommand{\hto}{\rightsquigarrow}           % a Hardy computation passes through
+\newcommand{\onorm}[1]{N(#1)}                 % intrinsic syntax-free ordinal norm
+\newcommand{\nsum}{\mathbin{\#}}              % Hessenberg natural sum
+
+% --- Hierarchies ------------------------------------------------------------
+\newcommand{\Hh}[1]{H_{#1}}                   % Hardy hierarchy along the sequences of Definition 2.6
+
+% --- Names (upper bound) ----------------------------------------------------
+\newcommand{\U}{\mathbb{U}}                   % the carrier: trees with labels in N
+\newcommand{\nSum}{\Sigma}                    % sum name
+\newcommand{\nProd}{\Pi}                      % product name
+\newcommand{\nTree}[2]{\mathcal{T}(#1;#2)}    % tree name with variadic labels #1, arity labels #2
+\newcommand{\nWord}[1]{#1^{*}}                % word name
+\newcommand{\ot}[1]{o(#1)}                    % ordinal of a name
+\newcommand{\nsize}[1]{\lvert #1\rvert_{\mathrm{nm}}} % number of constructors of a name
+\newcommand{\leY}[1]{\le_{#1}}
+
+% --- Misc -------------------------------------------------------------------
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+
+\newcommand{\leancommit}{5767a72}

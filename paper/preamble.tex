@@ -1,0 +1,47 @@
+% Packages and environments shared by all section files.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[textwidth=6.1in,textheight=8.8in]{geometry}
+\usepackage[final]{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={TREE between two consecutive values of the Hardy function at theta(Omega\textasciicircum omega omega)},
+  pdfauthor={Yusuke Hayashi}]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\setlist[enumerate,1]{label=\textup{(\arabic*)},leftmargin=*}
+\setlist[itemize,1]{leftmargin=*}
+
+\usepackage{aliascnt}
+% All numbered statements share the counter of `theorem'; alias counters let cleveref name them.
+\newcommand{\sharedthm}[2]{%
+  \newaliascnt{#1}{theorem}\newtheorem{#1}[#1]{#2}\aliascntresetthe{#1}\crefname{#1}{#2}{#2s}}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\sharedthm{lemma}{Lemma}
+\sharedthm{proposition}{Proposition}
+\crefname{proposition}{Proposition}{Propositions}
+\newaliascnt{corollary}{theorem}\newtheorem{corollary}[corollary]{Corollary}\aliascntresetthe{corollary}
+\crefname{corollary}{Corollary}{Corollaries}
+\newtheorem*{theorem*}{Theorem}
+\theoremstyle{definition}
+\sharedthm{definition}{Definition}
+\sharedthm{example}{Example}
+\sharedthm{question}{Question}
+\theoremstyle{remark}
+\sharedthm{remark}{Remark}
+\sharedthm{convention}{Convention}
+
+
+% Long identifiers in running text: allow some extra stretch instead of overfull lines.
+\emergencystretch=2em
+\raggedbottom
+
+\numberwithin{equation}{section}

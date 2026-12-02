@@ -1,0 +1,365 @@
+\section{The theorem}\label{sec:theorem}
+
+We specify the tree embedding and the fundamental sequences used in the comparison.
+Readers familiar with these definitions can turn directly to \cref{thm:main} and
+\cref{conv:reading}.
+
+\subsection{Trees and the function \texorpdfstring{$\TREE$}{TREE}}
+
+\begin{definition}\label{def:trees}
+Let $A$ be a set of \emph{labels}. The set $\TrL{A}$ of finite trees over $A$ is the least set
+such that $\nd{a}{t_1,\dots,t_m}\in\TrL{A}$ whenever $a\in A$, $m\ge0$ and
+$t_1,\dots,t_m\in\TrL{A}$. We call $a$ the root label and $t_1,\dots,t_m$ the immediate subtrees;
+a \emph{leaf} is $\lf{a}$. The number of vertices is
+$\size{\nd{a}{t_1,\dots,t_m}}\defeq1+\size{t_1}+\dots+\size{t_m}$. For $k\in\N$ we write
+$\Tr{k}\defeq\TrL{\{0,\dots,k-1\}}$.
+\end{definition}
+
+\begin{definition}\label{def:emb}
+The relation $s\emb t$ (\emph{$s$ embeds into $t$}) on $\TrL{A}$ is the least relation closed
+under the following two rules.
+\begin{enumerate}[label=\textup{(\textsf{\alph*})}]
+\item\label{emb:sub} If $s\emb t_j$ for some $j$, then $s\emb\nd{a}{t_1,\dots,t_n}$.
+\item\label{emb:root} If $f\colon\{1,\dots,m\}\to\{1,\dots,n\}$ is injective and
+$s_i\emb t_{f(i)}$ for all $i$, then $\nd{a}{s_1,\dots,s_m}\emb\nd{a}{t_1,\dots,t_n}$.
+\end{enumerate}
+\end{definition}
+
+The injection in \ref{emb:root} may permute the children. Equivalently, $s\emb t$ holds
+when there is an injection from the vertices of $s$ to those of $t$ preserving labels and
+infima in the tree order (\cref{tab:lean}).
+
+\begin{definition}\label{def:bad}
+A finite sequence $t_0,\dots,t_{m-1}$ of trees is \emph{bad} if $t_i\nemb t_j$ for all $i<j<m$,
+and \emph{$N$-controlled} ($N\in\N$) if $\size{t_i}\le i+1+N$ for all $i<m$. We set
+\[
+  \LL{k}{N}\defeq\max\{\,m:\text{there is an $N$-controlled bad sequence of length $m$ in
+  $\Tr{k}$}\,\},
+\]
+and $\TREE(k)\defeq\LL{k}{0}$.
+\end{definition}
+
+At each position only finitely many labeled trees meet the size bound. If bad sequences
+had unbounded length, K\H{o}nig's lemma would give an infinite bad sequence, contradicting
+Kruskal's theorem. The formalization obtains the maximum for $\TREE$ directly from the
+upper bound proved below.
+
+\subsection{The collapsing function}\label{ss:collapse}
+
+Let $\Omega$ be the first uncountable ordinal. Every ordinal $\xi\le\OmE$ has a unique
+representation
+\[
+  \xi=\OmW q+\Omega^{m}c_m+\dots+\Omega c_1+c_0,\qquad q\le\omega,\quad c_0,\dots,c_m<\Omega,
+\]
+up to leading zero coefficients, with $c_0=\dots=c_m=0$ when $q=\omega$. The \emph{maximal
+coefficient} $\mc{\xi}$ is the largest of the following countable ordinals: $0$; the coefficients
+$c_j$; the exponents $j$ with $c_j\ne0$; and, if $q\ne0$, the ordinals $q$ and $\omega$. An
+ordinal is \emph{additively principal} if it has the form $\omega^{\eta}$.
+
+\begin{definition}\label{def:collapse}
+For $\xi\le\OmE$, the ordinal $\vt(\xi)$ is defined by recursion on $\xi$ as the least additively
+principal ordinal $\beta<\Omega$ such that $\mc{\xi}<\beta$ and $\vt(\zeta)<\beta$ for all
+$\zeta<\xi$ with $\mc{\zeta}<\beta$. We set
+\[
+  \Th{k}\defeq\vt(\OmW\cdot k)\quad(k\in\N)\qquad\text{and}\qquad\Lam\defeq\vt(\OmE).
+\]
+\end{definition}
+
+This is the collapsing function of \cite[Section~3]{FDW24} for additively principal ordinals,
+restricted to $\xi\le\OmE$. Compared with the function $\vtRW$ of \cite{RathjenWeiermann93},
+whose values are epsilon numbers, it shifts by $\Omega$: $\vt(\Omega+\xi)=\vtRW(\xi)$ for all
+$\xi\le\OmE$ (cf.\ \cite[Lemma~1.9]{VanDerMeeren15}). Since $\Omega+\OmW q=\OmW q$ for $q\ge1$,
+both give the same ordinals $\Th{k}$ ($k\ge1$) and $\Lam$.
+
+\begin{lemma}\label{lem:values}
+\begin{enumerate}
+\item\label{v:small} $\vt(n)=\omega^{n}$ for all $n\in\N$ (in particular $\vt(0)=1$).
+\item\label{v:order} For $\zeta<\xi\le\OmE$, we have $\vt(\zeta)<\vt(\xi)$ if and only if
+$\mc{\zeta}<\vt(\xi)$. In particular $\vt$ is injective, $\Th{0}<\Th{1}<\cdots$, and
+$\Lam=\sup_k\Th{k}$.
+\item\label{v:eps} If $\Omega\le\xi\le\OmE$ and $\beta=\vt(\xi)$, then $\omega^{\beta}=\beta$ and
+$\vt(\beta)=\beta\cdot\omega$.
+\item\label{v:onto} Every additively principal ordinal below $\Lam$ equals $\vt(\xi)$ for a
+unique $\xi<\OmE$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Idea of proof]
+\ref{v:small} follows by induction on $n$, since $\mc{n}=n<\omega^n$ for all $n\in\N$.
+\ref{v:order} is immediate from the defining minimality of $\vt(\xi)$: if $\mc{\zeta}<\vt(\xi)$
+then $\vt(\zeta)<\vt(\xi)$ by definition, and conversely $\vt(\zeta)<\vt(\xi)$ gives
+$\mc{\zeta}<\vt(\zeta)<\vt(\xi)$; injectivity and $\Th{0}<\Th{1}<\cdots$ follow, and
+$\sup_k\Th{k}$ satisfies the closure condition at $\OmE$. For \ref{v:eps}, if $\beta=\omega^{\eta}$
+with $\eta<\beta$ then $\eta<\Omega\le\xi$ and $\mc{\eta}=\eta<\beta$, forcing
+$\omega^{\eta}\le\vt(\eta)<\beta$, a contradiction; once $\omega^\beta=\beta$, every $\zeta<\beta$
+satisfies $\zeta<\Omega\le\xi$ and $\mc{\zeta}=\zeta<\beta$, giving $\vt(\zeta)<\beta$, so the
+least additively principal ordinal above $\beta$, namely $\omega^{\beta+1}=\beta\cdot\omega$,
+satisfies the closure condition at $\beta$. For \ref{v:onto}, let $b<\Lam$ be additively principal. The only possibilities at or below $\omega$ are $1$ and $\omega$, which follow from
+\ref{v:small}. For $b>\omega$ choose the least $\xi\le\OmE$ with $\mc{\xi}<b\le\vt(\xi)$.
+Such a $\xi$ exists since $\mc{\OmE}=\omega<b<\Lam$. By minimality, every $\zeta<\xi$ with
+$\mc{\zeta}<b$ satisfies $\vt(\zeta)<b$. Thus $b$ is a candidate in the definition of
+$\vt(\xi)$, giving $\vt(\xi)\le b$ and hence equality. Since $b<\Lam$, we have $\xi<\OmE$.
+Uniqueness follows from injectivity.
+\end{proof}
+
+\subsection{Fundamental sequences and the Hardy functions}\label{ss:seq}
+
+Every $\xi<\OmE$ decomposes uniquely as $\xi=U+g$ with $g<\Omega$ and $U$ a multiple of $\Omega$,
+where $U$ has one of three shapes: $U=0$; or $U=\OmW(q+1)$ ($q\in\N$); or $U=V+\Omega^{d+1}c$
+with $d\in\N$, $0<c<\Omega$, and $V$ a multiple of $\Omega^{d+2}$. We call $\xi$ \emph{fixed} in
+two situations, where $\lambda$ denotes a limit ordinal:
+\begin{itemize}
+\item $g=\lambda$ is a limit, $\mc{U}<\lambda$, and $\lambda=\vt(\gamma)$ for some $\gamma$ with
+$\xi<\gamma\le\OmE$;
+\item $g=0$, $U=V+\Omega^{d+1}\lambda$, $\mc{V}<\lambda$, and $\lambda=\vt(\gamma)$ for some
+$\gamma$ with $\xi<\gamma\le\OmE$ (note that $d+1<\omega\le\lambda$ holds automatically).
+\end{itemize}
+In the first case $\vt(U+\lambda')<\lambda$ for all $\lambda'<\lambda$, so $\vt(U+\lambda)$
+cannot be approached through its last coefficient; the next definition handles this via a seed.
+
+\begin{definition}\label{def:seq}
+The ordinals $\alpha\{n\}$, for $\alpha\le\Lam$ and $n\in\N$, are given by the following clauses.
+\begin{enumerate}[label=\textup{(H\arabic*)}]
+\item\label{H1} $0\{n\}=0$ and $(\alpha+1)\{n\}=\alpha$.
+\item\label{H2} If $\alpha$ is a limit and not additively principal, write
+$\alpha=\omega^{\eta}+\rho$ with $0<\rho$ and $\alpha<\omega^{\eta+1}$; then
+$\alpha\{n\}=\omega^{\eta}+\rho\{n\}$.
+\item\label{H3} $\Lam\{n\}=\Th{n}$.
+\item\label{H4} Let $\alpha<\Lam$ be an additively principal limit, and write $\alpha=\vt(\xi)$
+with $\xi=U+g$ as above (\cref{lem:values}\ref{v:onto}). The \emph{seed} $z$ is $\vt(U+v)$ if
+$g=v+1$, $0$ if $g=0$, and $g$ if $g$ is a limit and $\xi$ is fixed.
+\begin{enumerate}[label=\textup{(\alph*)},ref=\textup{(H4\alph*)}]
+\item\label{H4a} If $g$ is a limit and $\xi$ is not fixed, then $\alpha\{n\}=\vt(U+g\{n\})$.
+\end{enumerate}
+In the remaining cases the seed $z$ is defined, and:
+\begin{enumerate}[label=\textup{(\alph*)},ref=\textup{(H4\alph*)},resume]
+\item\label{H4b} if $U=0$, then $\alpha\{n\}=z\cdot n$;
+\item\label{H4c} if $U=\OmW(q+1)$, then $\alpha\{n\}=\vt(\OmW q+\Omega^{n}+z)$;
+\item\label{H4d} if $U=V+\Omega^{d+1}c$ with $c$ a limit, then
+$\alpha\{n\}=\vt(V+\Omega^{d+1}\cdot c\{n\}+z')$, where $z'=c$ if $g=0$ and $U$ is fixed, and
+$z'=z$ otherwise;
+\item\label{H4e} if $U=V+\Omega^{d+1}(v+1)$, then $\alpha\{n\}=F^{n}(z)$, the $n$-fold iterate at
+$z$ of $F(u)=\vt(V+\Omega^{d+1}v+\Omega^{d}u)$.
+\end{enumerate}
+\end{enumerate}
+The \emph{Hardy functions} $\Hh{\alpha}\colon\N\to\N$, $\alpha\le\Lam$, are defined by
+\begin{equation}\label{eq:hardy}
+  \Hh{0}(n)=n,\qquad \Hh{\alpha+1}(n)=\Hh{\alpha}(n+1),\qquad
+  \Hh{\alpha}(n)=\Hh{\alpha\{n\}}(n)\ \text{ for limits $\alpha$}.
+\end{equation}
+\end{definition}
+
+Three examples illustrate the seed. At $\omega=\vt(1)$ the seed is $1$, so
+\ref{H4b} gives $\omega\{n\}=n$ and $\Hh{\omega}(n)=2n$.
+At $\varepsilon_0=\vt(\Omega)$, clause \ref{H4e} iterates $u\mapsto\vt(u)$ starting
+at $0$. The first four values are $0,1,\omega,\omega^{\omega}$.
+Finally, $\varepsilon_0$ itself is a fixed argument with witness $\Omega>\varepsilon_0$.
+Here $U=0$ and the seed is $\varepsilon_0$, so \ref{v:eps} and \ref{H4b} give
+$(\varepsilon_0\cdot\omega)\{n\}=\varepsilon_0\cdot n$.
+
+\begin{proposition}\label{prop:unique}
+There is a unique assignment $(\alpha,n)\mapsto\alpha\{n\}$ ($\alpha\le\Lam$) satisfying
+\ref{H1}--\ref{H4} and $\alpha\{n\}<\alpha$ for limits $\alpha$. For every limit $\alpha\le\Lam$,
+$(\alpha\{n\})_{n\in\N}$ is strictly increasing with supremum $\alpha$. Consequently
+\eqref{eq:hardy} determines $\Hh{\alpha}$ uniquely for all $\alpha\le\Lam$.
+\end{proposition}
+
+Uniqueness follows immediately by transfinite induction on $\alpha$: every recursive call on the
+right-hand side of \ref{H2}, \ref{H4a}, or \ref{H4d} is at a strictly smaller ordinal ($\rho<\alpha$,
+$g\le\mc{\xi}<\alpha$, or $c\le\mc{\xi}<\alpha$). Because those same inequalities make the
+clauses well-founded as a transfinite recursion directly on $[0,\Lam]$, existence, strict
+monotonicity, and cofinality reduce to checking directly on ordinals that the right-hand sides
+remain below $\alpha$ and approach $\alpha$ (\cref{sec:formal}).
+
+\subsection{The main theorem}
+
+\begin{theorem}\label{thm:main}
+For every $n\ge3$,
+\[
+  \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1).
+\]
+\end{theorem}
+
+The case $n=2$ fails because $\TREE(2)=3>2=\Hh{\Lam}(1)$. Together with
+$\TREE(1)=\Hh{\Lam}(0)=1$ (\cref{sec:outline}), the theorem gives the full interleaving
+\[
+  \Hh{\Lam}(0)=\TREE(1)<\Hh{\Lam}(1)<\TREE(2)<\TREE(3)<\Hh{\Lam}(2)<\TREE(4)<\Hh{\Lam}(3)<\cdots.
+\]
+In particular, $\Hh{\Lam}$ is strictly increasing, and
+$\Hh{\Lam}(i)<\TREE(i+2)$ holds even for $i=0,1$.
+For the fundamental sequences of \cref{def:seq}, the least $i$ with $\TREE(n)\le\Hh{\Lam}(i)$
+is $n-1$ for $n\ge3$ and $2$ for $n=2$.
+Conversely, the least $n$ with $\Hh{\Lam}(i)\le\TREE(n)$ is $i+2$ for $i\ge2$,
+and is $1$ and $2$ for $i=0$ and $i=1$, respectively.
+
+\begin{corollary}[Fixed levels, ordinal minimality, and separation]\label{cor:minimality}
+\begin{enumerate}
+\item\label{win:level} For every $n\ge3$,
+\[
+  \Hh{\Th{n-2}}(x)<\TREE(n)<\Hh{\Th{n-1}}(y)
+  \qquad (x\le\Hh{\Lam}(n-3),\quad y\ge2).
+\]
+The upper bound also holds for $n=2$, and $\Hh{\Th{k}}(1)=2$ for every $k\in\N$.
+Consequently, for $k\ge2$ and $2\le x\le\Hh{\Lam}(k-1)$, the least $m$ with
+$\Hh{\Th{k}}(x)\le\TREE(m)$ is $k+2$.
+\item\label{win:minimality} For every $\alpha<\Lam$ there exists $N$ such that, for every
+$n\ge N$ and every $x\le\Hh{\Lam}(n-3)$, we have $\Hh{\alpha}(x)<\TREE(n)$.
+\item\label{win:gap} For $n\ge3$ and $y\ge2$,
+$\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$. In particular,
+\[
+  \Hh{\omega^\omega}(\TREE(n))<\Hh{\Lam}(n-1)<\TREE(n+1).
+\]
+\end{enumerate}
+\end{corollary}
+
+The lower inequality in \ref{win:level} also holds for $x\le\TREE(n-2)$.
+For $n\ge5$ use \cref{thm:main} at $n-2$. For $n=3$ both input bounds equal $1$.
+For $n=4$, \cref{sec:lower} supplies the additional input $x=3=\TREE(2)$.
+
+The input bound in \ref{win:minimality} eventually exceeds every primitive recursive
+function of $n$ by the majorization theorem for the finite levels $\Hh{\omega^d}$
+\cite{Schmitz16} and \cref{lower:ss-opening}. It also eventually exceeds every fixed
+finite composition of Hardy functions with indices below $\Lam$ (\cref{lower:ss-opening}).
+The upper estimates, including \ref{win:gap}, use two iterations at a single ordinal in
+\cref{sec:hardy}. The lower estimates use the final clock block in \cref{sec:lower}.
+
+One can see the effect of the endpoint convention by changing just its row.
+Let $f\colon\N\to\N$ be strictly increasing with $f(0)=0$, and replace
+$\Lam\{x\}=\Th{x}$ by $\Lam\{x\}=\Th{f(x)}$. All steps below $\Lam$ remain the same,
+so the new endpoint value at $x$ is $\Hh{\Th{f(x)}}(x)$. For $x\ge2$ set $k=f(x)$.
+Then $x\le k\le\TREE(k)$ (use $k$ distinct leaves), and \cref{cor:minimality}\ref{win:level},
+with its extension to $x\le\TREE(k)$ above, gives
+$\TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)$. The values at $0$ and $1$ are $1$ and $2$.
+Thus, for $n\ge3$, the new endpoint reaches $\TREE(n)$ exactly at the inputs
+$x\ge2$ with $f(x)\ge n-1$. For instance, sampling the even levels changes the
+least input from $n-1$ to $\max(2,\lfloor n/2\rfloor)$.
+
+\subsection{Relation to Fern\'andez-Duque and Weiermann}\label{ss:fdw}
+
+\begin{convention}\label{conv:reading}
+Definition~6.2 of \cite{FDW24} quantifies over $\xi$ with terminal part $\tau(\xi)<\Omega$.
+On our initial segment we apply its clauses (4) and (5) to every argument of $\vt$. The
+additional case in \cref{def:seq} is \ref{H4e} with $g=0$. Here $\tau(U)=\Omega$ and the
+iteration starts at $0$. This gives the value $\vt(\Omega)\{1\}=\vt(0)=1$ computed after
+Lemma~6.9 of \cite{FDW24}. The same iteration occurs in their Lemma~4.8 (zero correction)
+and in Case~3.2.2 of the proof of their Theorem~7.3.
+\end{convention}
+
+With this convention, \cref{def:seq} specializes the rules of \cite{FDW24} to $[0,\Lam]$
+for the collapse onto additively principal ordinals. Clauses \ref{H1}, \ref{H2}, and \ref{H4b} come from
+Definitions~6.2(1), 6.6(1), and 6.6(2), respectively. Being fixed means membership in
+$\mathrm{FIX}$ (Definition~4.1), and the seed, including $z'$ in \ref{H4d}, is the
+correction term of Definition~4.4. Expanding Definition~6.2(4) by Definitions~2.2
+and~6.2(3) gives \ref{H3}, \ref{H4a}, \ref{H4c}, and \ref{H4d}.
+Definition~6.2(5) gives the iteration in \ref{H4e}, and Definition~10.1 gives \eqref{eq:hardy}.
+
+\begin{proposition}\label{prop:reading}
+\begin{enumerate}
+\item\label{prop:indet} Without \cref{conv:reading}, a function $h\colon\N\to\N$ is realized as
+$\Hh{\Lam}$ by a strictly increasing cofinal system of fundamental sequences on $[0,\Lam]$
+satisfying every clause of \cref{def:seq} except possibly \ref{H4e} at
+$\alpha_n\defeq\vt(\OmW(n-1)+\Omega^n)$ ($n\ge1$) if and only if
+\[
+  h(0)=1\qquad\text{and}\qquad h(n)\ge2n\quad(n>0).
+\]
+Thus either inequality in \cref{thm:main} can fail under the printed clauses restricted to
+$[0,\Lam]$.
+\item\label{prop:overshoot} With \cref{conv:reading}, the Bachmann inequality
+$\alpha\{x\}\le\gamma\{1\}$ of \cite[Theorem~8.1]{FDW24} fails at every $\alpha=\Th{q+1}$
+($q\in\N$). For $i\in\N$ put $x=i+1$ and $\gamma=\alpha\{x+1\}=\vt(\OmW q+\Omega^{i+2})$.
+Then $x>0$, $\tau(\alpha)=\alpha<\Omega$, and $\gamma$ is a limit with
+\[
+  \gamma\{1\}=\Th{q}\ <\ \alpha\{x\}\ <\ \gamma\ <\ \alpha.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\ref{prop:indet} For necessity, \ref{H3} gives $\Lam\{0\}=\Th{0}=1$, so $h(0)=1$.
+At any limit $\beta\le\Lam$, strict increase gives $\beta\{n\}\ge n$. By induction on
+$\beta$, $\Hh{\beta}(n)\ge n+j$ whenever $j\le n$ and $j\le\beta$. At a limit one passes
+to $\beta\{n\}\ge j$. At a successor and $j>0$ one applies the induction hypothesis to
+the predecessor with input $n+1$ and bound $j-1$; for $j=0$ the Hardy recursion gives
+$\Hh{\beta}(n)\ge n$. Taking $\beta=\Lam$ and $j=n$ proves the required lower bound.
+
+For sufficiency, by \ref{H3} and \ref{H4c}, $\Hh{\Lam}(n)$ passes through $\alpha_n$ at step~2 for
+every $n\ge1$, and the argument $\OmW(n-1)+\Omega^{n}$ of $\alpha_n$ has terminal part $\Omega$, so
+the printed quantifier in \cite[Definition~6.2]{FDW24} leaves the entries at $\alpha_n$ open. At
+each $\alpha_n$, pick $N_n>n$ with $\alpha_n\{N_n\}>\omega$ in the standard system, replace the
+entries $\alpha_n\{m\}$ for $m<N_n$ by the finite ordinals $m$ ($m<n$) and $m+h(n)-2n$
+($n\le m<N_n$) while keeping the tail $m\ge N_n$ unchanged, and propagate the remaining clauses by
+recursion on $\alpha$. Then $\Hh{\Lam}(n)=\Hh{\alpha_n}(n)=\Hh{h(n)-n}(n)=h(n)$
+(\texttt{TreeHardy.literal\_realizes\_iff}). Choosing $h(n)=2n$ ($n>0$) falsifies the upper bound of
+\cref{thm:main} for all $n\ge3$ (since $\TREE(n)\ge2^{n}-1$ using monochromatic paths of decreasing
+sizes), while taking $h(0)=1$ and $h(n)=\TREE(n+2)$ for $n>0$ falsifies the lower bound for all $n\ge3$.
+
+\ref{prop:overshoot} For $\alpha=\Th{q+1}=\vt(\OmW(q+1))$, clause \ref{H4c} gives
+$\alpha\{x\}=\vt(\OmW q+\Omega^{i+1})$ and $\gamma=\alpha\{i+2\}=\vt(\OmW q+\Omega^{i+2})$, which
+is a limit (\cref{lem:values}\ref{v:eps}) strictly between $\alpha\{x\}$ and $\alpha$
+(\cref{prop:unique}). Clause \ref{H4e} at $\gamma$ starts from seed $0$ and iterates
+$F(u)=\vt(\OmW q+\Omega^{i+1}u)$, so one step gives
+$\gamma\{1\}=\vt(\OmW q+\Omega^{i+1}\cdot0)=\Th{q}<\alpha\{x\}$
+(\texttt{TreeHardy.first\_step\_overshoot}).
+\end{proof}
+
+For $q=i=0$, put $\xi=\OmW$ and $\alpha=\vt(\xi)$ in the notation of
+\cite{FDW24}. Definition~2.2 and the terminal-part rules on pp.~3--4 give
+$\xi[t]=\Omega^t$ and $\tau(\xi)=\omega$.
+The correction $\vt^*(\xi)$ in Definition~4.4 is zero. Indeed, a witness to
+$\xi\in\mathrm{FIX}$ would require $\vt(\eta)=\omega$ for some $\eta>\xi$.
+Since $\vt(1)=\omega$ and $1^*=1$, Lemma~3.3 would give $\vt(1)<\vt(\eta)$.
+Thus $\check\xi=\xi$. Using $\omega\{m\}=m$ (Lemma~6.9(2)), the printed
+clauses 6.2(3) and (4) give
+\[
+  \alpha\{1\}=\vt(\xi[1])=\vt(\Omega),\qquad
+  \gamma=\alpha\{2\}=\vt(\xi[2])=\vt(\Omega^2).
+\]
+Now put $\zeta=\Omega^2$. Here $\zeta[t]=\Omega\cdot t$ and
+$\zeta^*=2\ne\tau(\zeta)=\Omega$, so $\vt^*(\zeta)=0$ and $\check\zeta=\zeta$.
+Although $\gamma=\vt(\zeta)$ is countable, the quantifier of Definition~6.2
+excludes the argument $\zeta$. Lemma~4.8 gives a cofinal sequence for $\gamma$
+starting at $u_0=0$ with $u_{m+1}=\vt(\zeta[u_m])$.
+\Cref{conv:reading} identifies $\gamma\{m\}$ with $u_m$, giving
+$\gamma\{1\}=\vt(\zeta[0])=\vt(0)=1$. The example after Lemma~6.9 computes
+this first iterate for the argument $\Omega$. Lemma~3.3 now gives
+$1<\vt(\Omega)<\gamma<\alpha$, and $\tau(\alpha)=\alpha<\Omega$ since $\alpha$
+is a countable limit. Thus $x=1$ meets the hypotheses of Theorem~8.1 and its
+conclusion would require $\vt(\Omega)\le1$.
+
+In Case~1.3.3.2 of that proof, $\tau_1=\omega\{1\}=1$ and
+$\check\xi[\tau_1]=\Omega<\check\zeta=\Omega^2$.
+The expression $\gamma\{1\}=\vt(\check\zeta[\rho]+\delta)$ has $\rho=\delta=0$.
+The auxiliary rule at the start of Section~8 (p.~22) gives
+$\check\zeta\{1\}=\check\zeta[1]=\Omega$.
+Hence the induction inequality $\check\xi[\tau_1]\le\check\zeta\{1\}$
+reads $\Omega\le\Omega$. The next inequality on p.~23,
+$\check\zeta\{1\}\le\check\zeta[\rho]$, reads $\Omega\le0$.
+
+Wilken's localization system
+over the base ordinal $1$ applies the collapse already at index $0$ in the corresponding
+iteration and satisfies the Bachmann property \cite{Wilken26}. For our sequences the regularity
+estimate in \cref{sec:hardy} supplies the descent property used in the tree comparison.
+
+Finally, truncating the domain of $\vt$ at $\OmE$ does not affect the fundamental sequences or
+Hardy functions below $\Lam$, even when the witness $\gamma$ in the definition of \emph{fixed} is
+allowed to range over a larger domain (such as the full Bachmann--Howard domain $[0,\varepsilon_{\Omega+1})$
+of \cite{FDW24}).
+
+\begin{corollary}[Invariance under extensions of $\vt$]\label{cor:extension}
+Let $D\supseteq[0,\OmE]$ be a set of ordinals, let $f\colon D\to\Omega$ be injective with
+additively principal values satisfying \cref{def:collapse} at every $\xi\le\OmE$, and let
+$(\alpha\{n\})$ and $(\Hh{\alpha}^{f})$ satisfy \ref{H1}--\ref{H4} and \eqref{eq:hardy} on
+$[0,f(\OmE)]$ (allowing the witness $\gamma$ in the definition of \emph{fixed} to range over all of
+$D$). Then $f(\OmE)=\Lam$ and $\Hh{\alpha}^{f}=\Hh{\alpha}$ for all $\alpha\le\Lam$. Consequently,
+\cref{thm:main,cor:minimality} hold verbatim for $(\Hh{\alpha}^{f})$.
+\end{corollary}
+
+\begin{proof}
+By transfinite induction on $\xi\le\OmE$, \cref{def:collapse} forces $f(\xi)=\vt(\xi)$, hence
+$f(\OmE)=\Lam$. Consider a collapse row $\alpha=f(\xi)<\Lam$ in \ref{H4}.
+If $\gamma\in D$ witnesses fixedness of $\xi$, then $f(\gamma)=\lambda\le\mc{\xi}<\alpha<\Lam$.
+Hence $\gamma<\OmE$ by injectivity of $f$ and
+\cref{lem:values}\ref{v:onto}. Uniqueness in \cref{prop:unique} then identifies the fundamental
+sequences and Hardy functions on $[0,\Lam]$ (\texttt{TreeHardy.extension\_agrees} and
+\texttt{TreeHardy.main\_of\_clauses}).
+\end{proof}

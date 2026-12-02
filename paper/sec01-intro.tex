@@ -1,0 +1,136 @@
+\section{Introduction}\label{sec:intro}
+
+Kruskal's theorem says that in every infinite sequence of finite trees labeled from a finite
+set, some tree embeds homeomorphically into a later one \cite{Kruskal60,NashWilliams63}.
+Call a sequence \emph{bad} if it contains no such pair. Friedman
+\cite{Friedman-FOM} asked how long a bad sequence can be if the $i$-th tree
+has at most $i$ vertices, counting from $1$. With $n$ available labels the maximum length
+is $\TREE(n)$. With one label the first leaf ends the sequence, so $\TREE(1)=1$.
+With two colors a longest sequence consists of a red leaf, a blue two-vertex chain,
+and a blue leaf. The red leaf rules out red thereafter. A blue leaf in second place
+ends the sequence. The only other choice is the blue chain, which embeds into every
+blue tree with an edge. Thus $\TREE(2)=3$.
+
+\subsection{The result}
+
+A Hardy computation keeps track of an ordinal and a natural number. At a successor
+ordinal it moves to the predecessor and adds one to the number. At a limit ordinal
+the number selects the next ordinal from a prescribed sequence. At $\omega$, for
+example, input $3$ selects ordinal $3$. Three successor steps then give
+$\Hh{\omega}(3)=\Hh{3}(3)=\Hh{2}(4)=\Hh{1}(5)=\Hh{0}(6)=6$.
+
+For trees on $k\ge1$ labels, identify trees that embed into one another. The largest
+order type of a well-order extending the resulting embedding order is its \emph{maximal
+order type}, denoted by $\Th{k}$. Let $\Lam=\sup_{k\ge1}\Th{k}$. We use the Buchholz-style
+fundamental sequences of Fern\'andez-Duque and Weiermann \cite{Buchholz03,FDW24} as
+specified in \cref{conv:reading}. Because $\Lam\{k\}=\Th{k}$, input $k$ selects
+the level for trees on $k$ labels and $\Hh{\Lam}(k)=\Hh{\Th{k}}(k)$.
+
+\begin{theorem*}
+For every $n\ge3$,
+\[
+  \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1).
+\]
+\end{theorem*}
+
+Thus a single increment in the input to $\Hh{\Lam}$ takes its value from below
+$\TREE(n)$ to above it. The offsets have a combinatorial interpretation. The first tree
+must be a leaf. Its label cannot occur again, leaving $n-1$ labels for bounding the
+remaining length. In the other direction, for $i\ge2$ we encode the computation of
+$\Hh{\Lam}(i)$ using $i$ data labels. A clock label delays the larger trees until the
+size rule permits them, and a fresh label supplies the first leaf. The resulting sequence
+on $i+2$ labels exceeds the Hardy value. The identity $\Hh{\Lam}(1)=2$ gives the remaining case $n=3$.
+
+\begin{figure}[htb]
+\centering
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l@{\quad}c@{\;}c@{\;}c@{\;}c@{\;}c@{}}
+Upper & trees on $n$ labels & $\longrightarrow$ & ranks of possible continuations
+      & $\longrightarrow$ & run of $\Hh{\Lam}(n-1)$ \\
+Lower & trees on $n$ labels & $\longleftarrow$ & codes on $n-2$ labels
+      & $\longleftarrow$ & run of $\Hh{\Lam}(n-2)$
+\end{tabular}
+\caption{Read the upper construction from left to right ($n\ge3$)
+and the lower construction from right to left ($n\ge4$).}\label{fig:roadmap}
+\ifdefined\JLCsubmission
+\par\smallskip\noindent\footnotesize\raggedright
+Alt text: The upper bound takes a sequence on $n$ labels, ranks its possible
+continuations, and follows one Hardy run at input $n-1$.
+The lower bound starts with the run at input $n-2$, encodes its states using $n-2$
+labels, and adds two labels to produce a bad sequence.
+\fi
+\end{figure}
+
+Why does either construction need a size estimate? A decreasing sequence starting
+at $\omega$ can jump to any natural number and count down to zero, so its length
+can be arbitrarily large. For the upper bound in \cref{fig:roadmap}, each new tree
+restricts the possible continuations and lowers their ordinal rank. A single norm
+$\onorm{\alpha}$ lets us show that the Hardy computation reaches a checkpoint for
+each of these ranks. For the lower bound the same norm bounds the size of the tree
+encoding each ordinal. This tells us how long the clock must delay that tree.
+
+In collapse notation, $\Th{k}=\vt(\OmW k)$ for $k\ge1$ and $\Lam=\vt(\OmE)$.
+To see why this level applies to unordered children, choose an ordering of the children
+at each vertex. An embedding of the resulting ordered trees gives an unordered embedding.
+Schmidt's calculation for ordered trees therefore gives the upper bound on the maximal
+order type \cite[Theorem~1.79 and the discussion following it]{VanDerMeeren15}.
+For the reverse inequality, \cref{lower:code}\ref{lower:code-order} maps the ordinals
+below $\vt(\OmW k)$ into unordered $k$-label trees and reflects their order.
+See also \cite{Schmidt79,SvdMW20}. The label count is sharp on an entire interval. For $k\ge2$,
+\[
+  \TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)
+  \qquad(2\le x\le\Hh{\Lam}(k-1)).
+\]
+So $k+2$ labels are necessary already at $x=2$ and suffice throughout the interval.
+At $x=1$ every finite level takes the value $2$. Two further consequences distinguish
+the endpoint from the levels below it. Each fixed $\alpha<\Lam$ satisfies
+$\Hh{\alpha}(x)<\TREE(n)$ for all sufficiently large $n$, uniformly for
+$x\le\Hh{\Lam}(n-3)$. At the endpoint, $\Hh{\Lam}(n-1)$ exceeds even
+$\Hh{\omega^\omega}(\TREE(n))$ for every $n\ge3$ (\cref{cor:minimality}).
+
+\subsection{Previous bounds and the choice of fundamental sequences}
+
+For one label the maximal order type $\Th{1}$ is the small Veblen ordinal
+\cite{Veblen08,Schuette77}. Over $\mathsf{ACA}_0$, Kruskal's theorem for unlabeled
+trees is equivalent to the well-foundedness of $\Th{1}$ \cite{RathjenWeiermann93}.
+See \cite{Simpson85,Gallier91} for the independence results for finite trees.
+
+Length bounds for controlled bad sequences are known for Dickson's and Higman's lemmas
+\cite{FigueiraFSS11,SchmitzSchnoebelen11,Schmitz16}. For terms over a finite signature,
+Weiermann \cite{Weiermann94} obtained Hardy bounds in terms of the maximal order type.
+Each symbol in such a signature has fixed arity. In Friedman's trees the same label can
+occur on vertices with arbitrarily many children. Weiermann observed
+\cite[p.~482]{Weiermann94} that a bounding lemma for this case could be extracted from
+\cite{RathjenWeiermann93}. Here we give a quantitative version and match the resulting
+upper bound with a lower bound for the same hierarchy and size rule.
+In a discussion of $\TREE(3)$, Weiermann \cite{Weiermann17} proposed assigning descending
+ordinals to bad sequences and then applying a Hardy bound, referring to work on norms
+and fundamental sequences \cite{BCW94}. Here the quantitative residual estimate places
+the entire sequence below $\Hh{\Lam}(n-1)$ under Friedman's size allowance.
+
+Deedlit \cite{Deedlit16} proposed $\Lam$ as the fast-growing hierarchy level of
+$\TREE$ and sketched a lower bound using fundamental sequences defined by tree size.
+Wainer \cite[\S5]{Wainer10} used bad computation sequences for the miniaturized
+Kruskal theorem with a gap condition on embeddings and a variable size allowance.
+Friedman and Weiermann \cite[Theorem~6]{FW23} studied finiteness and unprovability for
+sequences of terms with bounded numerical values, including the homeomorphic embedding of unordered trees.
+The upper bounds suggested by Deedlit allow a linear rescaling of the input or a higher
+ordinal index. \Cref{thm:main} gives both bounds at consecutive inputs for the
+fundamental sequences specified in \cref{sec:theorem}.
+
+In \cite[Definition~6.2]{FDW24} the stated domain leaves some sequences open.
+On $[0,\Lam]$ the endpoint functions $h$ allowed by that quantifier are exactly those with
+$h(0)=1$ and $h(n)\ge2n$ for $n>0$. We adopt the reading used in the worked examples of
+\cite{FDW24}. Under this convention there are counterexamples at each positive finite
+level to the Bachmann property stated in \cite[Theorem~8.1]{FDW24}
+(\cref{prop:reading}). Our proof uses a regularity estimate proved here.
+\Cref{cor:extension} gives the hypotheses under which extending $\vt$ to a larger domain
+preserves the comparison.
+
+For an outline of the proof, continue with \cref{sec:outline}.
+The definitions for the numbered statement, \cref{thm:main}, are in \cref{sec:theorem}.
+\Cref{sec:upper,sec:hardy} give the upper bound, and \cref{sec:lower} gives the lower bound.
+\Cref{sec:formal} links these arguments to the Lean~4 formalization
+\cite{Lean4,mathlib20}, gives the specification and axiom audit, and describes how AI was
+used in the proofs and the writing.

@@ -1,0 +1,376 @@
+% Section 6: direct ordinal-to-tree compiler and uniform lower bound.
+
+\section{Direct ordinal-to-tree coding and the lower bound}\label{sec:lower}
+
+This section proves the lower bound of \cref{thm:main} (valid for all $i\in\N$) together with
+\cref{cor:minimality}, using the same intrinsic ordinal norm $\onorm{\alpha}$ from
+\cref{sec:hardy}.
+
+\begin{theorem}\label{lower:main}
+$\Hh{\Lam}(i)<\TREE(i+2)$ for all $i\in\N$.
+\end{theorem}
+
+For $i\le1$ this holds by direct evaluation: $\Hh{\Lam}(0)=1$ and $\Hh{\Lam}(1)=2$, whereas
+$3=\TREE(2)\le\TREE(3)$. Assume $i\ge2$. We convert the computation of $\Hh{\Lam}(i)$ into a
+$0$-controlled bad sequence in $\Tr{i+2}$ exceeding $\Hh{\Lam}(i)$: labels $0,\dots,i-1$ (the
+\emph{data labels}) encode the states below $\Th{i}$ directly from ordinals
+(\cref{lower:ss-names,lower:ss-codes}); label $i$ (the \emph{clock}) paces them until they fit the
+linear vertex bound (\cref{lower:ss-clock}); and label $i+1$ is used only in the first leaf
+(\cref{lower:ss-opening}). All budgets are measured in the finite fast-growing hierarchy
+$(f_k)_{k\in\N}$ ($f_k=\Hh{\omega^{k}}$).
+
+\subsection{Norm growth along Hardy states}\label{lower:ss-names}
+
+Let $a=\Th{i}\{i\}<\Th{i}$ as in \eqref{eq:first}, so $\Hh{\Lam}(i)=\Hh{a}(i)$. Let
+$a=\alpha_0>\dots>\alpha_{m-1}=0$ be the full list of states of $\Hh{a}(i)$
+(\cref{def:hits}). There are $m-1$ transitions, and only successor transitions increase
+the input, each by one. Thus
+\begin{equation}\label{lower:eq-states}
+  \Hh{\Lam}(i)\ <\ i+m,
+\end{equation}
+and the numerical argument at state $\alpha_j$ is at most $i+j$.
+
+\begin{lemma}\label{lower:names}
+\begin{enumerate}
+\item For all ordinals $\alpha,\beta$, $\onorm{\alpha+\beta}\le\onorm{\alpha}+\onorm{\beta}$ and
+$\onorm{\alpha}<\onorm{\alpha+1}$.
+\item For every limit $\alpha<\Lam$ and every $x\in\N$,
+\[
+  \onorm{\alpha\{x\}}\ \le\ P(\onorm{\alpha},x)\ \defeq\ (x+2)\onorm{\alpha}+x+4.
+\]
+\item Set $U(0)\defeq6$ and $U(y+1)\defeq P(U(y),y+2)$.
+If $(\alpha_0,x_0),\dots,(\alpha_m,x_m)$ is the computation of $\Hh{\alpha}(x)$ for $\alpha<\Lam$,
+then $\onorm{\alpha_j}\le U(y+j)$ for all $j\le m$ whenever $x\le y+2$ and $\onorm{\alpha}\le U(y)$.
+In particular, since $\onorm{\Th{i}}=2$, every state $\alpha_j$ of $\Hh{a}(i)$ satisfies
+$\alpha_j<\Th{i}$ and $\onorm{\alpha_j}\le U(i+j+1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Writing $\alpha=\omega^{d}+r$ in Cantor normal form and $e=\log_\omega\beta$, if $d<e$ then
+$\alpha+\beta=\beta$, while if $e\le d$ then $\alpha+\beta=\omega^{d}+(r+\beta)$ reduces to $r$ by
+well-founded induction. Similarly, $\onorm{\alpha}<\onorm{\alpha+1}$ reduces along Cantor normal
+form to the finite base cases $\onorm{0}=1<2=\onorm{1}$ and
+$\onorm{k}=2k<2(k+1)=\onorm{k+1}$ ($k\ge1$).
+
+(2) Proceed by transfinite induction on $\alpha<\Lam$. For \ref{H2}, apply induction to the tail and use $\onorm{\mathrm{head}}+P(\onorm{\mathrm{tail}},x)\le P(\onorm{\alpha},x)$ by CNF additivity. For an additively principal limit $\alpha=\vt(\xi)<\Lam$ ($\xi=U+g$) of norm
+$k\defeq\onorm{\alpha}\ge2$, every digit $c_j$ of $\xi$ satisfies $\onorm{c_j}\le k$ (with strict
+inequality $\onorm{c_j}\le k-1$ whenever $c_j$ is a limit, since $c_j\ne1$). By~(1), when
+$g=v+1$ we have $\onorm{v}<\onorm{g}\le k$, so the seed $z$ in \ref{H4} always satisfies
+$\onorm{z}\le k+1$. Checking the subclauses of \ref{H4}:
+\begin{itemize}
+\item \ref{H4b} ($U=0$): repeated application of~(1) gives $\onorm{z\cdot x}\le x\onorm{z}+1\le
+x(k+1)+1\le P(k,x)$;
+\item \ref{H4c} ($U=\OmW(q+1)$): $\vt(\OmW q+\Omega^{x}+z)$ has degree $\le x+1$. For $x>0$ its
+only possible nonzero digits below $\OmW$ are $1$ at $j=x$ and $z$ at $j=0$.
+For $x=0$ the units digit is $1+z$, of norm at most $2+\onorm{z}$. In both cases the
+resulting norm is at most $k+x+4\le P(k,x)$;
+\item \ref{H4a} and \ref{H4d}: the recursive call on the limit digit $g$ or $c$ has norm $\le k-1$,
+giving $\onorm{g\{x\}}\le P(k-1,x)$ or $\onorm{c\{x\}}\le P(k-1,x)$, and reassembling $\vt(\cdots)$
+adds $1$, which stays below $P(k-1,x)+1\le P(k,x)$;
+\item \ref{H4e} ($U=V+\Omega^{d+1}(v+1)$): because $\onorm{\cdot}$ takes a maximum over digits
+rather than a sum, the map $F(u)=\vt(V+\Omega^{d+1}v+\Omega^{d}u)$ satisfies
+$\onorm{F(u)}\le1+\max\{k,\onorm{u}\}$ ($\onorm{F^{s}(z)}\le k+s+1$ by induction on $s$, since $d+1<k$, $\onorm{v}<k$, and
+all higher digits of $V$ have norm $\le k$), giving $\onorm{F^{x}(z)}\le k+x+1\le P(k,x)$.
+\end{itemize}
+
+(3) At a successor step $\beta+1\mapsto(\beta,x+1)$, part~(1) gives
+$\onorm{\beta}<\onorm{\beta+1}\le U(y)$, while at a limit step $\beta\mapsto(\beta\{x\},x)$
+part~(2) bounds the next norm by $P(U(y),y+2)=U(y+1)$. The argument increases by at
+most one at each step. Finally, $\onorm{\Th{i}}=2$ gives $\onorm{a}\le P(2,i)\le U(i+1)$.
+The recurrence also gives $y+6\le U(y)\le 2^{(y+3)^2}$ by induction:
+$U(y+1)\le(y+6)U(y)$ and $y+6\le2^{2y+7}$.
+\end{proof}
+
+\subsection{Direct ordinal-to-tree compiler and structural reflection}\label{lower:ss-codes}
+
+A tree embedding may permute children, but the order of the base-$\Omega$ digits
+matters. To retain it, we store successive prefixes of the digit list. Each prefix
+tree embeds into the next, so a match of two equal-length lists of prefixes
+compares them position by position. Two extra leaves distinguish a principal root
+from the binary root for a Cantor sum. For $k\ge1$ and $\alpha<\Lam$, the resulting
+code $\psi_k(\alpha)\in\Tr{k}$ is defined by transfinite recursion:
+\begin{itemize}
+\item $\psi_k(0)\defeq\lf{0}$;
+\item if $\alpha=\omega^{\eta}+\rho$ with $\rho\ne0$ and $\alpha<\omega^{\eta+1}$, set
+$\psi_k(\alpha)\defeq\nd{0}{\psi_k(\omega^{\eta}),\,\psi_k(\rho)}$;
+\item if $\alpha=\vt(\xi)<\Lam$ (\cref{lem:values}\ref{v:onto}), write
+$\xi=\OmW q+\Omega^{d}c_d+\dots+\Omega c_1+c_0$ uniquely with either $d=0$ or $c_d\ne0$ (the
+canonical base-$\Omega$ digits of $\xi\bmod\OmW$), let $P_d,\dots,P_0$ be the left-to-right binary
+sums of $\psi_k(c_d),\dots,\psi_k(c_0)$ formed with $\nd{0}{\cdot,\cdot}$ (so $P_d=\psi_k(c_d)$ and
+$P_{j-1}=\nd{0}{P_j,\psi_k(c_{j-1})}$), and set
+\[
+  \psi_k(\alpha)\defeq\nd{b}{\lf{0},\,\lf{0},\,P_d,\dots,P_0},\qquad
+  b\defeq\begin{cases}q&\text{if }q<k,\\ 0&\text{otherwise.}\end{cases}
+\]
+\end{itemize}
+Every recursive call is on a strictly smaller ordinal ($\omega^{\eta}<\alpha$, $\rho<\alpha$, or
+$c_j\le\mc{\xi}<\alpha$). By immediate induction, $\lf{0}\emb\psi_k(\gamma)$ for every
+$\gamma<\Lam$, so the $d+3\ge3$ children of $\psi_k(\vt(\xi))$ form an $\emb$-chain
+$\lf{0}\emb\lf{0}\emb P_d\emb\dots\emb P_0$. An embedding is injective on vertices (\cref{def:emb}), so
+$s\emb t$ implies $\size{s}\le\size{t}$. Two elementary tree lemmas recover digit embeddings
+directly from partial sums:
+\begin{itemize}
+\item \emph{Chain pigeonhole}: if $a_0\emb\dots\emb a_{r-1}$ and $b_0\emb\dots\emb b_{r-1}$ are
+$\emb$-chains of equal length and $f\colon\{0,\dots,r-1\}\to\{0,\dots,r-1\}$ is injective with
+$a_j\emb b_{f(j)}$ for all $j$, then $a_i\emb b_i$ for every $i$: since
+$\size{\{j\ge i\}}=r-i>\size{\{m>i\}}$, some $j\ge i$ satisfies $f(j)\le i$, giving
+$a_i\emb a_j\emb b_{f(j)}\emb b_i$.
+\item \emph{Binary-node cancellation}: suppose $\nd{0}{A,B'}\emb\nd{0}{A,B}$.
+If the source embeds into a child, vertex count rules out $A$, leaving
+$B'\emb\nd{0}{A,B'}\emb B$. At a root match, $B'$ is paired with $B$ directly
+or the children are swapped, giving $B'\emb A\emb B$. Thus $B'\emb B$ in every case.
+\end{itemize}
+
+\begin{lemma}\label{lower:code}
+Let $k\ge1$, and set $S(0)\defeq1$, $S(n+1)\defeq(n+4)^{3}(S(n)+4)$ (so $S(y)\le 2^{4(y+4)^2}$).
+\begin{enumerate}
+\item\label{lower:code-order} If $\alpha,\beta<\Th{k}$ and $\psi_k(\beta)\emb\psi_k(\alpha)$, then
+$\beta\le\alpha$; in particular, $\alpha<\beta<\Th{k}$ implies $\psi_k(\beta)\nemb\psi_k(\alpha)$.
+\item\label{lower:code-size} $\size{\psi_k(\alpha)}\le S(\onorm{\alpha})$ for every $\alpha<\Lam$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For \ref{lower:code-order}, induct strongly on $\size{\psi_k(\beta)}+\size{\psi_k(\alpha)}$. Since
+$\size{\psi_k(\beta)}\le\size{\psi_k(\alpha)}$, any $\gamma<\Th{k}$ with
+$\size{\psi_k(\gamma)}<\size{\psi_k(\beta)}$ and $\psi_k(\gamma)\emb\psi_k(\alpha)$ satisfies
+$\gamma\le\alpha$ by induction and $\gamma\ne\alpha$ by vertex count, hence $\gamma<\alpha$. If
+$\beta=0$, $\beta\le\alpha$ is trivial; if $\alpha=0<\beta$, then
+$\size{\psi_k(\beta)}\ge3>1=\size{\psi_k(0)}$ contradicts $\psi_k(\beta)\emb\psi_k(0)$.
+
+If $\beta=\omega^{\eta}+\rho$ ($\rho\ne0$, $\beta<\omega^{\eta+1}$) is a Cantor sum, both
+$\psi_k(\omega^{\eta})$ and $\psi_k(\rho)$ are proper subtrees of $\psi_k(\beta)$ embedding into
+$\psi_k(\alpha)$. When $\alpha$ is additively principal, this gives $\omega^{\eta}<\alpha$ and
+$\rho<\alpha$, hence $\beta<\alpha$. When $\alpha=\omega^{\eta'}+\rho'$ ($\rho'\ne0$,
+$\alpha<\omega^{\eta'+1}$), rule \ref{emb:sub} embeds $\psi_k(\beta)$ into $\psi_k(\omega^{\eta'})$
+or $\psi_k(\rho')$ (giving $\beta<\alpha$), while rule \ref{emb:root} gives either
+($\omega^{\eta}\le\omega^{\eta'}$ and $\rho\le\rho'$) or ($\omega^{\eta}\le\rho'<\omega^{\eta'+1}$
+and $\rho\le\omega^{\eta'}$), both yielding $\beta\le\alpha$.
+
+Suppose $\beta=\vt(\zeta)<\Th{k}$ is additively principal; by \cref{lem:values}\ref{v:order},
+$\zeta<\OmW k$ ($q'<k$), so $\psi_k(\beta)=\nd{q'}{\lf{0},\lf{0},P'_{d'},\dots,P'_0}$ has
+$d'+3\ge3$ children. If $\alpha=\omega^{\eta'}+\rho'$ is a Cantor sum, $\psi_k(\alpha)$ has only
+$2<d'+3$ children, so rule \ref{emb:root} cannot apply and rule \ref{emb:sub} gives
+$\beta<\alpha$. Otherwise $\alpha=\vt(\xi)<\Th{k}$ with
+$\psi_k(\alpha)=\nd{q}{\lf{0},\lf{0},P_d,\dots,P_0}$ ($q<k$). If rule \ref{emb:sub} embeds
+$\psi_k(\beta)$ into a child of $\psi_k(\alpha)$, vertex count excludes $\lf{0}$ and arity
+$d'+3\ge3$ excludes matching any binary node $P_{j-1}=\nd{0}{P_j,\psi_k(c_{j-1})}$ at the root, so
+$\psi_k(\beta)\emb\psi_k(c_r)$ for some canonical digit $c_r<\alpha$ of $\xi$, giving
+$\beta\le c_r<\alpha$. If rule \ref{emb:root} applies at the root, then $q'=q$ and $d'\le d$.
+The code $\psi_k(c'_j)$ of each digit of $\zeta$ is a proper subtree of $\psi_k(\beta)$ and
+embeds into $\psi_k(\alpha)$, so $c'_j<\alpha$ by induction.
+Suppose $\zeta<\xi$. If $\xi<\Omega$, then $\mc{\zeta}=\zeta=c'_0<\alpha$.
+If $\xi\ge\Omega$, then $\alpha=\vt(\xi)$ is an epsilon number by \cref{lem:values}\ref{v:eps}.
+Apart from the digits, every entry in $\mc{\zeta}$ is at most $\omega<\alpha$,
+including the finite exponents and the finite coefficient $q'$. Thus $\mc{\zeta}<\alpha$ in either case, and
+\cref{lem:values}\ref{v:order} gives $\beta<\alpha$.
+If $d'<d$, the leading digits already give $\zeta<\xi$. If $d'=d$, chain pigeonhole on
+the two $(d+3)$-element child chains yields $P'_r\emb P_r$ for all $r\le d$. Either all canonical
+digits of $\zeta$ and $\xi$ agree ($\zeta=\xi$ and $\beta=\alpha$), or at the highest $j\le d$ with
+$c'_j\ne c_j$ we have $P'_{j+1}=P_{j+1}$ (when $j<d$), binary-node cancellation (or $P'_d\emb P_d$
+when $j=d$) gives $\psi_k(c'_j)\emb\psi_k(c_j)$, induction gives $c'_j\le c_j$ and hence
+$c'_j<c_j$, so $\zeta<\xi$ and hence $\beta<\alpha$.
+
+For \ref{lower:code-size}, induct on $n\defeq\onorm{\alpha}$: at a Cantor sum
+$\alpha=\omega^{\eta}+\rho$ both parts have norm $\le n-1$; at $\alpha=\vt(\xi)$, there are
+$d+1\le n+1$ canonical digits, each either of norm $\le n-1$ or equal to $1=\vt(0)$ (whose code
+$\nd{0}{\lf{0},\lf{0},\lf{0}}$ has $4\le S(n-1)+3$ vertices), and each digit tree appears in at
+most $d+1$ partial sums (\texttt{Semantic.psi\_size\_le}; \cref{tab:lean}).
+\end{proof}
+
+Applying $\psi_i$ to the states $\alpha_0>\dots>\alpha_{m-1}$ of $\Hh{a}(i)$ (\cref{lower:names})
+produces a bad sequence $x_0,\dots,x_{m-1}$ in $\Tr{i}$ ($x_j\defeq\psi_i(\alpha_j)$) with
+\begin{equation}\label{lower:eq-g}
+  \size{x_j}\le g(i+j),\qquad g(y)\defeq S\bigl(U(y+1)\bigr)+1.
+\end{equation}
+
+\subsection{The clock}\label{lower:ss-clock}
+
+Consider the codes of $\omega,2,1,0$ in \eqref{eq:small-run}. The code of $0$ is a leaf,
+and the code of $1=\vt(0)$ has three leaf children. The code of $2=1+1$ joins two copies
+of the latter under a new root. The code of $\omega=\vt(1)$ has two leaf children and
+the code of $1$ as its third child. Thus the four sizes in computation order are
+$7,9,4,1$. Even if the first code fits exactly at a position allowing seven vertices,
+the next position allows only eight. A clock block delays the second code until it fits.
+
+Fix $r\ge1$; in $\Tr{r+1}$, labels below $r$ are data labels and $r$ is the clock label. For
+$x\in\Tr{r}$ and $c\in\Tr{1}$, define $x\ast c\defeq\nd{0}{x,\bar c}$, where $\bar c$ replaces
+every label of $c$ by $r$.
+
+\begin{lemma}\label{lower:clock}
+Let $g,A\colon\N\to\N$ with $A$ nondecreasing and $4(g(y)+y+10)\le A(y)$ for all $y$, and let
+$M_0\in\N$ satisfy $\LL{1}{M}\ge A(M+1)$ for all $M\ge M_0$. If $r\ge1$, $k\ge M_0$, and
+$x_0,\dots,x_{m-1}$ is a bad sequence in $\Tr{r}$ with $\size{x_j}\le g(k+j)$, then for every
+$b\ge A(k)$ there is a $b$-controlled bad sequence in $\Tr{r+1}$ of length at least $m$ whose
+members all have the form $x_j\ast c$. If $m>0$, its length is at least $A(\floor{b/2}+m)$.
+\end{lemma}
+
+\begin{proof}
+First, $x\ast c\emb x'\ast c'$ implies $x\emb x'$ and $c\emb c'$: $x\ast c$ contains both data and
+clock labels, so it cannot embed into $x'$ or $\bar c'$ alone; hence rule \ref{emb:root} applies
+and matches $x$ to $x'$ and $\bar c$ to $\bar c'$.
+
+Build blocks $B_0,\dots,B_{m-1}$, letting $b_j$ be $b$ plus the total length of $B_0,\dots,B_{j-1}$
+and maintaining $b_j\ge A(k+j)$. Put $M_j\defeq\floor{b_j/2}\ge2(k+j)\ge M_0$, take an
+$M_j$-controlled bad sequence $c_0,\dots,c_{l-1}$ in $\Tr{1}$ of length $l\ge A(M_j+1)\ge1$, and
+let $B_j$ consist of $x_j\ast c_0,\dots,x_j\ast c_{l-1}$. At global position $p=b_j-b+s$,
+$\size{x_j\ast c_s}=1+\size{x_j}+\size{c_s}\le1+g(k+j)+s+1+M_j\le s+1+b_j=p+1+b$ since
+$b_j-M_j\ge g(k+j)+2$, and $b_{j+1}=b_j+l\ge A(M_j+1)\ge A(k+j+1)$.
+Every block has at least two entries, so $\floor{b_{j+1}/2}\ge\floor{b_j/2}+1$.
+For $m>0$ the last block alone therefore has at least $A(\floor{b/2}+m)$ entries.
+\end{proof}
+
+\subsection{Uniform clock, opening, and proofs of \texorpdfstring{\cref{lower:main,cor:minimality}}{Theorem 6.1 and Corollary 2.9}}\label{lower:ss-opening}
+
+Set $A(y)\defeq f_3(y+8)$.
+
+\begin{lemma}\label{lower:opening}
+\begin{enumerate}
+\item\label{lower:opening-one} $\LL{1}{M}\ge f_3(M+9)=A(M+1)$ uniformly for all $M\ge12$.
+\item\label{lower:opening-tree} $\TREE(n)\ge n+9+f_3(n+18)>A(n+10)$ uniformly for all $n\ge3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Conceptual proof]
+On $\Tr{1}$, $v_1(\nd{0}{t_1,\dots,t_n})\defeq\omega^{v_1(t_1)}\nsum\dots\nsum\omega^{v_1(t_n)}$ is
+nondecreasing under $\emb$, and $T_d\defeq\nd{0}{\lf{0},\dots,\lf{0}}$ ($d$ leaves) has
+$\size{T_d}=d+1$ and $v_1(T_d)=d$. Call $M$ plus the number of trees already written the
+\emph{current offset}. If it is $t$, the next tree can have $t+1$ vertices. Fix some
+children of its root, of total size $c$, and put $r=t-c$. Add $r$ leaves, then remove
+them one at a time. These $r+1$ trees obey the size bound and their $v_1$-values
+decrease by one at each step. Call this a leaf countdown. In \cref{tab:clock-blocks}
+we write $t_j$ for the offset after block $j$ and $k=\floor{t_3/6}$.
+
+\begin{table}[htb]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Fixed children & Descent & Offset after the block \\
+\midrule
+$T_3,T_2,T_1$ & Leaf countdown & $t_1=M+(M-9)+1=2M-8$ \\
+$T_3,T_2$ & Leaf countdown & $t_2=t_1+(t_1-7)+1=4M-22$ \\
+$T_3$ & Repeated leaf countdowns & $t_3\ge 2^{\floor{(t_2-4)/2}}$ \\
+None & Repeat the third descent $k$ times & $t_4\ge f_3(M+10)$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\caption{The four blocks of the one-label clock, starting at offset $M$.}\label{tab:clock-blocks}
+\end{table}
+
+In the third block use $r=t_2-4$ free vertices. Run $\ell=\floor{(r-2)/2}$ countdowns,
+with $\ell-1,\ldots,0$ extra copies of $T_1$ held fixed in turn. Each $T_1$
+contributes $\omega$ to the root value, more than any finite number of leaves. Removing
+one therefore lets us restart the countdown with as many leaves as fit. Reserving two
+vertices per copy leaves a free offset of at least $2$ initially. A countdown starting
+with free offset $s$ adds $s+1$ trees, so the next free offset is at least $2s+1$.
+After $\ell$ countdowns it is at least $2^{\ell+1}=2^{\floor{r/2}}$.
+Thus for $r\ge2$ a descent of this kind yields a free offset of at least
+$F(r)=\max\{r,2^{\floor{r/2}}\}$. In particular $t_3\ge 2^{2M-13}\ge12(M+10)$
+for $M\ge12$ (the exponential quadruples at each step).
+
+The fourth block runs $k$ descents as in the third block, now with $k-1,\ldots,0$
+copies of $T_2$ as their fixed children. At each boundary a removed child $T_d$
+contributed $\omega^d$ to the root value. Its replacements contribute a finite sum
+of smaller powers, so the values decrease across boundaries as well as within blocks.
+Reserving three vertices per copy gives
+$t_4\ge F^{\,k}(t_3-3k)$. Put $m=M+10$. Then $k\ge2m$ and $t_3-3k\ge m$.
+For $x\ge12$ we have $2^{\floor{x/2}}\ge4x$, so
+$F(F(x))\ge 2^{2x}\ge 2^x x=f_2(x)$. Hence $t_4\ge f_2^{\,m}(m)=f_3(m)$.
+Finally $f_3(M+10)\ge2f_3(M+9)$ and $f_3(M+9)\ge M$, so subtracting the starting
+offset $M$ leaves at least $f_3(M+9)$ trees (\texttt{FDW.clock\_uniform}).
+
+For \ref{lower:opening-tree}, prepending twelve fixed trees over $\{0,1,2\}$ (the leaf $\lf{0}$,
+$\nd{1}{\lf{1}}$, four label-$1$-rooted trees over label $2$ of $v_1$-values $\omega,3,2,1$, and
+six label-$2$-rooted trees with a single label-$1$ leaf of $v_1$-values $6,5,4,3,2,1$) to any
+$(m+12)$-controlled bad sequence in label $2$ yields an $m$-controlled bad sequence in $\Tr{3}$ of
+length $12+L$ for every offset $m\in\N$ (\texttt{FDW.bad\_three\_of\_badWL\_add12}). Given any
+$n\ge3$, take $m=n-3$: \ref{lower:opening-one} at $M=m+12=n+9\ge12$ gives an $(n+9)$-controlled bad
+sequence in $\Tr{1}$ of length $f_3(n+18)$, the $12$-tree header turns it into an
+$(n-3)$-controlled bad sequence in $\Tr{3}$ of length $12+f_3(n+18)$, and prepending $n-3$ fresh
+leaves $\lf{3},\dots,\lf{(n-1)}$ (\cref{lem:leaf}) produces a $0$-controlled bad sequence in
+$\Tr{n}$ of length $(n-3)+12+f_3(n+18)=n+9+f_3(n+18)$.
+\end{proof}
+
+\begin{proposition}[Unified lower-bound simulation]\label{lower:sim}
+Let $r\ge2$, $k\ge12$, $\alpha<\Th{r}$ with $\onorm{\alpha}\le U(k+1)$, and $x\le k$. If
+$A(k)\le\TREE(r+1)+2$, then $A(\Hh{\alpha}(x))<\TREE(r+2)$, hence $\Hh{\alpha}(x)<\TREE(r+2)$.
+\end{proposition}
+
+\begin{proof}
+List all $m$ states of $\Hh{\alpha}(x)$, including the terminal $0$. Then $m\ge1$
+even when $\alpha=0$, and $\Hh{\alpha}(x)<x+m$. Their codes form a bad sequence in
+$\Tr{r}$ with $\size{\psi_r(\alpha_j)}\le g(k+j)$ by \cref{lower:names,lower:code}.
+To check that $g(y)=S(U(y+1))+1$ fits the clock, set $t=y+4$.
+The exponential bounds on $U$ and $S$ give $U(y+1)\le f_2^{\,2}(t)$ and
+$S(U(y+1))\le f_2^{\,4}(t)$. One more iteration yields
+$4(g(y)+y+10)\le f_2^{\,5}(t)\le f_3(y+8)=A(y)$. Set $b=A(k)$, so $x\le k\le\floor{b/2}$. Using
+\cref{lower:opening}\ref{lower:opening-one} for the one-label clock, apply \cref{lower:clock}
+with $M_0=12$. There is a last clock block because the terminal state was included. Thus
+the resulting $b$-controlled bad sequence $Y$ satisfies
+\[
+   |Y|\ \ge\ A(\floor{b/2}+m)\ \ge\ A(\Hh{\alpha}(x)).
+\]
+Each of its trees has the form $\psi_r(\alpha_j)\ast c$, so no clock vertex (label $r$)
+has a data vertex (label $<r$) below it.
+
+To remove the initial allowance $b$, we need a long prefix whose trees cannot
+embed into the clock blocks. We put a clock vertex \emph{above} a data vertex in
+every tree of the prefix. To obtain its length, use \cref{lem:leaf} to take a
+$1$-controlled bad sequence
+$s_0,\dots,s_{p-3}$ in $\Tr{r}$ of length $p-2=\TREE(r+1)-1$, let $s'_j\in\Tr{r+1}$ replace label
+$0$ by $r$ in $s_j$ (an injection on $\{0,\dots,r-1\}$ whose image avoids $0$), and define the
+sequence $Q$ of length $p=\TREE(r+1)+1$ in $\Tr{r+1}$ using the distinct data labels $0,1<r$:
+\[
+  \nd{r}{\lf{0}},\qquad \nd{0}{\nd{r}{\lf{1}}},\qquad
+  \nd{r}{\nd{1}{s'_0}},\ \dots,\ \nd{r}{\nd{1}{s'_{p-3}}}.
+\]
+The first tree does not embed into the second; only the first two trees contain label $0$; an
+embedding $\nd{r}{\nd{1}{s'_j}}\emb\nd{r}{\nd{1}{s'_{j'}}}$ forces $s'_j\emb s'_{j'}$ and hence
+$s_j\emb s_{j'}$; and $\size{\nd{r}{\nd{1}{s'_j}}}=2+\size{s_j}\le(j+2)+2$, so $Q$ is a
+$1$-controlled bad sequence. Moreover, every tree of $Q$ contains a clock vertex above a data
+vertex ($0$ or $1$), preventing any tree of $Q$ from embedding into a tree of $Y$. Since
+$b\le p+1$, prepending $Q$ and a fresh leaf $\lf{(r+1)}$ gives a $0$-controlled bad sequence
+in $\Tr{r+2}$ of length $1+p+|Y|> A(\Hh{\alpha}(x))$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lower:main}]
+For $i\ge2$, apply \cref{lower:sim} with $r=i$, $\alpha=a=\Th{i}\{i\}<\Th{i}$, $x=i$, and
+$k\defeq i+10\ge12$: we have $\onorm{a}\le U(i+1)\le U(k+1)$, and
+\cref{lower:opening}\ref{lower:opening-tree} at $n=i+1\ge3$ gives
+$A(k)=f_3(i+18)\le\TREE(i+1)+1$. The stronger conclusion of \cref{lower:sim} gives
+\begin{equation}\label{lower:eq-amplified}
+  A(\Hh{\Lam}(i))<\TREE(i+2)\qquad(i\ge2).
+\end{equation}
+Since $z<A(z)$, this proves \cref{lower:main} as well.
+\end{proof}
+
+\begin{proof}[Lower estimates in \cref{cor:minimality}]
+For \ref{win:level}, let $n\ge5$, $r=n-2$ and $k=\max\{12,\Hh{\Lam}(n-3)\}$.
+By \eqref{lower:eq-amplified} at $i=n-3$ and \cref{lower:opening}\ref{lower:opening-tree},
+$A(k)\le\TREE(n-1)+1$. Given $x\le\Hh{\Lam}(n-3)$, put $a=\Th{r}\{x\}$.
+Then $a<\Th{r}$ and $\onorm{a}\le P(2,x)\le U(k+1)$, so \cref{lower:sim} gives
+$\Hh{\Th{r}}(x)=\Hh{a}(x)<\TREE(n)$. For $n=4$ the same argument with $r=2$, $k=12$
+works for every $x\le3$, since $A(12)\le\TREE(3)+1$.
+For $n=3$ only $x=0,1$ occur: $\Th{1}\{0\}=\omega$, so $\Hh{\Th{1}}(0)=0$, and
+$\Hh{\Th{1}}(1)=2<\TREE(3)$. Combining the two level bounds at $n=k+1$ and $n=k+2$ gives
+$\TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)$ throughout the stated range.
+Strict increase of $\TREE$ gives the least number of labels.
+
+For \ref{win:minimality}, fix $\alpha<\Lam$ and choose $r_0$ with $\alpha<\Th{r_0}$.
+For all sufficiently large $n$, $r=n-2\ge r_0$ and $k=\Hh{\Lam}(n-3)\ge\max\{12,\onorm{\alpha}\}$.
+Here $k$ tends to infinity by strict increase of $\Hh{\Lam}$. Now $\alpha<\Th{r}$,
+$\onorm{\alpha}\le U(k+1)$, and \eqref{lower:eq-amplified} gives $A(k)<\TREE(r+1)$.
+A single application of \cref{lower:sim} covers every $x\le k$.
+
+To see the assertion about finite compositions, fix a shift $c\in\N$. We show by induction
+on the length that a composition $G$ at fixed indices below $\Lam$ satisfies
+$G(n)<\Hh{\Lam}(n-c)$ eventually. For the empty composition, $\Hh{\Lam}(t)\ge2(t+1)$ for
+$t\ge3$: apply \cref{hardy:regular}\ref{hardy:reg-gain} to $\omega<\Th{t}$ and use
+$\Hh{\omega}(z)=2z$. For the induction step write $G=\Hh{\beta}\circ G_0$ and apply the
+induction hypothesis with shift $c+2$. Putting $m=n-c+1$ gives
+$G_0(n)<\Hh{\Lam}(m-3)$ eventually. Part~\ref{win:minimality} and \cref{thm:main} then give
+$G(n)<\TREE(m)<\Hh{\Lam}(m-1)=\Hh{\Lam}(n-c)$.
+\end{proof}
