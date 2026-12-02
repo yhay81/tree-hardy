@@ -120,7 +120,7 @@ paper on the closed interval up to `Ω^ω·ω`, respectively `f(Ω^ω·ω)`. -/
 theorem main_of_clauses {s : TreeLean.FDW.LimitSteps} {D : Set Ordinal.{0}}
     {f : Ordinal.{0} → Ordinal.{0}} {Hf : Ordinal.{0} → ℕ → ℕ}
     (hf : TreeLean.FDW.Published.CollapseOn D f) (hs : TreeLean.FDW.Published.BracketsOn s D f)
-    (hH : TreeLean.FDW.Published.HardyOn Hf s) {n : ℕ} (hn : 3 ≤ n) :
+    (hH : TreeLean.FDW.Published.HardyOn Hf s (f (Omega ^ ω * ω))) {n : ℕ} (hn : 3 ≤ n) :
     Hf (f (Omega ^ ω * ω)) (n - 2) < TREE n ∧ TREE n < Hf (f (Omega ^ ω * ω)) (n - 1) :=
   (TreeLean.FDW.Published.tree_comparison hf hs hH).1 n hn
 
@@ -133,7 +133,7 @@ theorem fs_clauses : TreeLean.FDW.Published.BracketsOn fs (Set.Iic (Omega ^ ω *
   TreeLean.FDW.Published.buchholz_brackets
 
 /-- The Hardy functions `H` satisfy equation (2.1) along the sequences `fs`. -/
-theorem H_clauses : TreeLean.FDW.Published.HardyOn H fs :=
+theorem H_clauses : TreeLean.FDW.Published.HardyOn H fs Lambda :=
   TreeLean.FDW.Published.buchholz_hardyOn
 
 /-! ## Statements used in the proof -/

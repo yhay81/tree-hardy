@@ -54,9 +54,9 @@ The Lean kernel, Mathlib, and the following definitions:
 The fundamental sequences `fs` are constructed along notations, which is not how the
 paper defines them, and a reader does not need to check that construction. The defining
 conditions printed in the paper are the structures `CollapseOn`, `BracketsOn` and `HardyOn` in
-[`TreeLean/Proof/PublishedHardyIdentification.lean`](TreeLean/Proof/PublishedHardyIdentification.lean);
-`OmegaForm` in [`TreeLean/Proof/PublishedHardyTop.lean`](TreeLean/Proof/PublishedHardyTop.lean)
-spells out the substitution `ξ ↦ ξ[u]` that some of them use. Then
+[`TreeLean/Proof/PublishedHardyIdentification.lean`](TreeLean/Proof/PublishedHardyIdentification.lean),
+which restate Definitions 2.4 and 2.6 (clauses (H1)–(H4)) and equation (2.1) directly on
+`[0, f(Ω^ω·ω)]`. Then
 
 * `theta_clauses`, `fs_clauses` and `H_clauses` show that `theta`, `fs` and `H` satisfy these
   conditions, and
@@ -85,10 +85,12 @@ The CI workflow checks both.
 
 ## How this was produced
 
-The proof scripts were written with the assistance of large language models under the
-direction of the author. The correctness of the results does not depend on this, since
-every proof is checked by the Lean kernel; what remains for a human reader is the list
-of definitions above and the correspondence between the paper and `TreeHardy.lean`.
+The Lean proof scripts were drafted and refactored with the assistance of large language models
+— specifically Claude (Anthropic), ChatGPT/Codex (OpenAI), and Gemini (Google) — under the
+direction of the author. The correctness of the results does not depend on this, since every
+proof is checked by the Lean kernel; what remains for a human reader is the list of definitions
+above and the correspondence between the paper and `TreeHardy.lean`. No external grants or
+subsidized software/tool access supported this work.
 
 ## License
 

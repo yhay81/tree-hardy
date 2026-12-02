@@ -1,8 +1,7 @@
 /-!
 # Specification: trees, embeddings, `TREE` and `tree`
 
-This file and `Spec/Graham.lean` are the trusted base: the main theorems in `Main.lean` are
-stated only in terms of these definitions. No Mathlib.
+This file is part of the trusted base for `TreeHardy.lean`. No Mathlib.
 
 The recursive embedding `Emb` is shown equivalent to Friedman's inf-preserving embedding in
 `Check/InfEmb.lean`.

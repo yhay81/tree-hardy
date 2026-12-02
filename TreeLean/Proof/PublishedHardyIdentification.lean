@@ -222,18 +222,14 @@ theorem interval_collapse : CollapseOn (Set.Iic endpoint) collapse :=
   ⟨fun _ h => h, fun _ h => collapse_isLeast h, collapse_injective_on,
    fun _ h => (collapse_isLeast h).1.2.1⟩
 
-/-- The recursive clauses of Definitions 6.2 and 6.6 on the ordinal forms
-needed by TREE, with the scope of 6.2(5) specified above.
-The endpoint clause is the uncorrected substitution at Ω^ω·ω. -/
+/-- The defining clauses (H1)–(H4) of Definition 2.6 on `[0, f(Ω^ω·ω)]`:
+`zero` and `succ` are (H1), `sum` is (H2), `top` is (H3), and `principal` is (H4). -/
 structure BracketsOn (s : LimitSteps) (D : Set Ordinal.{0}) (f : Ordinal.{0} → Ordinal.{0}) : Prop where
-  zero : ∀ n, s.bracket 0 n=0
-  succ : ∀ a, a+1<limitOrdinal → ∀ n, s.bracket (a+1) n=a
+  zero : ∀ n, s.bracket 0 n = 0
+  succ : ∀ a, a + 1 < f endpoint → ∀ n, s.bracket (a + 1) n = a
   sum : ∀ e r : Ordinal.{0}, IsSuccLimit r → ω^e+r < ω^e*ω → ω^e+r < f endpoint →
     ∀ n, s.bracket (ω^e+r) n = ω^e+s.bracket r n
-  uncorrected : ∀ t : OmegaForm, t.Valid → big ≤ t.value → t.value ≤ endpoint →
-    f t.value ≤ f endpoint → IsSuccLimit t.value → ¬ OmegaForm.Fix D f t →
-    IsSuccLimit t.terminal → t.terminal < big →
-    ∀ n, s.bracket (f t.value) n = f (t.angle (s.bracket t.terminal n))
+  top : ∀ n, s.bracket (f endpoint) n = f (weight * n)
   principal : ∀ U : Multiple, U.valid → ∀ g < big, U.value+g < endpoint →
     f (U.value+g) < f endpoint → IsSuccLimit (f (U.value+g)) → ∀ n,
     s.bracket (f (U.value+g)) n = principalStep s D f f U g n
@@ -252,24 +248,6 @@ private theorem principalEquation {s D f} (F : CollapseOn D f) (S : BracketsOn s
   have law := S.principal U v _ sm room
   rw [eq _ room.le,eq _ le_rfl,collapse_endpoint] at law
   exact (law (name ▸ raw_below _) (name ▸ hl) n).trans (principal_local F s U v _ sm room n)
-
-private theorem omegaStep {s D f} (F : CollapseOn D f) (S : BracketsOn s D f) (n : ℕ) : s.bracket ω n=n := by
-  have omega_lt : ω < limitOrdinal := by simpa only [opow_one] using eps_opow_lt top_epsilon (eps_one_lt top_epsilon)
-  have name : collapse ((Multiple.level 0).value+1) = ω := by
-    simpa only [Multiple.value,Nat.cast_zero,mul_zero,zero_add,Nat.cast_one,opow_one] using collapse_nat 1
-  have room : big ≤ endpoint := ((argument_ge_big 0 []).trans_eq (by simp only [argument,pack,add_zero])).trans
-    (mul_le_mul_right (natCast_lt_omega0 1).le _)
-  have small : (Multiple.level 0).value+1 < endpoint := by
-    simpa only [Multiple.value,Nat.cast_zero,mul_zero,zero_add] using (one_lt_Omega goodOmega_omegaOne).trans_le room
-  have eqF := agrees_of_least_candidates F.least
-  have law := S.principal (.level 0) trivial 1 (one_lt_Omega goodOmega_omegaOne) small
-  rw [eqF _ small.le,eqF _ le_rfl,collapse_endpoint,name] at law
-  have rule := (law omega_lt isSuccLimit_omega0 n).trans
-    (principal_local F s (.level 0) trivial _ (one_lt_Omega goodOmega_omegaOne) small n)
-  have pred : ∃ v : Ordinal.{0}, 1=v+1 := ⟨0,by simp⟩
-  have eq : pred.choose=0 := succ_injective (pred.choose_spec.symm.trans (zero_add 1).symm)
-  simpa only [principalStep,dite_eq_left pred,eq,Multiple.value,Nat.cast_zero,mul_zero,add_zero,
-    Multiple.step,collapse_zero,one_mul] using rule
 
 private theorem sumLaw {s D f} (F : CollapseOn D f) (S : BracketsOn s D f) : CantorSumLaw s := by
   intro p r hn hl n
@@ -291,38 +269,34 @@ private theorem sumLaw {s D f} (F : CollapseOn D f) (S : BracketsOn s D f) : Can
 theorem brackets_agree {s D f} (F : CollapseOn D f) (S : BracketsOn s D f)
     {a : Ordinal.{0}} (ha : a≤limitOrdinal) (n : ℕ) :
     s.bracket a n=buchholzSteps.bracket a n := by
-  apply buchholz_unique s S.zero S.succ _ (sumLaw F S) (principalEquation F S) _ ha
-  intro i
   have eq := agrees_of_least_candidates F.least
-  have bigW : big ≤ weight := by simpa only [pow_one] using (pow_lt_W goodOmega_omegaOne 1).le
-  have bigTop := bigW.trans (le_mul_left weight omega0_pos)
-  have lim := isSuccLimit_mul_right (opow_pos ω (Omega_pos goodOmega_omegaOne)) isSuccLimit_omega0
-  have h := S.uncorrected _ OmegaForm.top_valid (OmegaForm.top_value ▸ bigTop)
-    OmegaForm.top_value.le (by rw [OmegaForm.top_value]) (OmegaForm.top_value ▸ lim)
-    (OmegaForm.top_not_fix F.domain eq F.inj) (OmegaForm.top_terminal ▸ isSuccLimit_omega0)
-    (OmegaForm.top_terminal ▸ omega0_lt_omegaOne) i
-  rwa [OmegaForm.top_value,eq _ le_rfl,collapse_endpoint,OmegaForm.top_terminal,omegaStep F S,
-    OmegaForm.top_angle,eq _ (mul_le_mul_right (natCast_lt_omega0 i).le _)] at h
+  have topEq : f endpoint = limitOrdinal := (eq _ le_rfl).trans collapse_endpoint
+  apply buchholz_unique s S.zero (fun a h => S.succ a (topEq.symm ▸ h)) _ (sumLaw F S) (principalEquation F S) _ ha
+  intro i
+  have h := S.top i
+  rwa [topEq,eq _ (mul_le_mul_right (natCast_lt_omega0 i).le _)] at h
 
-/-- Definition 10.1 only uses ordinals in the closed interval. -/
-structure HardyOn (H : Ordinal.{0} → ℕ → ℕ) (s : LimitSteps) : Prop where
-  zero : ∀ n, H 0 n=n
-  succ : ∀ a, a+1≤limitOrdinal → ∀ n, H (a+1) n=H a (n+1)
-  limit : ∀ a ≤ limitOrdinal, IsSuccLimit a → ∀ n, H a n=H (s.bracket a n) n
+/-- Equation (2.1) (FDW Definition 10.1) on the closed interval `[0, top]`. -/
+structure HardyOn (H : Ordinal.{0} → ℕ → ℕ) (s : LimitSteps) (top : Ordinal.{0}) : Prop where
+  zero : ∀ n, H 0 n = n
+  succ : ∀ a, a + 1 ≤ top → ∀ n, H (a + 1) n = H a (n + 1)
+  limit : ∀ a ≤ top, IsSuccLimit a → ∀ n, H a n = H (s.bracket a n) n
 
-theorem hardy_agrees {s D f H} (F : CollapseOn D f) (S : BracketsOn s D f) (R : HardyOn H s)
-    {a : Ordinal.{0}} (ha : a≤limitOrdinal) (n : ℕ) :
+theorem hardy_agrees {s D f H} (F : CollapseOn D f) (S : BracketsOn s D f)
+    (R : HardyOn H s (f endpoint)) {a : Ordinal.{0}} (ha : a≤limitOrdinal) (n : ℕ) :
     H a n=hardy buchholzSteps a n := by
+  have topEq : f endpoint = limitOrdinal := (agrees_of_least_candidates F.least _ le_rfl).trans collapse_endpoint
   induction a using Ordinal.limitRecOn generalizing n with
   | zero => rw [R.zero,hardy_zero]
-  | add_one a ih => rw [R.succ a ha,hardy_succ]; exact ih ((lt_add_one a).le.trans ha) _
+  | add_one a ih => rw [R.succ a (topEq.symm ▸ ha),hardy_succ]; exact ih ((lt_add_one a).le.trans ha) _
   | limit a lim ih =>
-    rw [R.limit a ha lim,hardy_limit _ lim,brackets_agree F S ha]
+    rw [R.limit a (topEq.symm ▸ ha) lim,hardy_limit _ lim,brackets_agree F S ha]
     exact ih _ (buchholzSteps.lt _ lim _) ((buchholzSteps.lt _ lim _).le.trans ha) _
 
 /-- The adjacent-input theorem for the Hardy hierarchy specified by the
 published defining equations, including its exact first stable input. -/
-theorem tree_comparison {s D f H} (F : CollapseOn D f) (S : BracketsOn s D f) (R : HardyOn H s) :
+theorem tree_comparison {s D f H} (F : CollapseOn D f) (S : BracketsOn s D f)
+    (R : HardyOn H s (f endpoint)) :
     (∀ n ≥ 3, H (f endpoint) (n-2) < treeNumber n ∧ treeNumber n < H (f endpoint) (n-1)) ∧
     (∀ N, (∀ n ≥ N, IsLeast {i | treeNumber n ≤ H (f endpoint) i} (n-1)) ↔ 3 ≤ N) := by
   have atTop := (agrees_of_least_candidates F.least _ le_rfl).trans collapse_endpoint

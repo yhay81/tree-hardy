@@ -1,5 +1,4 @@
 import TreeLean.Proof.PublishedHardyPrincipalNorm
-import TreeLean.Proof.PublishedHardyTop
 
 /-! Both comparisons for ordinary TREE and the fixed FDW endpoint hierarchy. -/
 
