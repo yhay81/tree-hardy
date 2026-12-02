@@ -1,4 +1,4 @@
-import TreeLean.Semantic.Lower
+import TreeLean.Check.ShiftStability
 import TreeLean.Check.InfEmb
 
 /-!

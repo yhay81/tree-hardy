@@ -67,8 +67,10 @@ theorem monomial_eps (q d : ℕ) :
       le_add_self
   exact high_candidate_epsilon hge (collapse_isLeast hroom.le).1
 
-theorem sem_monomial_one (q d : ℕ) :
-    semSteps.bracket (collapse (weight * q + big ^ (d + 1))) 1 = collapse (weight * q) := by
+/-- The fundamental sequence at a single positive-power digit iterates from zero. -/
+theorem sem_monomial (q d n : ℕ) :
+    semSteps.bracket (collapse (weight * q + big ^ (d + 1))) n =
+      (fun u => collapse (weight * q + big ^ d * u))^[n] 0 := by
   let U : Multiple := .digit (weight * q) d 1
   have hu : U.valid := ⟨dvd_mul_of_dvd_left (pow_dvd_weight (d + 2)) _,
     zero_lt_one, one_lt_Omega goodOmega_omegaOne⟩
@@ -77,7 +79,7 @@ theorem sem_monomial_one (q d : ℕ) :
   have hroom : U.value + 0 < endpoint := hval ▸ W_mul_add_lt_omega (pow_lt_W goodOmega_omegaOne (d + 1))
   have hlt : collapse (U.value + 0) < limitOrdinal := hval ▸ monomial_lt_top q d
   have hlim : IsSuccLimit (collapse (U.value + 0)) := hval ▸ eps_limit (monomial_eps q d)
-  have h := sem_principal U hu 0 (Omega_pos goodOmega_omegaOne) hroom hlt hlim 1
+  have h := sem_principal U hu 0 (Omega_pos goodOmega_omegaOne) hroom hlt hlim n
   have hnot0 : ¬ ∃ v : Ordinal.{0}, (0 : Ordinal.{0}) = v + 1 :=
     fun ⟨v, e⟩ => (bot_le.trans_lt (lt_add_one v)).ne e
   have hc1 : ∃ v : Ordinal.{0}, (1 : Ordinal.{0}) = v + 1 := ⟨0, by simp⟩
@@ -86,7 +88,11 @@ theorem sem_monomial_one (q d : ℕ) :
     simpa using Order.succ_injective (by simpa [Order.succ_eq_add_one] using this.symm)
   rw [hval] at h
   simpa only [U, principalStep, dite_eq_right hnot0, ite_true, Multiple.step,
-    dite_eq_left hc1, hc1_choose, Function.iterate_one, mul_zero, add_zero] using h
+    dite_eq_left hc1, hc1_choose, mul_zero, add_zero] using h
+
+theorem sem_monomial_one (q d : ℕ) :
+    semSteps.bracket (collapse (weight * q + big ^ (d + 1))) 1 = collapse (weight * q) := by
+  simpa using sem_monomial q d 1
 
 /-- At input one, two limit steps reduce each finite level to its predecessor. -/
 theorem hardy_level_one (q : ℕ) : hardy semSteps (collapse (weight * q)) 1 = 2 := by

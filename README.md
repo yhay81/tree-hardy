@@ -24,6 +24,15 @@ below `H_Λ(n−1)` for `n ≥ 3`. Both proofs use the same norm on Mathlib ordi
 For the upper bound it controls when a Hardy computation reaches the next
 residual. For the lower bound it controls the sizes of trees encoding the Hardy states.
 
+The endpoint can instead select level `Θ_{f(x)}` for a strictly increasing `f`
+with `f(0)=0`. With the original sequences below Λ, an input reaches `TREE(n)`
+exactly when `x ≥ 2` and `f(x)+1 ≥ n`, for `n ≥ 3`.
+Dropping the first entry of every limit sequence gives least input `n−2`.
+Dropping it only below Λ gives `n−1`.
+See [level sampling](TreeLean/Check/LevelSampling.lean),
+[uniform shifts](TreeLean/Check/HardyShift.lean), and
+[shifts below the endpoint](TreeLean/Check/ShiftStability.lean).
+
 ## Where to look
 
 [`TreeHardy.lean`](TreeHardy.lean) gives the public statements.
@@ -88,7 +97,7 @@ lake build
 lake env lean Audit.lean
 ```
 
-The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (19 Lean source files,
+The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (22 Lean source files,
 plus `Audit.lean`). It contains no `sorry`, no `axiom` declarations, no `unsafe`, no
 `native_decide`, no `implemented_by`, and no `@[extern`. `Audit.lean` prints the axioms of
 all 35 public theorems in `TreeHardy.lean`, each depending only on `propext`,
