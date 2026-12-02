@@ -123,5 +123,28 @@ theorem level_names_at_budget (s : LimitSteps) (step : ℕ → ℕ → ℕ)
   obtain ⟨⟨hn,he⟩,hs⟩ := chosen_spec (hall j hj)
   exact ⟨hn,he,hs⟩
 
+theorem names_at_budget (s : LimitSteps) (step : ℕ → ℕ → ℕ)
+    (mt : ∀ {i j x y}, i ≤ j → x ≤ y → step i x ≤ step j y) (hnorm : LimitNameBound s step)
+    {a : Ordinal.{0}} {t : VT} (ht : Normal t) (he : raw t = a) {x k : ℕ}
+    (hx : x ≤ k) (htk : sizeOf t ≤ k) :
+    ∃ name : Ordinal.{0} → VT, let xs := states s a x
+      ∀ j (hj : j < xs.length), Normal (name xs[j]) ∧ raw (name xs[j]) = xs[j] ∧
+        sizeOf (name xs[j]) ≤ levelBudget step (k + j) := by
+  let seed (n : ℕ) := n + 5
+  let U := runBudget seed step
+  have hu : Monotone U := runBudget_mono seed step
+  refine ⟨chosen, ?_⟩
+  have hseed : k ≤ U k := by
+    cases k with
+    | zero => exact Nat.zero_le _
+    | succ m => exact (by dsimp [seed]; omega : m + 1 ≤ seed (m + 1)).trans (le_max_left ..)
+  have hinit : boundedName a (U k) := ⟨t, ⟨ht, he⟩, htk.trans hseed⟩
+  have hall := trace_names s U hu step mt hnorm (fun _ => (le_max_right ..).trans (le_max_right ..))
+    a x k hx hinit
+  dsimp only
+  intro j hj
+  obtain ⟨⟨hn, hraw⟩, hs⟩ := chosen_spec (hall j hj)
+  exact ⟨hn, hraw, hs⟩
+
 end
 end TreeLean.FDW.Codes

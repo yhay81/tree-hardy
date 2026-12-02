@@ -36,11 +36,11 @@ numbering. It is the only file a reader needs to check against the paper; all fi
 | Proposition 2.7 | `fs_clauses`, `H_clauses` (existence), `extension_agrees` (uniqueness), `fs_strictMono`, `fs_cofinal` |
 | **Theorem 2.8** | **`main`** (lower bound for all `i`: `main_lower`) |
 | `TREE(1) = 1`, `TREE(2) = 3` | `TREE_one`, `TREE_two` |
-| Proposition 2.10(1) (indeterminacy without Convention 2.9) | `literal_realizes` |
-| Proposition 2.10(2) (failure of `α{x} ≤ γ{1}` and index-2 recovery `γ{2} ≥ α{x}`) | `first_step_overshoot`, `first_step_overshoot_values`, `first_step_recovery` |
-| Corollary 2.11 (invariance under extensions of `ϑ`) | `extension_agrees`, `main_of_clauses` |
+| Corollary 2.9 (ordinal minimality of `Λ` up to `H_{ω^d}(n)` inputs) | `ordinal_minimality` |
+| Proposition 2.11(1) (indeterminacy without Convention 2.10) | `literal_realizes` |
+| Proposition 2.11(2) (failure of `α{x} ≤ γ{1}` at every finite level) | `first_step_overshoot` |
+| Corollary 2.12 (invariance under extensions of `ϑ`) | `extension_agrees`, `main_of_clauses` |
 | Lemma 3.2 (first leaf) | `first_leaf` |
-| Exact maximal order type of `TREE_{k+1}` (`Θ_{k+1}`) | `rank_exact` |
 | Section 5 (Bachmann-free Regular Descent-to-Hardy Theorem) | `regular_descent_hardy` |
 | remark after Definition 2.2 | `embeds_iff` |
 
@@ -62,8 +62,8 @@ specification code across the following exact line ranges:
 | Hardy recursion (2.1) and finite FGH `f_k` | [`TreeLean/Ordinal/HardyRun.lean`](TreeLean/Ordinal/HardyRun.lean#L14-L20), [`L41-L43`](TreeLean/Ordinal/HardyRun.lean#L41-L43) | `LimitSteps`, `hardy`, `fgh` |
 | Written-term grammar & cost (Def. 5.1, for `regular_descent_hardy`) | [`TreeLean/Proof/PublishedHardySyntax.lean`](TreeLean/Proof/PublishedHardySyntax.lean#L214-L229), [`L322-L326`](TreeLean/Proof/PublishedHardySyntax.lean#L322-L326) | `Term`, `cost`, `denote` |
 | Defining clauses (H1)–(H4) and `HardyOn` (Def. 2.6) | [`TreeLean/Proof/PublishedHardyIdentification.lean`](TreeLean/Proof/PublishedHardyIdentification.lean#L17-L53), [`L82-L86`](TreeLean/Proof/PublishedHardyIdentification.lean#L82-L86), [`L227-L235`](TreeLean/Proof/PublishedHardyIdentification.lean#L227-L235), [`L280-L283`](TreeLean/Proof/PublishedHardyIdentification.lean#L280-L283) | `Multiple`, `Fixed`, `Multiple.step`, `principalStep`, `CollapseOn`, `BracketsOn`, `HardyOn` |
-| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L38-L226) | `TREE_spec`, `main`, `extension_agrees`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `rank_exact`, `embeds_iff`, `literal_realizes`, `first_step_overshoot`, `first_step_recovery`, `regular_descent_hardy` |
-| Axiom check on all 22 public theorems | [`Audit.lean`](Audit.lean) | `#print axioms` for every theorem in `TreeHardy.lean` |
+| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L38-L202) | `TREE_spec`, `main`, `ordinal_minimality`, `extension_agrees`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `embeds_iff`, `literal_realizes`, `first_step_overshoot`, `regular_descent_hardy` |
+| Axiom check on all 20 public theorems | [`Audit.lean`](Audit.lean) | `#print axioms` for every theorem in `TreeHardy.lean` |
 
 Why this rules out hidden assumptions or vacuous clauses:
 
@@ -82,10 +82,10 @@ lake build
 lake env lean Audit.lean
 ```
 
-The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (64 Lean files, 14,302 lines,
+The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (64 Lean files, 14,240 lines,
 plus `Audit.lean`). It contains no `sorry`, no `axiom` declarations, no `unsafe`, no
 `native_decide`, no `implemented_by`, and no `@[extern`. `Audit.lean` prints the axioms of
-all 22 public theorems in `TreeHardy.lean`, each depending only on `propext`,
+all 20 public theorems in `TreeHardy.lean`, each depending only on `propext`,
 `Classical.choice`, and `Quot.sound`. The CI workflow
 ([`.github/workflows/build.yml`](.github/workflows/build.yml)) enforces both checks.
 

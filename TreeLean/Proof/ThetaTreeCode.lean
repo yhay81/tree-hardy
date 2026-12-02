@@ -15,8 +15,6 @@ and encoding normal hereditary `ϑ`-terms (`Codes.VT`) directly into `T (Fin (k 
 * `encode k : VT → T (Fin (k + 1))` compiles normal hereditary `ϑ`-terms below `Θ_{k+1}`
   via left-to-right partial sums of their base-`Ω` digits, strictly preserving `raw`-order
   (`encode_order`) with size at most `sizeBound (sizeOf t)`.
-* `tree_rank_lower` deduces the sharp lower bound `Θ_{k+1} ≤ ρ []` for every descending
-  rank on bad sequences over `k + 1` labels.
 -/
 
 namespace TreeLean.FDW.ThetaCode
@@ -1312,52 +1310,6 @@ theorem encode_size_le (k : ℕ) : ∀ (n : ℕ) (t : VT), sizeOf t ≤ n → (e
 
 theorem encode_size (k : ℕ) (t : VT) : (encode k t).size ≤ sizeBound (sizeOf t) + 1 :=
   (encode_size_le k (sizeOf t) t le_rfl).trans (Nat.le_succ _)
-
-/-! ## Exact rank lower bound `Θ_{k+1} ≤ ρ []` -/
-
-/-- For every ordinal rank `ρ` that strictly decreases along bad extensions of `(k+1)`-labelled
-trees, `ρ [] ≥ Θ_{k+1} = ϑ(Ω^ω · (k + 1))`. -/
-theorem tree_rank_lower (k : ℕ) (ρ : List (T (Fin (k + 1))) → Ordinal.{0})
-    (hρ : ∀ s x, BadR T.Emb (s ++ [x]) → ρ (s ++ [x]) < ρ s) :
-    collapse (weight * ((k + 1 : ℕ) : Ordinal.{0})) ≤ ρ [] := by
-  let θ := collapse (weight * ((k + 1 : ℕ) : Ordinal.{0}))
-  have hθ_lt : θ < limitOrdinal := collapse_level_lt_top (k + 1)
-  let name (α : Ordinal.{0}) : VT :=
-    if h : α < θ then (exists_normal_name (h.trans hθ_lt)).choose else .zero
-  have hname : ∀ α < θ, Normal (name α) ∧ raw (name α) = α := fun α hα => by
-    simpa only [name, dite_eq_left hα] using (exists_normal_name (hα.trans hθ_lt)).choose_spec
-  let ψ (α : Ordinal.{0}) : T (Fin (k + 1)) := encode k (name α)
-  have hψ : ∀ {β α}, β < α → α < θ → ¬ T.Emb (ψ α) (ψ β) := by
-    intro β α hβα hα
-    have h1 := hname α hα
-    have h2 := hname β (hβα.trans hα)
-    exact encode_reflect k h1.1 h2.1 (h1.2.trans_lt hα) (h2.2.trans_lt (hβα.trans_eq h1.2.symm))
-  have main : ∀ α ≤ θ, ∀ s : List (T (Fin (k + 1))),
-      BadR T.Emb s → (∀ x ∈ s, ∀ γ < α, ¬ T.Emb x (ψ γ)) → α ≤ ρ s := by
-    intro α
-    induction α using WellFoundedLT.induction with
-    | ind α ih =>
-      intro hα s hs hav
-      refine le_of_forall_lt fun β hβα => ?_
-      have hβθ : β < θ := hβα.trans_le hα
-      have hbad : BadR T.Emb (s ++ [ψ β]) := by
-        intro i j hij hj
-        simp only [List.length_append, List.length_singleton] at hj
-        by_cases hj' : j < s.length
-        · rw [List.getElem_append_left (hij.trans hj'), List.getElem_append_left hj']
-          exact hs i j hij hj'
-        · have hjeq : j = s.length := by omega
-          subst hjeq
-          rw [List.getElem_append_left hij, List.getElem_append_right le_rfl]
-          simpa using hav s[i] (List.getElem_mem hij) β hβα
-      have hav' : ∀ x ∈ s ++ [ψ β], ∀ γ < β, ¬ T.Emb x (ψ γ) := by
-        intro x hx γ hγβ
-        rcases List.mem_append.1 hx with hx | hx
-        · exact hav x hx γ (hγβ.trans hβα)
-        · obtain rfl := List.mem_singleton.1 hx
-          exact hψ hγβ hβθ
-      exact (ih β hβα hβθ.le (s ++ [ψ β]) hbad hav').trans_lt (hρ s (ψ β) hbad)
-  exact main θ le_rfl [] (by intro i j hij hj; simp at hj) (by simp)
 
 end
 end TreeLean.FDW.ThetaCode

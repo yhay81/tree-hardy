@@ -268,6 +268,52 @@ theorem lower (n : ℕ) (hn : 2 ≤ n) :
   · obtain rfl : k = 1 := by dsimp only [n] at big; omega
     exact two_opening legal shape'
 
+/-- Uniform simulation at any ordinal `a < Θ_r` (`r ≥ 1`) with a normal `ϑ`-term of size `≤ k`,
+for any input `x ≤ k` (`k ≥ 12`), once `f_4(k + 16) ≤ TREE(r)`. -/
+theorem lower_below {r k x : ℕ} (hr : 1 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
+    (ha : a < collapse (weight * (r : Ordinal.{0})))
+    {t₀ : VT} (ht₀ : Normal t₀) (hraw : raw t₀ = a) (hsz : sizeOf t₀ ≤ k)
+    (hx : x ≤ k) (hopen : fgh 4 (k + 16) ≤ treeNumber r) :
+    hardy buchholzSteps a x < treeNumber (r + 2) := by
+  obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
+  obtain ⟨name, hnames⟩ := names_at_budget buchholzSteps clauseBudget clauseBudget_mono
+    (name_bound_of_clauses _ buchholz_sum (cover_of_equation buchholz_principal))
+    ht₀ hraw hx hsz
+  let stList := states buchholzSteps a x
+  let enc (u : Ordinal.{0}) : T (Fin (m + 1)) := ThetaCode.encode m (name u)
+  let xs := stList.map enc
+  have mon : Monotone A := fun _ _ h => fgh_mono 4 (by omega)
+  have st := states_spec buchholzSteps a x
+  obtain ⟨ys, legal, len, shape⟩ := clock_blocks_of_pair (timed (0 : Fin (m + 1)))
+    (fun t c => by simp [timed, T.size, T.sizeL, size_map, Nat.add_assoc]) (timed_reflect _)
+    g A mon room 12 (fun M h => clock_uniform M h) xs k (A k) hk le_rfl
+    (fun j hj => by
+      have hj' : j < stList.length := by simpa [xs] using hj
+      have hspec := hnames j hj'
+      have hle : levelBudget clauseBudget (k + j) ≤ levelBudget clauseBudget (k + j + 1) :=
+        runBudget_mono _ _ (Nat.le_succ _)
+      simpa only [xs, stList, List.getElem_map, enc, g, Nat.add_assoc] using
+        (ThetaCode.encode_size m _).trans (Nat.succ_le_succ (sizeBound_mono (hspec.2.2.trans hle))))
+    (fun i j hj hij => by
+      have hj' : j < stList.length := by simpa [xs] using hj
+      have hi' : i < stList.length := hij.trans hj'
+      have hi_spec := hnames i hi'
+      have hj_spec := hnames j hj'
+      have hlt : stList[j] < stList[i] := List.pairwise_iff_getElem.1 st.2.1 i j hi' hj' hij
+      have hcap : raw (name stList[i]) < collapse (weight * ((m + 1 : ℕ) : Ordinal.{0})) :=
+        hi_spec.2.1.trans_lt ((st.2.2 _ (List.getElem_mem hi')).trans_lt ha)
+      simpa only [xs, List.getElem_map, enc] using
+        ThetaCode.encode_reflect m hi_spec.1 hj_spec.1 hcap
+          (hj_spec.2.1.trans_lt (hlt.trans_eq hi_spec.2.1.symm)))
+  have hs : hardy buchholzSteps a x ≤ x + xs.length := by
+    simpa only [xs, stList, List.length_map] using st.1
+  have shape' : ∀ y ∈ ys, ∃ t c, y = timed 0 t c := by
+    intro y hy; obtain ⟨t, _, c, h⟩ := shape y hy; exact ⟨t, c, h⟩
+  have hroom := room k
+  have hAk : A k = fgh 4 (k + 16) := rfl
+  have short : hardy buchholzSteps a x ≤ treeNumber (m + 1) + ys.length := by omega
+  exact short.trans_lt (prepend_data_opening legal shape' (treeNumber_spec (m + 1)).1 (by omega))
+
 end Startup
 end
 end TreeLean.FDW

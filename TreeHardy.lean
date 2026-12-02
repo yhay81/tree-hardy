@@ -14,11 +14,11 @@ This file states the results of the paper with the same name, in the paper's ord
 the paper's names. Everything else in the repository is the proof.
 
 * `TREE`, `theta`, `Lambda`, `Theta`, `H` are the objects of Section 2 of the paper.
-* `main` is Theorem 2.8 (with `main_lower` giving the lower bound for all `i : ℕ`, and
-  `TREE_one`, `TREE_two` witnessing the sharpness of `n ≥ 3`).
-* `literal_realizes`, `first_step_overshoot`, `first_step_overshoot_values`, and
-  `first_step_recovery` are Proposition 2.10 and its index-2 recovery companion.
-* `extension_agrees` and `main_of_clauses` (Corollary 2.11) show that the comparison holds for
+* `main` is Theorem 2.8 (with `main_lower` giving the lower bound for all `i : ℕ`,
+  `TREE_one`, `TREE_two` witnessing the sharpness of `n ≥ 3`, and `ordinal_minimality`
+  giving Corollary 2.9: eventual domination of `H_α` below `Λ` up to `H_{ω^d}(n)` inputs).
+* `literal_realizes` and `first_step_overshoot` are Proposition 2.11.
+* `extension_agrees` and `main_of_clauses` (Corollary 2.12) show that the comparison holds for
   *any* functions extending `ϑ` (Definition 2.4), the fundamental sequences (Definition 2.6,
   clauses (H1)–(H4)) and the Hardy functions (equation (2.1)) on any larger domain `D`. It shows
   that the theorem does not depend on how these objects are constructed or truncated.
@@ -87,7 +87,7 @@ theorem fs_cofinal {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Order.IsSuccLi
     {β : Ordinal.{0}} (hβ : β < α) : ∃ n, β < fs.bracket α n :=
   TreeLean.FDW.buchholz_cofinal (Lambda_eq ▸ hα) hl hβ
 
-/-! ## Theorem 2.8 -/
+/-! ## Theorem 2.8 and Corollary 2.9 -/
 
 /-- **Theorem 2.8.** For every `n ≥ 3`, `H_Λ(n-2) < TREE(n) < H_Λ(n-1)`. -/
 theorem main {n : ℕ} (hn : 3 ≤ n) : H Lambda (n - 2) < TREE n ∧ TREE n < H Lambda (n - 1) := by
@@ -101,7 +101,14 @@ theorem TREE_one : TREE 1 = 1 := TreeLean.OrdinaryDiagonal.treeNumber_one
 
 theorem TREE_two : TREE 2 = 3 := TreeLean.OrdinaryDiagonal.treeNumber_two
 
-/-! ## Corollary 2.11: invariance under extensions of `ϑ`
+/-- **Corollary 2.9 (Ordinal minimality of `Λ`).** For every `α < Λ` and `d : ℕ`,
+`H_α(x) < TREE(n)` for all sufficiently large `n` and all `x ≤ H_{ω^d}(n)`. -/
+theorem ordinal_minimality {α : Ordinal.{0}} (hα : α < Lambda) (d : ℕ) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ x ≤ H (ω ^ (d : Ordinal.{0})) n, H α x < TREE n := by
+  rw [Lambda_eq] at hα
+  exact TreeLean.FDW.below_limitOrdinal_lt_TREE hα d
+
+/-! ## Corollary 2.12: invariance under extensions of `ϑ`
 
 The fundamental sequences are constructed in the development along notations. The next
 theorems show that any collapsing function `f` extending Definition 2.4 on a larger domain `D`
@@ -136,30 +143,18 @@ theorem fs_clauses : TreeLean.FDW.Published.BracketsOn fs (Set.Iic (Omega ^ ω *
 theorem H_clauses : TreeLean.FDW.Published.HardyOn H fs Lambda :=
   TreeLean.FDW.Published.buchholz_hardyOn
 
-/-! ## Supporting statements and Proposition 2.10 -/
+/-! ## Supporting statements and Proposition 2.11 -/
 
 /-- Lemma 3.2 (first leaf). `maxLength k N` is `L_k(N)` of Definition 2.3. -/
 theorem first_leaf (k : ℕ) : TREE (k + 1) = 1 + TreeLean.OrdinaryDiagonal.maxLength k 1 :=
   TreeLean.OrdinaryDiagonal.treeNumber_succ k
-
-/-- Exact maximal order type of finite `(k + 1)`-labelled trees: there is an ordinal rank
-starting at `Θ_{k+1} = ϑ(Ω^ω · (k + 1))` that strictly decreases along every bad extension,
-and no strictly decreasing rank starts below `Θ_{k+1}`. -/
-theorem rank_exact (k : ℕ) :
-    (∃ ρ : List (Tree (Fin (k + 1))) → Ordinal.{0},
-      ρ [] = Theta (k + 1) ∧
-      ∀ s x, TreeLean.BadR Embeds (s ++ [x]) → ρ (s ++ [x]) < ρ s) ∧
-    (∀ ρ : List (Tree (Fin (k + 1))) → Ordinal.{0},
-      (∀ s x, TreeLean.BadR Embeds (s ++ [x]) → ρ (s ++ [x]) < ρ s) →
-      Theta (k + 1) ≤ ρ []) :=
-  ⟨TreeLean.C.finite_label_rank k, TreeLean.FDW.ThetaCode.tree_rank_lower k⟩
 
 /-- The recursive embedding is the label- and infimum-preserving embedding of Kruskal's
 theorem (remark after Definition 2.2). -/
 theorem embeds_iff {L : Type} {s t : Tree L} : Embeds s t ↔ TreeLean.T.InfEmb s t :=
   TreeLean.T.emb_iff_infEmb
 
-/-- Proposition 2.10(1): without clause (H4e) at the diagonal ordinals `ϑ(Ω^ω·(n-1) + Ω^n)`,
+/-- Proposition 2.11(1): without clause (H4e) at the diagonal ordinals `ϑ(Ω^ω·(n-1) + Ω^n)`,
 every function `h` with `h(0) = 1` and `h(n) ≥ 2n` for `n > 0` is realized as `H_Λ` by a
 strictly increasing cofinal system satisfying all remaining clauses. -/
 theorem literal_realizes (h : ℕ → ℕ) (hz : h 0 = 1) (lo : ∀ n > 0, 2 * n ≤ h n) :
@@ -171,36 +166,17 @@ theorem literal_realizes (h : ℕ → ℕ) (hz : h 0 = 1) (lo : ∀ n > 0, 2 * n
   rw [Lambda_eq]
   exact TreeLean.FDW.Literal.realizes_profile h hz lo
 
-/-- Proposition 2.10(2): for `α = Θ_{q+1}`, `x = i+1` and `γ = α{i+2}`, the ordinal `γ` is a limit
-with `γ{1} < α{x} < γ < α`. So the inequality `α{x} ≤ γ{1}` fails for the sequences of
-Definition 2.6. -/
+/-- Proposition 2.11(2): for `α = Θ_{q+1}`, `x = i+1` and `γ = α{i+2}`, the ordinal `γ` is a limit
+with `γ{1} = Θ_q < α{x} < γ < α`. So the Bachmann inequality `α{x} ≤ γ{1}` fails at every finite
+level for the sequences of Definition 2.6. -/
 theorem first_step_overshoot (q i : ℕ) :
     Order.IsSuccLimit (fs.bracket (Theta (q + 1)) (i + 2)) ∧
+    fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 1 = Theta q ∧
     fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 1 < fs.bracket (Theta (q + 1)) (i + 1) ∧
     fs.bracket (Theta (q + 1)) (i + 1) < fs.bracket (Theta (q + 1)) (i + 2) ∧
     fs.bracket (Theta (q + 1)) (i + 2) < Theta (q + 1) := by
   have h := TreeLean.FDW.finite_level_first_overshoot q i
-  exact ⟨h.1, h.2.2.2, h.2.1, h.2.2.1⟩
-
-/-- The values in the instance `q = i = 0` of Proposition 2.10(2): `Θ_1{1} = ϑ(Ω)`,
-`Θ_1{2} = ϑ(Ω²)` and `ϑ(Ω²){1} = 1 < ϑ(Ω)`. -/
-theorem first_step_overshoot_values :
-    fs.bracket (Theta 1) 1 = theta Omega ∧ fs.bracket (Theta 1) 2 = theta (Omega ^ 2) ∧
-    fs.bracket (theta (Omega ^ 2)) 1 = 1 ∧ 1 < theta Omega :=
-  TreeLean.FDW.first_level_values
-
-/-- Index-2 recovery at every counterexample instance of `first_step_overshoot`:
-for `α = Θ_{q+1}`, `x = i + 1`, and `γ = α{i + 2}`, the next entry satisfies
-`γ{2} = ϑ(Ω^ω·q + Ω^{i+1}·Θ_q) ≥ α{x}` (with equality at `q = 0` and strict inequality for `q ≥ 1`). -/
-theorem first_step_recovery (q i : ℕ) :
-    fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2 =
-      theta (Omega ^ ω * q + Omega ^ (i + 1) * Theta q) ∧
-    fs.bracket (Theta (q + 1)) (i + 1) ≤ fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2 ∧
-    (0 < q → fs.bracket (Theta (q + 1)) (i + 1) <
-      fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2) ∧
-    (q = 0 → fs.bracket (Theta (q + 1)) (i + 1) =
-      fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2) :=
-  TreeLean.FDW.finite_level_second_recovery q i
+  exact ⟨h.1, h.2.1, h.2.2.2.2, h.2.2.1, h.2.2.2.1⟩
 
 /-- **Regular Descent-to-Hardy Theorem (Bachmann-free length-function theorem, Section 5).**
 For any strictly descending sequence `α : Fin (L + 1) → Ordinal.{0}` below `Λ` whose
