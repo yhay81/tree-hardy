@@ -598,10 +598,10 @@ private def opening12 : List (T (Fin 3)) :=
    P1 0, P1 1, P1 2, P1 3,
    P2 5, P2 4, P2 3, P2 2, P2 1, P2 0]
 
-/-- Any one-label bad sequence at offset `12` extends a fixed 12-tree opening over `Fin 3`
-to a valid `TREE(3)` bad sequence of length `12 + cs.length`. -/
-theorem bad_three_of_badWL12 {cs : List U} (hcs : BadWL 12 cs) :
-    ∃ ts : List (T (Fin 3)), Bad ts ∧ ts.length = 12 + cs.length := by
+/-- Any one-label bad sequence at offset `m + 12` extends the fixed 12-tree opening over `Fin 3`
+to a `BadWL m` sequence over `Fin 3` of length `12 + cs.length`. -/
+theorem bad_three_of_badWL_add12 {m : ℕ} {cs : List U} (hcs : BadWL (m + 12) cs) :
+    ∃ ts : List (T (Fin 3)), BadWL m ts ∧ ts.length = 12 + cs.length := by
   have hlen12 : opening12.length = 12 := rfl
   have hQ : ∀ (i : ℕ) (hi : i < opening12.length),
       (i = 0 → opening12[i] = T.node 0 []) ∧
@@ -624,10 +624,11 @@ theorem bad_three_of_badWL12 {cs : List U} (hcs : BadWL 12 cs) :
     rcases (show j < 6 ∨ 6 ≤ j by omega) with a2 | a1
     · rw [(hQ j hj).2.2.1 h2 a2, P1, cnt_bRoot 1 (by decide)]; rfl
     · rw [(hQ j hj).2.2.2 a1, cnt_P2 1 (by decide)]; rfl
-  have hpre : BadWL 0 opening12 := by
+  have hpre : BadWL m opening12 := by
     constructor
     · intro i hi
       have hi12 : i < 12 := hlen12 ▸ hi
+      refine le_trans ?_ (Nat.le_add_right (i + 1) m)
       rcases (show i = 0 ∨ i = 1 ∨ (2 ≤ i ∧ i < 6) ∨ 6 ≤ i by omega) with
         rfl | rfl | ⟨a1, a2⟩ | a1
       · rw [(hQ 0 hi).1 rfl]; decide
@@ -660,8 +661,8 @@ theorem bad_three_of_badWL12 {cs : List U} (hcs : BadWL 12 cs) :
         apply (ov_mono he).not_gt
         rw [ov_P2, ov_P2]
         exact_mod_cast (by omega : 11 - j + 1 < 11 - i + 1)
-  have htail : BadWL (0 + opening12.length) (cs.map Pc) := by
-    rw [hlen12, Nat.zero_add]
+  have htail : BadWL (m + opening12.length) (cs.map Pc) := by
+    rw [hlen12]
     exact mapped_bad (fun _ : Unit => (2 : Fin 3)) (fun _ => ()) (fun _ => rfl) hcs
   have hcross : ∀ s ∈ opening12, ∀ t ∈ cs.map Pc, ¬ T.Emb s t := by
     intro s hs t ht he
@@ -679,8 +680,15 @@ theorem bad_three_of_badWL12 {cs : List U} (hcs : BadWL 12 cs) :
       rw [c1 i hi h2, cnt_Pc 1 (by decide)] at h
       omega
   have hall := append_badWL hpre htail hcross
-  refine ⟨opening12 ++ cs.map Pc, ⟨fun i hi => by simpa using hall.size_le i hi, hall.no_emb⟩, ?_⟩
+  refine ⟨opening12 ++ cs.map Pc, hall, ?_⟩
   simp only [List.length_append, hlen12, List.length_map]
+
+/-- Any one-label bad sequence at offset `12` extends a fixed 12-tree opening over `Fin 3`
+to a valid `TREE(3)` bad sequence of length `12 + cs.length`. -/
+theorem bad_three_of_badWL12 {cs : List U} (hcs : BadWL 12 cs) :
+    ∃ ts : List (T (Fin 3)), Bad ts ∧ ts.length = 12 + cs.length := by
+  obtain ⟨ts, hts, hlen⟩ := bad_three_of_badWL_add12 (m := 0) (by simpa using hcs)
+  exact ⟨ts, ⟨fun i hi => by simpa using hts.size_le i hi, hts.no_emb⟩, hlen⟩
 
 /-- `TREE(3)` exceeds `fgh 4 29` (the uniform clock at offset `12` after the 12-tree opening). -/
 theorem TREE3_ge_clock : ∃ ts : List (T (Fin 3)), Bad ts ∧ fgh 4 29 < ts.length := by
