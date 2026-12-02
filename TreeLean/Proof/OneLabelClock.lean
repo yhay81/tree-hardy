@@ -2,19 +2,19 @@ import TreeLean.Proof.Invariants
 import TreeLean.Ordinal.HardyRun
 
 /-!
-# Uniform one-label clock and `TREE(3)` opening via the fast-growing hierarchy
+# Uniform one-label `fgh 3` clock and `TREE(3)` opening via the fast-growing hierarchy
 
-This module builds a uniform one-label bad sequence of length at least `fgh 4 (M + 17)` for every
+This module builds a uniform one-label bad sequence of length at least `fgh 3 (M + 9)` for every
 initial budget `M ≥ 12`, directly inside the finite fast-growing hierarchy `fgh k = H_{ω^k}`
-without Graham's number, Knuth up-arrows, or any threshold case split:
+using only heights `d = 1, 2` (below `ω³ + ω² + 2ω`), with no `d = 3` or `fgh 4` layer:
 
 * `Descends d f r₀` packages an ordinal descent of height `ω^d` in an arbitrary context `ctx`.
 * `descends_iter` iterates `Descends d f r₀` `k` times inside `ω^{d+1}`, stepping one level up the
   fast-growing hierarchy.
-* `clock_uniform` chains five descending blocks below `S [1, 4, 3, 1]` to obtain
-  `BadWL M cs ∧ fgh 4 (M + 17) ≤ cs.length` for every `M ≥ 12`.
-* `bad_three_of_badWL12` prepends a fixed 12-tree opening over `Fin 3` to any `BadWL 12` sequence,
-  yielding `TREE3_ge_clock : ∃ ts : List (T (Fin 3)), Bad ts ∧ fgh 4 29 < ts.length`.
+* `clock_uniform` chains four descending blocks below `S [1, 3, 2, 1]` to obtain
+  `BadWL M cs ∧ fgh 3 (M + 9) ≤ cs.length` for every `M ≥ 12`.
+* `bad_three_of_badWL_add12` prepends a fixed 12-tree opening over `Fin 3` to any `BadWL (m + 12)`
+  sequence.
 -/
 
 namespace TreeLean.FDW
@@ -169,11 +169,10 @@ private theorem descends_iter {d : ℕ} {f : ℕ → ℕ} {r₀ : ℕ}
         _ ≤ r₂ + ts₂.length := hlen₂
         _ = r + (ts₁ ++ ts₂).length := by simp [r₂, Nat.add_assoc]
 
-/-! ## Levels `d = 1, 2, 3` and domination of `fgh 2, 3` -/
+/-! ## Levels `d = 1, 2` and domination of `fgh 2, 3` -/
 
 private def f₁ (r : ℕ) : ℕ := 2 * r + 1
 private def f₂ (r : ℕ) : ℕ := max r (2 ^ (r / 2))
-private def f₃ (r : ℕ) : ℕ := max r (f₂^[r / 6] (r / 2))
 
 private theorem f₁_mono : Monotone f₁ := fun _ _ h => by unfold f₁; omega
 
@@ -189,15 +188,6 @@ private theorem iter_le_of_le {f : ℕ → ℕ} (hf : ∀ z, z ≤ f z) {x : ℕ
   | @step m _ ih =>
     rw [Function.iterate_succ_apply']
     exact ih.trans (hf _)
-
-private theorem f₃_mono : Monotone f₃ := fun x y hxy => by
-  unfold f₃
-  refine max_le_max hxy ?_
-  calc f₂^[x / 6] (x / 2) ≤ f₂^[x / 6] (y / 2) :=
-        iter_mono_arg f₂_mono _ (Nat.div_le_div_right hxy)
-    _ ≤ f₂^[y / 6] (y / 2) := iter_le_of_le le_f₂ (Nat.div_le_div_right hxy)
-
-private theorem le_f₃ (r : ℕ) : r ≤ f₃ r := le_max_left _ _
 
 private theorem descends_one : Descends 1 f₁ 0 := by
   intro ctx r _
@@ -247,17 +237,7 @@ private theorem descends_two : Descends 2 f₂ 2 := by
   rw [hk]
   exact (two_pow_le_f₁_iter k).trans ((iter_mono_arg f₁_mono k hs).trans hlen)
 
-private theorem descends_three : Descends 3 f₃ 24 := by
-  intro ctx r hr
-  let k := r / 6
-  obtain ⟨ts, hov, hpw, hsz, hlen⟩ := descends_iter descends_two f₂_mono k ctx r (by dsimp [k]; omega)
-  refine ⟨ts, fun t ht => ⟨(hov t ht).1, (hov t ht).2.trans (S_replicate_lt k 2 (ctx.map ov))⟩,
-    hpw, hsz, ?_⟩
-  refine max_le (Nat.le_add_right r _) ?_
-  have hs : r / 2 ≤ r - k * (2 + 1) := by dsimp [k]; omega
-  exact (iter_mono_arg f₂_mono k hs).trans hlen
-
-/-! ## Elementary growth comparisons between `f₂, f₃` and `fgh 2, 3, 4` -/
+/-! ## Elementary growth comparisons between `f₂` and `fgh 2, 3` -/
 
 private theorem four_mul_le_two_pow_half : ∀ n : ℕ, 12 ≤ n → 4 * n ≤ 2 ^ (n / 2)
   | n, hn => by
@@ -291,53 +271,28 @@ private theorem fgh_two_iter_le_f₂ (m : ℕ) {x : ℕ} (hx : 12 ≤ x) :
       Function.iterate_succ_apply', Function.iterate_succ_apply']
     exact (fgh_mono 2 ih).trans (fgh_two_le_f₂_two hge)
 
-private theorem twelve_mul_le_f₃ {x : ℕ} (hx : 24 ≤ x) : 12 * x ≤ f₃ x := by
-  have hhalf : 12 ≤ x / 2 := by omega
-  have hpow : 4096 ≤ 2 ^ (x / 2) :=
-    (by decide : 4096 ≤ 2 ^ 12).trans (Nat.pow_le_pow_right (by decide) hhalf)
-  have hstep : fgh 2 (x / 2) ≤ f₃ x := by
-    calc fgh 2 (x / 2) ≤ f₂^[2] (x / 2) := fgh_two_le_f₂_two hhalf
-      _ ≤ f₂^[x / 6] (x / 2) := iter_le_of_le le_f₂ (by omega)
-      _ ≤ f₃ x := le_max_right _ _
-  rw [fgh_two] at hstep
-  have hmul : 4096 * (x / 2) ≤ 2 ^ (x / 2) * (x / 2) := Nat.mul_le_mul_right _ hpow
-  omega
+private theorem linear_le_pow_pump : ∀ M : ℕ, 12 ≤ M → 12 * M + 120 ≤ 2 ^ (2 * M - 13)
+  | M, hM => by
+    by_cases h12 : M = 12
+    · subst h12; decide
+    · have ih := linear_le_pow_pump (M - 1) (by omega)
+      have hexp : 2 * M - 13 = (2 * (M - 1) - 13) + 2 := by omega
+      rw [hexp, Nat.pow_add]
+      omega
 
-private theorem fgh_three_le_f₃_two {x : ℕ} (hx : 24 ≤ x) : fgh 3 x ≤ f₃ (f₃ x) := by
-  have h1 : 12 * x ≤ f₃ x := twelve_mul_le_f₃ hx
-  rw [fgh_succ]
-  calc (fgh 2)^[x] x ≤ f₂^[2 * x] x := fgh_two_iter_le_f₂ x (by omega)
-    _ ≤ f₂^[2 * x] (f₃ x / 2) := iter_mono_arg f₂_mono _ (by omega)
-    _ ≤ f₂^[f₃ x / 6] (f₃ x / 2) := iter_le_of_le le_f₂ (by omega)
-    _ ≤ f₃ (f₃ x) := le_max_right _ _
-
-private theorem fgh_three_iter_le_f₃ (m : ℕ) {x : ℕ} (hx : 24 ≤ x) :
-    (fgh 3)^[m] x ≤ f₃^[2 * m] x := by
-  induction m with
-  | zero => exact le_rfl
-  | succ m ih =>
-    have hge : 24 ≤ f₃^[2 * m] x := hx.trans (iter_le_of_le le_f₃ (Nat.zero_le _))
-    rw [Function.iterate_succ_apply', show 2 * (m + 1) = 2 * m + 1 + 1 by omega,
-      Function.iterate_succ_apply', Function.iterate_succ_apply']
-    exact (fgh_mono 3 ih).trans (fgh_three_le_f₃_two hge)
-
-private theorem fgh_four_step {n : ℕ} (hn : 2 ≤ n) : 2 * fgh 4 n ≤ fgh 4 (n + 1) := by
-  have hge : 2 ≤ fgh 4 n := hn.trans (Nat.le_of_succ_le (fgh_infl 4 n hn))
-  have h1 : 2 * fgh 4 n ≤ fgh 2 (fgh 4 n) := by
+private theorem fgh_three_step {n : ℕ} (hn : 2 ≤ n) : 2 * fgh 3 n ≤ fgh 3 (n + 1) := by
+  have hge : 2 ≤ fgh 3 n := hn.trans (Nat.le_of_succ_le (fgh_infl 3 n hn))
+  have h1 : 2 * fgh 3 n ≤ fgh 2 (fgh 3 n) := by
     rw [fgh_two]
-    have hp : 4 ≤ 2 ^ (fgh 4 n) :=
+    have hp : 4 ≤ 2 ^ (fgh 3 n) :=
       (by decide : 4 ≤ 2 ^ 2).trans (Nat.pow_le_pow_right (by decide) hge)
     nlinarith
-  have h2 : fgh 2 (fgh 4 n) ≤ fgh 3 (fgh 4 n) := by
-    rw [fgh_succ 2 (fgh 4 n)]
-    simpa only [Function.iterate_one] using
-      iter_mono (fgh_infl 2) hge (by omega : 1 ≤ fgh 4 n)
-  have h3 : fgh 3 (fgh 4 n) ≤ fgh 4 (n + 1) := by
-    rw [fgh_succ 3 n, fgh_succ 3 (n + 1), ← Function.iterate_succ_apply' (fgh 3) n n]
-    exact iter_mono_arg (fgh_mono 3) (n + 1) (Nat.le_succ n)
-  exact h1.trans (h2.trans h3)
+  have h2 : fgh 2 (fgh 3 n) ≤ fgh 3 (n + 1) := by
+    rw [fgh_succ 2 n, fgh_succ 2 (n + 1), ← Function.iterate_succ_apply' (fgh 2) n n]
+    exact iter_mono_arg (fgh_mono 2) (n + 1) (Nat.le_succ n)
+  exact h1.trans h2
 
-/-! ## Uniform one-label clock for all budgets `M ≥ 12` -/
+/-! ## Uniform one-label `fgh 3` clock for all budgets `M ≥ 12` -/
 
 private theorem append_desc {ts₁ ts₂ : List U} {a b : Ordinal.{0}} {M : ℕ}
     (hab : a ≤ b)
@@ -360,87 +315,55 @@ private theorem append_desc {ts₁ ts₂ : List U} {a b : Ordinal.{0}} {M : ℕ}
       have h := hs2 (j - ts₁.length) (by simp only [List.length_append] at hj; omega)
       omega
 
-/-- **Uniform one-label clock.** For every initial budget `M ≥ 12`, there is a one-label bad
-sequence at offset `M` of length at least `fgh 4 (M + 17)`. -/
+/-- **Uniform one-label `fgh 3` clock.** For every initial budget `M ≥ 12`, there is a one-label
+bad sequence at offset `M` of length at least `fgh 3 (M + 9)`. -/
 theorem clock_uniform (M : ℕ) (hM : 12 ≤ M) :
-    ∃ cs : List U, BadWL M cs ∧ fgh 4 (M + 17) ≤ cs.length := by
-  -- Block 1: `ctx₁ = [finT 4, finT 3, finT 1]` (size 11), `d = 1`
-  let ctx₁ : List U := [finT 4, finT 3, finT 1]
-  have hsz₁ : T.sizeL ctx₁ = 11 := by simp [ctx₁, T.sizeL, size_finT]
-  have hov₁ : ctx₁.map ov = [(4 : Ordinal.{0}), 3, 1] := by simp [ctx₁, ov_finT]
-  obtain ⟨ts₁, ho₁, hp₁, hs₁, hl₁⟩ := descends_one ctx₁ (M - 11) (Nat.zero_le _)
+    ∃ cs : List U, BadWL M cs ∧ fgh 3 (M + 9) ≤ cs.length := by
+  -- Block 1: `ctx₁ = [finT 3, finT 2, finT 1]` (size 9), `d = 1`
+  let ctx₁ : List U := [finT 3, finT 2, finT 1]
+  have hsz₁ : T.sizeL ctx₁ = 9 := by simp [ctx₁, T.sizeL, size_finT]
+  have hov₁ : ctx₁.map ov = [(3 : Ordinal.{0}), 2, 1] := by simp [ctx₁, ov_finT]
+  obtain ⟨ts₁, ho₁, hp₁, hs₁, hl₁⟩ := descends_one ctx₁ (M - 9) (Nat.zero_le _)
   rw [hov₁] at ho₁; rw [hsz₁] at hs₁
   let T₁ := M + ts₁.length
-  have hT₁ : 2 * M - 10 ≤ T₁ := by unfold f₁ at hl₁; dsimp [T₁]; omega
-  -- Block 2: `ctx₂ = [finT 4, finT 3]` (size 9), `d = 1`
-  let ctx₂ : List U := [finT 4, finT 3]
-  have hsz₂ : T.sizeL ctx₂ = 9 := by simp [ctx₂, T.sizeL, size_finT]
-  have hov₂ : ctx₂.map ov = [(4 : Ordinal.{0}), 3] := by simp [ctx₂, ov_finT]
-  obtain ⟨ts₂, ho₂, hp₂, hs₂, hl₂⟩ := descends_one ctx₂ (T₁ - 9) (Nat.zero_le _)
+  have hT₁ : 2 * M - 8 ≤ T₁ := by unfold f₁ at hl₁; dsimp [T₁]; omega
+  -- Block 2: `ctx₂ = [finT 3, finT 2]` (size 7), `d = 1`
+  let ctx₂ : List U := [finT 3, finT 2]
+  have hsz₂ : T.sizeL ctx₂ = 7 := by simp [ctx₂, T.sizeL, size_finT]
+  have hov₂ : ctx₂.map ov = [(3 : Ordinal.{0}), 2] := by simp [ctx₂, ov_finT]
+  obtain ⟨ts₂, ho₂, hp₂, hs₂, hl₂⟩ := descends_one ctx₂ (T₁ - 7) (Nat.zero_le _)
   rw [hov₂] at ho₂; rw [hsz₂] at hs₂
   let T₂ := T₁ + ts₂.length
-  have hT₂ : 4 * M - 28 ≤ T₂ := by unfold f₁ at hl₂; dsimp [T₂]; omega
-  -- Block 3: `ctx₃ = [finT 4, finT 2, finT 2]` (size 11), `d = 1`
-  let ctx₃ : List U := [finT 4, finT 2, finT 2]
-  have hsz₃ : T.sizeL ctx₃ = 11 := by simp [ctx₃, T.sizeL, size_finT]
-  have hov₃ : ctx₃.map ov = [(4 : Ordinal.{0}), 2, 2] := by simp [ctx₃, ov_finT]
-  obtain ⟨ts₃, ho₃, hp₃, hs₃, hl₃⟩ := descends_one ctx₃ (T₂ - 11) (Nat.zero_le _)
+  have hT₂ : 4 * M - 22 ≤ T₂ := by unfold f₁ at hl₂; dsimp [T₂]; omega
+  -- Block 3: `ctx₃ = [finT 3]` (size 4), `d = 2`
+  let ctx₃ : List U := [finT 3]
+  have hsz₃ : T.sizeL ctx₃ = 4 := by simp [ctx₃, T.sizeL, size_finT]
+  have hov₃ : ctx₃.map ov = [(3 : Ordinal.{0})] := by simp [ctx₃, ov_finT]
+  obtain ⟨ts₃, ho₃, hp₃, hs₃, hl₃⟩ := descends_two ctx₃ (T₂ - 4) (by omega)
   rw [hov₃] at ho₃; rw [hsz₃] at hs₃
   let T₃ := T₂ + ts₃.length
-  have hT₃ : 8 * M - 66 ≤ T₃ := by unfold f₁ at hl₃; dsimp [T₃]; omega
-  -- Block 4: `ctx₄ = [finT 4]` (size 5), `descends_iter` on `d = 2` with `k = 2`
-  let ctx₄ : List U := [finT 4]
-  have hsz₄ : T.sizeL ctx₄ = 5 := by simp [ctx₄, T.sizeL, size_finT]
-  have hov₄ : ctx₄.map ov = [(4 : Ordinal.{0})] := by simp [ctx₄, ov_finT]
+  have hT₃ : 12 * M + 120 ≤ T₃ := by
+    have hhalf : 2 * M - 13 ≤ (T₂ - 4) / 2 := by omega
+    have hpow := (linear_le_pow_pump M hM).trans (Nat.pow_le_pow_right (by decide) hhalf)
+    have hf2 : 2 ^ ((T₂ - 4) / 2) ≤ f₂ (T₂ - 4) := le_max_right _ _
+    dsimp [T₃]; omega
+  -- Block 4: `ctx₄ = []` (size 0), `descends_iter` on `d = 2` with `k₄ = T₃ / 6`
+  let k₄ := T₃ / 6
   obtain ⟨ts₄, ho₄, hp₄, hs₄, hl₄⟩ :=
-    descends_iter descends_two f₂_mono 2 ctx₄ (T₃ - 5) (by omega)
-  rw [hov₄] at ho₄; rw [hsz₄] at hs₄
-  let T₄ := T₃ + ts₄.length
-  have hT₄ : 64 * M + 512 ≤ T₄ := by
-    let s₄ := T₃ - 5 - 2 * (2 + 1)
-    have hs₄_ge : 12 ≤ s₄ := by dsimp [s₄]; omega
-    have hs₄_M : M ≤ s₄ := by dsimp [s₄]; omega
-    have hpow : 64 * s₄ + 512 ≤ f₂^[2] s₄ := by
-      have hf := fgh_two_le_f₂_two hs₄_ge
-      rw [fgh_two] at hf
-      have h4096 : 4096 ≤ 2 ^ s₄ :=
-        (by decide : 4096 ≤ 2 ^ 12).trans (Nat.pow_le_pow_right (by decide) hs₄_ge)
-      have hm : 4096 * s₄ ≤ 2 ^ s₄ * s₄ := Nat.mul_le_mul_right s₄ h4096
-      change 64 * s₄ + 512 ≤ f₂ (f₂ s₄)
-      nlinarith
-    dsimp [T₄, s₄] at hpow hl₄ ⊢; omega
-  -- Block 5: `ctx₅ = []` (size 0), `descends_iter` on `d = 3` with `k = T₄ / 8`
-  let k₅ := T₄ / 8
-  obtain ⟨ts₅, ho₅, hp₅, hs₅, hl₅⟩ :=
-    descends_iter descends_three f₃_mono k₅ [] T₄ (by dsimp [k₅]; omega)
-  -- Boundary ordinal comparisons between the five blocks
-  have hb₁₂ : S [(1 : Ordinal.{0}), 4, 3] = S [(4 : Ordinal.{0}), 3, 1] :=
-    S_congr (List.perm_append_singleton (1 : Ordinal.{0}) [4, 3]).symm
-  have hb₂₃ : S [(1 : Ordinal.{0}), 4, 2, 2] < S [(4 : Ordinal.{0}), 3] := by
-    have e1 : S [(1 : Ordinal.{0}), 4, 2, 2] = S ([(4 : Ordinal.{0})] ++ [2, 2, 1]) :=
-      S_congr ((List.Perm.swap (4 : Ordinal.{0}) 1 [2, 2]).trans
-        (List.Perm.cons 4 (List.perm_append_singleton (1 : Ordinal.{0}) [2, 2]).symm))
-    have e2 : S [(4 : Ordinal.{0}), 3] = S ([(4 : Ordinal.{0})] ++ [3]) := rfl
-    rw [e1, e2]
-    refine S_lt_of_dm _ _ (by simp) (fun y hy => ⟨3, by simp, ?_⟩) [4]
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-    rcases hy with rfl | rfl | rfl
-    · exact show ((2 : ℕ) : Ordinal.{0}) < ((3 : ℕ) : Ordinal.{0}) by exact_mod_cast (by decide : 2 < 3)
-    · exact show ((2 : ℕ) : Ordinal.{0}) < ((3 : ℕ) : Ordinal.{0}) by exact_mod_cast (by decide : 2 < 3)
-    · simpa only [Nat.cast_one, Nat.cast_ofNat] using
-        show ((1 : ℕ) : Ordinal.{0}) < ((3 : ℕ) : Ordinal.{0}) by exact_mod_cast (by decide : 1 < 3)
-  have hb₃₄ : S (List.replicate 2 (2 : Ordinal.{0}) ++ [4]) = S [(4 : Ordinal.{0}), 2, 2] :=
-    S_congr (List.perm_append_singleton (4 : Ordinal.{0}) [2, 2])
-  have hb₄₅ : S (List.replicate k₅ (3 : Ordinal.{0}) ++ ([] : List U).map ov) < S [(4 : Ordinal.{0})] := by
-    have h := S_replicate_lt k₅ 3 []
-    rw [show (3 + 1 : ℕ) = 4 from rfl] at h
+    descends_iter descends_two f₂_mono k₄ [] T₃ (by dsimp [k₄]; omega)
+  -- Boundary ordinal comparisons between the four blocks
+  have hb₁₂ : S [(1 : Ordinal.{0}), 3, 2] = S [(3 : Ordinal.{0}), 2, 1] :=
+    S_congr (List.perm_append_singleton (1 : Ordinal.{0}) [3, 2]).symm
+  have hb₂₃ : S [(2 : Ordinal.{0}), 3] = S [(3 : Ordinal.{0}), 2] :=
+    S_congr (List.Perm.swap (3 : Ordinal.{0}) 2 [])
+  have hb₃₄ : S (List.replicate k₄ (2 : Ordinal.{0}) ++ ([] : List U).map ov) < S [(3 : Ordinal.{0})] := by
+    have h := S_replicate_lt k₄ 2 []
+    rw [show (2 + 1 : ℕ) = 3 from rfl] at h
     simpa only [List.map_nil, Nat.cast_ofNat] using h
-  have hle12 : S [(4 : Ordinal.{0}), 3] ≤ S [(4 : Ordinal.{0}), 3, 1] :=
-    S_le_append [(4 : Ordinal.{0}), 3] [1]
-  have hle23 : S [(4 : Ordinal.{0}), 2, 2] ≤ S [(4 : Ordinal.{0}), 3] :=
-    (S_lt_cons (1 : Ordinal.{0}) [4, 2, 2]).le.trans hb₂₃.le
-  have hle34 : S [(4 : Ordinal.{0})] ≤ S [(4 : Ordinal.{0}), 2, 2] :=
-    S_le_append [(4 : Ordinal.{0})] [2, 2]
+  have hle12 : S [(3 : Ordinal.{0}), 2] ≤ S [(3 : Ordinal.{0}), 2, 1] :=
+    S_le_append [(3 : Ordinal.{0}), 2] [1]
+  have hle23 : S [(3 : Ordinal.{0})] ≤ S [(3 : Ordinal.{0}), 2] :=
+    S_le_append [(3 : Ordinal.{0})] [2]
   -- Combine Blocks 1 + 2
   obtain ⟨ho12, hp12, hs12⟩ := append_desc (M := M) hle12
     (fun t ht => (ho₁ t ht).1) hp₁ (fun j hj => show ts₁[j].size ≤ M + 1 + j by have := hs₁ j hj; omega)
@@ -454,46 +377,36 @@ theorem clock_uniform (M : ℕ) (hM : 12 ≤ M) :
     ho12 hp12 hs12
     (fun t ht => by
       obtain ⟨hlo, hhi⟩ := ho₃ t ht
-      refine ⟨hlo, (show ov t < S [(1 : Ordinal.{0}), 4, 2, 2] by
-        simpa only [Nat.cast_one] using hhi).trans hb₂₃⟩)
+      refine ⟨hlo, ?_⟩
+      simpa only [Nat.cast_ofNat, hb₂₃] using hhi)
     hp₃ (fun j hj => by
       have := hs₃ j hj
       simp only [List.length_append]
       dsimp [T₁, T₂] at *; omega)
   -- Combine + Block 4
-  obtain ⟨ho1234, hp1234, hs1234⟩ := append_desc (M := M) hle34
+  obtain ⟨_, hp_all, hs_all⟩ := append_desc (M := M) (a := 0) (zero_le)
     ho123 hp123 hs123
     (fun t ht => by
-      obtain ⟨hlo, hhi⟩ := ho₄ t ht
-      exact ⟨hlo, hb₃₄ ▸ hhi⟩)
+      obtain ⟨_, hhi⟩ := ho₄ t ht
+      exact ⟨zero_le, hhi.trans hb₃₄⟩)
     hp₄ (fun j hj => by
       have := hs₄ j hj
-      simp only [List.length_append]
-      dsimp [T₁, T₂, T₃] at *; omega)
-  -- Combine + Block 5
-  obtain ⟨_, hp_all, hs_all⟩ := append_desc (M := M) (a := 0) (zero_le)
-    ho1234 hp1234 hs1234
-    (fun t ht => by
-      obtain ⟨_, hhi⟩ := ho₅ t ht
-      exact ⟨zero_le, hhi.trans hb₄₅⟩)
-    hp₅ (fun j hj => by
-      have := hs₅ j hj
       simp only [T.sizeL, Nat.zero_add, List.length_append] at this ⊢
-      dsimp [T₁, T₂, T₃, T₄] at *; omega)
-  let cs := (((ts₁ ++ ts₂) ++ ts₃) ++ ts₄) ++ ts₅
+      dsimp [T₁, T₂, T₃] at *; omega)
+  let cs := ((ts₁ ++ ts₂) ++ ts₃) ++ ts₄
   refine ⟨cs, badWL_of_ov_desc hs_all hp_all, ?_⟩
-  have hcs_len : M + cs.length = T₄ + ts₅.length := by
-    simp only [cs, List.length_append]; dsimp [T₁, T₂, T₃, T₄]; omega
-  let m := M + 18
-  have hm_le : fgh 4 m ≤ T₄ + ts₅.length := by
+  have hcs_len : M + cs.length = T₃ + ts₄.length := by
+    simp only [cs, List.length_append]; dsimp [T₁, T₂, T₃]; omega
+  let m := M + 10
+  have hm_le : fgh 3 m ≤ T₃ + ts₄.length := by
     rw [fgh_succ]
-    calc (fgh 3)^[m] m ≤ f₃^[2 * m] m := fgh_three_iter_le_f₃ m (by dsimp [m]; omega)
-      _ ≤ f₃^[2 * m] (T₄ - k₅ * (3 + 1)) := iter_mono_arg f₃_mono _ (by dsimp [m, k₅]; omega)
-      _ ≤ f₃^[k₅] (T₄ - k₅ * (3 + 1)) := iter_le_of_le le_f₃ (by dsimp [m, k₅]; omega)
-      _ ≤ T₄ + ts₅.length := hl₅
-  have hstep : 2 * fgh 4 (M + 17) ≤ fgh 4 m := fgh_four_step (by omega)
-  have hM_le : M ≤ fgh 4 (M + 17) :=
-    (by omega : M ≤ M + 17).trans (Nat.le_of_succ_le (fgh_infl 4 (M + 17) (by omega)))
+    calc (fgh 2)^[m] m ≤ f₂^[2 * m] m := fgh_two_iter_le_f₂ m (by dsimp [m]; omega)
+      _ ≤ f₂^[2 * m] (T₃ - k₄ * (2 + 1)) := iter_mono_arg f₂_mono _ (by dsimp [m, k₄]; omega)
+      _ ≤ f₂^[k₄] (T₃ - k₄ * (2 + 1)) := iter_le_of_le le_f₂ (by dsimp [m, k₄]; omega)
+      _ ≤ T₃ + ts₄.length := hl₄
+  have hstep : 2 * fgh 3 (M + 9) ≤ fgh 3 m := fgh_three_step (by omega)
+  have hM_le : M ≤ fgh 3 (M + 9) :=
+    (by omega : M ≤ M + 9).trans (Nat.le_of_succ_le (fgh_infl 3 (M + 9) (by omega)))
   omega
 
 /-! ## The 12-tree opening for `TREE(3)` -/
@@ -679,22 +592,7 @@ theorem bad_three_of_badWL_add12 {m : ℕ} {cs : List U} (hcs : BadWL (m + 12) c
       rw [c1 i hi h2, cnt_Pc 1 (by decide)] at h
       omega
   have hall := append_badWL hpre htail hcross
-  refine ⟨opening12 ++ cs.map Pc, hall, ?_⟩
-  simp only [List.length_append, hlen12, List.length_map]
-
-/-- Any one-label bad sequence at offset `12` extends a fixed 12-tree opening over `Fin 3`
-to a valid `TREE(3)` bad sequence of length `12 + cs.length`. -/
-theorem bad_three_of_badWL12 {cs : List U} (hcs : BadWL 12 cs) :
-    ∃ ts : List (T (Fin 3)), Bad ts ∧ ts.length = 12 + cs.length := by
-  obtain ⟨ts, hts, hlen⟩ := bad_three_of_badWL_add12 (m := 0) (by simpa using hcs)
-  exact ⟨ts, ⟨fun i hi => by simpa using hts.size_le i hi, hts.no_emb⟩, hlen⟩
-
-/-- `TREE(3)` exceeds `fgh 4 29` (the uniform clock at offset `12` after the 12-tree opening). -/
-theorem TREE3_ge_clock : ∃ ts : List (T (Fin 3)), Bad ts ∧ fgh 4 29 < ts.length := by
-  obtain ⟨cs, hcs, hlen⟩ := clock_uniform 12 le_rfl
-  obtain ⟨ts, hts, htl⟩ := bad_three_of_badWL12 hcs
-  rw [show (12 + 17 : ℕ) = 29 by rfl] at hlen
-  exact ⟨ts, hts, by omega⟩
+  exact ⟨opening12 ++ cs.map Pc, hall, by simp only [List.length_append, hlen12, List.length_map]⟩
 
 end
 end TreeLean.FDW

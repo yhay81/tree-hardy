@@ -147,12 +147,14 @@ private theorem norm_collapse_le_of_digits {ζ : Ordinal.{0}} (hζ : ζ < endpoi
     split_ifs <;> omega
   omega
 
-/-- Quadratic one-step budget for `norm (semSteps.bracket α x)`. -/
-def stepNorm (k x : ℕ) : ℕ := (k + 4) * (k + x + 4)
+/-- Linear one-step budget for `norm (semSteps.bracket α x)` in `norm α`. -/
+def stepNorm (k x : ℕ) : ℕ := (x + 2) * k + x + 4
 
 theorem stepNorm_mono {k₁ k₂ x₁ x₂ : ℕ} (hk : k₁ ≤ k₂) (hx : x₁ ≤ x₂) :
-    stepNorm k₁ x₁ ≤ stepNorm k₂ x₂ :=
-  Nat.mul_le_mul (by omega) (by omega)
+    stepNorm k₁ x₁ ≤ stepNorm k₂ x₂ := by
+  unfold stepNorm
+  have := Nat.mul_le_mul (by omega : x₁ + 2 ≤ x₂ + 2) hk
+  omega
 
 private theorem multiple_mod_add_lt_pow {U : Multiple} {g u : Ordinal.{0}} {k : ℕ}
     (hk1 : 1 ≤ k) (hg : g < big) (hu_big : u < big)
@@ -195,7 +197,7 @@ private theorem norm_multiple_step_le {U : Multiple} (hu : U.valid) {g z : Ordin
     | zero =>
       simp only [Multiple.step]
       have hmul := norm_mul_nat_le z x
-      have hroom : x * (k + 1) + 1 ≤ (k + 4) * (k + x + 4) := by nlinarith
+      have hroom : x * (k + 1) + 1 ≤ stepNorm k x := by dsimp only [stepNorm]; nlinarith
       exact hmul.trans ((Nat.add_le_add_right (Nat.mul_le_mul_left x hz_norm) 1).trans hroom)
     | succ q =>
       simp only [Multiple.step]
@@ -327,7 +329,7 @@ private theorem norm_multiple_step_le {U : Multiple} (hu : U.valid) {g z : Ordin
                 have := hdigV_le j hj2; omega
           exact ⟨collapse_countable _ hζ_ep.le, by omega⟩
       have hlast := (hiter x).2
-      have hroom : k + x + 1 ≤ (k + 4) * (k + x + 4) := by nlinarith
+      have hroom : k + x + 1 ≤ stepNorm k x := by dsimp only [stepNorm]; nlinarith
       exact hlast.trans hroom
     · simp only [Multiple.step, dite_eq_right pr]
       have hc_lim : IsSuccLimit c := limit_of_ne_zero_succ hc_pos.ne' pr
@@ -383,17 +385,15 @@ private theorem norm_multiple_step_le {U : Multiple} (hu : U.valid) {g z : Ordin
             have := hdigV_le j hgt; dsimp [M]; omega
       have hroom : M + 1 ≤ stepNorm k x := by
         dsimp only [M, stepNorm]
-        have hsub : (k - 1 + 4) * (k - 1 + x + 4) + 1 ≤ (k + 4) * (k + x + 4) := by
-          obtain ⟨k', hk'⟩ : ∃ k', k = k' + 2 := ⟨k - 2, by omega⟩
-          rw [hk']
-          change (k' + 1 + 4) * (k' + 1 + x + 4) + 1 ≤ (k' + 2 + 4) * (k' + 2 + x + 4)
-          nlinarith
-        have hlin : k + 2 ≤ (k + 4) * (k + x + 4) := by nlinarith
+        have hsub : (x + 2) * (k - 1) + x + 4 + 1 ≤ (x + 2) * k + x + 4 := by
+          obtain ⟨k', hk'⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+          rw [hk']; simp only [Nat.add_sub_cancel]; nlinarith
+        have hlin : k + 2 ≤ (x + 2) * k + x + 4 := by nlinarith
         omega
       exact hcol.trans hroom
 
-/-- **Quadratic One-Step Norm Bound** on `[0, Λ)`: for every limit ordinal `α < Λ` and `x : ℕ`,
-`norm (semSteps.bracket α x) ≤ stepNorm (norm α) x`. -/
+/-- **Linear One-Step Norm Bound** on `[0, Λ)`: for every limit ordinal `α < Λ` and `x : ℕ`,
+`norm (semSteps.bracket α x) ≤ stepNorm (norm α) x := (x + 2) * norm α + x + 4`. -/
 theorem norm_sem_bracket_le {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : IsSuccLimit α)
     (x : ℕ) : norm (semSteps.bracket α x) ≤ stepNorm (norm α) x := by
   revert x
@@ -472,12 +472,10 @@ theorem norm_sem_bracket_le {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : I
                 have := norm_dig_collapse_le hξ₀_lt j; dsimp [M]; omega
             have hroom : M + 1 ≤ stepNorm k x := by
               dsimp only [M, stepNorm]
-              have hsub : (k - 1 + 4) * (k - 1 + x + 4) + 1 ≤ (k + 4) * (k + x + 4) := by
-                obtain ⟨k', hk'⟩ : ∃ k', k = k' + 2 := ⟨k - 2, by omega⟩
-                rw [hk']
-                change (k' + 1 + 4) * (k' + 1 + x + 4) + 1 ≤ (k' + 2 + 4) * (k' + 2 + x + 4)
-                nlinarith
-              have hlin : k + 1 ≤ (k + 4) * (k + x + 4) := by nlinarith
+              have hsub : (x + 2) * (k - 1) + x + 4 + 1 ≤ (x + 2) * k + x + 4 := by
+                obtain ⟨k', hk'⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+                rw [hk']; simp only [Nat.add_sub_cancel]; nlinarith
+              have hlin : k + 1 ≤ (x + 2) * k + x + 4 := by nlinarith
               omega
             exact hcol.trans hroom
     · set d := Ordinal.log ω α
@@ -502,19 +500,10 @@ theorem norm_sem_bracket_le {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : I
         rw [← hα_eq]
         exact sem_sum d r hr_lim hp (hα_eq.symm ▸ hα) x
       rw [hsum_step]
-      have hd_pos : 1 ≤ norm (ω ^ d) := norm_pos _
-      have hr_norm_lt : norm r ≤ norm α - 1 := by omega
-      have hih_r : norm (semSteps.bracket r x) ≤ stepNorm (norm α - 1) x :=
-        (ih r hr_lt_α (hr_lt_α.trans hα) hr_lim x).trans (stepNorm_mono hr_norm_lt le_rfl)
+      have hih_r : norm (semSteps.bracket r x) ≤ stepNorm (norm r) x :=
+        ih r hr_lt_α (hr_lt_α.trans hα) hr_lim x
       have hadd := norm_add_le (ω ^ d) (semSteps.bracket r x)
-      have hk1 : 1 ≤ norm α := norm_pos α
-      obtain ⟨k', hk'_eq⟩ : ∃ k', norm α = k' + 1 := ⟨norm α - 1, by omega⟩
-      have hroom : norm (ω ^ d) + stepNorm k' x ≤ stepNorm (k' + 1) x := by
-        have hd_le : norm (ω ^ d) ≤ k' + 1 := by omega
-        dsimp only [stepNorm]; nlinarith
-      rw [hk'_eq] at hih_r ⊢
-      simp only [Nat.add_sub_cancel] at hih_r
-      omega
+      rw [hα_norm]; dsimp only [stepNorm] at hih_r ⊢; nlinarith
 
 /-! ## 2. Trace states and cumulative `norm` budget along a Hardy run -/
 
@@ -1842,11 +1831,11 @@ private theorem lift_badWL_add : ∀ (d : ℕ) {k m : ℕ}, 1 ≤ k →
     obtain ⟨ys, hys, hlen⟩ := lift_badWL_succ (by omega : 1 ≤ k + d) hys'
     exact ⟨ys, hys, by omega⟩
 
-/-- **Uniform `fgh 4` lower bound for `TREE(n)` (`n ≥ 3`)**: prepending `n - 3` fresh leaves to
-the shifted 12-tree `TREE(3)` + clock sequence yields `n + 9 + fgh 4 (n + 26) ≤ treeNumber n`
+/-- **Uniform `fgh 3` lower bound for `TREE(n)` (`n ≥ 3`)**: prepending `n - 3` fresh leaves to
+the shifted 12-tree `TREE(3)` + `fgh 3` clock sequence yields `n + 9 + fgh 3 (n + 18) ≤ treeNumber n`
 for all `n ≥ 3` uniformly, with zero `n ≤ 12` vs `n ≥ 13` case split. -/
-theorem treeNumber_ge_fgh4 {n : ℕ} (hn : 3 ≤ n) :
-    n + 9 + fgh 4 (n + 26) ≤ treeNumber n := by
+theorem treeNumber_ge_fgh3 {n : ℕ} (hn : 3 ≤ n) :
+    n + 9 + fgh 3 (n + 18) ≤ treeNumber n := by
   obtain ⟨d, rfl⟩ : ∃ d, n = 3 + d := ⟨n - 3, by omega⟩
   have hM : 12 ≤ 3 + d + 9 := by omega
   obtain ⟨cs, hcs, hlen⟩ := clock_uniform (3 + d + 9) hM
@@ -1858,7 +1847,7 @@ theorem treeNumber_ge_fgh4 {n : ℕ} (hn : 3 ≤ n) :
   obtain ⟨ts, hts, hlents⟩ := lift_badWL_add d (by decide : 1 ≤ 3) hts3'
   have hbad : Bad ts := ⟨fun i hi => by simpa using hts.size_le i hi, hts.no_emb⟩
   have hcap := (treeNumber_spec (3 + d)).2 ts hbad
-  rw [show 3 + d + 9 + 17 = 3 + d + 26 by omega] at hlen
+  rw [show 3 + d + 9 + 9 = 3 + d + 18 by omega] at hlen
   omega
 
 private theorem mixed_avoids {r : ℕ} (z d : Fin r) {t : T (Option (Fin r))}
@@ -1971,122 +1960,141 @@ private theorem prepend_mixed_opening {r b : ℕ} (hr : 2 ≤ r)
   · obtain ⟨v, _, rfl⟩ := List.mem_map.1 h
     exact mixed_avoids z0 z1 (t := wrap blue (T.map f v)) (by simp [wrap, blue, cnt]) u c he
 
-/-! ## 7. Fast-growing dominance, main lower bound, and ordinal minimality -/
+/-! ## 7. Fast-growing dominance (`fgh 3`), main lower bound, and ordinal minimality -/
 
-private def S_fgh (k : ℕ) : ℕ := (fgh 2)^[k] 30
-private def A_fgh (k : ℕ) : ℕ := fgh 4 (k + 16)
+private def A_fgh (k : ℕ) : ℕ := fgh 3 (k + 8)
 private def g_fgh (k : ℕ) : ℕ := sizeBound (runNorm (k + 1)) + 1
 
-private theorem S_fgh_succ (k : ℕ) : S_fgh (k + 1) = fgh 2 (S_fgh k) :=
-  Function.iterate_succ_apply' (fgh 2) k 30
+private theorem linear_le_pow (n : ℕ) : n + 4 ≤ 2 ^ (n + 2) := by
+  induction n with
+  | zero => decide
+  | succ n ih => rw [Nat.pow_succ']; omega
 
-private theorem S_fgh_base (k : ℕ) : k + 30 ≤ S_fgh k := by
-  induction k with
-  | zero => exact le_rfl
-  | succ k ih =>
-    rw [S_fgh_succ]
-    have := fgh_infl 2 (S_fgh k) (by omega)
+private theorem sq_le_pow (n : ℕ) : (n + 4) ^ 2 ≤ 2 ^ (n + 4) := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    have hp : 2 ^ (n + 1 + 4) = 2 * 2 ^ (n + 4) := by
+      rw [show n + 1 + 4 = (n + 4) + 1 by omega, Nat.pow_succ']
+    have hlin : 2 * (n + 4) + 1 ≤ (n + 4) ^ 2 := by nlinarith
+    have hsq : (n + 1 + 4) ^ 2 = (n + 4) ^ 2 + (2 * (n + 4) + 1) := by ring
     omega
 
-private theorem S_fgh_mono : Monotone S_fgh :=
-  fun _ _ h => iter_mono (fgh_infl 2) (by decide : 2 ≤ 30) h
+private theorem runNorm_le_pow (k : ℕ) : runNorm k ≤ 2 ^ ((k + 3) ^ 2) := by
+  induction k with
+  | zero => rw [runNorm]; decide
+  | succ k ih =>
+    rw [runNorm]; dsimp only [stepNorm]
+    have hbase := base_le_runNorm k
+    have hstep : (k + 2 + 2) * runNorm k + (k + 2) + 4 ≤ (k + 6) * runNorm k := by nlinarith
+    have hfac : k + 6 ≤ 2 ^ (2 * k + 7) :=
+      (Nat.lt_two_pow_self (n := 2 * k + 7)).le.trans' (by omega)
+    have hexp : (k + 1 + 3) ^ 2 = (k + 3) ^ 2 + (2 * k + 7) := by ring
+    calc (k + 2 + 2) * runNorm k + (k + 2) + 4
+        ≤ (k + 6) * runNorm k := hstep
+      _ ≤ 2 ^ (2 * k + 7) * 2 ^ ((k + 3) ^ 2) := Nat.mul_le_mul hfac ih
+      _ = 2 ^ ((k + 1 + 3) ^ 2) := by rw [← Nat.pow_add, hexp, Nat.add_comm]
 
-private theorem pow_four_le_fgh_two : ∀ z : ℕ, 16 ≤ z → (2 * z) ^ 4 ≤ fgh 2 z
+private theorem sizeBound_le_pow (n : ℕ) : sizeBound n ≤ 2 ^ (4 * (n + 4) ^ 2) := by
+  induction n with
+  | zero =>
+    change 1 ≤ 2 ^ (4 * (0 + 4) ^ 2)
+    exact Nat.one_le_two_pow
+  | succ n ih =>
+    change (n + 4) * (n + 4) * (n + 4) * (sizeBound n + 4) ≤ 2 ^ (4 * (n + 1 + 4) ^ 2)
+    have hpos := sizeBound_pos n
+    have h1 := linear_le_pow n
+    have hcube : (n + 4) * (n + 4) * (n + 4) ≤ 2 ^ (3 * n + 6) := by
+      have hmul := Nat.mul_le_mul (Nat.mul_le_mul h1 h1) h1
+      have heq : 2 ^ (n + 2) * 2 ^ (n + 2) * 2 ^ (n + 2) = 2 ^ (3 * n + 6) := by
+        rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; omega
+      exact hmul.trans_eq heq
+    have hfive : 5 * ((n + 4) * (n + 4) * (n + 4)) ≤ 2 ^ (8 * n + 36) := by
+      have h8 : 5 * 2 ^ (3 * n + 6) ≤ 2 ^ 3 * 2 ^ (3 * n + 6) := Nat.mul_le_mul_right _ (by decide)
+      have h2 := (Nat.mul_le_mul_left 5 hcube).trans h8
+      rw [← Nat.pow_add] at h2
+      exact h2.trans (Nat.pow_le_pow_right (by decide) (by omega))
+    have hsb : sizeBound n + 4 ≤ 5 * sizeBound n := by omega
+    have hexp : 4 * (n + 1 + 4) ^ 2 = 4 * (n + 4) ^ 2 + (8 * n + 36) := by ring
+    calc (n + 4) * (n + 4) * (n + 4) * (sizeBound n + 4)
+        ≤ (n + 4) * (n + 4) * (n + 4) * (5 * sizeBound n) := Nat.mul_le_mul_left _ hsb
+      _ = 5 * ((n + 4) * (n + 4) * (n + 4)) * sizeBound n := by ring
+      _ ≤ 2 ^ (8 * n + 36) * 2 ^ (4 * (n + 4) ^ 2) := Nat.mul_le_mul hfive ih
+      _ = 2 ^ (4 * (n + 1 + 4) ^ 2) := by rw [← Nat.pow_add, hexp, Nat.add_comm]
+
+private theorem two_pow_le_fgh2 (n : ℕ) (hn : 1 ≤ n) : 2 ^ n ≤ fgh 2 n := by
+  rw [fgh_two]; exact Nat.le_mul_of_pos_right _ hn
+
+private theorem sixteen_sq_le_fgh2 : ∀ w : ℕ, 16 ≤ w → 16 * w ^ 2 ≤ fgh 2 w
   | 0, h => by omega
-  | z + 1, h => by
-    by_cases hz : z = 15
-    · subst hz; rw [fgh_two]; decide
-    · have ih := pow_four_le_fgh_two z (by omega)
+  | w + 1, h => by
+    by_cases hw : w = 15
+    · subst hw; rw [fgh_two]; decide
+    · have ih := sixteen_sq_le_fgh2 w (by omega)
       rw [fgh_two] at ih ⊢
-      rw [Nat.pow_succ' (m := 2) (n := z)]
-      have hz16 : 16 ≤ z := by omega
-      have hz2 : 16 * z ≤ z * z := Nat.mul_le_mul_right z hz16
-      have hz3 : 16 * (z * z) ≤ z * (z * z) := Nat.mul_le_mul_right (z * z) hz16
-      have hz4 : 16 * (z * (z * z)) ≤ z * (z * (z * z)) :=
-        Nat.mul_le_mul_right (z * (z * z)) hz16
-      have hstep : (2 * (z + 1)) ^ 4 ≤ 2 * (2 * z) ^ 4 := by nlinarith
-      have hmul : 2 * (2 ^ z * z) ≤ 2 * 2 ^ z * (z + 1) := by nlinarith
+      rw [Nat.pow_succ' (m := 2) (n := w)]
+      have hw16 : 16 ≤ w := by omega
+      have hstep : 16 * (w + 1) ^ 2 ≤ 2 * (16 * w ^ 2) := by nlinarith
+      have hmul : 2 * (2 ^ w * w) ≤ 2 * 2 ^ w * (w + 1) := by nlinarith
       exact hstep.trans ((Nat.mul_le_mul_left 2 ih).trans hmul)
 
-private theorem fourth_step (k : ℕ) : (2 * S_fgh k) ^ 4 ≤ S_fgh (k + 1) := by
-  rw [S_fgh_succ]
-  exact pow_four_le_fgh_two (S_fgh k) (by have := S_fgh_base k; omega)
-
-private theorem runNorm_le_S (k : ℕ) : runNorm k ≤ S_fgh k := by
-  induction k with
-  | zero => exact (by decide : 6 ≤ 30).trans (S_fgh_base 0)
-  | succ k ih =>
-    rw [runNorm]
-    apply le_trans _ (fourth_step k)
-    dsimp only [stepNorm]
-    have b := S_fgh_base k
-    have h1 : runNorm k + 4 ≤ 2 * S_fgh k := by omega
-    have h2 : runNorm k + (k + 2) + 4 ≤ 2 * S_fgh k := by omega
-    have hmul := Nat.mul_le_mul h1 h2
-    have hp : 1 ≤ (2 * S_fgh k) * (2 * S_fgh k) := by nlinarith
-    nlinarith [Nat.mul_le_mul_left ((2 * S_fgh k) * (2 * S_fgh k)) hp]
-
-private theorem sizeBound_le_S (k : ℕ) : sizeBound k ≤ S_fgh k := by
-  induction k with
-  | zero => exact (by decide : 1 ≤ 30).trans (S_fgh_base 0)
-  | succ k ih =>
-    apply le_trans _ (fourth_step k)
-    change (k + 4) * (k + 4) * (k + 4) * (sizeBound k + 4) ≤ _
-    have b := S_fgh_base k
-    have h : k + 4 ≤ 2 * S_fgh k := by omega
-    exact (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul h h) h)
-      (by omega : sizeBound k + 4 ≤ 2 * S_fgh k)).trans (le_of_eq (by ring))
-
 private theorem fgh_room (k : ℕ) : 4 * (g_fgh k + k + 10) ≤ A_fgh k := by
-  have h30 : 30 ≤ fgh 2 16 := by rw [fgh_two]; decide
-  have hS1 : S_fgh (k + 1) ≤ fgh 3 (k + 16) := by
-    calc S_fgh (k + 1) = (fgh 2)^[k + 1] 30 := rfl
-      _ ≤ (fgh 2)^[k + 1] (fgh 2 16) := iter_mono_arg (fgh_mono 2) (k + 1) h30
-      _ = (fgh 2)^[k + 2] 16 := (Function.iterate_succ_apply (fgh 2) (k + 1) 16).symm
-      _ ≤ (fgh 2)^[k + 2] (k + 16) := iter_mono_arg (fgh_mono 2) (k + 2) (by omega)
-      _ ≤ (fgh 2)^[k + 16] (k + 16) := iter_mono (fgh_infl 2) (by omega) (by omega)
-      _ = fgh 3 (k + 16) := rfl
-  let u := runNorm (k + 1)
-  let z := fgh 3 (k + 16)
-  have hu : u ≤ z := (runNorm_le_S (k + 1)).trans hS1
-  have hz30 : 30 ≤ z := (by have := S_fgh_base (k + 1); omega : 30 ≤ S_fgh (k + 1)).trans hS1
-  have hzk : k + 10 ≤ z := (by have := S_fgh_base (k + 1); omega : k + 10 ≤ S_fgh (k + 1)).trans hS1
-  have hS2 : S_fgh u ≤ (fgh 3)^[2] (k + 16) := by
-    calc S_fgh u ≤ S_fgh z := S_fgh_mono hu
-      _ = (fgh 2)^[z] 30 := rfl
-      _ ≤ (fgh 2)^[z] z := iter_mono_arg (fgh_mono 2) z hz30
-      _ = fgh 3 z := rfl
-  let w := (fgh 3)^[2] (k + 16)
-  have hzw : z ≤ w := Nat.le_of_succ_le (fgh_infl 3 z (by omega))
-  have hsz : sizeBound u ≤ w := (sizeBound_le_S u).trans hS2
-  have hw2 : 4 * (g_fgh k + k + 10) ≤ fgh 2 w := by
+  let x := k + 4
+  have hx4 : 4 ≤ x := by omega
+  have hf2x_ge : 16 ≤ fgh 2 x := by
     rw [fgh_two]
-    have hpow : 16 ≤ 2 ^ w :=
-      (by decide : 16 ≤ 2 ^ 30).trans (Nat.pow_le_pow_right (by decide) (hz30.trans hzw))
-    have hmul : 16 * w ≤ 2 ^ w * w := Nat.mul_le_mul_right w hpow
-    unfold g_fgh
-    change 4 * (sizeBound u + 1 + k + 10) ≤ 2 ^ w * w
+    have hp : 16 ≤ 2 ^ x := (by decide : 16 ≤ 2 ^ 4).trans (Nat.pow_le_pow_right (by decide) hx4)
+    nlinarith
+  have hu : runNorm (k + 1) ≤ (fgh 2)^[2] x := by
+    have h1 := runNorm_le_pow (k + 1)
+    have hsq : (k + 1 + 3) ^ 2 ≤ fgh 2 x :=
+      (sq_le_pow k).trans (two_pow_le_fgh2 x (by omega))
+    exact h1.trans ((Nat.pow_le_pow_right (by decide) hsq).trans (two_pow_le_fgh2 _ (by omega)))
+  let w := (fgh 2)^[2] x
+  have hw16 : 16 ≤ w := hf2x_ge.trans (Nat.le_of_succ_le (fgh_infl 2 (fgh 2 x) (by omega)))
+  have hxk : k + 10 ≤ w := by
+    have h1 : x + 1 ≤ fgh 2 x := fgh_infl 2 x (by omega)
+    have h2 : 2 * fgh 2 x ≤ w := by
+      change 2 * fgh 2 x ≤ fgh 2 (fgh 2 x)
+      conv_rhs => rw [fgh_two]
+      have hp : 2 ≤ 2 ^ fgh 2 x := (by decide : 2 ≤ 2 ^ 1).trans (Nat.pow_le_pow_right (by decide) (by omega))
+      nlinarith
     omega
-  have hw3 : fgh 2 w ≤ fgh 3 w := by
-    rw [fgh_succ 2 w]
-    simpa only [Function.iterate_one] using iter_mono (fgh_infl 2) (by omega) (by omega : 1 ≤ w)
-  have hw4 : fgh 3 w ≤ A_fgh k := by
-    change (fgh 3)^[3] (k + 16) ≤ (fgh 3)^[k + 16] (k + 16)
-    exact iter_mono (fgh_infl 3) (by omega) (by omega)
-  exact hw2.trans (hw3.trans hw4)
+  have h4sq : 4 * (runNorm (k + 1) + 4) ^ 2 ≤ (fgh 2)^[3] x := by
+    have hle : 4 * (runNorm (k + 1) + 4) ^ 2 ≤ 16 * w ^ 2 := by nlinarith
+    exact hle.trans (sixteen_sq_le_fgh2 w hw16)
+  have h3ge : 16 ≤ (fgh 2)^[3] x := hw16.trans (Nat.le_of_succ_le (fgh_infl 2 w (by omega)))
+  have hsb : sizeBound (runNorm (k + 1)) ≤ (fgh 2)^[4] x := by
+    have h1 := sizeBound_le_pow (runNorm (k + 1))
+    exact h1.trans ((Nat.pow_le_pow_right (by decide) h4sq).trans (two_pow_le_fgh2 _ (by omega)))
+  let z := (fgh 2)^[4] x
+  have h3le4 : (fgh 2)^[3] x ≤ z := Nat.le_of_succ_le (fgh_infl 2 ((fgh 2)^[3] x) (by omega))
+  have hz16 : 16 ≤ z := h3ge.trans h3le4
+  have hwk : k + 10 ≤ z := hxk.trans ((Nat.le_of_succ_le (fgh_infl 2 w (by omega))).trans h3le4)
+  have hfin : 4 * (g_fgh k + k + 10) ≤ (fgh 2)^[5] x := by
+    change 4 * (sizeBound (runNorm (k + 1)) + 1 + k + 10) ≤ fgh 2 z
+    rw [fgh_two]
+    have hp : 16 ≤ 2 ^ z := (by decide : 16 ≤ 2 ^ 4).trans (Nat.pow_le_pow_right (by decide) (by omega))
+    have hm : 16 * z ≤ 2 ^ z * z := Nat.mul_le_mul_right z hp
+    omega
+  have hto3 : (fgh 2)^[5] x ≤ fgh 3 (k + 8) := by
+    rw [fgh_succ]
+    calc (fgh 2)^[5] x ≤ (fgh 2)^[5] (k + 8) := iter_mono_arg (fgh_mono 2) 5 (by dsimp [x]; omega)
+      _ ≤ (fgh 2)^[k + 8] (k + 8) := iter_mono (fgh_infl 2) (by omega) (by omega)
+  exact hfin.trans hto3
 
 /-- **Unified trace simulation below `Θ_r`** (`r ≥ 2`): serves both the main lower bound
 `H_Λ(n - 2) < TREE(n)` and ordinal minimality (`below_limitOrdinal_lt_TREE`). -/
 theorem lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))
     (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
-    (hopen : fgh 4 (k + 16) ≤ treeNumber (r + 1) + 2) :
+    (hopen : fgh 3 (k + 8) ≤ treeNumber (r + 1) + 2) :
     hardy semSteps a x < treeNumber (r + 2) := by
   obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
   have ha_top : a < limitOrdinal := ha.trans (collapse_level_lt_top (m + 1))
   let stList := states semSteps a x
   let xs := stList.map (psi m)
-  have mon : Monotone A_fgh := fun _ _ h => fgh_mono 4 (by omega)
+  have mon : Monotone A_fgh := fun _ _ h => fgh_mono 3 (by omega)
   have st := states_spec semSteps a x
   obtain ⟨ys, legal, len, shape⟩ := clock_blocks_of_pair (timed (⟨0, by omega⟩ : Fin (m + 1)))
     (fun t c => by simp [timed, T.size, T.sizeL, size_map, Nat.add_assoc]) (timed_reflect _)
@@ -2112,7 +2120,7 @@ theorem lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0
   have shape' : ∀ y ∈ ys, ∃ t c, y = timed ⟨0, by omega⟩ t c := by
     intro y hy; obtain ⟨t, _, c, h⟩ := shape y hy; exact ⟨t, c, h⟩
   have hroom := fgh_room k
-  have hAk : A_fgh k = fgh 4 (k + 16) := rfl
+  have hAk : A_fgh k = fgh 3 (k + 8) := rfl
   have hle_tot : hardy semSteps a x ≤ treeNumber (m + 1 + 1) + 1 + ys.length := by
     have : x < A_fgh k := by omega
     omega
@@ -2134,9 +2142,9 @@ theorem lower_ge_two {n : ℕ} (hn : 2 ≤ n) :
     rw [norm_collapse_level n] at h1
     have h2 : 2 ≤ runNorm k := (by decide : 2 ≤ 6).trans (runNorm_mono (Nat.zero_le k))
     exact h1.trans (stepNorm_mono h2 (by dsimp [k]; omega))
-  have hopen : fgh 4 (k + 16) ≤ treeNumber (n + 1) + 2 := by
-    have hf := treeNumber_ge_fgh4 (n := n + 1) (by omega)
-    have hmono : fgh 4 (k + 16) ≤ fgh 4 (n + 1 + 26) := fgh_mono 4 (by dsimp [k]; omega)
+  have hopen : fgh 3 (k + 8) ≤ treeNumber (n + 1) + 2 := by
+    have hf := treeNumber_ge_fgh3 (n := n + 1) (by omega)
+    have hmono : fgh 3 (k + 8) ≤ fgh 3 (n + 1 + 18) := fgh_mono 3 (by dsimp [k]; omega)
     omega
   rw [hardy_limit _ (eps_limit top_epsilon), sem_top, hardy_limit _ hlim_b]
   exact lower_below hn (by dsimp [k]; omega) ha_b ha_norm (by dsimp [k]; omega) hopen
@@ -2207,7 +2215,7 @@ theorem below_limitOrdinal_lt_TREE {α : Ordinal.{0}} (hα : α < limitOrdinal) 
   obtain ⟨r₀, hr₀⟩ := sem_cofinal le_rfl (eps_limit top_epsilon) hα
   rw [sem_top] at hr₀
   let s₀ := norm α
-  let D := d + 4
+  let D := d + 3
   refine ⟨max (r₀ + 4) (max (s₀ + 20) (2 * (D + 1) + 6)), fun n hn x hx => ?_⟩
   rw [finite_power_eval d] at hx
   let r := n - 2
@@ -2223,13 +2231,13 @@ theorem below_limitOrdinal_lt_TREE {α : Ordinal.{0}} (hα : α < limitOrdinal) 
   have hfd_D : fgh d n ≤ fgh D n := fgh_mono_level (by omega) (by omega)
   have hn_lt_fD : n + 1 ≤ fgh D n := fgh_infl D n (by omega)
   have hk_le : k ≤ fgh D n := max_le (by omega) (max_le (by omega) hfd_D)
-  have hk16 : k + 16 ≤ fgh D (fgh D n) := by
-    have h2 : k + 16 ≤ fgh 1 (fgh D n) := by rw [fgh_one]; omega
+  have hk8 : k + 8 ≤ fgh D (fgh D n) := by
+    have h2 : k + 8 ≤ fgh 1 (fgh D n) := by rw [fgh_one]; omega
     exact h2.trans (fgh_mono_level (by omega : 1 ≤ D) (by omega))
-  have hA_le : fgh 4 (k + 16) ≤ (fgh D)^[3] n := by
-    have h4 : fgh 4 (k + 16) ≤ fgh D (k + 16) := fgh_mono_level (by omega) (by omega)
-    have hstep : fgh D (k + 16) ≤ fgh D (fgh D (fgh D n)) := fgh_mono D hk16
-    simpa only [Function.iterate_succ_apply', Function.iterate_zero_apply] using h4.trans hstep
+  have hA_le : fgh 3 (k + 8) ≤ (fgh D)^[3] n := by
+    have h3 : fgh 3 (k + 8) ≤ fgh D (k + 8) := fgh_mono_level (by omega) (by omega)
+    have hstep : fgh D (k + 8) ≤ fgh D (fgh D (fgh D n)) := fgh_mono D hk8
+    simpa only [Function.iterate_succ_apply', Function.iterate_zero_apply] using h3.trans hstep
   have hn_iter : n ≤ (fgh D)^[3] (n - 3) := by
     have h := iter_fgh_add D 3 (z := n - 3) (by omega)
     omega
@@ -2238,7 +2246,7 @@ theorem below_limitOrdinal_lt_TREE {α : Ordinal.{0}} (hα : α < limitOrdinal) 
       simpa only [← Function.iterate_add_apply] using iter_mono_arg (fgh_mono D) 3 hn_iter
     rw [fgh_succ]
     exact h6.trans (iter_mono (fgh_infl D) (by omega) (by omega : 6 ≤ n - 3))
-  have hopen : fgh 4 (k + 16) ≤ treeNumber (r + 1) + 2 := by
+  have hopen : fgh 3 (k + 8) ≤ treeNumber (r + 1) + 2 := by
     have h1 : fgh (D + 1) (n - 3) ≤ hardy semSteps limitOrdinal (n - 4) := by
       simpa only [show n - 4 + 1 = n - 3 by omega] using
         fgh_le_hardy_endpoint (D + 1) (n - 4) (by omega)
