@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+title: "tree-hardy: Lean 4 formalization of TREE between two consecutive values of the Hardy function at ϑ(Ω^ω ω)"
+message: "If you use this formalization or refer to its results, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Hayashi
+    given-names: Yusuke
+    affiliation: "haya Inc., Tokyo, Japan"
+    email: yusuke.hayashi@haya-inc.co.jp
+repository-code: "https://github.com/yhay81/tree-hardy"
+url: "https://github.com/yhay81/tree-hardy"
+license: Apache-2.0
+date-released: "2026-12-02"
+keywords:
+  - Kruskal's theorem
+  - TREE
+  - bad sequence
+  - Hardy hierarchy
+  - fundamental sequences
+  - ordinal collapsing function
+  - formal proof
+  - Lean 4
+  - Mathlib
+abstract: >-
+  Lean 4 / Mathlib formalization proving H_Λ(n-2) < TREE(n) < H_Λ(n-1) for all n ≥ 3,
+  where Λ = ϑ(Ω^ω ω) and H_α is the Hardy hierarchy along the Buchholz-style fundamental
+  sequences of Fernández-Duque and Weiermann (2024). All 23 public theorems in TreeHardy.lean
+  depend only on the standard axioms (propext, Classical.choice, Quot.sound) with no sorry,
+  custom axioms, unsafe declarations, or native_decide.
+preferred-citation:
+  type: article
+  title: "TREE between two consecutive values of the Hardy function at ϑ(Ω^ω ω)"
+  authors:
+    - family-names: Hayashi
+      given-names: Yusuke
+      affiliation: "haya Inc., Tokyo, Japan"
+      email: yusuke.hayashi@haya-inc.co.jp
+  year: 2026
+  notes: "Preprint; formal artifact at https://github.com/yhay81/tree-hardy"
