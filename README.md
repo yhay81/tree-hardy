@@ -41,38 +41,35 @@ numbering. It is the only file a reader needs to check against the paper; all fi
 
 Section 7 of the paper relates the lemmas of Sections 4–6 to the files in `TreeLean/`.
 
-## What has to be trusted
+## How to audit the trusted base (no need to read the 22,700-line proof)
 
-The Lean kernel, Mathlib, and the following definitions:
+A skeptical reader does **not** need to trust the informal proofs in the paper or the proof
+scripts in `TreeLean/`. Assuming only the Lean 4 kernel and Mathlib, verifying that no
+definition has been weakened or made vacuous reduces to inspecting roughly 150 lines of
+specification code across the following exact line ranges:
 
-* trees, embedding and bad sequences: [`TreeLean/Spec/Defs.lean`](TreeLean/Spec/Defs.lean)
-  (`T`, `T.Emb`, `Bad`, `IsTREE`);
-* the collapsing function: `collapse` with `candidates` and `affordable` in
-  [`TreeLean/Ordinal/PublishedCollapse.lean`](TreeLean/Ordinal/PublishedCollapse.lean), using
-  the two one-line helpers `omegaOne = (Cardinal.aleph 1).ord` and
-  `dig m x = x % Ω ^ (m + 1) / Ω ^ m` from [`TreeLean/Ordinal/Theta.lean`](TreeLean/Ordinal/Theta.lean);
-* the Hardy functions: `hardy` in [`TreeLean/Ordinal/HardyRun.lean`](TreeLean/Ordinal/HardyRun.lean).
+| What to check | File and lines | Declarations to read |
+|---|---|---|
+| Trees, size, embedding, `Bad`, `IsTREE` | [`TreeLean/Spec/Defs.lean`](TreeLean/Spec/Defs.lean#L14-L57) | `T`, `T.size`, `T.Emb`, `Bad`, `IsTREE` |
+| Equivalence with Friedman's inf-preserving embedding | [`TreeLean/Check/InfEmb.lean`](TreeLean/Check/InfEmb.lean#L21-L38), [`L323`](TreeLean/Check/InfEmb.lean#L323) | `at?`, `lcp`, `IsInfEmb`, `InfEmb`, `emb_iff_infEmb` |
+| Uncountable base `Ω = ω₁` and base-`Ω` digits | [`TreeLean/Ordinal/Theta.lean`](TreeLean/Ordinal/Theta.lean#L362), [`L992`](TreeLean/Ordinal/Theta.lean#L992) | `dig`, `omegaOne` |
+| Collapsing function `ϑ` (Def. 2.4) | [`TreeLean/Ordinal/PublishedCollapse.lean`](TreeLean/Ordinal/PublishedCollapse.lean#L16-L34) | `big`, `weight`, `endpoint`, `affordable`, `candidates`, `collapse` |
+| Hardy recursion (2.1) | [`TreeLean/Ordinal/HardyRun.lean`](TreeLean/Ordinal/HardyRun.lean#L19-L25) | `LimitSteps`, `hardy` |
+| Defining clauses (H1)–(H4) and `HardyOn` (Def. 2.6) | [`TreeLean/Proof/PublishedHardyIdentification.lean`](TreeLean/Proof/PublishedHardyIdentification.lean#L17-L53), [`L82-L86`](TreeLean/Proof/PublishedHardyIdentification.lean#L82-L86), [`L227-L235`](TreeLean/Proof/PublishedHardyIdentification.lean#L227-L235), [`L280-L283`](TreeLean/Proof/PublishedHardyIdentification.lean#L280-L283) | `Multiple`, `Fixed`, `Multiple.step`, `principalStep`, `CollapseOn`, `BracketsOn`, `HardyOn` |
+| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L35-L194) | `TREE_spec`, `main`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `embeds_iff`, `literal_realizes`, `first_step_overshoot` |
+| Axiom check on all 23 public theorems | [`Audit.lean`](Audit.lean) | `#print axioms` for every theorem in `TreeHardy.lean` |
 
-The fundamental sequences `fs` are constructed along notations, which is not how the
-paper defines them, and a reader does not need to check that construction. The defining
-conditions printed in the paper are the structures `CollapseOn`, `BracketsOn` and `HardyOn` in
-[`TreeLean/Proof/PublishedHardyIdentification.lean`](TreeLean/Proof/PublishedHardyIdentification.lean),
-which restate Definitions 2.4 and 2.6 (clauses (H1)–(H4)) and equation (2.1) directly on
-`[0, f(Ω^ω·ω)]`. Then
+Why this rules out hidden assumptions or vacuous clauses:
 
-* `theta_clauses`, `fs_clauses` and `H_clauses` show that `theta`, `fs` and `H` satisfy these
-  conditions, and
-* `main_of_clauses` proves the comparison for **every** collapsing function, every assignment
-  of sequences and every family of Hardy functions that satisfy them.
-
-So the theorem holds for the functions of the paper, whatever construction is used for them.
+* `TREE_spec` guarantees `IsTREE n (TREE n)` directly (so `TREE n` really is the exact maximum length, without presupposing Kruskal's theorem), and `embeds_iff` verifies that `Embeds` agrees with Friedman's label- and infimum-preserving vertex injection.
+* The fundamental sequences `fs` are constructed internally along normal notations, which a reader does **not** need to inspect: `theta_clauses`, `fs_clauses`, and `H_clauses` prove that the concrete witnesses satisfy `CollapseOn`, `BracketsOn`, and `HardyOn` (non-vacuity), `fs_strictMono` and `fs_cofinal` verify strict monotonicity and cofinality at every limit `α ≤ Λ`, and `main_of_clauses` proves Theorem 2.8 for **every** tuple `(f, s, Hf)` satisfying those printed clauses.
 
 Two statements of the paper are not formalized, and neither is used in a proof: that
 Definition 2.6 agrees with the definitions printed by Fernández-Duque and Weiermann,
 which is a matter of reading their paper (Section 2.5 of our paper), and the
 identification of `Θ_k` with the maximal order type of trees with `k` labels (Remark 4.7).
 
-## Building
+## Building and verifying locally
 
 ```bash
 lake exe cache get
@@ -81,18 +78,26 @@ lake env lean Audit.lean
 ```
 
 The development uses Lean `v4.36.0` and Mathlib `v4.36.0`. It contains no `sorry`, no
-`axiom` declarations and no `native_decide`; `Audit.lean` prints the axioms of each
-statement in `TreeHardy.lean`, which are `propext`, `Classical.choice` and `Quot.sound`.
-The CI workflow checks both.
+`axiom` declarations, no `unsafe`, no `native_decide`, no `implemented_by`, and no
+`@[extern`. `Audit.lean` prints the axioms of all 23 public theorems in `TreeHardy.lean`,
+each depending only on `propext`, `Classical.choice`, and `Quot.sound`. The CI workflow
+([`.github/workflows/build.yml`](.github/workflows/build.yml)) enforces both checks.
 
-## How this was produced
+## AI generation and authorship disclosure
 
-The Lean proof scripts were drafted and refactored with the assistance of large language models
-— specifically Claude (Anthropic), ChatGPT/Codex (OpenAI), and Gemini (Google) — under the
-direction of the author. The correctness of the results does not depend on this, since every
-proof is checked by the Lean kernel; what remains for a human reader is the list of definitions
-above and the correspondence between the paper and `TreeHardy.lean`. No external grants or
-subsidized software/tool access supported this work.
+This repository and the accompanying manuscript were produced through an AI-driven workflow:
+under the human author's problem formulation, direction, and execution management, large
+language models — specifically Claude (Anthropic), ChatGPT/Codex (OpenAI), and Gemini
+(Google) — carried out the proof search, Lean 4 formalization and refactoring, and the full
+drafting and editing of the manuscript text, and also assisted with checking the
+correspondence between the prose and the Lean specifications.
+
+Because both the proof scripts and the manuscript prose were written by AI, the informal
+exposition in the paper should not be treated as an independent human-verified proof. The
+mathematical reliability of the theorems rests entirely on the Lean 4 kernel, Mathlib, the
+axiom audit above, and direct inspection of the ~150 lines of specification code listed in
+the audit table. The human author takes full responsibility for releasing the paper and the
+formal artifact. No external grants or subsidized software/tool access supported this work.
 
 ## License
 
