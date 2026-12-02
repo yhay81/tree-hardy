@@ -49,21 +49,21 @@ theorem succ_struct (K : ℕ) : ∀ t : VT, t.lastS.isOne = true →
     rw [this]
     simp only [VT.one, VT.predT]
     refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [cl_phi, if_pos ⟨rfl, by simp⟩, cl_zero]; rfl
-    · rw [ex_phi, if_pos ⟨rfl, by simp⟩, ex_zero, S_nil]; rfl
+    · rw [cl_phi, ite_eq_left ⟨rfl, by simp⟩, cl_zero]; rfl
+    · rw [ex_phi, ite_eq_left ⟨rfl, by simp⟩, ex_zero, S_nil]; rfl
     · rw [ts_phi]; simp [ts]
     · rw [repr_phi, repr_zero]; simp [Phi, levelBase]
   | VT.add p r, h => by
     rw [lastS_add] at h
     rw [predT_add]
     by_cases hr : r.isOne = true
-    · rw [if_pos hr, isOne_eq hr]
+    · rw [ite_eq_left hr, isOne_eq hr]
       refine ⟨?_, ?_, ?_, ?_⟩
-      · rw [cl_add, VT.one, cl_phi, if_pos ⟨rfl, by simp⟩, cl_zero]
+      · rw [cl_add, VT.one, cl_phi, ite_eq_left ⟨rfl, by simp⟩, cl_zero]
       · rw [ex_add, ex_one]
       · rw [ts_add, ts_one]
       · rw [repr_add, VT.one, repr_phi, repr_zero]; simp [Phi, levelBase]
-    · rw [if_neg hr]
+    · rw [ite_eq_right hr]
       obtain ⟨h1, h2, h3, h4⟩ := succ_struct K r h
       refine ⟨?_, ?_, ?_, ?_⟩
       · rw [cl_add, cl_add, h1, List.append_assoc]
@@ -84,8 +84,8 @@ theorem NF_predT : ∀ {t : VT}, NF t → t.lastS.isOne = true → NF t.predT
     rw [lastS_add] at h
     rw [predT_add]
     by_cases hr : r.isOne = true
-    · rw [if_pos hr]; exact hpn
-    · rw [if_neg hr]
+    · rw [ite_eq_left hr]; exact hpn
+    · rw [ite_eq_right hr]
       have hrp := NF_predT hrn h
       -- `r` is a sum, since a principal `r` would be `1`
       cases r with
@@ -168,16 +168,16 @@ theorem levOK_of_repr_lt (K : ℕ) : ∀ t : VT, NF t → t.repr < levelBase (K 
 variable (S : VT → ℕ → VT)
 
 theorem fghS_zero {t : VT} (h : t.isZ = true) : fghS S t = Nat.succ := by
-  rw [fghS, if_pos h]
+  rw [fghS, ite_eq_left h]
 
 theorem fghS_succ {t : VT} (h0 : t.isZ = false) (h : t.lastS.isOne = true) (n : ℕ) :
     fghS S t n = (fghS S t.predT)^[n] n := by
-  rw [fghS, if_neg (by simp [h0]), if_pos h, dif_pos (predT_lt h)]
+  rw [fghS, ite_eq_right (by simp [h0]), ite_eq_left h, dite_eq_left (predT_lt h)]
 
 theorem fghS_lim {t : VT} (h0 : t.isZ = false) (h : t.lastS.isOne = false) (n : ℕ)
     (hlt : (S t n).repr < t.repr) : fghS S t n = fghS S (S t n) n := by
-  rw [fghS, if_neg (by simp [h0]), if_neg (by simp [h])]
-  simp only [dif_pos hlt]
+  rw [fghS, ite_eq_right (by simp [h0]), ite_eq_right (by simp [h])]
+  simp only [dite_eq_left hlt]
 
 /-- Finite values: the code is a star and the hierarchy is the finite one. -/
 theorem fin_NF (K : ℕ) : ∀ k : ℕ, ∀ t : VT, NF t → wv t = k →

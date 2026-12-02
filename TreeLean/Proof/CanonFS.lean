@@ -29,10 +29,10 @@ theorem finite_size : ∀ k : ℕ,
   | 0 => by
     refine ⟨Set.finite_empty.subset ?_, Set.finite_empty.subset ?_⟩
     · intro u hu
-      simp only [Set.mem_setOf_eq] at hu
+      simp only [Set.mem_ofPred_eq] at hu
       cases u <;> simp at hu
     · intro A hA
-      simp only [Set.mem_setOf_eq] at hA
+      simp only [Set.mem_ofPred_eq] at hA
       cases A <;> simp at hA
   | k + 1 => by
     obtain ⟨hT, hL⟩ := finite_size k
@@ -41,7 +41,7 @@ theorem finite_size : ∀ k : ℕ,
         (fun x : VT × VT => VT.add x.1 x.2))).union (((Set.finite_le_nat k).prod (hL.prod hT)).image
         (fun x : ℕ × List VT × VT => VT.phi x.1 x.2.1 x.2.2))).subset ?_
       intro u hu
-      simp only [Set.mem_setOf_eq] at hu
+      simp only [Set.mem_ofPred_eq] at hu
       cases u with
       | zero => exact Or.inl (Or.inl rfl)
       | add p r =>
@@ -50,13 +50,13 @@ theorem finite_size : ∀ k : ℕ,
       | phi ℓ A γ =>
         simp only [VT.phi.sizeOf_spec] at hu
         refine Or.inr ⟨(ℓ, A, γ), ⟨?_, ?_, ?_⟩, rfl⟩
-        · simp only [Set.mem_setOf_eq]; have : sizeOf ℓ = ℓ := rfl; omega
-        · simp only [Set.mem_setOf_eq]; omega
-        · simp only [Set.mem_setOf_eq]; omega
+        · simp only [Set.mem_ofPred_eq]; have : sizeOf ℓ = ℓ := rfl; omega
+        · simp only [Set.mem_ofPred_eq]; omega
+        · simp only [Set.mem_ofPred_eq]; omega
     · refine ((Set.finite_singleton ([] : List VT)).union ((hT.prod hL).image
         (fun x : VT × List VT => x.1 :: x.2))).subset ?_
       intro A hA
-      simp only [Set.mem_setOf_eq] at hA
+      simp only [Set.mem_ofPred_eq] at hA
       cases A with
       | nil => exact Or.inl rfl
       | cons a A =>
@@ -109,7 +109,7 @@ theorem sizeOf_le_ts : ∀ u : VT, NF u → u = VT.zero ∨ sizeOf u + 1 ≤ 3 *
 theorem finite_NF_ts (k : ℕ) : {u : VT | NF u ∧ ts u ≤ k}.Finite := by
   refine (finite_size (3 * k + 1)).1.subset ?_
   intro u ⟨hu, hk⟩
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   rcases sizeOf_le_ts u hu with rfl | h
   · simp
   · omega

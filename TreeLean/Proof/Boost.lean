@@ -20,7 +20,7 @@ noncomputable section
 
 theorem omega3_le_Mt (t : VT) : (wk 3).repr ≤ (Mt t).repr := by
   rw [repr_wk, repr_Mt]
-  exact (opow_le_opow_iff_right one_lt_omega0).2 (by simpa using le_add_right (le_refl (3 : Ordinal.{0})))
+  exact (opow_le_opow_iff_right one_lt_omega0).2 (by simp)
 
 theorem le_two_mul (o : Ordinal.{0}) : o + o = o * 2 := by
   rw [show (2 : Ordinal.{0}) = 1 + 1 by norm_num, mul_add, mul_one]

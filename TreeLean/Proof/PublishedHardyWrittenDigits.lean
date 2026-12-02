@@ -7,7 +7,7 @@ namespace TreeLean.FDW
 open Ordinal Order Theta OrdinaryDiagonal PublishedHardy
 noncomputable section
 
-theorem cost_pos {rel : Bool} (t : Term rel) : 0 < cost t := by cases t <;> simp [cost] <;> omega
+theorem cost_pos {rel : Bool} (t : Term rel) : 0 < cost t := by cases t <;> simp [cost]
 
 /-- A level row can occur inside a countable expression only through a collapse,
 unless the whole row vanishes. -/

@@ -198,7 +198,7 @@ theorem kidsO_eq (e : Ordinal.{0}) (k : ℕ) (hk : 1 ≤ k) {r : Ordinal.{0}} (h
     (hΓ : ω ^ e * k + r < Γ₀) :
     kidsO (ω ^ e * k + r) = List.replicate k (expT e) ++ kidsO r := by
   obtain ⟨hE, hK, hR⟩ := cnf_parts e k hk hr
-  rw [kidsO_def, if_neg (by simp [opow_mul_add_ne_zero e hk r, not_le.2 hΓ]), hE, hK, hR,
+  rw [kidsO_def, ite_eq_right (by simp [opow_mul_add_ne_zero e hk r, not_le.2 hΓ]), hE, hK, hR,
     natOf_cast]
 
 theorem kidsO_opow (e : Ordinal.{0}) (hΓ : ω ^ e < Γ₀) : kidsO (ω ^ e) = [expT e] := by
@@ -236,7 +236,7 @@ theorem kidsO_succ : ∀ β : Ordinal.{0}, β + 1 < Γ₀ → kidsO (β + 1) = k
     rcases eq_or_ne β 0 with rfl | hβ
     · have := kidsO_opow 0 (by simpa using hΓ)
       simp only [opow_zero, zero_add] at this ⊢
-      rw [this, expT, invVeblen₁_zero, invVeblen₂_zero, phiT, if_pos rfl, kidsO_zero]; rfl
+      rw [this, expT, invVeblen₁_zero, invVeblen₂_zero, phiT, ite_eq_left rfl, kidsO_zero]; rfl
     obtain ⟨hcnf, hk, hr⟩ := cnf_exists hβ
     set e := cnfE β; set k := natOf (cnfK β); set r := cnfR β
     have hβΓ : β < Γ₀ := (Order.lt_add_one_iff.2 le_rfl).trans hΓ
@@ -251,7 +251,7 @@ theorem kidsO_succ : ∀ β : Ordinal.{0}, β + 1 < Γ₀ → kidsO (β + 1) = k
         kidsO_eq e k hk (hr0 ▸ opow_pos _ omega0_pos) (hb ▸ hβΓ), hr0, kidsO_zero,
         List.append_nil, List.append_nil, List.replicate_succ']
       congr 1
-      rw [expT, he, invVeblen₁_zero, invVeblen₂_zero, phiT, if_pos rfl, kidsO_zero]; rfl
+      rw [expT, he, invVeblen₁_zero, invVeblen₂_zero, phiT, ite_eq_left rfl, kidsO_zero]; rfl
     · have hr1 := add_one_lt_opow he hr
       have hb : β = ω ^ e * k + r := hcnf.symm
       have hb1 : β + 1 = ω ^ e * k + (r + 1) := by rw [hb, add_assoc]
@@ -297,11 +297,11 @@ theorem gvs_lt_eps {a y P : Ordinal.{0}} (hP : ω ^ P = P) (ha : gv a < P) (hy :
   · exact lt_of_S_lt hx hy
 
 theorem vv_phiT_zero (y : Ordinal.{0}) : vv (phiT 0 y) = gv y := by
-  rw [phiT, if_pos rfl, vv_node0]; rfl
+  rw [phiT, ite_eq_left rfl, vv_node0]; rfl
 
 theorem vv_phiT {a : Ordinal.{0}} (ha : a ≠ 0) (y : Ordinal.{0}) :
     vv (phiT a y) = veblen (gv a) (gvs a y) := by
-  rw [phiT, if_neg ha]
+  rw [phiT, ite_eq_right ha]
   change vo 1 (T.node 1 _) = _
   rw [vo_phi]
   simp only [List.map_cons, List.map_nil]
@@ -382,11 +382,11 @@ theorem szO_cnf (e : Ordinal.{0}) (k : ℕ) (hk : 1 ≤ k) {r : Ordinal.{0}} (hr
   rw [szO_eq, szO_eq, kidsO_eq e k hk hr hΓ, sizeL_append, sizeL_replicate]; omega
 
 theorem size_phiT_zero (y : Ordinal.{0}) : (phiT 0 y).size = szO y := by
-  rw [phiT, if_pos rfl]; rfl
+  rw [phiT, ite_eq_left rfl]; rfl
 
 theorem size_phiT {a : Ordinal.{0}} (ha : a ≠ 0) (y : Ordinal.{0}) :
     (phiT a y).size = 2 * szO a + szO y := by
-  rw [phiT, if_neg ha, szO_eq, szO_eq]
+  rw [phiT, ite_eq_right ha, szO_eq, szO_eq]
   simp [T.size, T.sizeL, sizeL_append]; omega
 
 theorem szO_veblen {a y : Ordinal.{0}} (hy : y < veblen a y) (hΓ : veblen a y < Γ₀) :

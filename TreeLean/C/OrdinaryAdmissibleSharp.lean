@@ -63,7 +63,7 @@ theorem nf_succ_exists : ∀ u : VT, NF u → ∃ v : VT, NF v ∧ v.repr = u.re
     · rw [ts_add, ts_add, hvt]; omega
     · simp [VT.isZ, hvz]
     · rw [lastS_add]; exact hvl
-    · rw [predT_add, if_neg (by simp [hvone]), hvp]
+    · rw [predT_add, ite_eq_right (by simp [hvone]), hvp]
     · rw [lead_add, lead_add]; exact le_max_left _ _
   | hp ℓ A γ _ _ =>
     intro hu
@@ -72,7 +72,7 @@ theorem nf_succ_exists : ∀ u : VT, NF u → ∃ v : VT, NF v ∧ v.repr = u.re
       by rw [repr_add, repr_one1], by rw [ts_add, ts_one], by simp [VT.isZ], rfl, ?_, ?_⟩
     · show VT.one.repr ≤ _
       rw [repr_one1]; exact Order.one_le_iff_pos.mpr (repr_phi_pos ℓ A γ)
-    · rw [predT_add]; exact if_pos rfl
+    · rw [predT_add]; exact ite_eq_left rfl
     · rw [lead_add]
       show (VT.phi ℓ A γ).repr ≤ max (VT.phi ℓ A γ).repr 1
       exact le_max_left _ _

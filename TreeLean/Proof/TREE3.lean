@@ -136,7 +136,7 @@ theorem not_nl_P2 (k : Nat) : ¬ nl 1 (P2 k) := by
 
 theorem ov_P1_lt {k k' : Nat} (h : k < k') (hk' : k' ≤ 3) : ov (P1 k') < ov (P1 k) := by
   unfold P1
-  rw [if_neg (by omega), ov_bRoot, ov_bRoot]
+  rw [ite_eq_right (by omega), ov_bRoot, ov_bRoot]
   split_ifs with hk
   · exact ov_star_lt_P3 _
   · exact ov_star_lt (by omega)
@@ -148,11 +148,11 @@ theorem TREE3_gt_graham : ∃ seq : List (T (Fin 3)), Bad seq ∧ graham < seq.l
   have hQ0 : Q F 0 = .node 0 [] := by simp [Q]
   have hQ1 : Q F 1 = .node 1 [.node 1 []] := by simp [Q]
   have hQP1 : ∀ i, 2 ≤ i → i < 6 → Q F i = P1 (i - 2) := fun i h1 h2 => by
-    simp [Q]; rw [if_neg (by omega), if_neg (by omega), if_pos h2]
+    simp [Q]; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h2]
   have hQP2 : ∀ i, 6 ≤ i → i < 12 → Q F i = P2 (11 - i) := fun i h1 h2 => by
-    simp [Q]; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos h2]
+    simp [Q]; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left h2]
   have hQPc : ∀ i, 12 ≤ i → Q F i = Pc (F (i - 12)) := fun i h1 => by
-    simp [Q]; rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    simp [Q]; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
   -- label counts
   have c0 : ∀ j, 1 ≤ j → j < 13 + n → cnt 0 (Q F j) = 0 := by
     intro j h1 h2

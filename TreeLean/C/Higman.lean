@@ -122,14 +122,14 @@ theorem sp_prs : ∀ (i : ℕ) (l : List α) (k : ℕ) (hk : k < (sp P i l).2.le
   | i, y :: l, k, hk => by
     simp only [sp] at hk ⊢
     split_ifs with h
-    · simp only [h, if_true] at hk
+    · simp only [h, ite_true] at hk
       rcases k with _ | k
       · exact ⟨by simpa using h, fun x hx => by simpa using sp_w0 P (i + 1) l x hx⟩
       · simp only [List.getElem_cons_succ]
         have := sp_prs (i + 1) l k (by simpa using hk)
         rw [show i + (k + 1) = i + 1 + k by omega]
         exact this
-    · simp only [h, if_false] at hk
+    · simp only [h, ite_false] at hk
       exact sp_prs i l k hk
 
 /-- If there are enough pivots, the targets Higman-embed. -/

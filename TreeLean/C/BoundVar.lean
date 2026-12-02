@@ -86,11 +86,11 @@ theorem spV_mem {L : List (U × U)} :
   · rw [hr]; exact List.mem_append_right _ (List.mem_flatMap.2 ⟨q, hq, by simp [hq']⟩)
 
 /-- Enough pivots force domination of the targets. -/
-theorem spV_short {cs : List U} {E : U → U} {V : Finset ℕ}
+theorem spV_short {cs : List U} {E : U → U}
     (hz : ¬ LeT (leL Ys) (T.node 0 (T.node a [] :: zs)) (T.node 0 (T.node a [] :: cs))) :
     (spV Ys zs (cs.map fun c => (c, E c))).2.length < zs.length := by
   by_contra hne
-  push_neg at hne
+  push Not at hne
   have h := sp_hig (fun k q => Pz Ys zs k q.1) (fun (z : U) (q : U × U) => LeT (leL Ys) z q.1) zs
     default (fun k x hx => by unfold Pz at hx; exact hx) 0 (cs.map fun c => (c, E c)) (by unfold spV at hne; omega)
   rw [List.drop_zero] at h
@@ -115,18 +115,18 @@ theorem eVar_cases {V : Finset ℕ} {u : U} (hu : MemT V (memL Ys) u)
   rcases memT_inv hu with ⟨b, cs, rfl, -, -⟩ | ⟨k, g, cs, rfl, -, -, -⟩
   · by_cases hb : T.node b [] = T.node a []
     · rw [hb] at hzu ⊢
-      refine Or.inl ⟨cs, rfl, spV_short (V := V) hzu, ?_⟩
+      refine Or.inl ⟨cs, rfl, spV_short hzu, ?_⟩
       rw [eVar, eG_var]
-      simp only [Fvar, if_true]
+      simp only [Fvar, ite_true]
       rw [zip_map_self]
     · refine Or.inr (Or.inl ⟨_, cs, rfl, hb, ?_⟩)
       rw [eVar, eG_var]
-      simp only [Fvar, if_neg hb]
+      simp only [Fvar, ite_eq_right hb]
   · refine Or.inr (Or.inr ⟨k, g, cs, rfl, ?_⟩)
     rw [eVar, eG_fix]; rfl
 
 /-- **Membership** of the residual map in the variadic case. -/
-theorem memT_eVar {V : Finset ℕ} (ha : a ∈ V)
+theorem memT_eVar {V : Finset ℕ} (_ha : a ∈ V)
     (hZ : ∀ i, i < zs.length → Good (.tree V Ys) (zs.getD i default) (Z' i) (eZ i)) :
     ∀ u, MemT V (memL Ys) u → ¬ LeT (leL Ys) (T.node 0 (T.node a [] :: zs)) u →
       MemT (V.erase a) (memL (YsV Ys zs Z')) (eVar Ys a zs eZ u) := by
@@ -352,10 +352,10 @@ theorem refl_eVar {V : Finset ℕ}
       obtain ⟨f, hf, hR⟩ := hcs.toHig
       exact LeT.var f hf hR
     · obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
-      rw [YsV_lt _ _ _ hj', if_pos hj', labV, le_sumL] at hlab
+      rw [YsV_lt _ _ _ hj', ite_eq_left hj', labV, le_sumL] at hlab
       exact absurd hlab.1 (by omega)
     · obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
-      rw [YsV_lt _ _ _ hj'', if_pos hj'', labV, le_sumL] at hlab
+      rw [YsV_lt _ _ _ hj'', ite_eq_left hj'', labV, le_sumL] at hlab
       exact absurd hlab.1 (by omega)
     · -- two fixed-arity nodes
       have hlenU : ∀ {b g cs0}, MemT V (memL Ys) (T.node (b + 1) (g :: cs0)) → cs0.length = b ∧
@@ -370,11 +370,11 @@ theorem refl_eVar {V : Finset ℕ}
         obtain ⟨_, hlab⟩ := (leL_iff _ _ _ _).1 hlab
         refine (leL_iff _ _ _ _).2 ⟨hk, ?_⟩
         by_cases hjr : j' < zs.length
-        · rw [YsV_lt _ _ _ hjr, if_pos hjr, if_pos hjr, le_sumL] at hlab
+        · rw [YsV_lt _ _ _ hjr, ite_eq_left hjr, ite_eq_left hjr, le_sumL] at hlab
           simp only [leL] at hlab
           rw [List.getD_eq_getElem _ _ hk] at hlab
           exact hlab.2
-        · rw [YsV_ge _ _ _ (by omega) hk, if_neg hjr, if_neg hjr] at hlab
+        · rw [YsV_ge _ _ _ (by omega) hk, ite_eq_right hjr, ite_eq_right hjr] at hlab
           exact hlab
       refine LeT.fix (hl0.trans hl0'.symm) hlab' fun p => ?_
       exact ih (Fin.cast (by simp) p) _ _ (memT_kids hu (List.getElem_mem _))

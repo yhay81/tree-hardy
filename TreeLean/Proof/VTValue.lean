@@ -30,13 +30,13 @@ theorem VT.ind {P : VT → Prop} (hz : P VT.zero) (ha : ∀ p r, P p → P r →
     (hp : ∀ ℓ args γ, (∀ a ∈ args, P a) → P γ → P (VT.phi ℓ args γ)) : ∀ t, P t
   | VT.zero => hz
   | VT.add p r => ha p r (VT.ind hz ha hp p) (VT.ind hz ha hp r)
-  | VT.phi ℓ args γ => hp ℓ args γ (fun a hm => VT.ind hz ha hp a) (VT.ind hz ha hp γ)
+  | VT.phi ℓ args γ => hp ℓ args γ (fun a _ => VT.ind hz ha hp a) (VT.ind hz ha hp γ)
 termination_by t => sizeOf t
 decreasing_by
   all_goals simp_wf
   all_goals first
     | omega
-    | (have := List.sizeOf_lt_of_mem hm; omega)
+    | (have := List.sizeOf_lt_of_mem ‹a ∈ args›; omega)
 
 /-! ## Exponents and values -/
 

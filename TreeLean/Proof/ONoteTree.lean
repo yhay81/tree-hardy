@@ -28,7 +28,7 @@ theorem S_rep_append (x : Ordinal.{0}) (L : List Ordinal.{0}) (hL : ∀ y ∈ L,
       · exact (hL y hy).le
     have hc : ω ^ x + ω ^ x * (n : Ordinal.{0}) = ω ^ x * ((n + 1 : ℕ) : Ordinal.{0}) := by
       rw [show ((n + 1 : ℕ) : Ordinal.{0}) = 1 + n by
-        rw [one_add_natCast, Order.succ_eq_add_one], mul_add, mul_one]
+        rw [Nat.cast_succ, Nat.cast_add_one_comm], mul_add, mul_one]
     rw [List.replicate_succ, List.cons_append, S_eq_of_max List.mem_cons_self hmax,
       List.erase_cons_head, S_rep_append x L hL n, ← add_assoc, hc]
 

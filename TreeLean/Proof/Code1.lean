@@ -142,7 +142,7 @@ theorem Ψ0_spec (B : List Ordinal.{0}) : ω ^ Ψ0 B = phiVal (levelBase 0) B :=
   · exact h
   · have hz : ∀ v ∈ (sortDesc B).tail.reverse, v = 0 := by
       by_contra hc
-      push_neg at hc
+      push Not at hc
       obtain ⟨v, hv, hv0⟩ := hc
       exact h (Phi_fp_of_ne (nf_levelBase 0) _ _ ⟨v, hv, hv0⟩)
     rw [phiVal, Phi_all_zero _ _ _ hz]
@@ -159,18 +159,18 @@ theorem S_step1_zero (Ls : List (List Ordinal.{0})) :
     S (step1 0 Ls) = if 3 ≤ Ls.length then max (S Ls.flatten) (phiVal (levelBase 0) (Ls.map S))
       else S Ls.flatten := by
   unfold step1
-  rw [if_pos rfl]
+  rw [ite_eq_left rfl]
   by_cases h3 : 3 ≤ Ls.length
-  · rw [if_pos h3]
+  · rw [ite_eq_left h3]
     by_cases hg : S Ls.flatten ≤ phiVal (levelBase 0) (Ls.map S)
-    · rw [if_pos ⟨h3, hg⟩, S_singleton, Ψ0_spec, max_eq_right hg]
-    · rw [if_neg (fun h => hg h.2), max_eq_left (not_le.1 hg).le]
-  · rw [if_neg (fun h => h3 h.1), if_neg h3]
+    · rw [ite_eq_left ⟨h3, hg⟩, S_singleton, Ψ0_spec, max_eq_right hg]
+    · rw [ite_eq_right (fun h => hg h.2), max_eq_left (not_le.1 hg).le]
+  · rw [ite_eq_right (fun h => h3 h.1), ite_eq_right h3]
 
 theorem S_step1_pos {a : ℕ} (ha : a ≠ 0) (Ls : List (List Ordinal.{0})) :
     S (step1 a Ls) = phiVal (levelBase a) (Ls.map S) := by
   unfold step1
-  rw [if_neg ha, S_singleton]
+  rw [ite_eq_right ha, S_singleton]
   obtain ⟨y, hy⟩ := Phi_mem_range ((sortDesc (Ls.map S)).tail.reverse) (nf_levelBase a)
     ((sortDesc (Ls.map S)).headD 0)
   rw [phiVal, ← hy]
@@ -237,9 +237,9 @@ theorem v1_mono {s t : T (Fin (K + 1))} (e : T.Emb s t) : v1 K s ≤ v1 K t := b
     · rw [ha, S_step1_zero, S_step1_zero]
       simp only [List.length_map]
       by_cases h3 : 3 ≤ ss.length
-      · rw [if_pos h3, if_pos (h3.trans hlen)]
+      · rw [ite_eq_left h3, ite_eq_left (h3.trans hlen)]
         exact max_le_max hflat (hphi _ (nf_levelBase 0))
-      · rw [if_neg h3]
+      · rw [ite_eq_right h3]
         split_ifs
         · exact hflat.trans (le_max_left _ _)
         · exact hflat
@@ -329,11 +329,11 @@ theorem X1_W1 (c : T (Fin (K + 1))) : X1 K (W1 K c) = [v1 K c] := by
   rw [W1, X1_node]
   simp only [List.map_cons, List.map_nil, X1_leaf]
   unfold step1
-  simp only [Fin.val_zero, if_true, List.length_cons, List.length_nil, List.flatten_cons,
+  simp only [Fin.val_zero, ite_true, List.length_cons, List.length_nil, List.flatten_cons,
     List.flatten_nil, List.nil_append, List.append_nil, List.map_cons, List.map_nil, S_nil]
   have hle : S (X1 K c) ≤ phiVal (levelBase 0) [0, 0, S (X1 K c)] :=
     le_phiVal (nf_levelBase 0) (by simp)
-  rw [if_pos ⟨by norm_num, hle⟩, Ψ0_zz]
+  rw [ite_eq_left ⟨by norm_num, hle⟩, Ψ0_zz]
   rfl
 
 theorem X1_sumC : ∀ ws : List (T (Fin (K + 1))), X1 K (sumC K ws) = (ws.map (X1 K)).flatten
@@ -341,9 +341,9 @@ theorem X1_sumC : ∀ ws : List (T (Fin (K + 1))), X1 K (sumC K ws) = (ws.map (X
   | w :: ws => by
     rw [sumC, X1_node]
     unfold step1
-    simp only [Fin.val_zero, if_true, List.length_cons, List.length_nil, List.map_cons,
+    simp only [Fin.val_zero, ite_true, List.length_cons, List.length_nil, List.map_cons,
       List.map_nil, List.flatten_cons, List.flatten_nil, List.append_nil]
-    rw [if_neg (by omega), X1_sumC ws]
+    rw [ite_eq_right (by omega), X1_sumC ws]
 
 theorem X1_SW (L : List (T (Fin (K + 1)))) : X1 K (SW K L) = L.map (v1 K) := by
   rw [SW, X1_sumC, List.map_map]
@@ -469,7 +469,7 @@ theorem cl1_val : ∀ t : VT, NF t → levOK K t = true → (cl1 K t).map (v1 K)
           obtain ⟨u, hu, rfl⟩ := List.mem_map.1 hE'
           rcases List.mem_append.1 hu with hu | hu
           · rcases List.mem_append.1 hu with hu | hu
-            · simp only [pad1, if_true, List.mem_cons, List.not_mem_nil, or_false,
+            · simp only [pad1, ite_true, List.mem_cons, List.not_mem_nil, or_false,
                 or_self] at hu
               rw [hu, X1_leaf] at hyE; simp at hyE
             · have := pn1_X1 K [] _ u hu y hyE
@@ -486,7 +486,7 @@ theorem cl1_val : ∀ t : VT, NF t → levOK K t = true → (cl1 K t).map (v1 K)
         have hlen3 : 3 ≤ ((pad1 K 0 ++ pn1 K [] (args.map (cl1 K)) ++
             [SW K ((args.map (cl1 K)).flatten ++ cl1 K γ)]).map (X1 K)).length := by
           simp [pad1]
-        rw [if_pos hlen3, hval, max_eq_right hguard]
+        rw [ite_eq_left hlen3, hval, max_eq_right hguard]
       · -- level `ℓ ≥ 1`: an ordinary Veblen vertex
         have hlab : (lab1 K ℓ).val = ℓ := lab1_val K hℓ
         rw [v1_node, hlab, S_step1_pos (by omega), map_S_X1, hch]

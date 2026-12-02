@@ -129,22 +129,22 @@ theorem good_sumL {Bs : List Nm} {i : ℕ} {x : U} (hi : i < Bs.length) {B' : Nm
     rw [le_sumL, leL_iff]
     by_cases hki : k = i
     · subst hki
-      rw [if_pos rfl] at hle
+      rw [ite_eq_left rfl] at hle
       by_cases hki' : k' = k
       · subst hki'
-        rw [if_pos rfl, le_sumL, leL_iff] at hle
+        rw [ite_eq_left rfl, le_sumL, leL_iff] at hle
         obtain ⟨_, hk2, hle⟩ := hle
         simp only [List.getElem_set_self] at hle
         refine ⟨rfl, hk, hg.refl y y' hy ?_ hy' ?_ hle⟩
         · exact fun h => hz (by rw [le_sumL, leL_iff]; exact ⟨rfl, hk, h⟩)
         · exact fun h => hz' (by rw [le_sumL, leL_iff]; exact ⟨rfl, hk', h⟩)
-      · rw [if_neg hki', le_sumL] at hle
+      · rw [ite_eq_right hki', le_sumL] at hle
         exact absurd hle.1.symm hki'
-    · rw [if_neg hki] at hle
+    · rw [ite_eq_right hki] at hle
       by_cases hki' : k' = i
-      · rw [if_pos hki', le_sumL] at hle
+      · rw [ite_eq_left hki', le_sumL] at hle
         exact absurd hle.1 hki
-      · rw [if_neg hki', le_sumL, leL_iff] at hle
+      · rw [ite_eq_right hki', le_sumL, leL_iff] at hle
         obtain ⟨rfl, hk2, hle⟩ := hle
         rw [List.getElem_set_ne (Ne.symm hki)] at hle
         exact ⟨rfl, hk, hle⟩
@@ -191,7 +191,7 @@ theorem good_prodL {Bs : List Nm} {xs : List U} (hxs : memP Bs xs) (B' : ℕ →
     obtain ⟨hl, hk⟩ := (memP_iff _ _).1 hys
     have hex : ∃ i, i < Bs.length ∧ ¬ le (Bs.getD i default) (xs.getD i default) (ys.getD i default) := by
       by_contra hne
-      push_neg at hne
+      push Not at hne
       apply hz
       obtain ⟨hlx, -⟩ := (memP_iff _ _).1 hxs
       rw [le, leP_iff]
@@ -199,7 +199,7 @@ theorem good_prodL {Bs : List Nm} {xs : List U} (hxs : memP Bs xs) (B' : ℕ →
       have := hne k hk'
       rwa [List.getD_eq_getElem _ _ hk', List.getD_eq_getElem _ _ (hlx ▸ hk'),
         List.getD_eq_getElem _ _ (hl ▸ hk')] at this
-    rw [eProd, dif_pos hex]
+    rw [eProd, dite_eq_left hex]
     set i := Nat.find hex
     have hi : i < Bs.length := (Nat.find_spec hex).1
     rw [mem_sumL, memL_iff]
@@ -227,7 +227,7 @@ theorem good_prodL {Bs : List Nm} {xs : List U} (hxs : memP Bs xs) (B' : ℕ →
         ∃ i, i < Bs.length ∧ ¬ le (Bs.getD i default) (xs.getD i default) (zs.getD i default) := by
       intro zs hzs hz
       by_contra hne
-      push_neg at hne
+      push Not at hne
       apply hz
       rw [le, leP_iff]
       refine ⟨hlx, hzs, fun k hk' => ?_⟩
@@ -236,7 +236,7 @@ theorem good_prodL {Bs : List Nm} {xs : List U} (hxs : memP Bs xs) (B' : ℕ →
         List.getD_eq_getElem _ _ (hzs ▸ hk')] at this
     have hex := key ys hl hz
     have hex' := key ys' hl' hz'
-    rw [eProd, dif_pos hex, eProd, dif_pos hex', le_sumL, leL_iff] at hle
+    rw [eProd, dite_eq_left hex, eProd, dite_eq_left hex', le_sumL, leL_iff] at hle
     have hs := Nat.find_spec hex
     have hs' := Nat.find_spec hex'
     obtain ⟨hii, _, hle⟩ := hle

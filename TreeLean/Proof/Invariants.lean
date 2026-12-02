@@ -97,6 +97,7 @@ theorem cnt_mono (ℓ : L) {s t : T L} (e : T.Emb s t) : cnt ℓ s ≤ cnt ℓ t
       exact List.forall₂_iff_get.2 ⟨by simp, fun i h1 h2 => by simpa using ih ⟨i, by simpa using h1⟩⟩
     omega
 
+omit [DecidableEq L] in
 theorem cnt_map_ne {L' : Type} [DecidableEq L'] (g : L → L') (c ℓ : L') (hc : ∀ x, g x = c)
     (hne : c ≠ ℓ) : ∀ t : T L, cnt ℓ (T.map g t) = 0 := by
   intro t
@@ -114,14 +115,17 @@ mutual
     | t :: ts => nl ℓ t ∨ nlL ℓ ts
 end
 
+omit [DecidableEq L] in
 theorem nlL_iff (ℓ : L) : ∀ ts : List (T L), nlL ℓ ts ↔ ∃ t ∈ ts, nl ℓ t
   | [] => by simp [nlL]
   | t :: ts => by rw [nlL, nlL_iff ℓ ts]; simp
 
+omit [DecidableEq L] in
 theorem nl_node (ℓ a : L) (ts : List (T L)) :
     nl ℓ (.node a ts) ↔ (a = ℓ ∧ ts ≠ []) ∨ ∃ t ∈ ts, nl ℓ t := by
   rw [nl, nlL_iff]
 
+omit [DecidableEq L] in
 theorem nl_mono (ℓ : L) {s t : T L} (e : T.Emb s t) : nl ℓ s → nl ℓ t := by
   induction e with
   | @sub s b ts t hm _ ih => intro h; rw [nl_node]; exact Or.inr ⟨t, hm, ih h⟩

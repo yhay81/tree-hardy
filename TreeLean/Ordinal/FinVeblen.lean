@@ -25,11 +25,11 @@ def vF (Λ : (Ordinal.{0} → Ordinal.{0}) → Ordinal.{0} → Ordinal.{0})
 termination_by β
 
 theorem vF_zero (Λ) (g : Ordinal.{0} → Ordinal.{0}) : vF Λ g 0 = g := by
-  rw [vF, if_pos rfl]
+  rw [vF, ite_eq_left rfl]
 
 theorem vF_of_ne_zero (Λ) (g : Ordinal.{0} → Ordinal.{0}) {β : Ordinal.{0}} (h : β ≠ 0) :
     vF Λ g β = derivFamily fun δ : Iio β ↦ Λ (vF Λ g δ.1) := by
-  rw [vF, if_neg h]
+  rw [vF, ite_eq_right h]
 
 theorem isNormal_vF_of_ne_zero (Λ) (g : Ordinal.{0} → Ordinal.{0}) {β : Ordinal.{0}}
     (h : β ≠ 0) : Order.IsNormal (vF Λ g β) := by

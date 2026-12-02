@@ -100,7 +100,7 @@ theorem rep (e' : U) (θ B : Nat) (φ : Nat → Nat) (hφ : Monotone φ) (hθ : 
   induction K with
   | zero =>
     intro M Tm _
-    exact ⟨0, by simp, Desc.refl (by simp [lf, T.size, T.sizeL])⟩
+    exact ⟨0, by simp, Desc.refl (by simp [T.size, T.sizeL])⟩
   | succ K ih =>
     intro M Tm hcond
     set s := e'.size

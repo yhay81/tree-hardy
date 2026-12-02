@@ -48,7 +48,7 @@ theorem le_get_iff_cntGe : ∀ {s : List Ordinal.{0}}, s.Pairwise (· ≥ ·) �
   | a :: s, hs, t, j, hj => by
     have hs' := (List.pairwise_cons.1 hs)
     by_cases ha : t ≤ a
-    · have hc : cntGe t (a :: s) = cntGe t s + 1 := by simp [cntGe, List.countP_cons, ha]
+    · have hc : cntGe t (a :: s) = cntGe t s + 1 := by simp [cntGe, ha]
       rw [hc]
       cases j with
       | zero => simp [ha]

@@ -127,7 +127,7 @@ theorem YsF_j (hj : j < Ys.length) : (YsF Ys j F' Z')[j]'(by rw [YsF_length]; ex
 
 theorem YsF_pred (hj : j < Ys.length) (h0 : j ≠ 0) :
     (YsF Ys j F' Z')[j - 1]'(by rw [YsF_length]; omega) = newL Ys j Z' := by
-  simp only [YsF, if_neg h0]; simp
+  simp only [YsF, ite_eq_right h0]; simp
 
 theorem YsF_other {k : ℕ} (hk : k < Ys.length) (h1 : k ≠ j) (h2 : k + 1 ≠ j) :
     (YsF Ys j F' Z')[k]'(by rw [YsF_length]; exact hk) = Ys[k] := by
@@ -164,20 +164,20 @@ theorem memT_eFix {V : Finset ℕ} (hj : j < Ys.length) (hzl : zs.length = j)
     unfold Ffix
     by_cases hkj : k = j
     · subst hkj
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have hg : mem Ys[k] g := ((memL_iff _ _ _).1 hp).2
       by_cases hfg : le (Ys.getD k default) f g
-      · rw [if_pos hfg]
+      · rw [ite_eq_left hfg]
         have hex : ∃ i, i < k ∧ ¬ LeT (leL Ys) (zs.getD i default) (cs.getD i default) := by
           by_contra hne
-          push_neg at hne
+          push Not at hne
           apply hzu
           refine LeT.fix (by rw [hzl, hl]) ((leL_iff _ _ _ _).2 ⟨hj, ?_⟩) fun i => ?_
           · rwa [List.getD_eq_getElem _ _ hj] at hfg
           · have := hne i (by rw [← hzl]; exact i.2)
             rwa [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ (by rw [hl, ← hzl]; exact i.2)]
               at this
-        rw [dif_pos hex]
+        rw [dite_eq_left hex]
         set i := Nat.find hex
         have hi : i < k := (Nat.find_spec hex).1
         obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
@@ -194,15 +194,15 @@ theorem memT_eFix {V : Finset ℕ} (hj : j < Ys.length) (hzl : zs.length = j)
         refine ⟨by rwa [List.getD_eq_getElem _ _ hj], (hZ i hi).mem _ ?_ (Nat.find_spec hex).2⟩
         rw [mem_tree, List.getD_eq_getElem _ _ (by rw [hl]; exact hi)]
         exact hc _ (List.getElem_mem _)
-      · rw [if_neg hfg]
+      · rw [ite_eq_right hfg]
         refine MemT.fix ?_ (by simp [hl]) hch
         rw [memL_iff]
         refine ⟨by rw [YsF_length]; exact hj, ?_⟩
         rw [YsF_j _ _ _ _ hj]
         exact hF.mem g (by rwa [List.getD_eq_getElem _ _ hj]) hfg
-    · rw [if_neg hkj]
+    · rw [ite_eq_right hkj]
       by_cases hk1 : k + 1 = j
-      · rw [if_pos hk1]
+      · rw [ite_eq_left hk1]
         refine MemT.fix ?_ (by simp [hl]) hch
         subst hk1
         rw [memL_iff]
@@ -213,7 +213,7 @@ theorem memT_eFix {V : Finset ℕ} (hj : j < Ys.length) (hzl : zs.length = j)
         simp only [Nat.add_sub_cancel, memL]
         rw [List.getD_eq_getElem _ _ hk]
         exact ((memL_iff _ _ _).1 hp).2
-      · rw [if_neg hk1]
+      · rw [ite_eq_right hk1]
         refine MemT.fix ?_ (by simp [hl]) hch
         rw [memL_congr hk (by rw [YsF_length]; exact hk) (YsF_other _ _ _ _ hk hkj hk1)]
         exact hp
@@ -241,12 +241,12 @@ theorem eFix_cases {V : Finset ℕ} (hzl : zs.length = j) {u : U} (hu : MemT V (
     unfold Ffix
     by_cases hkj : k = j
     · subst hkj
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       by_cases hfg : le (Ys.getD k default) f g
-      · rw [if_pos hfg]
+      · rw [ite_eq_left hfg]
         have hex : ∃ i, i < k ∧ ¬ LeT (leL Ys) (zs.getD i default) (cs.getD i default) := by
           by_contra hne
-          push_neg at hne
+          push Not at hne
           apply hzu
           have hj : k < Ys.length := ((memL_iff _ _ _).1 hp).1
           refine LeT.fix (by rw [hzl, hl]) ((leL_iff _ _ _ _).2 ⟨hj, ?_⟩) fun i => ?_
@@ -254,14 +254,14 @@ theorem eFix_cases {V : Finset ℕ} (hzl : zs.length = j) {u : U} (hu : MemT V (
           · have := hne i (by rw [← hzl]; exact i.2)
             rwa [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ (by rw [hl, ← hzl]; exact i.2)]
               at this
-        rw [dif_pos hex]
+        rw [dite_eq_left hex]
         exact Or.inr (Or.inr (Or.inl ⟨g, cs, _, rfl, (Nat.find_spec hex).1, (Nat.find_spec hex).2, rfl⟩))
-      · rw [if_neg hfg]
+      · rw [ite_eq_right hfg]
         exact Or.inr (Or.inl ⟨g, cs, rfl, hfg, rfl⟩)
-    · rw [if_neg hkj]
+    · rw [ite_eq_right hkj]
       by_cases hk1 : k + 1 = j
-      · rw [if_pos hk1]; exact Or.inr (Or.inr (Or.inr (Or.inl ⟨k, g, cs, rfl, hk1, rfl⟩)))
-      · rw [if_neg hk1]; exact Or.inr (Or.inr (Or.inr (Or.inr ⟨k, g, cs, rfl, hkj, hk1, rfl⟩)))
+      · rw [ite_eq_left hk1]; exact Or.inr (Or.inr (Or.inr (Or.inl ⟨k, g, cs, rfl, hk1, rfl⟩)))
+      · rw [ite_eq_right hk1]; exact Or.inr (Or.inr (Or.inr (Or.inr ⟨k, g, cs, rfl, hkj, hk1, rfl⟩)))
 
 /-- Children of an image are images of children. -/
 theorem eFix_kids {V : Finset ℕ} (hzl : zs.length = j) {u : U} (hu : MemT V (memL Ys) u)

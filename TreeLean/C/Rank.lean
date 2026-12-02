@@ -118,7 +118,7 @@ theorem chainN_inv (Y : Nm) : ∀ s : List U, (∀ y ∈ s, mem Y y) → BadR (l
     have hxm : mem Y x := hm x (by simp)
     have hmx := h2 x hxm hx
     have hc : chainN Y (s ++ [x]) = step (chainN Y s) x := by simp [chainN, List.foldl_append]
-    rw [hc, step, dif_pos hmx]
+    rw [hc, step, dite_eq_left hmx]
     set g := (bounding' hmx).choose_spec.choose_spec
     refine ⟨(g.lt).le.trans h1, fun w hw hws => ?_, fun w w' hw hws hw' hws' hle => ?_⟩
     · have hws1 : ∀ y ∈ s, ¬ le Y y w := fun y hy => hws y (by simp [hy])
@@ -147,7 +147,7 @@ theorem rank_bad (Y : Nm) :
   have hmx := h2 x (hm x (by simp)) hx
   have hc : chainN Y (s ++ [x]) = step (chainN Y s) x := by simp [chainN, List.foldl_append]
   dsimp only
-  rw [hc, step, dif_pos hmx]
+  rw [hc, step, dite_eq_left hmx]
   exact (bounding' hmx).choose_spec.choose_spec.lt
 
 /-! ## `TREE_k` -/

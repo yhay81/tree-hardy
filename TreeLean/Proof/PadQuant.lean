@@ -72,7 +72,7 @@ def padT (Q : ℕ) : ℕ := 10 * (42 * (28 * padΛ Q + 29) + 3)
 
 theorem g3_ge_of {y Q : ℕ} (hy : padT Q ≤ y) : 2 ^ Q ≤ g3 7 y := by
   have hy10 : ¬ y < 4 * 2 + 2 := by unfold padT at hy; omega
-  simp only [g3, gNext, if_neg hy10]
+  simp only [g3, gNext, ite_eq_right hy10]
   norm_num
   set M := y / 10 - 1 with hM
   have hM2 : 2 ≤ M := by unfold padT at hy; omega

@@ -285,7 +285,7 @@ theorem psi2_big : graham ≤ (psi Φ1 6)^[5] 0 := by
     have h3 : Mbig ≤ 3 ^ 100 := by unfold Mbig; norm_num
     omega
   have L5 : ∀ T, Mbig ≤ T → graham ≤ ψ T := fun T hT => by
-    have hif : (if Mbig ≤ 6 + T then graham else 0) = graham := if_pos (by omega)
+    have hif : (if Mbig ≤ 6 + T then graham else 0) = graham := ite_eq_left (by omega)
     simp only [ψ, psi, Φ1]; omega
   simp only [Function.iterate_succ_apply', Function.iterate_zero, id]
   exact L5 _ (L4 _ (L3 _ (L2 _ L1)))
