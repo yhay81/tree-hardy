@@ -13,8 +13,15 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.least_input
 #print axioms TreeHardy.least_input_two
 #print axioms TreeHardy.TREE_three
+#print axioms TreeHardy.dual_bracketing
+#print axioms TreeHardy.least_labels
+#print axioms TreeHardy.least_labels_zero
+#print axioms TreeHardy.least_labels_one
+#print axioms TreeHardy.H_Lambda_strictMono
+#print axioms TreeHardy.dominates_below
 #print axioms TreeHardy.TREE_one
 #print axioms TreeHardy.TREE_two
+#print axioms TreeHardy.extension_agrees
 #print axioms TreeHardy.main_of_clauses
 #print axioms TreeHardy.theta_clauses
 #print axioms TreeHardy.fs_clauses

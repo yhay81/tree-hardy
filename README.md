@@ -28,12 +28,16 @@ numbering. It is the only file a reader needs to check against the paper; all fi
 | Definition 2.4: `ϑ`, `Θ_k`, `Λ` | `theta`, `Theta`, `Lambda` |
 | Lemma 2.5(1) | `theta_nat` |
 | Definition 2.6 and (2.1): `α{n}`, `H_α` | `fs`, `H` |
-| Proposition 2.7 | `fs_clauses`, `H_clauses` (existence), `main_of_clauses` (uniqueness), `fs_strictMono`, `fs_cofinal` |
-| **Theorem 2.8** | **`main`** |
-| Corollary 2.9 | `main_lower`, `least_input`, `least_input_two`, `TREE_three` |
+| Proposition 2.7 | `fs_clauses`, `H_clauses` (existence), `extension_agrees` (uniqueness), `fs_strictMono`, `fs_cofinal` |
+| **Theorem 2.8** | **`main`** (lower bound for all `i`: `main_lower`) |
+| Corollary 2.9(1) (least Hardy input, `TREE(3) < H_Λ(2)`) | `least_input`, `least_input_two`, `TREE_three` |
+| Corollary 2.9(2) (dual bracketing, least label count) | `dual_bracketing`, `least_labels`, `least_labels_zero`, `least_labels_one` |
+| Corollary 2.9(3) (strict monotonicity of `H_Λ`) | `H_Lambda_strictMono` |
+| **Proposition 2.10** (eventual dominance below `Λ`) | **`dominates_below`** |
 | `TREE(1) = 1`, `TREE(2) = 3` | `TREE_one`, `TREE_two` |
-| Remark 2.11(1) (indeterminacy without Convention 2.10) | `literal_realizes` |
-| Remark 2.11(2) (the inequality `α{x} ≤ γ{1}` fails) | `first_step_overshoot`, `first_step_overshoot_values` |
+| Proposition 2.12(1) (indeterminacy without Convention 2.11) | `literal_realizes` |
+| Proposition 2.12(2) (the inequality `α{x} ≤ γ{1}` fails) | `first_step_overshoot`, `first_step_overshoot_values` |
+| Corollary 2.13 (invariance under extensions of `ϑ`) | `extension_agrees`, `main_of_clauses` |
 | Lemma 3.2 (first leaf) | `first_leaf` |
 | Lemma 3.4 | `Theta_eq_levelBase`, `Lambda_eq_sup` |
 | Remark 4.7 (least rank) | `rank_exact` |
@@ -56,8 +60,8 @@ specification code across the following exact line ranges:
 | Collapsing function `ϑ` (Def. 2.4) | [`TreeLean/Ordinal/PublishedCollapse.lean`](TreeLean/Ordinal/PublishedCollapse.lean#L16-L34) | `big`, `weight`, `endpoint`, `affordable`, `candidates`, `collapse` |
 | Hardy recursion (2.1) | [`TreeLean/Ordinal/HardyRun.lean`](TreeLean/Ordinal/HardyRun.lean#L19-L25) | `LimitSteps`, `hardy` |
 | Defining clauses (H1)–(H4) and `HardyOn` (Def. 2.6) | [`TreeLean/Proof/PublishedHardyIdentification.lean`](TreeLean/Proof/PublishedHardyIdentification.lean#L17-L53), [`L82-L86`](TreeLean/Proof/PublishedHardyIdentification.lean#L82-L86), [`L227-L235`](TreeLean/Proof/PublishedHardyIdentification.lean#L227-L235), [`L280-L283`](TreeLean/Proof/PublishedHardyIdentification.lean#L280-L283) | `Multiple`, `Fixed`, `Multiple.step`, `principalStep`, `CollapseOn`, `BracketsOn`, `HardyOn` |
-| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L35-L194) | `TREE_spec`, `main`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `embeds_iff`, `literal_realizes`, `first_step_overshoot` |
-| Axiom check on all 23 public theorems | [`Audit.lean`](Audit.lean) | `#print axioms` for every theorem in `TreeHardy.lean` |
+| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L37-L233) | `TREE_spec`, `main`, `dominates_below`, `extension_agrees`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `embeds_iff`, `literal_realizes`, `first_step_overshoot` |
+| Axiom check on all 30 public theorems | [`Audit.lean`](Audit.lean) | `#print axioms` for every theorem in `TreeHardy.lean` |
 
 Why this rules out hidden assumptions or vacuous clauses:
 
@@ -79,7 +83,7 @@ lake env lean Audit.lean
 
 The development uses Lean `v4.36.0` and Mathlib `v4.36.0`. It contains no `sorry`, no
 `axiom` declarations, no `unsafe`, no `native_decide`, no `implemented_by`, and no
-`@[extern`. `Audit.lean` prints the axioms of all 23 public theorems in `TreeHardy.lean`,
+`@[extern`. `Audit.lean` prints the axioms of all 30 public theorems in `TreeHardy.lean`,
 each depending only on `propext`, `Classical.choice`, and `Quot.sound`. The CI workflow
 ([`.github/workflows/build.yml`](.github/workflows/build.yml)) enforces both checks.
 
