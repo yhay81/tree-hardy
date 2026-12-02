@@ -1,4 +1,4 @@
-import TreeLean.Semantic.Cofinal
+import TreeLean.Semantic.Norm
 
 /-!
 # Proposition 2.11(1)–(2) directly on `Ordinal.{0}`
@@ -157,15 +157,15 @@ private theorem diag_lim (q : ℕ) : IsSuccLimit (diagonal q) := eps_limit (mono
 private theorem omega_lt_diag (q : ℕ) : ω < diagonal q :=
   omega0_lt_of_omega0_opow_eq_self (monomial_eps q q)
 
-private def cutoff (q : ℕ) : ℕ :=
-  max (q + 2) (sem_cofinal (diag_lt q).le (diag_lim q) (omega_lt_diag q)).choose
+private def cutoff (q : ℕ) : ℕ := q + 3
 
-private theorem cutoff_gt (q : ℕ) : q + 1 < cutoff q :=
-  (Nat.lt_succ_self _).trans_le (le_max_left ..)
+private theorem cutoff_gt (q : ℕ) : q + 1 < cutoff q := by unfold cutoff; omega
 
-private theorem cutoff_infinite (q : ℕ) : ω < semSteps.bracket (diagonal q) (cutoff q) :=
-  (sem_cofinal (diag_lt q).le (diag_lim q) (omega_lt_diag q)).choose_spec.trans_le
-    ((sem_strictMono (diag_lt q).le (diag_lim q)).monotone (le_max_right ..))
+private theorem cutoff_infinite (q : ℕ) : ω < semSteps.bracket (diagonal q) (cutoff q) := by
+  have hnorm : norm (ω : Ordinal.{0}) = 3 := by
+    have h := norm_omega_pow 1
+    simpa only [Nat.cast_one, opow_one, one_ne_zero, ite_false] using h
+  exact sem_strict_regular (diag_lt q) (diag_lim q) (omega_lt_diag q) (by unfold cutoff; omega)
 
 private def front (extra : ℕ → ℕ) (q n : ℕ) : ℕ :=
   n + if n < q + 1 then 0 else extra (q + 1)
@@ -191,15 +191,6 @@ private theorem initial_strictMono (extra : ℕ → ℕ) (q : ℕ) : StrictMono 
         ((sem_strictMono (diag_lt q).le (diag_lim q)).monotone (not_lt.1 hj)))
     · simpa only [initial, ite_eq_right hi, ite_eq_right hj] using
         sem_strictMono (diag_lt q).le (diag_lim q) hij
-
-private theorem initial_cofinal (extra : ℕ → ℕ) (q : ℕ) {b : Ordinal.{0}} (hb : b < diagonal q) :
-    ∃ n, b < initial extra q n := by
-  obtain ⟨n₀, hn₀⟩ := sem_cofinal (diag_lt q).le (diag_lim q) hb
-  let n := max n₀ (cutoff q)
-  have hnc : ¬ n < cutoff q := not_lt.2 (le_max_right _ _)
-  refine ⟨n, ?_⟩
-  simp only [initial, ite_eq_right hnc]
-  exact hn₀.trans_le ((sem_strictMono (diag_lt q).le (diag_lim q)).monotone (le_max_left _ _))
 
 private def evaluate (extra : ℕ → ℕ) (s : LimitSteps) (a : Ordinal.{0}) (n : ℕ) : Descending a :=
   if e : ∃ q, a = diagonal q then
@@ -334,18 +325,80 @@ theorem steps_strictMono (extra : ℕ → ℕ) {a : Ordinal.{0}} (ha : a ≤ lim
   rw [hfn]
   exact initial_strictMono extra q
 
+private theorem level_lt_diagonal (q : ℕ) : collapse (weight * (q : Ordinal.{0})) < diagonal q := by
+  have hle : key q ≤ endpoint := (key_room q).le
+  have heps : ω ^ diagonal q = diagonal q := monomial_eps q q
+  refine (collapse_lt_iff (key_low q) hle).2 ((affordable_epsilon ((key_low q).le.trans hle) heps).2 fun j => ?_)
+  have hz0 : dig big j (weight * (q : Ordinal.{0})) = 0 := by
+    simpa only [add_zero, dig_zero_arg] using dig_W_mul_add (Ω := big) j q 0
+  rw [hz0]; exact eps_pos heps
+
+private theorem diagonal_lt_level_imp {q q₀ : ℕ}
+    (h : diagonal q < collapse (weight * (q₀ : Ordinal.{0}))) : q < q₀ := by
+  by_contra! hge
+  have hmono : collapse (weight * (q₀ : Ordinal.{0})) ≤ collapse (weight * (q : Ordinal.{0})) := by
+    rcases hge.lt_or_eq with hlt | rfl
+    · have hle : weight * (q : Ordinal.{0}) ≤ endpoint := mul_le_mul_right (natCast_lt_omega0 q).le _
+      have harg : weight * (q₀ : Ordinal.{0}) < weight * (q : Ordinal.{0}) :=
+        (mul_lt_mul_iff_right₀ (opow_pos _ (Omega_pos goodOmega_omegaOne))).2 (by exact_mod_cast hlt)
+      have hq1 : 1 ≤ q := by omega
+      have heps : ω ^ collapse (weight * (q : Ordinal.{0})) = collapse (weight * (q : Ordinal.{0})) := by
+        obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
+        exact collapse_level_eps r
+      refine ((collapse_lt_iff harg hle).2 ((affordable_epsilon (harg.le.trans hle) heps).2 fun j => ?_)).le
+      have hz0 : dig big j (weight * (q₀ : Ordinal.{0})) = 0 := by
+        simpa only [add_zero, dig_zero_arg] using dig_W_mul_add (Ω := big) j q₀ 0
+      rw [hz0]; exact eps_pos heps
+    · exact le_rfl
+  exact h.not_ge (hmono.trans (level_lt_diagonal q).le)
+
+private theorem steps_eq_semSteps_of_ge (extra : ℕ → ℕ) (q₀ : ℕ) :
+    ∀ a < collapse (weight * (q₀ : Ordinal.{0})), ∀ n ≥ q₀ + 3,
+      (steps extra).bracket a n = semSteps.bracket a n := by
+  intro a
+  induction a using WellFoundedLT.induction with
+  | ind a ih =>
+    intro ha n hn
+    by_cases he : ∃ q, a = diagonal q
+    · obtain ⟨q, rfl⟩ := he
+      have hq : q < q₀ := diagonal_lt_level_imp ha
+      rw [diag_row, initial, ite_eq_right (by unfold cutoff; omega)]
+    · have hnd : ∀ q, a ≠ diagonal q := fun q h => he ⟨q, h⟩
+      rw [non_diag_row extra hnd, unfold_semSteps]
+      have ha_top : a < limitOrdinal := ha.trans (collapse_level_lt_top q₀)
+      unfold assemble
+      by_cases hl : IsSuccLimit a
+      · simp only [dite_eq_left ha_top, dite_eq_left hl]
+        split_ifs with hr
+        · have hp_eq : ω ^ Ordinal.log ω a = a := by
+            have h := Ordinal.add_sub_cancel_of_le (Ordinal.opow_log_le_self ω hl.bot_lt.ne')
+            rwa [hr, add_zero] at h
+          let hpre := principal_preimage ha_top ⟨Ordinal.log ω a, hp_eq.symm⟩
+          let dec := decomp_multiple hpre.choose_spec.1
+          have hdec := dec.choose_spec.choose_spec
+          have hval : collapse (dec.choose.value + dec.choose_spec.choose) = a :=
+            hdec.2.2 ▸ hpre.choose_spec.2
+          exact principalStep_local_s hdec.1 hdec.2.1 (hdec.2.2 ▸ hpre.choose_spec.1) n
+            fun b hb => ih b (hb.trans_eq hval) ((hb.trans_eq hval).trans ha) n hn
+        · have hr_lt : a - ω ^ Ordinal.log ω a < a := Ordinal.sub_omega0_opow_log_lt hl.bot_lt.ne'
+          dsimp only
+          rw [ih _ hr_lt (hr_lt.trans ha) n hn]
+      · simp only [dite_eq_left ha_top, dite_eq_right hl]
+
 theorem steps_cofinal (extra : ℕ → ℕ) {a : Ordinal.{0}} (ha : a ≤ limitOrdinal)
     (hl : IsSuccLimit a) {b : Ordinal.{0}} (hb : b < a) :
     ∃ n, b < (steps extra).bracket a n := by
-  have B := steps_bracketsAway extra
-  refine cofinal_of_clauses (steps extra) (fun x => ∃ q, x = diagonal q) B.top B.sum
-    (fun U hu g hg room hlt hlim hne n => B.principal U hu g hg room hlt hlim
-      (fun q h => hne ⟨q, h⟩) n)
-    (steps_strictMono extra)
-    (fun x ⟨q, hq⟩ y hy => ?_) ha hl hb
-  subst hq
-  obtain ⟨n, hn⟩ := initial_cofinal extra q hy
-  exact ⟨n, (diag_row extra q n).symm ▸ hn⟩
+  rcases ha.lt_or_eq with hlt | rfl
+  · have hlt' := hlt
+    rw [collapse_endpoint_eq_sup, Ordinal.lt_iSup_iff] at hlt'
+    obtain ⟨q₀, hq₀⟩ := hlt'
+    let n := max (q₀ + 3) (norm b)
+    refine ⟨n, ?_⟩
+    rw [steps_eq_semSteps_of_ge extra q₀ a hq₀ n (le_max_left _ _)]
+    exact sem_strict_regular hlt hl hb (le_max_right _ _)
+  · rw [collapse_endpoint_eq_sup, Ordinal.lt_iSup_iff] at hb
+    obtain ⟨n, hn⟩ := hb
+    exact ⟨n, by simpa only [(steps_bracketsAway extra).top] using hn⟩
 
 private theorem steps_level (extra : ℕ → ℕ) (q n : ℕ) :
     (steps extra).bracket (collapse (weight * ((q + 1 : ℕ) : Ordinal.{0}))) n =

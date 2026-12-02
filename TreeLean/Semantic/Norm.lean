@@ -1,4 +1,4 @@
-import TreeLean.Semantic.Cofinal
+import TreeLean.Semantic.Sequence
 import TreeLean.Ordinal.NatSum
 
 /-!
@@ -983,6 +983,17 @@ theorem sem_strict_regular {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : Is
           rw [← hβ_eq]
           exact (add_lt_add_iff_left (ω ^ e)).2
             (ih r hr_lt (hr_lt.trans hα) hr_lim hβ'_lt hβ'_norm)
+
+/-- Proposition 2.7: `(α{n})_{n ∈ ℕ}` is cofinal in `α` at every limit `α ≤ Λ`,
+obtained directly as a one-line corollary of global strict regularity (`norm β`) below `Λ`
+and `Λ = ⨆ n, Θ_n` at the top. -/
+theorem sem_cofinal {α : Ordinal.{0}} (hα : α ≤ limitOrdinal) (hl : IsSuccLimit α)
+    {β : Ordinal.{0}} (hβ : β < α) : ∃ n, β < semSteps.bracket α n := by
+  rcases hα.lt_or_eq with hlt | rfl
+  · exact ⟨norm β, sem_strict_regular hlt hl hβ le_rfl⟩
+  · rw [collapse_endpoint_eq_sup, Ordinal.lt_iSup_iff] at hβ
+    obtain ⟨n, hn⟩ := hβ
+    exact ⟨n, by simpa only [sem_top] using hn⟩
 
 /-! ## 4. Checkpoint hitting, `Hits` prefix evaluation, and Regular Descent-to-Hardy -/
 

@@ -1,5 +1,4 @@
 import TreeLean.Semantic.Upper
-import TreeLean.Semantic.Cofinal
 import TreeLean.Semantic.Countermodel
 import TreeLean.Proof.OneLabelClock
 
