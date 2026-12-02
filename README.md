@@ -47,7 +47,8 @@ sequence length. The proof modules construct witnesses satisfying these conditio
 | Proposition 2.11(2) (failure of `α{x} ≤ γ{1}` at every positive finite level) | `first_step_overshoot` |
 | Corollary 2.12 (invariance under extensions of `ϑ`) | `extension_agrees`, `main_of_clauses` |
 | Lemma 3.2 (first leaf) | `first_leaf` |
-| Section 5 (intrinsic ordinal norm & Regular Descent-to-Hardy Theorem) | `norm`, `regular_descent_hardy` |
+| Section 5 (intrinsic ordinal norm & Regular Descent-to-Hardy Theorem) | `norm`, `regular_descent_hardy`, `regular_descent_pad` (`ϑ`-free `ω^d`-padded form) |
+| Axiomatic 5-property fundamental-sequence interface (`GoodFS`) | `GoodFS`, `fs_goodFS`, `main_of_goodFS`, `level_upper_of_goodFS`, `ordinal_minimality_of_goodFS` |
 | remark after Definition 2.2 | `embeds_iff` |
 
 Section 7 of the paper relates the lemmas of Sections 4–6 to the files in `TreeLean/`.
@@ -65,7 +66,8 @@ their proofs use.
 | Hardy recursion (2.1) and finite FGH `f_k` | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L149-L161) | `LimitSteps`, `hardy`, `fgh` |
 | Intrinsic ordinal norm `N(α)` (Def. 5.2, for `regular_descent_hardy`) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L180-L201) | `norm` |
 | Defining clauses (H1)–(H4), `HardyOn`, and diagonal guard (Def. 2.6, Prop. 2.11(1)) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L204-L280) | `Multiple`, `Fixed`, `Multiple.step`, `principalStep`, `CollapseOn`, `BracketsOn`, `HardyOn`, `diagonal`, `BracketsAway` |
-| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean) | `TREE_spec`, `main`, `ordinal_minimality`, `extension_agrees`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `first_leaf`, `embeds_iff`, `literal_realizes`, `first_step_overshoot`, `regular_descent_hardy` |
+| Minimal 5-axiom fundamental-sequence interface | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L282-L301) | `GoodFS` |
+| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean) | `TREE_spec`, `main`, `ordinal_minimality`, `extension_agrees`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `first_leaf`, `embeds_iff`, `literal_realizes`, `first_step_overshoot`, `regular_descent_hardy`, `fs_goodFS`, `regular_descent_pad`, `main_of_goodFS`, `level_upper_of_goodFS`, `ordinal_minimality_of_goodFS` |
 | Axiom check on all public theorems | [`Audit.lean`](Audit.lean) | `#print axioms` for every theorem in `TreeHardy.lean` |
 
 `TREE_spec` proves that `TREE n` is the maximum length for the stated size rule.
@@ -86,10 +88,10 @@ lake build
 lake env lean Audit.lean
 ```
 
-The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (26 Lean source files,
+The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (19 Lean source files,
 plus `Audit.lean`). It contains no `sorry`, no `axiom` declarations, no `unsafe`, no
 `native_decide`, no `implemented_by`, and no `@[extern`. `Audit.lean` prints the axioms of
-all 30 public theorems in `TreeHardy.lean`, each depending only on `propext`,
+all 35 public theorems in `TreeHardy.lean`, each depending only on `propext`,
 `Classical.choice`, and `Quot.sound`. The CI workflow
 ([`.github/workflows/build.yml`](.github/workflows/build.yml)) enforces both checks.
 
