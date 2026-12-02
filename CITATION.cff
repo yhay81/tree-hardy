@@ -25,9 +25,11 @@ keywords:
 abstract: >-
   Lean 4 / Mathlib formalization proving H_Λ(n-2) < TREE(n) < H_Λ(n-1) for all n ≥ 3,
   where Λ = ϑ(Ω^ω ω) and H_α is the Hardy hierarchy along the Buchholz-style fundamental
-  sequences of Fernández-Duque and Weiermann (2024). All 20 public theorems in TreeHardy.lean
-  depend only on the standard axioms (propext, Classical.choice, Quot.sound) with no sorry,
-  custom axioms, unsafe declarations, or native_decide.
+  sequences of Fernández-Duque and Weiermann (2024), together with the Bachmann-free
+  Regular Descent-to-Hardy Theorem and uniform fast-growing-hierarchy one-label clock.
+  All 22 public theorems in TreeHardy.lean depend only on the standard axioms
+  (propext, Classical.choice, Quot.sound) with no sorry, custom axioms, unsafe
+  declarations, or native_decide.
 preferred-citation:
   type: article
   title: "TREE between two consecutive values of the Hardy function at ϑ(Ω^ω ω)"

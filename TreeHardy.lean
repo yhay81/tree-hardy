@@ -4,6 +4,7 @@ import TreeLean.Proof.PublishedHardyLiteral
 import TreeLean.Proof.PublishedHardyFirstMember
 import TreeLean.Proof.PublishedHardyIncreasing
 import TreeLean.Proof.PublishedHardyInterval
+import TreeLean.Proof.RegularDescentHardy
 import TreeLean.Check.InfEmb
 
 /-!
@@ -15,12 +16,14 @@ the paper's names. Everything else in the repository is the proof.
 * `TREE`, `theta`, `Lambda`, `Theta`, `H` are the objects of Section 2 of the paper.
 * `main` is Theorem 2.8 (with `main_lower` giving the lower bound for all `i : ℕ`, and
   `TREE_one`, `TREE_two` witnessing the sharpness of `n ≥ 3`).
-* `literal_realizes`, `first_step_overshoot`, and `first_step_overshoot_values` are
-  Proposition 2.10.
+* `literal_realizes`, `first_step_overshoot`, `first_step_overshoot_values`, and
+  `first_step_recovery` are Proposition 2.10 and its index-2 recovery companion.
 * `extension_agrees` and `main_of_clauses` (Corollary 2.11) show that the comparison holds for
   *any* functions extending `ϑ` (Definition 2.4), the fundamental sequences (Definition 2.6,
   clauses (H1)–(H4)) and the Hardy functions (equation (2.1)) on any larger domain `D`. It shows
   that the theorem does not depend on how these objects are constructed or truncated.
+* `regular_descent_hardy` is the standalone Bachmann-free Regular Descent-to-Hardy Theorem
+  of Section 5.
 
 The definitions that a reader has to check against the paper are listed in `README.md`.
 -/
@@ -185,5 +188,39 @@ theorem first_step_overshoot_values :
     fs.bracket (Theta 1) 1 = theta Omega ∧ fs.bracket (Theta 1) 2 = theta (Omega ^ 2) ∧
     fs.bracket (theta (Omega ^ 2)) 1 = 1 ∧ 1 < theta Omega :=
   TreeLean.FDW.first_level_values
+
+/-- Index-2 recovery at every counterexample instance of `first_step_overshoot`:
+for `α = Θ_{q+1}`, `x = i + 1`, and `γ = α{i + 2}`, the next entry satisfies
+`γ{2} = ϑ(Ω^ω·q + Ω^{i+1}·Θ_q) ≥ α{x}` (with equality at `q = 0` and strict inequality for `q ≥ 1`). -/
+theorem first_step_recovery (q i : ℕ) :
+    fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2 =
+      theta (Omega ^ ω * q + Omega ^ (i + 1) * Theta q) ∧
+    fs.bracket (Theta (q + 1)) (i + 1) ≤ fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2 ∧
+    (0 < q → fs.bracket (Theta (q + 1)) (i + 1) <
+      fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2) ∧
+    (q = 0 → fs.bracket (Theta (q + 1)) (i + 1) =
+      fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2) :=
+  TreeLean.FDW.finite_level_second_recovery q i
+
+/-- **Regular Descent-to-Hardy Theorem (Bachmann-free length-function theorem, Section 5).**
+For any strictly descending sequence `α : Fin (L + 1) → Ordinal.{0}` below `Λ` whose
+checkpoints `ϑ(Ω + α_i)` admit written terms of cost at most `(B_i - 10) / 2` with
+sub-`f_3` budget growth `B_{i+1} ≤ f_3(y)` for all `y > B_i`, and any `β` with
+`ϑ(Ω + α_0) · 2 < β < Λ` and `B_0 ≤ w`, the descent length satisfies `w + L < H_β(w)`. -/
+theorem regular_descent_hardy {L : ℕ} {β : Ordinal.{0}}
+    (α : Fin (L + 1) → Ordinal.{0}) (B : Fin (L + 1) → ℕ)
+    (hβ_lt : β < Lambda)
+    (hα_lt : theta (Omega + α ⟨0, Nat.succ_pos L⟩) * 2 < β)
+    (hbound : ∀ i, α i < Lambda)
+    (hdesc : ∀ i (hi : i < L), α ⟨i + 1, by omega⟩ < α ⟨i, by omega⟩)
+    (hwrite : ∀ i, ∃ t : TreeLean.PublishedHardy.Term false,
+      TreeLean.FDW.denote t = theta (Omega + α i) ∧
+      2 * TreeLean.PublishedHardy.cost t + 10 ≤ B i)
+    (hstep : ∀ i (hi : i < L) y, B ⟨i, by omega⟩ < y →
+      B ⟨i + 1, by omega⟩ ≤ TreeLean.FDW.fgh 3 y)
+    {w : ℕ} (hw : B ⟨0, Nat.succ_pos L⟩ ≤ w) :
+    w + L < H β w := by
+  rw [Lambda_eq] at hβ_lt hbound
+  exact TreeLean.FDW.regular_descent_below α B hβ_lt hα_lt hbound hdesc hwrite hstep hw
 
 end TreeHardy

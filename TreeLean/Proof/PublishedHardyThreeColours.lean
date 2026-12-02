@@ -7,33 +7,6 @@ namespace TreeLean.FDW
 open Ordinal Order Theta OrdinaryDiagonal PublishedHardy Codes
 noncomputable section
 
-theorem strict_levels {k : ℕ} (t : VT) (ht : raw t < collapse (weight*(k+1 : ℕ))) :
-    Levels k t := by
-  induction t using VT.ind with
-  | hz => simp [Levels,VT.levOK]
-  | ha p r ip ir =>
-    rw [raw] at ht
-    rw [Levels,VT.levOK]
-    exact Bool.and_eq_true_iff.2 ⟨ip (le_self_add.trans_lt ht),ir (le_add_self.trans_lt ht)⟩
-  | hp q A g ih hg =>
-    have hq : q ≤ k := by
-      by_contra! hq
-      let a := arg q A g
-      have high : big ≤ a := by
-        have e : q=(q-1)+1 := by omega
-        simpa only [a,arg,argument,← e] using argument_ge_big (q-1) ((A++[g]).map raw)
-      have he := high_candidate_epsilon high (raw_candidate q A g)
-      have le : weight*(k+1 : ℕ) ≤ a := (mul_le_mul_right (by exact_mod_cast hq : ((k+1 : ℕ) : Ordinal.{0}) ≤ q) _).trans le_self_add
-      rcases le.lt_or_eq with lt | eq
-      · have aff := affordable_poly (k+1) (l := []) (by simp) he (raw_candidate q A g).1.le
-        rw [raw_phi] at ht aff
-        exact ht.asymm ((collapse_lt_iff lt (below q small).le).2 (by simpa only [pack,add_zero] using aff))
-      · rw [raw_phi] at ht
-        exact ht.ne (congrArg collapse eq.symm)
-    have child {x} (hx : x ∈ A++[g]) := (coefficient_lt (q := q) hx).trans ht
-    simpa only [Levels,VT.levOK,Bool.and_eq_true,decide_eq_true_eq,List.all_map,List.all_eq_true,Function.comp_def,id] using
-      And.intro (And.intro hq (fun x hx => ih x hx (child (List.mem_append_left _ hx)))) (hg (child (by simp)))
-
 /-- Any uniformly bounded code for the strict finite-level trace yields an
 ordinary TREE bound with exactly its alphabet, the clock and the first leaf. -/
 theorem bound_at_strict_level_code (c : ℕ) (code : ∀ k : ℕ, VT → T (Fin (k+1+c)))

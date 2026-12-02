@@ -26,5 +26,5 @@ jobs:
           lines = [l for l in open("audit.txt") if l.strip()]
           bad = [l for l in lines if not re.search(r"does not depend on any axioms|depends on axioms: \[(.*)\]", l)
                  or (m := re.search(r"axioms: \[(.*)\]", l)) and not set(x.strip() for x in m.group(1).split(",")) <= ok]
-          print("".join(bad)); sys.exit(1 if bad or len(lines) < 20 else 0)
+          print("".join(bad)); sys.exit(1 if bad or len(lines) < 22 else 0)
           PY
