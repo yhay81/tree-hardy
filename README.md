@@ -33,6 +33,16 @@ See [level sampling](TreeLean/Check/LevelSampling.lean),
 [uniform shifts](TreeLean/Check/HardyShift.lean), and
 [shifts below the endpoint](TreeLean/Check/ShiftStability.lean).
 
+To change the fundamental sequence at any limit ordinal `λ`, import
+`TreeLean.Ordinal.HardyRecursion` and open `TreeLean.FDW`. Given a system `s`
+and a row with `row n < λ` for every `n`, `s.hardy_replaceRow_of_lt` gives
+agreement below `λ`, and `s.hardy_replaceRow` evaluates the changed hierarchy
+at `λ` as `hardy s (row n) n`. For systems supplied independently, use
+`hardy_congr` with a proof that their limit rows agree through the starting
+ordinal. For example, replacing the row at `ω` by `n ↦ n` or `n ↦ n+1`
+gives `H_ω(n) = 2n` or `H_ω(n) = 2n+1`, respectively.
+[Hardy recursion and changes of fundamental sequences](TreeLean/Ordinal/HardyRecursion.lean)
+
 ## Where to look
 
 [`TreeHardy.lean`](TreeHardy.lean) gives the public statements.
@@ -97,7 +107,7 @@ lake build
 lake env lean Audit.lean
 ```
 
-The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (22 Lean source files,
+The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (23 Lean source files,
 plus `Audit.lean`). It contains no `sorry`, no `axiom` declarations, no `unsafe`, no
 `native_decide`, no `implemented_by`, and no `@[extern`. `Audit.lean` prints the axioms of
 all 35 public theorems in `TreeHardy.lean`, each depending only on `propext`,

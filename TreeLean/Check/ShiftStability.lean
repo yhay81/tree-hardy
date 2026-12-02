@@ -12,13 +12,18 @@ namespace TreeLean.Semantic.LevelSampling
 open Ordinal Order TreeLean.Theta TreeLean.FDW
 noncomputable section
 
+/-- Sampling the endpoint after a uniform shift below it translates the clock at the sampled level. -/
+theorem hardy_endpoint_shift (f : ℕ → ℕ) (c x : ℕ) (below : LimitSteps := semSteps) :
+    hardy (steps f (below.shift c)) limitOrdinal x + c = hardy below (collapse (weight * f x)) (x + c) := by
+  rw [hardy_endpoint f x (below.shift c)]
+  exact hardy_shift below c _ x
+
 /-- Once the input pays for the finite shift, the two neighboring TREE bounds still hold. -/
 theorem shifted_between {f : ℕ → ℕ} (hf : StrictMono f) {c x : ℕ}
     (hx : 3 ≤ x) (hc : c ≤ x) :
     treeNumber (f x + 1) < hardy (steps f (semSteps.shift c)) limitOrdinal x ∧
       hardy (steps f (semSteps.shift c)) limitOrdinal x < treeNumber (f x + 2) := by
-  rw [hardy_endpoint f x (semSteps.shift c)]
-  have shift := hardy_shift semSteps c (collapse (weight * f x)) x
+  have shift := hardy_endpoint_shift f c x
   have hfx : x ≤ f x := hf.id_le x
   constructor
   · have hsize : f x + 1 ≤ treeNumber (f x + 1) := treeNumber_strictMono.id_le _
@@ -74,19 +79,16 @@ private theorem first_level_two : hardy semSteps (collapse (weight * (1 : ℕ)))
 theorem interior_shift_one_isLeast {n : ℕ} (hn : 3 ≤ n) :
     IsLeast {x : ℕ | treeNumber n ≤ hardy (steps id (semSteps.shift 1)) limitOrdinal x}
       (n - 1) := by
-  have eval (x : ℕ) :
-      hardy (steps id (semSteps.shift 1)) limitOrdinal x + 1 =
-        hardy semSteps (collapse (weight * x)) (x + 1) := by
-    rw [hardy_endpoint id x (semSteps.shift 1)]
-    exact hardy_shift semSteps 1 _ x
   refine ⟨?_, ?_⟩
   · have h := treeNumber_lt_hardy_level (n := n) (x := n - 1 + 1) (by omega) (by omega)
-    have e := eval (n - 1)
+    have e := hardy_endpoint_shift id 1 (n - 1)
+    simp only [id_eq] at e
     change treeNumber n ≤ hardy (steps id (semSteps.shift 1)) limitOrdinal (n - 1)
     omega
   · intro x hx
     change treeNumber n ≤ hardy (steps id (semSteps.shift 1)) limitOrdinal x at hx
-    have e := eval x
+    have e := hardy_endpoint_shift id 1 x
+    simp only [id_eq] at e
     by_contra! hlt
     have upper := treeNumber_strictMono.monotone (show x + 2 ≤ n by omega)
     have ht := treeNumber_strictMono (show 2 < n by omega)

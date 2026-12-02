@@ -1,4 +1,5 @@
 import TreeLean.Semantic.Sequence
+import TreeLean.Ordinal.HardyRun
 
 /-!
 # Intrinsic ordinal norm, global strict regularity, and regular descent to Hardy

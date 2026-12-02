@@ -6,28 +6,6 @@ Dropping the first `c` entries of each limit row translates the Hardy clock by `
 The endpoint separation then determines exactly which inputs pass a given TREE value.
 -/
 
-namespace TreeLean.FDW
-
-/-- Shift the index of each fundamental sequence by the same constant. -/
-def LimitSteps.shift (s : LimitSteps) (c : ℕ) : LimitSteps where
-  bracket a n := s.bracket a (n + c)
-  lt a ha n := s.lt a ha (n + c)
-
-/-- Translating the initial input translates every input along the Hardy computation. -/
-theorem hardy_shift (s : LimitSteps) (c : ℕ) (a : Ordinal.{0}) (x : ℕ) :
-    hardy (s.shift c) a x + c = hardy s a (x + c) := by
-  induction a using Ordinal.limitRecOn generalizing x with
-  | zero => simp
-  | add_one a ih =>
-    rw [hardy_succ, hardy_succ, ih]
-    congr 1
-    omega
-  | limit a ha ih =>
-    rw [hardy_limit _ ha, hardy_limit s ha]
-    exact ih _ (s.lt a ha (x + c)) x
-
-end TreeLean.FDW
-
 namespace TreeLean.Semantic
 open Ordinal TreeLean.FDW TreeLean.Theta
 

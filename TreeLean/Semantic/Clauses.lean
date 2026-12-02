@@ -1,5 +1,5 @@
 import TreeLean.Ordinal.PublishedCollapse
-import TreeLean.Ordinal.HardyRun
+import TreeLean.Ordinal.HardyRecursion
 
 /-!
 # Semantic defining clauses, base-`Ω` decompositions, and intrinsic norm

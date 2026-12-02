@@ -501,7 +501,7 @@ theorem sem_brackets : BracketsOn semSteps (Set.Iic endpoint) collapse :=
   ⟨sem_zero, sem_succ, sem_sum, sem_top, sem_principal⟩
 
 theorem sem_hardyOn : HardyOn (hardy semSteps) semSteps limitOrdinal :=
-  ⟨hardy_zero _, fun a _ n => hardy_succ _ a n, fun _ _ hl n => hardy_limit _ hl n⟩
+  hardyOn semSteps limitOrdinal
 
 private theorem step_ext_local {D f} (F : CollapseOn D f) (s : LimitSteps) (U : Multiple)
     (hu : U.valid) {g : Ordinal.{0}} (room : U.value + g < endpoint)
@@ -625,14 +625,8 @@ theorem hardy_agrees {s D f H} (F : CollapseOn D f) (S : BracketsOn s D f)
     (R : HardyOn H s (f endpoint)) {a : Ordinal.{0}} (ha : a ≤ limitOrdinal) (n : ℕ) :
     H a n = hardy semSteps a n := by
   have topEq : f endpoint = limitOrdinal := agrees_of_least_candidates F.least endpoint le_rfl
-  induction a using Ordinal.limitRecOn generalizing n with
-  | zero => rw [R.zero, hardy_zero]
-  | add_one a ih =>
-    rw [R.succ a (topEq.symm ▸ ha), hardy_succ]
-    exact ih ((lt_add_one a).le.trans ha) _
-  | limit a lim ih =>
-    rw [R.limit a (topEq.symm ▸ ha) lim, hardy_limit _ lim, brackets_agree F S ha]
-    exact ih _ (semSteps.lt _ lim _) ((semSteps.lt _ lim _).le.trans ha) _
+  rw [topEq] at R
+  exact R.eq_hardy_of_bracket_eq ha (fun _ hb _ => brackets_agree F S (hb.trans ha)) n
 
 /-! ## 5. Strict monotonicity at every limit `α ≤ Λ` -/
 

@@ -12,18 +12,16 @@ open Ordinal Order TreeLean.Theta TreeLean.FDW
 noncomputable section
 
 /-- Install the sampled sequence at Λ, retaining the chosen system at every other ordinal. -/
-def steps (f : ℕ → ℕ) (below : LimitSteps := semSteps) : LimitSteps where
-  bracket a n := if a = limitOrdinal then semSteps.bracket a (f n) else below.bracket a n
-  lt a ha n := by
-    split
-    · exact semSteps.lt a ha _
-    · exact below.lt a ha _
+def steps (f : ℕ → ℕ) (below : LimitSteps := semSteps) : LimitSteps :=
+  below.replaceRow limitOrdinal (fun n => collapse (weight * f n)) (fun n => collapse_level_lt_top (f n))
 
 theorem strictMono {f : ℕ → ℕ} (hf : StrictMono f) {a : Ordinal.{0}}
     (ha : a ≤ limitOrdinal) (hl : IsSuccLimit a) : StrictMono ((steps f).bracket a) := by
+  intro i j hij
   by_cases h : a = limitOrdinal
-  · simpa [steps, h, Function.comp_def] using (sem_strictMono ha hl).comp hf
-  · simpa [steps, h] using sem_strictMono ha hl
+  · subst a
+    simpa [steps, sem_top] using sem_strictMono ha hl (hf hij)
+  · simpa [steps, h] using sem_strictMono ha hl hij
 
 theorem cofinal {f : ℕ → ℕ} (hf : StrictMono f) {a b : Ordinal.{0}}
     (ha : a ≤ limitOrdinal) (hl : IsSuccLimit a) (hb : b < a) :
@@ -31,28 +29,19 @@ theorem cofinal {f : ℕ → ℕ} (hf : StrictMono f) {a b : Ordinal.{0}}
   obtain ⟨n, hn⟩ := sem_cofinal ha hl hb
   refine ⟨n, ?_⟩
   by_cases h : a = limitOrdinal
-  · simpa [steps, h] using hn.trans_le ((sem_strictMono ha hl).monotone (hf.id_le n))
+  · subst a
+    simpa [steps, sem_top] using hn.trans_le ((sem_strictMono ha hl).monotone (hf.id_le n))
   · simpa [steps, h] using hn
 
 /-- A run below Λ never uses its resampled endpoint sequence. -/
 theorem hardy_below (f : ℕ → ℕ) {a : Ordinal.{0}} (ha : a < limitOrdinal) (x : ℕ)
-    (below : LimitSteps := semSteps) : hardy (steps f below) a x = hardy below a x := by
-  induction a using Ordinal.limitRecOn generalizing x with
-  | zero => simp
-  | add_one a ih =>
-    rw [hardy_succ, hardy_succ]
-    exact ih ((lt_add_one a).trans ha) _
-  | limit a hl ih =>
-    rw [hardy_limit _ hl, hardy_limit _ hl]
-    simp only [steps, ite_eq_right ha.ne]
-    exact ih _ (below.lt a hl _) ((below.lt a hl _).trans ha) _
+    (below : LimitSteps := semSteps) : hardy (steps f below) a x = hardy below a x :=
+  below.hardy_replaceRow_of_lt _ _ ha x
 
 /-- At Λ the resampling changes the level and preserves the numerical input. -/
 theorem hardy_endpoint (f : ℕ → ℕ) (x : ℕ) (below : LimitSteps := semSteps) :
-    hardy (steps f below) limitOrdinal x = hardy below (collapse (weight * f x)) x := by
-  rw [hardy_limit _ (eps_limit top_epsilon)]
-  simp only [steps, sem_top]
-  exact hardy_below f (collapse_level_lt_top _) _ below
+    hardy (steps f below) limitOrdinal x = hardy below (collapse (weight * f x)) x :=
+  below.hardy_replaceRow _ _ (eps_limit top_epsilon) x
 
 /-- The endpoint at input x lies between the next two TREE values after level f(x). -/
 theorem between {f : ℕ → ℕ} (hf : StrictMono f) {x : ℕ} (hx : 2 ≤ x) :
