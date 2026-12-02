@@ -11,26 +11,25 @@ The main theorem is
 H_Λ(n−2) < TREE(n) < H_Λ(n−1)      for every n ≥ 3,      Λ = ϑ(Ω^ω ω),
 ```
 
-where `TREE` is Friedman's function and `H_α` is the Hardy hierarchy along the
-fundamental sequences of Fernández-Duque and Weiermann (2024) for the collapsing
-function `ϑ`. The bounds are adjacent: `n−1` is the least argument at which `H_Λ`
-reaches `TREE(n)`. At a fixed level `Θ_k`, the least label count reaching `H_{Θ_k}(x)`
-is `k+2` for every `2 ≤ x ≤ H_Λ(k−1)` and `k ≥ 2`. Even `H_{ω^ω}(TREE(n))` is
-strictly below `H_Λ(n−1)` for `n ≥ 3`.
+Here `TREE` is Friedman's function on finite unordered trees. The Hardy hierarchy
+uses the fundamental sequences in Definition 2.6 of the paper. On the initial
+segment through Λ, Convention 2.10 extends clauses (4) and (5) of Fernández-Duque
+and Weiermann's Definition 6.2 to all collapse arguments there, following their
+worked examples. The least input at which `H_Λ` reaches `TREE(n)` is `n−1` for
+every `n ≥ 3`.
 
-The entire proof is carried out in a **Zero-Syntax Semantic Normal Form** directly
-on Mathlib's `Ordinal.{0}` inside the single collapsing system `ϑ` on `[0, Ω^ω·ω]`:
-it introduces no auxiliary Veblen hierarchy, no intermediate syntactic term types or
-markers, no cross-system translations, and the main bounds avoid combinatorial case splits (`t₀` leaf vs
-edge, `n ≤ 12` vs `n ≥ 13`, or `i = 2` vs `i ≥ 3`), measuring ordinal complexity in
-both directions by one intrinsic ordinal norm `norm : Ordinal.{0} → ℕ`.
+At a fixed level `Θ_k` with `k ≥ 2`, the least label count reaching `H_{Θ_k}(x)`
+is `k+2` throughout `2 ≤ x ≤ H_Λ(k−1)`. Even `H_{ω^ω}(TREE(n))` lies strictly
+below `H_Λ(n−1)` for `n ≥ 3`. Both proofs use the same norm on Mathlib ordinals.
+For the upper bound it controls when a Hardy computation reaches the next
+residual. For the lower bound it controls the sizes of trees encoding the Hardy states.
 
 ## Where to look
 
-[`TreeHardy.lean`](TreeHardy.lean) states the results of the paper with the paper's
-numbering, and [`TreeLean/Spec.lean`](TreeLean/Spec.lean) (which imports only Mathlib
-and zero proof modules) collects every specification definition referenced in those
-statements. All other files in [`TreeLean/`](TreeLean) are proofs.
+[`TreeHardy.lean`](TreeHardy.lean) gives the public statements.
+[`TreeLean/Spec.lean`](TreeLean/Spec.lean) defines the embedding, the ordinal
+operations, and the conditions specifying the hierarchy and the maximum tree
+sequence length. The proof modules construct witnesses satisfying these conditions.
 
 | Paper | Lean (`TreeHardy.…`) |
 |---|---|
@@ -45,7 +44,7 @@ statements. All other files in [`TreeLean/`](TreeLean) are proofs.
 | Corollary 2.9(2), ordinal minimality for all inputs up to `H_Λ(n−3)` | `ordinal_minimality_uniform`, `finite_composition_below` (finite-power specialization: `ordinal_minimality`) |
 | Corollary 2.9(3), diagonal Ackermann gap | `ackermann_gap`, `ackermann_interleaving` |
 | Proposition 2.11(1), exact set of realizable profiles | `literal_realizes_iff` (construction: `literal_realizes`) |
-| Proposition 2.11(2) (failure of `α{x} ≤ γ{1}` at every finite level) | `first_step_overshoot` |
+| Proposition 2.11(2) (failure of `α{x} ≤ γ{1}` at every positive finite level) | `first_step_overshoot` |
 | Corollary 2.12 (invariance under extensions of `ϑ`) | `extension_agrees`, `main_of_clauses` |
 | Lemma 3.2 (first leaf) | `first_leaf` |
 | Section 5 (intrinsic ordinal norm & Regular Descent-to-Hardy Theorem) | `norm`, `regular_descent_hardy` |
@@ -53,13 +52,11 @@ statements. All other files in [`TreeLean/`](TreeLean) are proofs.
 
 Section 7 of the paper relates the lemmas of Sections 4–6 to the files in `TreeLean/`.
 
-## How to audit the trusted base (single-file `TreeLean/Spec.lean`, no need to read the proof scripts)
+## Checking the specification and the axioms
 
-A skeptical reader does **not** need to trust the informal proofs in the paper or the proof
-scripts in `TreeLean/`. Every definition appearing in the public theorem statements lives in a
-single zero-proof-import file, [`TreeLean/Spec.lean`](TreeLean/Spec.lean). Assuming only the
-Lean 4 kernel and Mathlib, verifying that no definition has been weakened or made vacuous
-reduces to inspecting `TreeLean/Spec.lean`, `TreeHardy.lean`, and `Audit.lean`:
+Read the mathematical definitions in `TreeLean/Spec.lean` alongside the public
+characterizations in `TreeHardy.lean`. Running `Audit.lean` shows which axioms
+their proofs use.
 
 | What to check | File and lines | Declarations to read |
 |---|---|---|
@@ -71,14 +68,15 @@ reduces to inspecting `TreeLean/Spec.lean`, `TreeHardy.lean`, and `Audit.lean`:
 | Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean) | `TREE_spec`, `main`, `ordinal_minimality`, `extension_agrees`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `first_leaf`, `embeds_iff`, `literal_realizes`, `first_step_overshoot`, `regular_descent_hardy` |
 | Axiom check on all public theorems | [`Audit.lean`](Audit.lean) | `#print axioms` for every theorem in `TreeHardy.lean` |
 
-Why this rules out hidden assumptions or vacuous clauses:
+`TREE_spec` proves that `TREE n` is the maximum length for the stated size rule.
+`embeds_iff` identifies the inductive embedding with label- and infimum-preserving
+vertex injections.
 
-* `TREE_spec` guarantees `IsTREE n (TREE n)` directly (so `TREE n` really is the exact maximum length, without presupposing Kruskal's theorem), `first_leaf` characterizes `maxLength k 1` directly via `IsGreatest` and `BadWL`, and `embeds_iff` verifies that `Embeds` agrees with Friedman's label- and infimum-preserving vertex injection.
-* The fundamental sequences `fs` (`Semantic.semSteps`) are constructed directly on `Ordinal.{0}` by well-founded transfinite recursion, which a reader does **not** need to inspect: `theta_clauses`, `fs_clauses`, and `H_clauses` prove that the concrete witnesses satisfy `CollapseOn`, `BracketsOn`, and `HardyOn` (non-vacuity), `fs_strictMono` and `fs_cofinal` verify strict monotonicity and cofinality at every limit `α ≤ Λ`, and `extension_agrees` and `main_of_clauses` transfer Theorem 2.8 and Corollary 2.9 to **every** tuple `(f, s, Hf)` satisfying those printed clauses (with `Fixed` transcribed word-for-word from Section 2.3).
-
-Only one remark in the paper is not formalized, and it is never used in a proof: that
-Definition 2.6 agrees with the definitions printed by Fernández-Duque and Weiermann,
-which is a matter of reading their paper (Section 2.5 of our paper).
+For the Hardy hierarchy, `theta_clauses`, `fs_clauses` and `H_clauses` show that
+the constructed witnesses satisfy the printed clauses. `extension_agrees` proves
+agreement on the initial segment for every extension satisfying the hypotheses,
+and `main_of_clauses` gives the two-sided bound for such an extension. Section 2.5
+compares the paper's convention with the published definitions and examples.
 
 ## Building and verifying locally
 
