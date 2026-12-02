@@ -88,6 +88,17 @@ theorem sem_monomial_one (q d : ℕ) :
   simpa only [U, principalStep, dite_eq_right hnot0, ite_true, Multiple.step,
     dite_eq_left hc1, hc1_choose, Function.iterate_one, mul_zero, add_zero] using h
 
+/-- At input one, two limit steps reduce each finite level to its predecessor. -/
+theorem hardy_level_one (q : ℕ) : hardy semSteps (collapse (weight * q)) 1 = 2 := by
+  induction q with
+  | zero =>
+    simp only [Nat.cast_zero, mul_zero, collapse_zero]
+    simpa only [zero_add, hardy_zero] using hardy_succ semSteps 0 1
+  | succ q ih =>
+    rw [hardy_limit _ (eps_limit (collapse_level_eps q)), sem_level q 1,
+      hardy_limit _ (eps_limit (monomial_eps q 0)), sem_monomial_one q 0]
+    exact ih
+
 /-- Proposition 2.11(2): at every finite level `Θ_{q+1}`, `γ = Θ_{q+1}{i+2}` is a limit with
 `γ{1} = Θ_q < Θ_{q+1}{i+1} < γ < Θ_{q+1}`. -/
 theorem sem_first_overshoot (q i : ℕ) :

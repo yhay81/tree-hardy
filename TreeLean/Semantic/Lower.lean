@@ -5,20 +5,14 @@ import TreeLean.Proof.OneLabelClock
 /-!
 # Syntax-free Hardy lower bound `H_Λ(n - 2) < TREE(n)` and ordinal minimality
 
-This module completes the Zero-Syntax lower bound directly on `Ordinal.{0}`, eliminating
-`Codes.VT`, `stripZeros` on syntax trees, `PrincipalClause`, `Correction`, `exists_normal_name`,
-and all combinatorial case splits (`i = 2` vs `i ≥ 3` and `3 ≤ n ≤ 12` vs `n ≥ 13`):
-
-1. **Quadratic One-Step Norm Bound** (`norm_sem_bracket_le`): using the *same* intrinsic ordinal
-   norm `norm` from `Clauses.lean`/`Norm.lean`, every limit ordinal `α < Λ` and `x : ℕ` satisfies
-   `norm (semSteps.bracket α x) ≤ stepNorm (norm α) x := (norm α + 4) * (norm α + x + 4)`.
-2. **Direct Ordinal-to-Tree Valuation & Compiler** (`valT`, `psi`): `psi k : Ordinal.{0} → T (Fin (k + 1))`
-   compiles ordinals in `[0, Θ_{k+1})` directly by well-founded recursion on `Ordinal.{0}`,
-   strictly preserving order under `valT` (`psi_strictMono`) with `(psi k α).size ≤ sizeBound (norm α)`.
-3. **Uniform Opening & Main Theorems** (`hardy_lt_TREE_add_two`, `below_limitOrdinal_lt_TREE`):
-   prepending `n - 3` fresh leaves to the 12-tree `TREE(3)` clock sequence yields
-   `fgh 4 (n + 26) ≤ treeNumber n` for *all* `n ≥ 3` uniformly, and a single mixed data+clock
-   opening of length `treeNumber (r + 1) + 1` handles *all* `r ≥ 2` without splitting `r = 2` vs `r ≥ 3`.
+1. At fixed input the one-step norm bound is linear:
+   `norm (semSteps.bracket α x) ≤ (x + 2) * norm α + x + 4` (`norm_sem_bracket_le`).
+2. The direct compiler `psi k` maps ordinals below `Θ_{k+1}` to trees on `k+1` labels.
+   Embedding of the outputs reflects ordinal comparison (`psi_le_of_emb`), and
+   their size is bounded by `sizeBound (norm α)`.
+3. A one-label clock and a two-label opening turn the Hardy trace into a bad sequence.
+   The last clock block gives the uniform level lower bound (`level_lt_TREE_window`)
+   and ordinal minimality on the full input range (`below_limitOrdinal_lt_TREE_window`).
 -/
 
 namespace TreeLean.Semantic
@@ -122,17 +116,6 @@ theorem norm_lt_succ (v : Ordinal.{0}) : norm v < norm (v + 1) := by
             rw [← hv_eq]; exact norm_sum_cnf hr0 (by rwa [hv_eq, ← opow_add_one])
           have hih := ih r (Ordinal.sub_omega0_opow_log_lt hv0)
           omega
-
-theorem norm_collapse_level (n : ℕ) : norm (collapse (weight * (n : Ordinal.{0}))) = 2 := by
-  cases n with
-  | zero => simp [collapse_zero, norm_one]
-  | succ q =>
-    have hlt : weight * ((q + 1 : ℕ) : Ordinal.{0}) < endpoint :=
-      mul_lt_mul_of_pos_left (natCast_lt_omega0 _) (opow_pos ω (Omega_pos goodOmega_omegaOne))
-    have hm : (weight * ((q + 1 : ℕ) : Ordinal.{0})) % weight < big ^ 0 := by
-      rw [Ordinal.mul_mod, pow_zero]; exact zero_lt_one
-    rw [norm_collapse hlt hm]
-    simp
 
 private theorem norm_collapse_le_of_digits {ζ : Ordinal.{0}} (hζ : ζ < endpoint)
     {m M : ℕ} (hM1 : 1 ≤ M) (hm : ζ % weight < big ^ m) (hmM : m ≤ M + 1)
@@ -1675,10 +1658,10 @@ private theorem clock_blocks_of_pair {L K : Type} (pair : T L → T Unit → T K
     (hsize : ∀ j (hj : j < xs.length), xs[j].size ≤ g (k + j))
     (hbad : ∀ i j (hj : j < xs.length) (hij : i < j),
       ¬ T.Emb (xs[i]'(hij.trans hj)) xs[j]) :
-    ∃ ys, BadWL b ys ∧ xs.length ≤ ys.length ∧
+    ∃ ys, BadWL b ys ∧ (xs ≠ [] → A (b / 2 + xs.length) ≤ ys.length) ∧
       ∀ y ∈ ys, ∃ t ∈ xs, ∃ c, y = pair t c := by
   induction xs generalizing k b with
-  | nil => exact ⟨[], ⟨by simp, by simp⟩, le_rfl, by simp⟩
+  | nil => exact ⟨[], ⟨by simp, by simp⟩, by simp, by simp⟩
   | cons t ts ih =>
     have ht : t.size ≤ g k := by
       have hh := hsize 0 (by simp)
@@ -1712,8 +1695,17 @@ private theorem clock_blocks_of_pair {L K : Type} (pair : T L → T Unit → T K
       obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ht'
       exact hbad 0 (j + 1) (by simpa using hj) (by omega) (reflect_pair he).1
     refine ⟨block ++ tail, append_badWL block_ok htail hcross, ?_, ?_⟩
-    · have := hroom (M + 1)
-      simp only [List.length_cons, List.length_append]; omega
+    · intro _
+      have hroom_next := hroom (M + 1)
+      simp only [List.length_cons, List.length_append]
+      by_cases hempty : ts = []
+      · subst ts
+        change A (M + 1) ≤ _
+        omega
+      · have hnext_half : b / 2 + 1 ≤ (b + block.length) / 2 := by omega
+        have hlen_tail := (hA (show b / 2 + (ts.length + 1) ≤
+          (b + block.length) / 2 + ts.length by omega)).trans (htail_len hempty)
+        omega
     · intro y hy
       rcases List.mem_append.1 hy with h | h
       · obtain ⟨c, _, rfl⟩ := List.mem_map.1 h
@@ -2083,13 +2075,32 @@ private theorem fgh_room (k : ℕ) : 4 * (g_fgh k + k + 10) ≤ A_fgh k := by
       _ ≤ (fgh 2)^[k + 8] (k + 8) := iter_mono (fgh_infl 2) (by omega) (by omega)
   exact hfin.trans hto3
 
-/-- **Unified trace simulation below `Θ_r`** (`r ≥ 2`): serves both the main lower bound
-`H_Λ(n - 2) < TREE(n)` and ordinal minimality (`below_limitOrdinal_lt_TREE`). -/
-theorem lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
+/-- Even an empty Hardy trace leaves room for a single timed pair after the opening. -/
+private theorem treeNumber_mixed_gap {r : ℕ} (hr : 2 ≤ r) :
+    treeNumber (r + 1) + 2 < treeNumber (r + 2) := by
+  let z : Fin r := ⟨0, by omega⟩
+  let w := timed z (T.leaf z) (T.leaf ())
+  have hw : BadWL 2 [w] := by
+    constructor
+    · intro j hj
+      have : j = 0 := by simpa using hj
+      subst j
+      simp [w, timed, T.size, T.sizeL, size_map, T.leaf]
+    · intro i j hj hij
+      simp at hj
+      omega
+  have h := prepend_mixed_opening hr hw (by
+    intro y hy
+    obtain rfl := List.mem_singleton.1 hy
+    exact ⟨T.leaf z, T.leaf (), rfl⟩) (by omega)
+  simpa using h
+
+/-- The last clock block bounds the clock function evaluated at the entire Hardy output. -/
+private theorem clocked_lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))
     (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
-    (hopen : fgh 3 (k + 8) ≤ treeNumber (r + 1) + 2) :
-    hardy semSteps a x < treeNumber (r + 2) := by
+    (hopen : A_fgh k ≤ treeNumber (r + 1) + 2) :
+    A_fgh (hardy semSteps a x) < treeNumber (r + 2) := by
   obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
   have ha_top : a < limitOrdinal := ha.trans (collapse_level_lt_top (m + 1))
   let stList := states semSteps a x
@@ -2120,34 +2131,52 @@ theorem lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0
   have shape' : ∀ y ∈ ys, ∃ t c, y = timed ⟨0, by omega⟩ t c := by
     intro y hy; obtain ⟨t, _, c, h⟩ := shape y hy; exact ⟨t, c, h⟩
   have hroom := fgh_room k
-  have hAk : A_fgh k = fgh 3 (k + 8) := rfl
-  have hle_tot : hardy semSteps a x ≤ treeNumber (m + 1 + 1) + 1 + ys.length := by
-    have : x < A_fgh k := by omega
+  by_cases hempty : xs = []
+  · have hsmall : hardy semSteps a x ≤ k := by
+      simpa [hempty] using hs.trans (Nat.add_le_add_right hx _)
+    exact (mon hsmall).trans_lt (hopen.trans_lt (treeNumber_mixed_gap hr))
+  · have hx_half : x ≤ A_fgh k / 2 := by omega
+    have hlen := (mon (show hardy semSteps a x ≤ A_fgh k / 2 + xs.length by omega)).trans
+      (len hempty)
+    have htotal := prepend_mixed_opening hr legal shape' hopen
     omega
-  exact hle_tot.trans_lt (prepend_mixed_opening hr legal shape' (hAk ▸ hopen))
 
-/-- **Main Lower Bound** for `i ≥ 2`: `H_Λ(i) < TREE(i + 2)` with zero `i = 2` vs `i ≥ 3` split. -/
+/-- Unified trace simulation below `Θ_r`. -/
+theorem lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
+    (ha : a < collapse (weight * (r : Ordinal.{0})))
+    (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
+    (hopen : fgh 3 (k + 8) ≤ treeNumber (r + 1) + 2) :
+    hardy semSteps a x < treeNumber (r + 2) := by
+  have hlarge := fgh_room (hardy semSteps a x)
+  have hclock := clocked_lower_below hr hk ha hnorm hx hopen
+  omega
+
+private theorem clocked_level_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) (hx : x ≤ k)
+    (hopen : A_fgh k ≤ treeNumber (r + 1) + 2) :
+    A_fgh (hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x) < treeNumber (r + 2) := by
+  obtain ⟨q, rfl⟩ : ∃ q, r = q + 1 := ⟨r - 1, by omega⟩
+  have hlim := eps_limit (collapse_level_eps q)
+  have hnorm := norm_sem_bracket_le (collapse_level_lt_top (q + 1)) hlim x
+  rw [norm_collapse_level (q + 1)] at hnorm
+  have hbase : 2 ≤ runNorm k := (by decide : 2 ≤ 6).trans (runNorm_mono (Nat.zero_le k))
+  rw [hardy_limit _ hlim]
+  exact clocked_lower_below hr hk (semSteps.lt _ hlim x)
+    (hnorm.trans (stepNorm_mono hbase (by omega))) hx hopen
+
+private theorem clocked_endpoint {n : ℕ} (hn : 2 ≤ n) :
+    A_fgh (hardy semSteps limitOrdinal n) < treeNumber (n + 2) := by
+  rw [hardy_limit _ (eps_limit top_epsilon), sem_top]
+  apply clocked_level_below hn (k := n + 10) (by omega) (by omega)
+  have hf := treeNumber_ge_fgh3 (n := n + 1) (by omega)
+  have hmono : A_fgh (n + 10) ≤ fgh 3 (n + 1 + 18) := fgh_mono 3 (by omega)
+  omega
+
+/-- Main lower bound for arguments at least two. -/
 theorem lower_ge_two {n : ℕ} (hn : 2 ≤ n) :
     hardy semSteps limitOrdinal n < treeNumber (n + 2) := by
-  let b := collapse (weight * (n : Ordinal.{0}))
-  have hlim_b : IsSuccLimit b := by
-    obtain ⟨q, rfl⟩ : ∃ q, n = q + 1 := ⟨n - 1, by omega⟩
-    exact eps_limit (collapse_level_eps q)
-  have hb_top : b < limitOrdinal := collapse_level_lt_top n
-  let a := semSteps.bracket b n
-  have ha_b : a < b := semSteps.lt b hlim_b n
-  let k := n + 10
-  have ha_norm : norm a ≤ runNorm (k + 1) := by
-    have h1 := norm_sem_bracket_le hb_top hlim_b n
-    rw [norm_collapse_level n] at h1
-    have h2 : 2 ≤ runNorm k := (by decide : 2 ≤ 6).trans (runNorm_mono (Nat.zero_le k))
-    exact h1.trans (stepNorm_mono h2 (by dsimp [k]; omega))
-  have hopen : fgh 3 (k + 8) ≤ treeNumber (n + 1) + 2 := by
-    have hf := treeNumber_ge_fgh3 (n := n + 1) (by omega)
-    have hmono : fgh 3 (k + 8) ≤ fgh 3 (n + 1 + 18) := fgh_mono 3 (by dsimp [k]; omega)
-    omega
-  rw [hardy_limit _ (eps_limit top_epsilon), sem_top, hardy_limit _ hlim_b]
-  exact lower_below hn (by dsimp [k]; omega) ha_b ha_norm (by dsimp [k]; omega) hopen
+  have := clocked_endpoint hn
+  have := fgh_room (hardy semSteps limitOrdinal n)
+  omega
 
 /-- **Main Lower Bound** for all `i : ℕ`: `H_Λ(i) < TREE(i + 2)`. -/
 theorem hardy_lt_TREE_add_two (i : ℕ) : hardy semSteps limitOrdinal i < treeNumber (i + 2) := by
@@ -2174,22 +2203,6 @@ theorem hardy_sandwich {n : ℕ} (hn : 3 ≤ n) :
       treeNumber n < hardy semSteps limitOrdinal (n - 1) :=
   ⟨(hardy_lower_iff n).2 (by omega), treeNumber_lt_hardy_pred hn⟩
 
-private theorem fgh_mono_level {i j z : ℕ} (hij : i ≤ j) (hz : 2 ≤ z) : fgh i z ≤ fgh j z := by
-  induction hij with
-  | refl => exact le_rfl
-  | @step m _ ih =>
-    refine ih.trans ?_
-    rw [fgh_succ]
-    simpa only [Function.iterate_one] using iter_mono (fgh_infl m) hz (by omega : 1 ≤ z)
-
-private theorem iter_fgh_add (D : ℕ) : ∀ m {z : ℕ}, 2 ≤ z → z + m ≤ (fgh D)^[m] z
-  | 0, _, _ => le_rfl
-  | m + 1, z, hz => by
-    have ih := iter_fgh_add D m hz
-    rw [Function.iterate_succ_apply']
-    have hstep := fgh_infl D ((fgh D)^[m] z) (by omega)
-    omega
-
 private theorem fgh_le_hardy_endpoint (m n : ℕ) (hn : 2 * m + 2 ≤ n) :
     fgh m (n + 1) ≤ hardy semSteps limitOrdinal n := by
   let b := collapse (weight * (n : Ordinal.{0}))
@@ -2207,62 +2220,111 @@ private theorem fgh_le_hardy_endpoint (m n : ℕ) (hn : 2 * m + 2 ≤ n) :
   rw [hardy_limit _ (eps_limit top_epsilon), sem_top, hgo.same_output, finite_power_eval m]
   exact fgh_mono m (by omega : n + 1 ≤ y)
 
-/-- **Ordinal Minimality of `Λ` (Corollary 2.9)**: for every `α < Λ` and `d : ℕ`,
-`H_α(x) < TREE(n)` for all sufficiently large `n` and all `x ≤ H_{ω^d}(n)`. -/
-theorem below_limitOrdinal_lt_TREE {α : Ordinal.{0}} (hα : α < limitOrdinal) (d : ℕ) :
-    ∃ N : ℕ, ∀ n ≥ N, ∀ x ≤ hardy semSteps (ω ^ (d : Ordinal.{0})) n,
+private theorem level_lt_TREE_small_input {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ 12) :
+    hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) := by
+  have hf := treeNumber_ge_fgh3 (n := r + 1) (by omega)
+  have hmono : A_fgh 12 ≤ fgh 3 (r + 1 + 18) := fgh_mono 3 (by omega)
+  have hclock := clocked_level_below hr (k := 12) (by decide) hx (by omega)
+  have hsize := fgh_room (hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x)
+  omega
+
+/-- Two fewer labels leave every input through `H_Λ(n-3)` below `TREE(n)`. -/
+theorem level_lt_TREE_window {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ hardy semSteps limitOrdinal (n - 3)) :
+    hardy semSteps (collapse (weight * ((n - 2 : ℕ) : Ordinal.{0}))) x < treeNumber n := by
+  by_cases hthree : n = 3
+  · subst n
+    have hx1 : x ≤ 1 := by simpa [sem_endpoint_zero] using hx
+    have htree := treeNumber_ge_fgh3 (n := 3) (by decide)
+    interval_cases x
+    · have hlim := eps_limit (collapse_level_eps 0)
+      rw [hardy_limit _ hlim, sem_level 0 0]
+      simp only [Nat.cast_zero, mul_zero, zero_add, pow_zero]
+      have hone : collapse 1 = ω ^ ((1 : ℕ) : Ordinal.{0}) := by
+        simpa only [Nat.cast_one] using collapse_nat 1
+      rw [hone, finite_power_eval 1, fgh_one]
+      omega
+    · rw [hardy_level_one]
+      omega
+  let r := n - 2
+  have hr : 2 ≤ r := by omega
+  suffices hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) by
+    simpa only [show r + 2 = n by omega] using this
+  by_cases hsmall : x ≤ 12
+  · exact level_lt_TREE_small_input hr hsmall
+  have hn5 : 5 ≤ n := by
+    by_contra! h
+    obtain rfl : n = 4 := by omega
+    simp [sem_endpoint_one] at hx
+    omega
+  have hopen := clocked_endpoint (n := n - 3) (by omega)
+  rw [show n - 3 + 2 = r + 1 by omega] at hopen
+  have hclock := clocked_level_below hr (by omega : 12 ≤ hardy semSteps limitOrdinal (n - 3)) hx (by omega)
+  have hsize := fgh_room (hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x)
+  omega
+
+/-- `TREE(n-2)` also works as an input bound, including the exceptional input `3` at `n = 4`. -/
+theorem level_lt_TREE_of_le_two_labels_back {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ treeNumber (n - 2)) :
+    hardy semSteps (collapse (weight * ((n - 2 : ℕ) : Ordinal.{0}))) x < treeNumber n := by
+  rcases (by omega : n = 3 ∨ n = 4 ∨ 5 ≤ n) with rfl | rfl | hn5
+  · exact level_lt_TREE_window (by decide) (by simpa [treeNumber_one, sem_endpoint_zero] using hx)
+  · have hx3 : x ≤ 3 := by simpa [treeNumber_two] using hx
+    exact level_lt_TREE_small_input (r := 2) (by decide) (by omega)
+  · apply level_lt_TREE_window hn
+    have h := treeNumber_lt_hardy_pred (n := n - 2) (by omega)
+    simpa only [show n - 2 - 1 = n - 3 by omega] using hx.trans h.le
+
+/-- Ordinal minimality at inputs up to the endpoint value three arguments earlier. -/
+theorem below_limitOrdinal_lt_TREE_window {α : Ordinal.{0}} (hα : α < limitOrdinal) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ x ≤ hardy semSteps limitOrdinal (n - 3),
       hardy semSteps α x < treeNumber n := by
   obtain ⟨r₀, hr₀⟩ := sem_cofinal le_rfl (eps_limit top_epsilon) hα
   rw [sem_top] at hr₀
-  let s₀ := norm α
-  let D := d + 3
-  refine ⟨max (r₀ + 4) (max (s₀ + 20) (2 * (D + 1) + 6)), fun n hn x hx => ?_⟩
-  rw [finite_power_eval d] at hx
+  refine ⟨max (r₀ + 4) (norm α + 20), fun n hn x hx => ?_⟩
   let r := n - 2
-  let k := max 12 (max s₀ (fgh d n))
-  have hr2 : 2 ≤ r := by omega
-  have hr0_le : r₀ ≤ r := by omega
-  have hα_r : α < collapse (weight * (r : Ordinal.{0})) := by
-    rcases hr0_le.eq_or_lt with h | h
-    · rwa [← h]
-    · have hmono := sem_strictMono le_rfl (eps_limit top_epsilon) h
-      rw [sem_top, sem_top] at hmono
-      exact hr₀.trans hmono
-  have hfd_D : fgh d n ≤ fgh D n := fgh_mono_level (by omega) (by omega)
-  have hn_lt_fD : n + 1 ≤ fgh D n := fgh_infl D n (by omega)
-  have hk_le : k ≤ fgh D n := max_le (by omega) (max_le (by omega) hfd_D)
-  have hk8 : k + 8 ≤ fgh D (fgh D n) := by
-    have h2 : k + 8 ≤ fgh 1 (fgh D n) := by rw [fgh_one]; omega
-    exact h2.trans (fgh_mono_level (by omega : 1 ≤ D) (by omega))
-  have hA_le : fgh 3 (k + 8) ≤ (fgh D)^[3] n := by
-    have h3 : fgh 3 (k + 8) ≤ fgh D (k + 8) := fgh_mono_level (by omega) (by omega)
-    have hstep : fgh D (k + 8) ≤ fgh D (fgh D (fgh D n)) := fgh_mono D hk8
-    simpa only [Function.iterate_succ_apply', Function.iterate_zero_apply] using h3.trans hstep
-  have hn_iter : n ≤ (fgh D)^[3] (n - 3) := by
-    have h := iter_fgh_add D 3 (z := n - 3) (by omega)
-    omega
-  have h3_le : (fgh D)^[3] n ≤ fgh (D + 1) (n - 3) := by
-    have h6 : (fgh D)^[3] n ≤ (fgh D)^[6] (n - 3) := by
-      simpa only [← Function.iterate_add_apply] using iter_mono_arg (fgh_mono D) 3 hn_iter
-    rw [fgh_succ]
-    exact h6.trans (iter_mono (fgh_infl D) (by omega) (by omega : 6 ≤ n - 3))
-  have hopen : fgh 3 (k + 8) ≤ treeNumber (r + 1) + 2 := by
-    have h1 : fgh (D + 1) (n - 3) ≤ hardy semSteps limitOrdinal (n - 4) := by
-      simpa only [show n - 4 + 1 = n - 3 by omega] using
-        fgh_le_hardy_endpoint (D + 1) (n - 4) (by omega)
-    have h2 : hardy semSteps limitOrdinal (n - 4) < treeNumber r := by
-      simpa only [show n - 4 + 2 = r by omega] using hardy_lt_TREE_add_two (n - 4)
-    have h3 : treeNumber r ≤ treeNumber (r + 1) := treeNumber_le_succ r
-    omega
-  have hnorm_α : norm α ≤ runNorm (k + 1) := by
-    have hs0_k : s₀ ≤ k := (le_max_left ..).trans (le_max_right ..)
-    have hb := base_le_runNorm (k + 1)
-    dsimp [s₀] at hs0_k
-    omega
-  have hres := lower_below hr2 (le_max_left ..) hα_r hnorm_α
-    (hx.trans ((le_max_right ..).trans (le_max_right ..))) hopen
-  simpa only [show r + 2 = n by omega] using hres
+  let k := hardy semSteps limitOrdinal (n - 3)
+  have hr : 2 ≤ r := by omega
+  have ht := sem_strictMono le_rfl (eps_limit top_epsilon) (show r₀ < r by omega)
+  rw [sem_top, sem_top] at ht
+  have hk := fgh_le_hardy_endpoint 0 (n - 3) (by omega)
+  change n - 3 + 1 + 1 ≤ k at hk
+  have hnorm := base_le_runNorm (k + 1)
+  have hopen := clocked_endpoint (n := n - 3) (by omega)
+  change A_fgh k < _ at hopen
+  rw [show n - 3 + 2 = r + 1 by omega] at hopen
+  have res := lower_below hr (k := k) (by omega) (hr₀.trans ht) (by omega) hx (by
+    change A_fgh k ≤ _
+    omega)
+  simpa only [show r + 2 = n by omega] using res
+
+/-- Every fixed finite composition below `Λ` is eventually below every fixed shift of `H_Λ`. -/
+theorem finite_composition_lt_endpoint (l : List Ordinal.{0}) (hlt : ∀ α ∈ l, α < limitOrdinal) (c : ℕ) :
+    ∃ N : ℕ, ∀ n ≥ N, l.foldr (fun α y => hardy semSteps α y) n <
+        hardy semSteps limitOrdinal (n - c) := by
+  induction l generalizing c with
+  | nil =>
+    refine ⟨2 * c + 6, fun n hn => ?_⟩
+    have h := fgh_le_hardy_endpoint 1 (n - c) (by omega)
+    rw [fgh_one] at h
+    simpa only [List.foldr_nil] using (show n < hardy semSteps limitOrdinal (n - c) by omega)
+  | cons a as ih =>
+    obtain ⟨N, hN⟩ := below_limitOrdinal_lt_TREE_window (hlt a (by simp))
+    obtain ⟨M, hM⟩ := ih (fun α h => hlt α (by simp [h])) (c + 2)
+    refine ⟨max M (N + c + 5), fun n hn => ?_⟩
+    have hprior := hM n (by omega)
+    rw [show n - (c + 2) = n - c + 1 - 3 by omega] at hprior
+    have hbelow := hN (n - c + 1) (by omega) _ hprior.le
+    have hupper := treeNumber_lt_hardy_pred (n := n - c + 1) (by omega)
+    rw [show n - c + 1 - 1 = n - c by omega] at hupper
+    exact hbelow.trans hupper
+
+/-- The finite-hierarchy input bound follows by specializing to a one-element composition. -/
+theorem below_limitOrdinal_lt_TREE {α : Ordinal.{0}} (hα : α < limitOrdinal) (d : ℕ) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ x ≤ hardy semSteps (ω ^ (d : Ordinal.{0})) n,
+      hardy semSteps α x < treeNumber n := by
+  obtain ⟨N, hN⟩ := below_limitOrdinal_lt_TREE_window hα
+  obtain ⟨M, hM⟩ := finite_composition_lt_endpoint [ω ^ (d : Ordinal.{0})] (by
+    simpa using finite_power_lt_top d) 3
+  exact ⟨max N M, fun n hn x hx => hN n (by omega) x (hx.trans (hM n (by omega)).le)⟩
 
 end
 end TreeLean.Semantic
-

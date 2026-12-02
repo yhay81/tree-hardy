@@ -12,7 +12,16 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.main_lower
 #print axioms TreeHardy.TREE_one
 #print axioms TreeHardy.TREE_two
+#print axioms TreeHardy.level_at_one
+#print axioms TreeHardy.level_upper
+#print axioms TreeHardy.level_lower
+#print axioms TreeHardy.level_lower_of_le_TREE
+#print axioms TreeHardy.least_labels_at_level
+#print axioms TreeHardy.ordinal_minimality_uniform
+#print axioms TreeHardy.finite_composition_below
 #print axioms TreeHardy.ordinal_minimality
+#print axioms TreeHardy.ackermann_gap
+#print axioms TreeHardy.ackermann_interleaving
 #print axioms TreeHardy.extension_agrees
 #print axioms TreeHardy.main_of_clauses
 #print axioms TreeHardy.theta_clauses
@@ -21,5 +30,6 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.first_leaf
 #print axioms TreeHardy.embeds_iff
 #print axioms TreeHardy.literal_realizes
+#print axioms TreeHardy.literal_realizes_iff
 #print axioms TreeHardy.first_step_overshoot
 #print axioms TreeHardy.regular_descent_hardy

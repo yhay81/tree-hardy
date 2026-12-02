@@ -222,6 +222,17 @@ theorem norm_one : norm 1 = 2 := by
   have h := norm_collapse h0_ep hm
   simpa [collapse_zero] using h
 
+theorem norm_collapse_level (n : ℕ) : norm (collapse (weight * (n : Ordinal.{0}))) = 2 := by
+  cases n with
+  | zero => simp [collapse_zero, norm_one]
+  | succ q =>
+    have hlt : weight * ((q + 1 : ℕ) : Ordinal.{0}) < endpoint :=
+      mul_lt_mul_of_pos_left (natCast_lt_omega0 _) (opow_pos ω (Omega_pos goodOmega_omegaOne))
+    have hm : (weight * ((q + 1 : ℕ) : Ordinal.{0})) % weight < big ^ 0 := by
+      rw [Ordinal.mul_mod, pow_zero]; exact zero_lt_one
+    rw [norm_collapse hlt hm]
+    simp
+
 theorem norm_nat : ∀ {k : ℕ}, 1 ≤ k → norm (k : Ordinal.{0}) = 2 * k
   | 0, hk => by omega
   | 1, _ => by simpa using norm_one
@@ -256,6 +267,29 @@ theorem norm_omega_pow (d : ℕ) : norm (ω ^ (d : Ordinal.{0})) = if d = 0 then
     simp only [Finset.range_one, Finset.sup_singleton, normDigFn, hd0, hnd, ite_false,
       hq0, nonpos_iff_eq_zero, one_ne_zero, false_and, Nat.zero_max, norm_nat hpos, h0]
     omega
+
+private theorem collapse_omega : collapse (ω : Ordinal.{0}) = ω ^ (ω : Ordinal.{0}) := by
+  have hωp : (ω : Ordinal.{0}) < ω ^ (ω : Ordinal.{0}) := by
+    simpa only [opow_one] using
+      (isNormal_opow (a := (ω : Ordinal.{0})) one_lt_omega0).strictMono one_lt_omega0
+  refine le_antisymm ((small_spec omega0_lt_omegaOne).2 ?_) (small_bounds omega0_lt_omegaOne).1
+  refine ⟨pres_opow _ omega0_lt_omegaOne, ⟨_, rfl⟩, (affordable_small omega0_lt_omegaOne).2 hωp,
+    fun z hz _ => ?_⟩
+  obtain ⟨m, rfl⟩ := lt_omega0.1 hz
+  rw [collapse_nat m]
+  exact (isNormal_opow one_lt_omega0).strictMono hz
+
+theorem norm_omega_omega : norm ((ω : Ordinal.{0}) ^ (ω : Ordinal.{0})) = 4 := by
+  have hωw := omega0_lt_omegaOne.trans_le big_le_weight
+  have hωep := hωw.trans_le (le_mul_left weight omega0_pos)
+  have hm : (ω : Ordinal.{0}) % weight < big ^ 1 := by
+    rw [mod_eq_of_lt hωw, pow_one]; exact omega0_lt_omegaOne
+  have hnω : norm (ω : Ordinal.{0}) = 3 := by simpa using norm_omega_pow 1
+  have hd0 : dig big 0 (ω : Ordinal.{0}) = ω := by rw [dig_zero, mod_eq_of_lt omega0_lt_omegaOne]
+  rw [← collapse_omega, norm_collapse hωep hm]
+  simp only [Finset.range_one, Finset.sup_singleton, normDigFn, hd0, omega0_ne_zero, ite_false,
+    div_eq_zero_of_lt hωw, nonpos_iff_eq_zero, one_ne_zero, false_and, Nat.zero_max, hnω]
+  decide
 
 /-! ## 3. Global Strict Regularity of `semSteps` on `[0, Λ)` -/
 
@@ -1176,6 +1210,33 @@ theorem finite_power_eval (k : ℕ) : hardy semSteps (ω ^ (k : Ordinal.{0})) = 
     rw [hardy_limit _ (isSuccLimit_mul_right (opow_pos _ omega0_pos) isSuccLimit_omega0),
       sem_succ_power _ hp, copies_eval hp, ih]
     rfl
+
+/-- The Hardy function at `ω^ω` is the diagonal of the finite fast-growing hierarchy. -/
+theorem omega_omega_eval (n : ℕ) :
+    hardy semSteps ((ω : Ordinal.{0}) ^ (ω : Ordinal.{0})) n = fgh n n := by
+  have hlam : IsSuccLimit ((ω : Ordinal.{0}) ^ (ω : Ordinal.{0})) :=
+    isSuccLimit_opow one_lt_omega0 isSuccLimit_omega0
+  have htop := eps_opow_lt top_epsilon omega_lt_top
+  have hroom : (ω : Ordinal.{0}) < endpoint :=
+    omega0_lt_omegaOne.trans_le (big_le_weight.trans (le_mul_left weight omega0_pos))
+  have hU : (Multiple.level 0).value = 0 := by simp [Multiple.value]
+  have hh := sem_principal (.level 0) trivial (ω : Ordinal.{0}) omega0_lt_omegaOne
+    (by rwa [hU, zero_add]) (by rwa [hU, zero_add, collapse_omega])
+    (by rwa [hU, zero_add, collapse_omega]) n
+  have hnot : ¬ ∃ v : Ordinal.{0}, (ω : Ordinal.{0}) = v + 1 :=
+    fun ⟨v, he⟩ => isSuccLimit_omega0.succ_ne v (by rw [Order.succ_eq_add_one]; exact he.symm)
+  have hfix : ¬ Fixed (Set.Iic endpoint) collapse (ω : Ordinal.{0}) 0 ω := by
+    rintro ⟨_, _, γ, hγ, hωγ, he⟩
+    have h1 : collapse 1 = (ω : Ordinal.{0}) := by simpa using collapse_nat 1
+    have hone_ep := (one_lt_omega0.trans hroom).le
+    have hγ1 := collapse_injective_on hγ hone_ep (he.trans h1.symm)
+    rw [hγ1] at hωγ
+    exact (not_lt_of_ge one_lt_omega0.le) hωγ
+  have hωn : semSteps.bracket (ω : Ordinal.{0}) n = n := by
+    simpa using sem_succ_power 0 (by simpa using omega_lt_top) n
+  simp only [hU, zero_add, principalStep, dite_eq_right hnot, omega0_ne_zero, ite_false,
+    hfix, collapse_omega, hωn, collapse_nat] at hh
+  rw [hardy_limit _ hlam, hh, finite_power_eval]
 
 /-! ## 5. Shifted epsilon checkpoints and the Regular Descent-to-Hardy Theorem -/
 

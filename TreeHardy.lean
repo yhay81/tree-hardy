@@ -11,8 +11,10 @@ specification file (`TreeLean/Spec.lean`). Everything else in the repository is 
 * `TREE`, `theta`, `Lambda`, `Theta`, `H`, `norm` are the objects of Sections 2 and 5.
 * `main` is Theorem 2.8 (with `main_lower` giving the lower bound for all `i : ℕ`,
   `TREE_one`, `TREE_two` witnessing the sharpness of `n ≥ 3`, and `ordinal_minimality`
-  giving Corollary 2.9: eventual domination of `H_α` below `Λ` up to `H_{ω^d}(n)` inputs).
-* `literal_realizes` and `first_step_overshoot` are Proposition 2.11.
+  giving the finite-power specialization of ordinal minimality).
+* Corollary 2.9 gives the exact label count across a range of inputs (`least_labels_at_level`),
+  ordinal minimality (`ordinal_minimality_uniform`), and the Ackermann gap (`ackermann_gap`).
+* `literal_realizes_iff` and `first_step_overshoot` are Proposition 2.11.
 * `extension_agrees` and `main_of_clauses` (Corollary 2.12) show that the comparison holds for
   *any* functions extending `ϑ` (Definition 2.4), the fundamental sequences (Definition 2.6,
   clauses (H1)–(H4)) and the Hardy functions (equation (2.1)) on any larger domain `D`.
@@ -96,12 +98,70 @@ theorem TREE_one : TREE 1 = 1 := TreeLean.Semantic.treeNumber_one
 
 theorem TREE_two : TREE 2 = 3 := TreeLean.Semantic.treeNumber_two
 
-/-- **Corollary 2.9 (Ordinal minimality of `Λ`).** For every `α < Λ` and `d : ℕ`,
-`H_α(x) < TREE(n)` for all sufficiently large `n` and all `x ≤ H_{ω^d}(n)`. -/
+/-- At input one every finite level has the same value. -/
+theorem level_at_one (k : ℕ) : H (Theta k) 1 = 2 :=
+  TreeLean.Semantic.hardy_level_one k
+
+/-- Corollary 2.9(1), upper bound, including the two-label case. -/
+theorem level_upper {n y : ℕ} (hn : 2 ≤ n) (hy : 2 ≤ y) :
+    TREE n < H (Theta (n - 1)) y :=
+  TreeLean.Semantic.treeNumber_lt_hardy_level hn hy
+
+/-- Corollary 2.9(1), lower bound for all inputs in the Hardy window. -/
+theorem level_lower {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ H Lambda (n - 3)) :
+    H (Theta (n - 2)) x < TREE n :=
+  TreeLean.Semantic.level_lt_TREE_window hn hx
+
+/-- The two-label-back TREE value is also admissible, including the extra input at n = 4. -/
+theorem level_lower_of_le_TREE {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ TREE (n - 2)) :
+    H (Theta (n - 2)) x < TREE n :=
+  TreeLean.Semantic.level_lt_TREE_of_le_two_labels_back hn hx
+
+/-- The least label count reaching a fixed level throughout the range in Corollary 2.9(1). -/
+theorem least_labels_at_level {k x : ℕ} (hk : 2 ≤ k) (hx : 2 ≤ x) (hcap : x ≤ H Lambda (k - 1)) :
+    IsLeast {m : ℕ | H (Theta k) x ≤ TREE m} (k + 2) := by
+  have lower := level_lower (n := k + 2) (x := x) (by omega)
+    (by simpa only [show k + 2 - 3 = k - 1 by omega] using hcap)
+  have upper := level_upper (n := k + 1) (by omega) hx
+  simp only [Nat.add_sub_cancel] at lower upper
+  refine ⟨lower.le, ?_⟩
+  intro m hm
+  change H (Theta k) x ≤ TREE m at hm
+  by_contra! h
+  exact upper.not_ge (hm.trans (TreeLean.Semantic.treeNumber_strictMono.monotone (by omega : m ≤ k + 1)))
+
+/-- Corollary 2.9(2). Every fixed level below Λ stays below TREE on this entire input range. -/
+theorem ordinal_minimality_uniform {α : Ordinal.{0}} (hα : α < Lambda) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ x ≤ H Lambda (n - 3), H α x < TREE n :=
+  TreeLean.Semantic.below_limitOrdinal_lt_TREE_window hα
+
+/-- The input range in Corollary 2.9(2) eventually contains every fixed finite composition. -/
+theorem finite_composition_below (indices : List Ordinal.{0}) (h : ∀ α ∈ indices, α < Lambda) (c : ℕ) :
+    ∃ N : ℕ, ∀ n ≥ N, indices.foldr H n < H Lambda (n - c) :=
+  TreeLean.Semantic.finite_composition_lt_endpoint indices h c
+
+/-- Finite-power specialization of Corollary 2.9(2). -/
 theorem ordinal_minimality {α : Ordinal.{0}} (hα : α < Lambda) (d : ℕ) :
     ∃ N : ℕ, ∀ n ≥ N, ∀ x ≤ H (ω ^ (d : Ordinal.{0})) n, H α x < TREE n := by
   rw [Lambda_eq] at hα
   exact TreeLean.Semantic.below_limitOrdinal_lt_TREE hα d
+
+/-- Corollary 2.9(3). One diagonal Ackermann application still fits below the next level. -/
+theorem ackermann_gap {n y : ℕ} (hn : 3 ≤ n) (hy : 2 ≤ y) :
+    H (ω ^ (ω : Ordinal.{0})) (TREE n) < H (Theta (n - 1)) y :=
+  TreeLean.Semantic.ackermann_treeNumber_lt_hardy_level hn hy
+
+theorem ackermann_interleaving {n : ℕ} (hn : 3 ≤ n) :
+    H (ω ^ (ω : Ordinal.{0})) (TREE n) < H Lambda (n - 1) ∧ H Lambda (n - 1) < TREE (n + 1) := by
+  constructor
+  · change H (ω ^ (ω : Ordinal.{0})) (TREE n) <
+      TreeLean.FDW.hardy fs TreeLean.FDW.limitOrdinal (n - 1)
+    rw [TreeLean.FDW.hardy_limit _ (TreeLean.Theta.eps_limit TreeLean.FDW.top_epsilon)]
+    change H (ω ^ (ω : Ordinal.{0})) (TREE n) <
+      H (TreeLean.Semantic.semSteps.bracket TreeLean.FDW.limitOrdinal (n - 1)) (n - 1)
+    rw [TreeLean.Semantic.sem_top]
+    exact ackermann_gap hn (by omega)
+  · simpa only [show n - 1 + 2 = n + 1 by omega] using main_lower (n - 1)
 
 /-! ## Corollary 2.12: invariance under extensions of `ϑ` -/
 
@@ -163,6 +223,15 @@ theorem literal_realizes (h : ℕ → ℕ) (hz : h 0 = 1) (lo : ∀ n > 0, 2 * n
       TreeLean.FDW.hardy s Lambda = h := by
   rw [Lambda_eq]
   exact TreeLean.Semantic.Countermodel.realizes_profile h hz lo
+
+/-- Proposition 2.11(1). Exact characterization of the profiles compatible with the literal clauses. -/
+theorem literal_realizes_iff (h : ℕ → ℕ) :
+    (∃ s : TreeLean.FDW.LimitSteps,
+      (∀ a ≤ Lambda, Order.IsSuccLimit a → StrictMono (s.bracket a)) ∧
+      (∀ a ≤ Lambda, Order.IsSuccLimit a → ∀ b < a, ∃ n, b < s.bracket a n) ∧
+      TreeLean.Semantic.BracketsAway s ∧ TreeLean.FDW.hardy s Lambda = h) ↔
+    h 0 = 1 ∧ ∀ n > 0, 2 * n ≤ h n :=
+  TreeLean.Semantic.Countermodel.realizes_profile_iff h
 
 /-- Proposition 2.11(2): for `α = Θ_{q+1}`, `x = i+1` and `γ = α{i+2}`, the ordinal `γ` is a limit
 with `γ{1} = Θ_q < α{x} < γ < α`. So the Bachmann inequality `α{x} ≤ γ{1}` fails at every finite

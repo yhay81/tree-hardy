@@ -14,9 +14,9 @@ This module connects the quasi-order name calculus `C.Nm` directly to the intrin
    leaf of a `TREE(n)` (`n = q + 2 ≥ 3`) bad sequence, the variadic step at `t₀` (`t₀.size ≤ 2`,
    so at most one child) lands in `N₀` with `nameSize N₀ ≤ 2 * q + 7` and
    `checkpoint (o N₀) * 2 < b_q := ϑ(Ω^ω · q + Ω)`, proved uniformly without case-splitting on `t₀`.
-3. **Marker Norm & Upper Bound** (`bad_length_lt_hardy_pred`): `norm (markerHigh q) = 2` and
-   `norm (markerB q * ω) = 3` (`q ≥ 1`), so `hit_norm` steps from `H_Λ(n - 1)` down to `H_{b_q}^y(y)`,
-   and `regular_descent_below` yields `xs.length < H_Λ(n - 1)`.
+3. **Marker norms and upper bounds**: inputs at least two at `Θ_{n-1}` reach four marker
+   iterations. Regular descent bounds the length of every bad sequence by the third iteration,
+   and the fourth bounds its Ackermann image (`ackermann_bad_length_lt_hardy_level`).
 -/
 
 namespace TreeLean.Semantic
@@ -808,6 +808,20 @@ theorem first_step_below_marker {q : ℕ} (hq : 1 ≤ q) (t₀ : T (Fin (q + 1))
 
 /-! ## 5. Marker growth and main upper bound `TREE(n) < H_Λ(n - 1)` -/
 
+private theorem hardy_level_growth (j z : ℕ) (hz : 2 ≤ z) :
+    z + j + 1 ≤ hardy semSteps (collapse (weight * (j : Ordinal.{0}))) z := by
+  induction j generalizing z with
+  | zero =>
+    simp only [Nat.cast_zero, mul_zero, collapse_zero, Nat.add_zero]
+    simpa only [zero_add, hardy_zero] using (hardy_succ semSteps 0 z).symm.le
+  | succ j ih =>
+    obtain ⟨y, hy, go⟩ := hit_norm (x := z) (collapse_level_lt_top (j + 1))
+      (collapse_level_strictMono (Nat.lt_succ_self j)) (by rwa [norm_collapse_level])
+    rw [go.same_output]
+    change z + (j + 1) + 1 ≤ hardy semSteps (collapse (weight * (j : Ordinal.{0}))) y
+    have := ih y (by omega)
+    omega
+
 private theorem marker_growth {q m : ℕ} (hm : 3 ≤ m) :
     2 * (m + 1) ≤ hardy semSteps (markerB q) m := by
   have ep := (marker_bounds q).1
@@ -838,21 +852,22 @@ private theorem marker_power {q m : ℕ} (hm : 5 ≤ m) :
   rw [go.same_output, eval]
   exact Nat.mul_le_mul (Nat.pow_le_pow_right (by decide) hy.le) hy.le
 
-/-- **Unified syntax-free upper bound**: every bad `TREE(n)` sequence (`n ≥ 3`) has length
-strictly below `H_Λ(n - 1)`. -/
-theorem bad_length_lt_hardy_pred {n : ℕ} (hn : 3 ≤ n) (xs : List (T (Fin n))) (h : Bad xs) :
-    xs.length < hardy semSteps limitOrdinal (n - 1) := by
+/-- Four marker iterations suffice at any input `x ≥ 2`. The third exceeds the length
+of the bad sequence, and the fourth exceeds its image under the Ackermann diagonal. -/
+theorem ackermann_bad_length_lt_hardy_level {n x : ℕ} (hn : 3 ≤ n) (hx : 2 ≤ x)
+    (xs : List (T (Fin n))) (h : Bad xs) :
+    hardy semSteps (ω ^ (ω : Ordinal.{0})) xs.length <
+      hardy semSteps (collapse (weight * ((n - 1 : ℕ) : Ordinal.{0}))) x := by
   obtain ⟨r, rfl⟩ : ∃ r, n = r + 3 := ⟨n - 3, by omega⟩
   let q := r + 1
   have hq : 1 ≤ q := Nat.succ_pos r
-  let x := q + 1
   obtain ⟨ep, lt, hl, top⟩ := marker_bounds q
   obtain ⟨u, hu, first⟩ := hit_norm (x := x) top hl
-    (by rw [norm_markerHigh hq]; dsimp [x, q]; omega)
+    (by rw [norm_markerHigh hq]; omega)
   obtain ⟨y, hy, second⟩ := hit_norm (x := u) (hl.trans top) lt
-    (by rw [norm_markerB_mul_omega hq]; dsimp [x, q] at hu; omega)
-  rw [show r + 3 - 1 = x by dsimp [x, q], hardy_limit _ (eps_limit top_epsilon), sem_top]
-  change xs.length < hardy semSteps (levelAt q) x
+    (by rw [norm_markerB_mul_omega hq]; omega)
+  rw [show r + 3 - 1 = q + 1 by dsimp [q]]
+  change hardy semSteps (ω ^ (ω : Ordinal.{0})) xs.length < hardy semSteps (levelAt q) x
   rw [(first.trans second).same_output]
   have under := lt.trans (hl.trans top)
   have form := sem_succ_power (markerB q) (by rw [ep]; exact under) y
@@ -862,24 +877,43 @@ theorem bad_length_lt_hardy_pred {n : ℕ} (hn : 3 ≤ n) (xs : List (T (Fin n))
   rw [ep] at blocks
   rw [blocks]
   let H := hardy semSteps (markerB q)
-  change xs.length < H^[y] y
-  have hy4 : 4 ≤ y := by dsimp [x, q] at hu; omega
-  have hyn : q + 3 ≤ y := by dsimp [x, q] at hu; omega
+  change hardy semSteps (ω ^ (ω : Ordinal.{0})) xs.length < H^[y] y
+  have hy4 : 4 ≤ y := by omega
   have H_infl : ∀ z, 3 ≤ z → z + 1 ≤ H z := fun z hz => by
-    have := marker_growth (q := q) hz; dsimp only [H]; omega
+    have this : 2 * (z + 1) ≤ H z := marker_growth hz; omega
   have m1_ge : 2 * (y + 1) ≤ H y := marker_growth (by omega)
-  have m1_lb : 2 * q + 8 ≤ H y := by omega
+
+  have hqmark : collapse (weight * (q : Ordinal.{0})) < markerB q := by
+    simpa only [add_zero] using collapse_weight_add_lt_markerB (q := q) (eps_pos ep)
+  obtain ⟨w, hw, go⟩ := hit_norm (x := y) (markerB_lt_limit q) hqmark
+    (by rw [norm_collapse_level]; omega)
+  have m1_lb : q + 6 ≤ H y := by
+    change q + 6 ≤ hardy semSteps (markerB q) y
+    rw [go.same_output]
+    have := hardy_level_growth q w (by omega)
+    omega
   have m2_ge : 2 ^ H y * H y ≤ H (H y) := marker_power (by omega)
   let m2 := H (H y)
-  have h3_le : H m2 ≤ H^[y] y := by
-    change H^[3] y ≤ H^[y] y
+  have h4_le : H (H m2) ≤ H^[y] y := by
+    change H^[4] y ≤ H^[y] y
     exact iter_mono H_infl (by omega) (by omega)
   have hm2_budget : 6 * (2 * q + 7) + 16 + 0 + 60 ≤ m2 := by
     have hpow10 : 1024 ≤ 2 ^ H y :=
       (by decide : 1024 ≤ 2 ^ 10).trans (Nat.pow_le_pow_right (by decide) (by omega : 10 ≤ H y))
-    have hprod : 1024 * (2 * q + 8) ≤ 2 ^ H y * H y := Nat.mul_le_mul hpow10 m1_lb
+    have hprod : 1024 * (q + 6) ≤ 2 ^ H y * H y := Nat.mul_le_mul hpow10 m1_lb
     dsimp only [m2]
     omega
+  suffices hxs3 : xs.length < H m2 by
+    have ha : ω ^ (ω : Ordinal.{0}) < markerB q :=
+      eps_opow_lt ep (omega0_lt_of_omega0_opow_eq_self ep)
+    have hz : 4 ≤ H m2 := by
+      have := H_infl m2 (by omega)
+      omega
+    obtain ⟨w', hw', go'⟩ := hit_norm (x := H m2) (markerB_lt_limit q) ha (by rwa [norm_omega_omega])
+    apply lt_of_lt_of_le _ h4_le
+    change hardy semSteps (ω ^ (ω : Ordinal.{0})) xs.length < hardy semSteps (markerB q) (H m2)
+    rw [go'.same_output, omega_omega_eval, omega_omega_eval]
+    exact fgh_diag_lt (hxs3.trans hw') (by omega)
   cases hlen : xs.length with
   | zero =>
     have hpos := H_infl m2 (by omega)
@@ -929,6 +963,13 @@ theorem bad_length_lt_hardy_pred {n : ℕ} (hn : 3 ≤ n) (xs : List (T (Fin n))
           (hB0.symm ▸ hm2_budget)
       simp only [List.length_cons] at hys_len
       omega
+
+/-- The upper half of the adjacent-input sandwich. -/
+theorem bad_length_lt_hardy_pred {n : ℕ} (hn : 3 ≤ n) (xs : List (T (Fin n))) (h : Bad xs) :
+    xs.length < hardy semSteps limitOrdinal (n - 1) := by
+  rw [hardy_limit _ (eps_limit top_epsilon), sem_top]
+  exact (le_hardy _ (ω ^ (ω : Ordinal.{0})) xs.length).trans_lt
+    (ackermann_bad_length_lt_hardy_level hn (by omega) xs h)
 
 /-! ## 6. Existence, uniqueness, and basic properties of `TREE(k)` -/
 
@@ -1006,6 +1047,25 @@ theorem treeNumber_strictMono : StrictMono treeNumber := by
 
 theorem treeNumber_le_succ (n : ℕ) : treeNumber n ≤ treeNumber (n + 1) :=
   treeNumber_strictMono.monotone (Nat.le_succ n)
+
+/-- Ackermann separation holds for every upper-level input at least two. -/
+theorem ackermann_treeNumber_lt_hardy_level {n x : ℕ} (hn : 3 ≤ n) (hx : 2 ≤ x) :
+    hardy semSteps (ω ^ (ω : Ordinal.{0})) (treeNumber n) <
+      hardy semSteps (collapse (weight * ((n - 1 : ℕ) : Ordinal.{0}))) x := by
+  obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec n).1
+  rw [← hlen]
+  exact ackermann_bad_length_lt_hardy_level hn hx xs hxs
+
+/-- At every level `Θ_{n−1}` with `n ≥ 2`, every input from two onward exceeds `TREE(n)`. -/
+theorem treeNumber_lt_hardy_level {n x : ℕ} (hn : 2 ≤ n) (hx : 2 ≤ x) :
+    treeNumber n < hardy semSteps (collapse (weight * ((n - 1 : ℕ) : Ordinal.{0}))) x := by
+  rcases hn.eq_or_lt with rfl | hn'
+  · rw [treeNumber_two]
+    have hg := hardy_level_growth 1 x hx
+    change 3 < hardy semSteps (collapse (weight * ((1 : ℕ) : Ordinal.{0}))) x
+    omega
+  · exact (le_hardy _ (ω ^ (ω : Ordinal.{0})) (treeNumber n)).trans_lt
+      (ackermann_treeNumber_lt_hardy_level hn' hx)
 
 theorem treeNumber_lt_hardy_pred {n : ℕ} (hn : 3 ≤ n) :
     treeNumber n < hardy semSteps limitOrdinal (n - 1) := by

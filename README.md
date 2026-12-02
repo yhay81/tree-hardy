@@ -14,12 +14,14 @@ H_Λ(n−2) < TREE(n) < H_Λ(n−1)      for every n ≥ 3,      Λ = ϑ(Ω^ω �
 where `TREE` is Friedman's function and `H_α` is the Hardy hierarchy along the
 fundamental sequences of Fernández-Duque and Weiermann (2024) for the collapsing
 function `ϑ`. The bounds are adjacent: `n−1` is the least argument at which `H_Λ`
-reaches `TREE(n)`.
+reaches `TREE(n)`. At a fixed level `Θ_k`, the least label count reaching `H_{Θ_k}(x)`
+is `k+2` for every `2 ≤ x ≤ H_Λ(k−1)` and `k ≥ 2`. Even `H_{ω^ω}(TREE(n))` is
+strictly below `H_Λ(n−1)` for `n ≥ 3`.
 
 The entire proof is carried out in a **Zero-Syntax Semantic Normal Form** directly
 on Mathlib's `Ordinal.{0}` inside the single collapsing system `ϑ` on `[0, Ω^ω·ω]`:
 it introduces no auxiliary Veblen hierarchy, no intermediate syntactic term types or
-markers, no cross-system translations, and no combinatorial case splits (`t₀` leaf vs
+markers, no cross-system translations, and the main bounds avoid combinatorial case splits (`t₀` leaf vs
 edge, `n ≤ 12` vs `n ≥ 13`, or `i = 2` vs `i ≥ 3`), measuring ordinal complexity in
 both directions by one intrinsic ordinal norm `norm : Ordinal.{0} → ℕ`.
 
@@ -39,8 +41,10 @@ statements. All other files in [`TreeLean/`](TreeLean) are proofs.
 | Proposition 2.7 | `fs_clauses`, `H_clauses` (existence), `extension_agrees` (uniqueness), `fs_strictMono`, `fs_cofinal` |
 | **Theorem 2.8** | **`main`** (lower bound for all `i`: `main_lower`) |
 | `TREE(1) = 1`, `TREE(2) = 3` | `TREE_one`, `TREE_two` |
-| Corollary 2.9 (ordinal minimality of `Λ` up to `H_{ω^d}(n)` inputs) | `ordinal_minimality` |
-| Proposition 2.11(1) (indeterminacy without Convention 2.10) | `literal_realizes` |
+| Corollary 2.9(1), fixed levels and least label count | `level_at_one`, `level_upper`, `level_lower`, `level_lower_of_le_TREE`, `least_labels_at_level` |
+| Corollary 2.9(2), ordinal minimality for all inputs up to `H_Λ(n−3)` | `ordinal_minimality_uniform`, `finite_composition_below` (finite-power specialization: `ordinal_minimality`) |
+| Corollary 2.9(3), diagonal Ackermann gap | `ackermann_gap`, `ackermann_interleaving` |
+| Proposition 2.11(1), exact set of realizable profiles | `literal_realizes_iff` (construction: `literal_realizes`) |
 | Proposition 2.11(2) (failure of `α{x} ≤ γ{1}` at every finite level) | `first_step_overshoot` |
 | Corollary 2.12 (invariance under extensions of `ϑ`) | `extension_agrees`, `main_of_clauses` |
 | Lemma 3.2 (first leaf) | `first_leaf` |
@@ -49,7 +53,7 @@ statements. All other files in [`TreeLean/`](TreeLean) are proofs.
 
 Section 7 of the paper relates the lemmas of Sections 4–6 to the files in `TreeLean/`.
 
-## How to audit the trusted base (single-file `TreeLean/Spec.lean`, no need to read the 13,497-line proof)
+## How to audit the trusted base (single-file `TreeLean/Spec.lean`, no need to read the proof scripts)
 
 A skeptical reader does **not** need to trust the informal proofs in the paper or the proof
 scripts in `TreeLean/`. Every definition appearing in the public theorem statements lives in a
@@ -64,8 +68,8 @@ reduces to inspecting `TreeLean/Spec.lean`, `TreeHardy.lean`, and `Audit.lean`:
 | Hardy recursion (2.1) and finite FGH `f_k` | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L149-L161) | `LimitSteps`, `hardy`, `fgh` |
 | Intrinsic ordinal norm `N(α)` (Def. 5.2, for `regular_descent_hardy`) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L180-L201) | `norm` |
 | Defining clauses (H1)–(H4), `HardyOn`, and diagonal guard (Def. 2.6, Prop. 2.11(1)) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L204-L280) | `Multiple`, `Fixed`, `Multiple.step`, `principalStep`, `CollapseOn`, `BracketsOn`, `HardyOn`, `diagonal`, `BracketsAway` |
-| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L30-L197) | `TREE_spec`, `main`, `ordinal_minimality`, `extension_agrees`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `first_leaf`, `embeds_iff`, `literal_realizes`, `first_step_overshoot`, `regular_descent_hardy` |
-| Axiom check on all 20 public theorems | [`Audit.lean`](Audit.lean#L1-L25) | `#print axioms` for every theorem in `TreeHardy.lean` |
+| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean) | `TREE_spec`, `main`, `ordinal_minimality`, `extension_agrees`, `main_of_clauses`, `theta_clauses`, `fs_clauses`, `H_clauses`, `fs_strictMono`, `fs_cofinal`, `first_leaf`, `embeds_iff`, `literal_realizes`, `first_step_overshoot`, `regular_descent_hardy` |
+| Axiom check on all public theorems | [`Audit.lean`](Audit.lean) | `#print axioms` for every theorem in `TreeHardy.lean` |
 
 Why this rules out hidden assumptions or vacuous clauses:
 
@@ -84,10 +88,10 @@ lake build
 lake env lean Audit.lean
 ```
 
-The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (27 Lean files, 13,497 lines,
+The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (26 Lean source files,
 plus `Audit.lean`). It contains no `sorry`, no `axiom` declarations, no `unsafe`, no
 `native_decide`, no `implemented_by`, and no `@[extern`. `Audit.lean` prints the axioms of
-all 20 public theorems in `TreeHardy.lean`, each depending only on `propext`,
+all 30 public theorems in `TreeHardy.lean`, each depending only on `propext`,
 `Classical.choice`, and `Quot.sound`. The CI workflow
 ([`.github/workflows/build.yml`](.github/workflows/build.yml)) enforces both checks.
 

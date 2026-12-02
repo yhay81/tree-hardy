@@ -126,4 +126,23 @@ theorem fgh_infl : ∀ k z, 2 ≤ z → z + 1 ≤ fgh k z
       iter_mono (fgh_infl (k + 2)) hz (by omega)
     simpa only [Function.iterate_one] using h1.trans h2
 
+theorem fgh_mono_level {i j z : ℕ} (hij : i ≤ j) (hz : 2 ≤ z) : fgh i z ≤ fgh j z := by
+  induction hij with
+  | refl => exact le_rfl
+  | @step m _ ih =>
+    refine ih.trans ?_
+    rw [fgh_succ]
+    simpa only [Function.iterate_one] using iter_mono (fgh_infl m) hz (by omega : 1 ≤ z)
+
+/-- The finite hierarchy diagonal is strictly increasing up to every input at least two. -/
+theorem fgh_diag_lt {v w : ℕ} (hvw : v < w) (hw : 2 ≤ w) : fgh v v < fgh w w := by
+  have h1 := fgh_mono v hvw.le
+  have hinc := fgh_infl v w hw
+  have h2 := fgh_infl v (fgh v w) (by omega)
+  have h3 : fgh v (fgh v w) ≤ fgh (v + 1) w := by
+    change (fgh v)^[2] w ≤ (fgh v)^[w] w
+    exact iter_mono (fgh_infl v) (by omega) (by omega)
+  have h4 : fgh (v + 1) w ≤ fgh w w := fgh_mono_level (by omega) hw
+  omega
+
 end TreeLean.FDW
