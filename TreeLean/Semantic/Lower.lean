@@ -496,14 +496,15 @@ def states (s : LimitSteps) (a : Ordinal.{0}) : ℕ → List Ordinal.{0} :=
     (fun b f n => (b + 1) :: f (n + 1))
     (fun b hb ih n => b :: ih _ (s.lt b hb n) n)
 
-theorem states_spec (s : LimitSteps) (a : Ordinal.{0}) (n : ℕ) :
-    hardy s a n ≤ n + (states s a n).length ∧ (states s a n).Pairwise (· > ·) ∧
-    ∀ b ∈ states s a n, b ≤ a := by
+/-- Including the terminal zero gives a nonempty descending trace even at initial ordinal zero. -/
+private theorem full_states_spec (s : LimitSteps) (a : Ordinal.{0}) (n : ℕ) :
+    hardy s a n < n + (states s a n ++ [0]).length ∧ (states s a n ++ [0]).Pairwise (· > ·) ∧
+    ∀ b ∈ states s a n ++ [0], b ≤ a := by
   induction a using Ordinal.limitRecOn generalizing n with
   | zero => simp [states]
   | add_one a ih =>
     obtain ⟨hh, hp, hb⟩ := ih (n + 1)
-    simp only [states, limitRecOn_add_one] at *
+    simp only [states, limitRecOn_add_one, List.cons_append] at *
     rw [hardy_succ]
     refine ⟨by simpa [Nat.add_assoc, Nat.add_comm 1] using hh,
       List.pairwise_cons.2 ⟨fun b h => (hb b h).trans_lt (lt_add_one a), hp⟩, ?_⟩
@@ -512,13 +513,20 @@ theorem states_spec (s : LimitSteps) (a : Ordinal.{0}) (n : ℕ) :
     · exact (hb b h).trans (lt_add_one a).le
   | limit a hl ih =>
     obtain ⟨hh, hp, hb⟩ := ih _ (s.lt a hl n) n
-    simp only [states, limitRecOn_limit _ _ _ _ hl] at *
+    simp only [states, limitRecOn_limit _ _ _ _ hl, List.cons_append] at *
     rw [hardy_limit s hl]
-    refine ⟨hh.trans (Nat.add_le_add_left (Nat.le_succ _) _),
+    refine ⟨hh.trans_le (Nat.add_le_add_left (Nat.le_succ _) _),
       List.pairwise_cons.2 ⟨fun b h => (hb b h).trans_lt (s.lt a hl n), hp⟩, ?_⟩
     intro b h; rcases List.mem_cons.1 h with rfl | h
     · exact le_rfl
     · exact (hb b h).trans (s.lt a hl n).le
+
+theorem states_spec (s : LimitSteps) (a : Ordinal.{0}) (n : ℕ) :
+    hardy s a n ≤ n + (states s a n).length ∧ (states s a n).Pairwise (· > ·) ∧
+    ∀ b ∈ states s a n, b ≤ a := by
+  obtain ⟨hh, hp, hb⟩ := full_states_spec s a n
+  exact ⟨by simpa [← Nat.add_assoc] using hh, (List.pairwise_append.1 hp).1,
+    fun b h => hb b (List.mem_append_left _ h)⟩
 
 /-- Cumulative norm budget along a Hardy run. -/
 def runNorm : ℕ → ℕ
@@ -546,12 +554,15 @@ theorem states_limit (s : LimitSteps) {b : Ordinal.{0}} (hb : IsSuccLimit b) (n 
     states s b n = b :: states s (s.bracket b n) n := by
   rw [states, limitRecOn_limit _ _ _ _ hb]; rfl
 
-theorem states_norm_le {a : Ordinal.{0}} (ha : a < limitOrdinal) :
+private theorem full_states_norm_le {a : Ordinal.{0}} (ha : a < limitOrdinal) :
     ∀ {x m : ℕ}, norm a ≤ runNorm m → x ≤ m + 2 →
-      ∀ j (hj : j < (states semSteps a x).length),
-        norm ((states semSteps a x)[j]) ≤ runNorm (m + j) := by
+      ∀ j (hj : j < (states semSteps a x ++ [0]).length),
+        norm ((states semSteps a x ++ [0])[j]) ≤ runNorm (m + j) := by
   induction a using Ordinal.limitRecOn with
-  | zero => intro _ _ _ _ j hj; simp [states] at hj
+  | zero =>
+    intro x m _ _ j hj
+    simp [states, norm_zero]
+    exact (by omega : 1 ≤ m + j + 6).trans (base_le_runNorm _)
   | add_one b ih =>
     intro x m hnorm hx j hj
     have heq := states_add_one semSteps b x
@@ -561,8 +572,8 @@ theorem states_norm_le {a : Ordinal.{0}} (ha : a < limitOrdinal) :
       have hb_lt : b < limitOrdinal := (lt_add_one b).trans ha
       have hb_norm : norm b ≤ runNorm (m + 1) :=
         (norm_lt_succ b).le.trans (hnorm.trans (runNorm_mono (Nat.le_succ m)))
-      have hj' : j < (states semSteps b (x + 1)).length := by rw [heq] at hj; simpa using hj
-      simpa only [heq, List.getElem_cons_succ, Nat.add_assoc, Nat.add_comm 1 j] using
+      have hj' : j < (states semSteps b (x + 1) ++ [0]).length := by rw [heq] at hj; simpa using hj
+      simpa only [heq, List.cons_append, List.getElem_cons_succ, Nat.add_assoc, Nat.add_comm 1 j] using
         ih hb_lt hb_norm (by omega : x + 1 ≤ (m + 1) + 2) j hj'
   | limit b hb ih =>
     intro x m hnorm hx j hj
@@ -573,11 +584,19 @@ theorem states_norm_le {a : Ordinal.{0}} (ha : a < limitOrdinal) :
       have hsb_lt : semSteps.bracket b x < limitOrdinal := (semSteps.lt b hb x).trans ha
       have hsb_norm : norm (semSteps.bracket b x) ≤ runNorm (m + 1) :=
         (norm_sem_bracket_le ha hb x).trans (stepNorm_mono hnorm hx)
-      have hj' : j < (states semSteps (semSteps.bracket b x) x).length := by
+      have hj' : j < (states semSteps (semSteps.bracket b x) x ++ [0]).length := by
         rw [heq] at hj; simpa using hj
-      simpa only [heq, List.getElem_cons_succ, Nat.add_assoc, Nat.add_comm 1 j] using
+      simpa only [heq, List.cons_append, List.getElem_cons_succ, Nat.add_assoc, Nat.add_comm 1 j] using
         ih (semSteps.bracket b x) (semSteps.lt b hb x) hsb_lt hsb_norm
           (by omega : x ≤ (m + 1) + 2) j hj'
+
+theorem states_norm_le {a : Ordinal.{0}} (ha : a < limitOrdinal) :
+    ∀ {x m : ℕ}, norm a ≤ runNorm m → x ≤ m + 2 →
+      ∀ j (hj : j < (states semSteps a x).length),
+        norm ((states semSteps a x)[j]) ≤ runNorm (m + j) := by
+  intro x m hn hx j hj
+  rw [List.getElem_append_left' hj [0]]
+  exact full_states_norm_le ha hn hx j (by simp; omega)
 
 /-! ## 3. Canonical base-`Ω` digits and direct ordinal-to-tree compiler `psi` -/
 
@@ -814,62 +833,6 @@ private theorem size_le_sizeL {L : Type} {t : T L} {ts : List (T L)} (hm : t ∈
     · omega
     · have := ih h; omega
 
-private theorem sizeL_eraseIdx {L : Type} (ts : List (T L)) (i : ℕ) (hi : i < ts.length) :
-    (ts[i]).size + T.sizeL (ts.eraseIdx i) = T.sizeL ts := by
-  induction ts generalizing i with
-  | nil => simp at hi
-  | cons x xs ih =>
-    cases i with
-    | zero => simp [T.sizeL]
-    | succ i =>
-      simp only [List.getElem_cons_succ, List.eraseIdx_cons_succ, T.sizeL]
-      have h := ih i (by simp at hi; omega)
-      omega
-
-private theorem sizeL_le_of_inj {L : Type} : ∀ (ss ts : List (T L))
-    (f : Fin ss.length → Fin ts.length), Function.Injective f →
-    (∀ i, (ss.get i).size ≤ (ts.get (f i)).size) → T.sizeL ss ≤ T.sizeL ts
-  | [], ts, _, _, _ => by simp [T.sizeL]
-  | s :: ss, ts, f, hf, hle => by
-    let k := (f ⟨0, by simp⟩).val
-    have hk : k < ts.length := (f ⟨0, by simp⟩).isLt
-    let ts' := ts.eraseIdx k
-    have hts'_len : ts'.length = ts.length - 1 := List.length_eraseIdx_of_lt hk
-    let g : Fin ss.length → Fin ts'.length := fun i =>
-      let j := (f i.succ).val
-      have hj : j < ts.length := (f i.succ).isLt
-      have hne : j ≠ k := fun h => by
-        have := hf (Fin.ext h)
-        exact absurd (congrArg Fin.val this) (by simp)
-      ⟨if j < k then j else j - 1, by rw [hts'_len]; split_ifs <;> omega⟩
-    have hg_inj : Function.Injective g := by
-      intro i₁ i₂ h
-      have hval := congrArg Fin.val h
-      dsimp only [g] at hval
-      have hne₁ : (f i₁.succ).val ≠ k := fun he => by
-        exact absurd (congrArg Fin.val (hf (Fin.ext he))) (by simp)
-      have hne₂ : (f i₂.succ).val ≠ k := fun he => by
-        exact absurd (congrArg Fin.val (hf (Fin.ext he))) (by simp)
-      have hfeq : (f i₁.succ).val = (f i₂.succ).val := by split_ifs at hval <;> omega
-      exact Fin.succ_injective _ (hf (Fin.ext hfeq))
-    have hts'_get : ∀ i : Fin ss.length, ts'.get (g i) = ts.get (f i.succ) := by
-      intro i
-      dsimp only [g, ts']
-      have hne : (f i.succ).val ≠ k := fun he =>
-        absurd (congrArg Fin.val (hf (Fin.ext he))) (by simp)
-      simp only [List.get_eq_getElem]
-      split_ifs with hlt
-      · exact List.getElem_eraseIdx_of_lt (by rw [hts'_len]; omega) hlt
-      · rw [List.getElem_eraseIdx_of_ge (by rw [hts'_len]; omega) (by omega)]
-        congr 1; omega
-    have hsub : T.sizeL ss ≤ T.sizeL (ts.eraseIdx k) := sizeL_le_of_inj ss ts' g hg_inj fun i => by
-      rw [hts'_get i]; exact hle i.succ
-    have h0 : s.size ≤ (ts[k]'hk).size := by
-      have h0' := hle ⟨0, by simp⟩
-      simpa only [List.get_eq_getElem, List.getElem_cons_zero, k] using h0'
-    have her := sizeL_eraseIdx ts k hk
-    simp only [T.sizeL]; omega
-
 private theorem emb_refl {L : Type} : ∀ t : T L, T.Emb t t
   | .node a ts =>
       T.Emb.root a ts ts id Function.injective_id fun i => emb_refl (ts.get i)
@@ -890,15 +853,17 @@ private theorem emb_trans {L : Type} {r s t : T L} (h₁ : T.Emb r s) (h₂ : T.
     | root _ rs _ g hg hsub1 =>
       exact T.Emb.root a rs ts (f ∘ g) (hf.comp hg) fun i => ih (g i) (hsub1 i)
 
+/-- With all vertices relabelled by the sole element of `Unit`, its count is the tree size. -/
+private theorem count_relabel_unit {L : Type} (t : T L) :
+    cnt () (T.map (fun _ => ()) t) = t.size := by
+  induction t using T.rec (motive_2 := fun ts =>
+    cntL () (T.mapL (fun _ => ()) ts) = T.sizeL ts) with
+  | node _ ts ih => simp [T.map, cnt, T.size, ih]
+  | nil => rfl
+  | cons t ts ht hts => simp [T.mapL, cntL, T.sizeL, ht, hts]
+
 private theorem emb_size_le {L : Type} {s t : T L} (h : T.Emb s t) : s.size ≤ t.size := by
-  induction h with
-  | sub hm _ ih =>
-    have := size_le_sizeL hm
-    simp only [T.size]; omega
-  | root _ ss ts f hf _ ih =>
-    simp only [T.size]
-    have := sizeL_le_of_inj ss ts f hf ih
-    omega
+  simpa only [count_relabel_unit] using cnt_mono () (emb_map (fun _ => ()) h)
 
 /-- **Chain Pigeonhole Lemma.** Any injective domination between two equal-length chains
 yields pointwise domination. -/
@@ -1713,14 +1678,6 @@ private theorem clock_blocks_of_pair {L K : Type} (pair : T L → T Unit → T K
       · obtain ⟨w, hw, c, rfl⟩ := hkeys y h
         exact ⟨w, List.mem_cons_of_mem _ hw, c, rfl⟩
 
-private theorem mapped_bad' {L K : Type} (f : L → K) (g : K → L) (h : ∀ x, g (f x) = x)
-    {m : ℕ} {xs : List (T L)} (hx : BadWL m xs) : BadWL m (xs.map (T.map f)) := by
-  constructor
-  · intro i hi; simpa only [List.getElem_map, size_map] using hx.size_le i (by simpa using hi)
-  · intro i j hj hij
-    simp only [List.getElem_map]
-    exact not_emb_map f g h (hx.no_emb i j (by simpa using hj) hij)
-
 private abbrev clockMap {L : Type} : Unit → Option L := fun _ => none
 
 def timed {L : Type} (root : L) (t : T L) (c : T Unit) : T (Option L) :=
@@ -1782,7 +1739,7 @@ private theorem prepend_disjoint_opening {r b : ℕ} {ys pre : List (T (Option (
     ⟨fun i hi => (legal.size_le i hi).trans (by omega), legal.no_emb⟩
   have ok := append_badWL hp ht avoid
   let e : Option (Fin r) ≃ Fin (r + 1) := Fintype.equivFinOfCardEq (by simp)
-  have body := mapped_bad' e e.symm e.symm_apply_apply ok
+  have body := FDW.mapped_bad e e.symm e.symm_apply_apply ok
   obtain ⟨zs, hzs, hz⟩ := (treege_succ_iff (r + 1) _).2 ⟨_, body, rfl⟩
   have bound := (treeNumber_spec (r + 2)).2 zs hzs
   simp only [List.length_map, List.length_append] at hz
@@ -1801,7 +1758,7 @@ private theorem lift_badWL_succ {k m : ℕ} (hk : 1 ≤ k) {xs : List (T (Fin k)
   have htail : BadWL (m + pre.length) tail := by
     have h1 : m + pre.length = m + 1 := rfl
     rw [h1]
-    exact mapped_bad' a.succAbove (a.insertNth ⟨0, hk⟩ id) (by simp) h
+    exact FDW.mapped_bad a.succAbove (a.insertNth ⟨0, hk⟩ id) (by simp) h
   have hcross : ∀ s ∈ pre, ∀ t ∈ tail, ¬ T.Emb s t := by
     intro s hs t ht he
     obtain rfl := List.mem_singleton.1 hs
@@ -2075,26 +2032,6 @@ private theorem fgh_room (k : ℕ) : 4 * (g_fgh k + k + 10) ≤ A_fgh k := by
       _ ≤ (fgh 2)^[k + 8] (k + 8) := iter_mono (fgh_infl 2) (by omega) (by omega)
   exact hfin.trans hto3
 
-/-- Even an empty Hardy trace leaves room for a single timed pair after the opening. -/
-private theorem treeNumber_mixed_gap {r : ℕ} (hr : 2 ≤ r) :
-    treeNumber (r + 1) + 2 < treeNumber (r + 2) := by
-  let z : Fin r := ⟨0, by omega⟩
-  let w := timed z (T.leaf z) (T.leaf ())
-  have hw : BadWL 2 [w] := by
-    constructor
-    · intro j hj
-      have : j = 0 := by simpa using hj
-      subst j
-      simp [w, timed, T.size, T.sizeL, size_map, T.leaf]
-    · intro i j hj hij
-      simp at hj
-      omega
-  have h := prepend_mixed_opening hr hw (by
-    intro y hy
-    obtain rfl := List.mem_singleton.1 hy
-    exact ⟨T.leaf z, T.leaf (), rfl⟩) (by omega)
-  simpa using h
-
 /-- The last clock block bounds the clock function evaluated at the entire Hardy output. -/
 private theorem clocked_lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))
@@ -2103,10 +2040,10 @@ private theorem clocked_lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k)
     A_fgh (hardy semSteps a x) < treeNumber (r + 2) := by
   obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
   have ha_top : a < limitOrdinal := ha.trans (collapse_level_lt_top (m + 1))
-  let stList := states semSteps a x
+  let stList := states semSteps a x ++ [0]
   let xs := stList.map (psi m)
   have mon : Monotone A_fgh := fun _ _ h => fgh_mono 3 (by omega)
-  have st := states_spec semSteps a x
+  have st := full_states_spec semSteps a x
   obtain ⟨ys, legal, len, shape⟩ := clock_blocks_of_pair (timed (⟨0, by omega⟩ : Fin (m + 1)))
     (fun t c => by simp [timed, T.size, T.sizeL, size_map, Nat.add_assoc]) (timed_reflect _)
     g_fgh A_fgh mon fgh_room 12 (fun M h => clock_uniform M h) xs k (A_fgh k) hk le_rfl
@@ -2115,7 +2052,7 @@ private theorem clocked_lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k)
       have hst_top : stList[j] < limitOrdinal :=
         (st.2.2 _ (List.getElem_mem hj')).trans_lt ha_top
       have hst_norm : norm stList[j] ≤ runNorm ((k + 1) + j) :=
-        states_norm_le ha_top hnorm (by omega : x ≤ (k + 1) + 2) j hj'
+        full_states_norm_le ha_top hnorm (by omega : x ≤ (k + 1) + 2) j hj'
       have hsz := psi_size_le m (runNorm (k + j + 1)) hst_top
         (by simpa only [Nat.add_assoc, Nat.add_comm 1 j] using hst_norm)
       simpa only [xs, stList, List.getElem_map, g_fgh] using Nat.le_trans hsz (Nat.le_succ _))
@@ -2126,20 +2063,15 @@ private theorem clocked_lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k)
       have hcap : stList[i] < collapse (weight * ((m + 1 : ℕ) : Ordinal.{0})) :=
         (st.2.2 _ (List.getElem_mem hi')).trans_lt ha
       simpa only [xs, List.getElem_map] using psi_reflect m hcap hlt)
-  have hs : hardy semSteps a x ≤ x + xs.length := by
+  have hs : hardy semSteps a x < x + xs.length := by
     simpa only [xs, stList, List.length_map] using st.1
   have shape' : ∀ y ∈ ys, ∃ t c, y = timed ⟨0, by omega⟩ t c := by
     intro y hy; obtain ⟨t, _, c, h⟩ := shape y hy; exact ⟨t, c, h⟩
-  have hroom := fgh_room k
-  by_cases hempty : xs = []
-  · have hsmall : hardy semSteps a x ≤ k := by
-      simpa [hempty] using hs.trans (Nat.add_le_add_right hx _)
-    exact (mon hsmall).trans_lt (hopen.trans_lt (treeNumber_mixed_gap hr))
-  · have hx_half : x ≤ A_fgh k / 2 := by omega
-    have hlen := (mon (show hardy semSteps a x ≤ A_fgh k / 2 + xs.length by omega)).trans
-      (len hempty)
-    have htotal := prepend_mixed_opening hr legal shape' hopen
-    omega
+  have hx_half : x ≤ A_fgh k / 2 := by have := fgh_room k; omega
+  have hlen := (mon (hs.le.trans (Nat.add_le_add_right hx_half xs.length))).trans
+    (len (by simp [xs, stList]))
+  have htotal := prepend_mixed_opening hr legal shape' hopen
+  omega
 
 /-- Unified trace simulation below `Θ_r`. -/
 theorem lower_below {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
