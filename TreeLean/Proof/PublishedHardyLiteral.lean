@@ -2,7 +2,7 @@ import TreeLean.Proof.PublishedHardyExistence
 import TreeLean.Proof.PublishedHardyIncreasing
 import Mathlib.Order.Filter.AtTopBot.Finset
 
-/-! Countermodel for the literal domain guard of FDW Definition 6.2 (Remark 2.11(1)).
+/-! Countermodel for the literal domain guard of FDW Definition 6.2 (Proposition 2.11(1)).
 Modifying the fundamental sequences only at the diagonal ordinals `ϑ(Ω^ω·q + Ω^(q+1))`
 (whose arguments have terminal part `Ω`) preserves strict monotonicity, cofinality, and
 every clause of Definition 2.6 except (H4e) at those ordinals, while realizing every

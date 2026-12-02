@@ -145,9 +145,16 @@ theorem H_clauses : TreeLean.FDW.Published.HardyOn H fs Lambda :=
 
 /-! ## Supporting statements and Proposition 2.11 -/
 
-/-- Lemma 3.2 (first leaf). `maxLength k N` is `L_k(N)` of Definition 2.3. -/
-theorem first_leaf (k : ℕ) : TREE (k + 1) = 1 + TreeLean.OrdinaryDiagonal.maxLength k 1 :=
-  TreeLean.OrdinaryDiagonal.treeNumber_succ k
+/-- Lemma 3.2 (first leaf): `TREE(k + 1) = 1 + L_k(1)`, where `maxLength k 1` is characterized
+directly as the greatest length of a `1`-controlled bad sequence in `Tree (Fin k)`. -/
+theorem first_leaf (k : ℕ) :
+    TREE (k + 1) = 1 + TreeLean.OrdinaryDiagonal.maxLength k 1 ∧
+    IsGreatest {m | ∃ xs : List (Tree (Fin k)), TreeLean.BadWL 1 xs ∧ xs.length = m}
+      (TreeLean.OrdinaryDiagonal.maxLength k 1) := by
+  have h1 := TreeLean.OrdinaryDiagonal.treeNumber_succ k
+  have hs := TREE_spec (k + 1)
+  rw [TREE, h1, Nat.add_comm 1] at hs
+  exact ⟨h1, (TreeLean.C.isTREE_succ_iff k _).1 hs⟩
 
 /-- The recursive embedding is the label- and infimum-preserving embedding of Kruskal's
 theorem (remark after Definition 2.2). -/
