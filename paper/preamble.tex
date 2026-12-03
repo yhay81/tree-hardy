@@ -6,7 +6,13 @@
 \usepackage{enumitem}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage[textwidth=6.1in,textheight=8.8in]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\ifdefined\JSLsubmission
+  \usepackage[textwidth=5.5in,textheight=8.4in,centering]{geometry}
+\else
+  \usepackage[textwidth=5.8in,textheight=8.5in,centering]{geometry}
+\fi
 \usepackage[final]{microtype}
 \usepackage{xurl}
 \usepackage[hidelinks,

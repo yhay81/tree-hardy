@@ -131,7 +131,8 @@ $\rho=\ot{Q}$ exceeds every $\ot{Y_j}$ (since $\ot{Y_j}$ is at most the $j$-th
 base-$\Omega$ digit of its argument, which is strictly below $\rho$ by \cref{def:collapse})
 and is closed under $\nsum$. Whenever $v>0$ or $\ot{Y_j}>0$ for some $j\ge1$, the argument
 of $\rho$ is at least $\Omega\cdot2$, so $\vt(\Omega+\alpha)<\rho$ whenever $\alpha<\rho$
-by \cref{lem:values}\ref{v:order}; the same holds for $\nWord{A}$ whenever $A\ne\nEmpty$.
+by \cref{lem:values}\ref{v:order}; the same holds for $\nWord{A}$ whenever $A\ne\nEmpty$ is
+well-formed.
 
 For ordinary $k$-label trees, put $\nT{k}\defeq\nTree{k}{}$ (empty arity list) and encode
 $\Tr{k}$ into $\Val$ by
@@ -374,6 +375,65 @@ reflection for $e_r$—and their $k$ pivot children compare by induction. Interl
 matches yields a Higman match of the original child lists.
 \end{proof}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  scale=0.92,
+  every node/.style={transform shape},
+  font=\footnotesize,
+  nodebox/.style={draw, rounded corners=2pt, inner sep=3.5pt, minimum height=16pt},
+  pivot/.style={draw, rounded corners=2pt, fill=black!8, inner sep=3pt, minimum height=15pt},
+  skip/.style={draw, dashed, rounded corners=2pt, inner sep=3pt, minimum height=15pt}
+]
+  % Left: variadic node var(a; ds)
+  \node[nodebox] (var) at (0, 1.55) {$\operatorname{var}(a;\,ds)$};
+  \node[skip]    (w0)  at (-2.20, 0.25) {$w_0$};
+  \node[pivot]   (b0)  at (-1.25, 0.25) {$b_0$};
+  \node[skip]    (w1)  at (-0.30, 0.25) {$w_1$};
+  \node          (dt)  at (0.50, 0.25) {$\cdots$};
+  \node[pivot]   (bk)  at (1.30, 0.25) {$b_{k-1}$};
+  \node[skip]    (wk)  at (2.30, 0.25) {$w_k$};
+  \draw (var.south) -- (w0.north);
+  \draw (var.south) -- (b0.north);
+  \draw (var.south) -- (w1.north);
+  \draw (var.south) -- (bk.north);
+  \draw (var.south) -- (wk.north);
+  \node[align=center, font=\scriptsize] at (0.05, -0.68)
+    {skipped $w_r$ ($z_r\nleQ{Q} x$), pivots $b_r$ ($z_r\leQ{Q} b_r$)\\[1pt]
+     $\wt{u}=2+\sum_{r=0}^{k}\wtL{w_r}+\sum_{r=0}^{k-1}(\wt{b_r}+1)$};
+
+  % Transition arrow
+  \draw[->, thick] (3.00, 0.90) -- node[above] {$e$} (3.95, 0.90);
+
+  % Right: fixed-arity node fix(k; lambda; e(b_0),...,e(b_{k-1}))
+  \node[nodebox] (fix) at (7.35, 1.55) {$\operatorname{fix}(k;\,\lambda;\,\cdots)$};
+  \node[skip, align=center, font=\scriptsize] (lam) at (7.35, 2.55)
+    {label $\lambda\in W(Z;0,k)$: $\bigl(\operatorname{word}(e_0[w_0]),\,\dots,\,\operatorname{word}(e_k[w_k])\bigr)$};
+  \draw[->, densely dotted] (lam.south) -- (fix.north);
+  \node[pivot] (eb0) at (6.05, 0.25) {$e(b_0)$};
+  \node        (edt) at (7.35, 0.25) {$\cdots$};
+  \node[pivot] (ebk) at (8.65, 0.25) {$e(b_{k-1})$};
+  \draw (fix.south) -- (eb0.north);
+  \draw (fix.south) -- (ebk.north);
+  \node[align=center, font=\scriptsize] at (7.35, -0.68)
+    {each pivot $+1$ pays for the next word wrapper\\[1pt]
+     $\wt{e(u)}=1+\wt{\lambda}+\sum_{r=0}^{k-1}\wt{e(b_r)}\le\wt{u}$};
+\end{tikzpicture}
+\caption{Case~5 of \cref{upper:bounding}: greedy pivot factorization of a variadic node
+$\operatorname{var}(a;ds)$ avoiding $\operatorname{var}(a;z_0,\dots,z_{p-1})$ into a
+fixed-arity node of arity $k<p$. The unmatched word segments $w_r$ are encoded into the
+node label $\lambda$, while the $k$ pivots $b_r$ remain as structural children with factor-$1$
+weight conservation.}
+\label{fig:residual}
+\ifdefined\JLCsubmission
+\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+\textit{Alt text:} Diagram showing on the left a variadic tree node labeled $\operatorname{var}(a;ds)$ with alternating dashed skipped-word children $w_0,w_1,\dots,w_k$ and shaded pivot children $b_0,\dots,b_{k-1}$, mapped by an arrow labeled $e$ to a fixed-arity node $\operatorname{fix}(k;\lambda;\dots)$ on the right whose label stores the encoded skipped words in $W(Z;0,k)$ and whose $k$ structural children are $e(b_0)$ through $e(b_{k-1})$, with total weight at most the original weight.
+\end{minipage}
+\fi
+\end{figure}
+
 \subsection{First tree below the marker}
 
 For $q\ge1$, recall the marker $b_q=\vt(\OmW q+\Omega)<\Th{q+1}$ from \cref{ss:main}.
@@ -404,3 +464,22 @@ $\ot{\nWord{\nT{q}}}<b_q$. Applying \cref{lem:values}\ref{v:order} once more yie
   \ot{N_0}\ =\ \vt\bigl(\OmW q+\ot{\nWord{\nT{q}}}\bigr)\ <\ \vt(\OmW q+\Omega)\ =\ b_q.\qedhere
 \]
 \end{proof}
+
+\begin{remark}[True residual maximal order type versus the proxy rank $R_q$]\label{upper:rem-mot}
+In the two-vertex case $t_0=\nd{a}{\lf{b}}$ in $\Tr{q+1}$ ($q\ge1$), a tree avoiding $t_0$
+can carry label $a$ only at vertices none of whose children contain label $b$; when $a=b$,
+every $a$-vertex acts as a leaf labeled by a finite \emph{multiset} of trees from $\Tr{q}$.
+Because $\Th{q}$ is an epsilon number, both the multiset space $\mathcal{M}(\Tr{q})$ and
+Higman's ordered word space $\Tr{q}^{*}$ have maximal order type
+$\omega^{\omega^{\Th{q}+1}}=\Th{q}^{\omega}$ (cf.\ \cite{Schmidt79,Weiermann94}).
+Thus the true maximal order type of the residual is $\vt(\OmW q+\Th{q}^{\omega})$ (exact
+for $a=b$). In \cref{upper:names}, assigning $\ot{\nWord{A}}=\vt(\Omega+\Omega\cdot\ot{A})$
+rather than $\ot{A}^{\omega}$ keeps every word-space ordinal an epsilon number closed under
+$\nsum$ and $\alpha\mapsto\vt(\Omega+\alpha)$, yielding the larger but norm-simple proxy
+$R_q\defeq\ot{\nTree{q}{\nWord{\nT{q}}}}=\vt(\OmW q+\vt(\Omega\cdot\Th{q}))$ of norm~$4$
+(\cref{hardy:refined}). Since $\Th{q}<\Th{q}^{\omega}<\vt(\Omega\cdot\Th{q})$, this produces
+the strict hierarchy
+\[
+  b_q\{2\}=\vt(\OmW q+\Th{q})\ <\ \vt(\OmW q+\Th{q}^{\omega})\ <\ R_q\ <\ \rho_q\ <\ \hat{b}_q=b_q\{3\}\ <\ b_q.
+\]
+\end{remark}

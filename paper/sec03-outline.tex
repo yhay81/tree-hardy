@@ -31,8 +31,13 @@ at most $k$ labels and is $1$-controlled. Conversely, prepend a leaf of a fresh 
 to any $1$-controlled bad sequence in $\Tr{k}$.
 \end{proof}
 
-Starting with $k+2$ labels ($k\ge2$), the next tree has at most two vertices. Its residual sends the tail to a bad
-sequence with the same linear weight bound, whose rank gives the upper estimate
-(\cref{upper:first,hardy:nqo-bound,hardy:refined}). Conversely, encode the states below
-$\Th{k}$ on $k$ labels. A clock and an amplified opening give each code room under the
-vertex bound for every starting input $x\le\TREE(k+1)$ (\cref{lower:code,lower:clock,lower:amp}).
+Starting with $k+2$ labels ($k\ge1$), the first tree is a leaf and the next tree has at most
+two vertices. Its residual (\cref{sec:upper}) sends the tail to a bad sequence in a mixed-arity
+quasi-order with the exact same linear weight bound, whose rank lies below
+$\rho_k<\hat{b}_k$. In \cref{sec:hardy}, a single intrinsic ordinal norm and a five-step
+norm ladder yield the upper bounds at $\rho_k$ ($w\ge16$) and $\hat{b}_k$ ($w\ge3$)
+(\cref{upper:first,hardy:nqo-bound,hardy:refined}). Conversely, \cref{sec:lower} encodes the
+Hardy states below $\Th{k}$ on $k$ data labels using binary digit-prefix chains; a one-label
+clock paces the codes, and an explicit $16$-tree opening for $k=1$ ($\TREE(3)$) together with
+an amplified opening for $k\ge2$ gives each code room under the linear vertex bound for every
+starting input $x\le\TREE(k+1)$ (\cref{lower:code,lower:clock,lower:amp,lower:three}).

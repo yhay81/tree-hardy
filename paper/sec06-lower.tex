@@ -3,9 +3,10 @@
 \section{Direct ordinal-to-tree coding and the lower bound}\label{sec:lower}
 
 This section proves the lower bound $\Hh{\Th{k}}(x)<\TREE(k+2)$ of
-\cref{thm:main}\ref{main:window} for all $x\le\TREE(k+1)$ (\cref{lower:amp}), the lower half of
+\cref{thm:main}\ref{main:window} for all $k\ge1$ and $x\le\TREE(k+1)$ (\cref{lower:three}
+for $k=1$ and \cref{lower:amp} for $k\ge2$), the lower half of
 \cref{thm:main}\ref{main:diag} for all $i\in\N$ (\cref{lower:main}), \cref{cor:minimality},
-the axiomatic \texttt{GoodFS} lower bounds and uniform minimality,
+the axiomatic $\mathsf{GoodFS}$ lower bounds and uniform minimality,
 and \cref{prop:stability}, using the same intrinsic ordinal norm $\onorm{\alpha}$ from
 \cref{sec:hardy}.
 
@@ -44,7 +45,7 @@ $\alpha<\Lam$, and every $x\in\N$,
   \onorm{\alpha\{x\}}\ \le\ P(\onorm{\alpha},x)\ \defeq\ (x+2)\onorm{\alpha}+x+4.
 \]
 In particular, the canonical system satisfies axiom \ref{G2} (and hence all five axioms of
-\texttt{GoodFS}).
+$\mathsf{GoodFS}$).
 \item Set $U(0)\defeq6$ and $U(y+1)\defeq P(U(y),y+2)$.
 Let $s$ be any fundamental-sequence system satisfying \ref{G2}. If
 $(\alpha_0,x_0),\dots,(\alpha_m,x_m)$ is the computation of $\Hh{\alpha}^{s}(x)$ for
@@ -75,8 +76,9 @@ satisfies $\onorm{z}\le k+1$. Checking the subclauses of \ref{H4}:
 \begin{itemize}
 \item \ref{H4b} ($U=0$): repeated application of~(1) gives
 $\onorm{z\cdot x}\le x\onorm{z}+1\le x(k+1)+1\le P(k,x)$;
-\item \ref{H4c} ($U=\OmW(q+1)$): $\vt(\OmW q+\Omega^{x}+z)$ has degree $\le x+1$. For
-$x>0$ its only possible nonzero digits below $\OmW$ are $1$ at $j=x$ and $z$ at $j=0$.
+\item \ref{H4c} ($U=\OmW(q+1)$): $\vt(\OmW q+\Omega^{x}+z)$ has nonzero digits only at
+positions $\le x$. For $x>0$ its only possible nonzero digits below $\OmW$ are $1$ at $j=x$
+and $z$ at $j=0$.
 For $x=0$ the units digit is $1+z$, of norm at most $2+\onorm{z}$. In both cases the
 resulting norm is at most $k+x+4\le P(k,x)$;
 \item \ref{H4a} and \ref{H4d}: the limit digit $g$ or $c$ has norm $\le k-1$, so its
@@ -189,8 +191,8 @@ $\mc{(\OmW k)}=\omega\le\mc{\zeta}<\vt(\zeta)$ since $k\ge1$. By
 \cref{lem:values}\ref{v:order} this would give $\Th{k}<\vt(\zeta)$. Thus the root label on
 this range is the actual coefficient of $\OmW$.
 
-Suppose $\beta=\vt(\zeta)<\Th{k}$ is additively principal. Its code
-$\psi_k(\beta)=\nd{q'}{\lf{0},\lf{0},P'_{d'},\dots,P'_0}$ ($q'<k$) has $d'+3\ge3$
+Suppose $\beta=\vt(\zeta)<\Th{k}$ is additively principal. Write
+$\psi_k(\beta)=\nd{q'}{\lf{0},\lf{0},P'_{d'},\dots,P'_0}$ ($q'<k$); it has $d'+3\ge3$
 children. If $\alpha=\omega^{\eta'}+\rho'$ is a Cantor sum, $\psi_k(\alpha)$ has only
 $2<d'+3$ children, so rule \ref{emb:root} cannot apply and rule \ref{emb:sub} gives
 $\beta<\alpha$. Otherwise $\alpha=\vt(\xi)<\Th{k}$ with
@@ -269,6 +271,89 @@ it would give $x_j\emb x_{j'}$ for $j<j'$. Both are excluded. Every block has at
 entries, so $\floor{b_{j+1}/2}\ge\floor{b_j/2}+1$. For $m>0$ the last block alone
 therefore has at least $A(\floor{b/2}+m)$ entries.
 \end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  scale=0.92,
+  every node/.style={transform shape},
+  font=\footnotesize,
+  v/.style={draw, circle, inner sep=1.5pt, minimum size=15pt},
+  tri/.style={draw, rounded corners=2pt, inner sep=2.5pt, minimum height=14pt},
+  clk/.style={draw, rounded corners=2pt, fill=black!10, inner sep=2.5pt, minimum height=14pt}
+]
+  % Panel (a): ordinal-to-tree code psi_k(theta(xi))
+  \node[font=\footnotesize\bfseries] at (-0.25, 2.55) {(a) Ordinal code $\psi_k(\vt(\xi))$};
+  \node[v] (rt) at (-0.25, 1.85) {$q$};
+  \node[v] (l1) at (-2.15, 0.80) {$0$};
+  \node[v] (l2) at (-1.30, 0.80) {$0$};
+  \node[tri] (pd) at (-0.35, 0.80) {$P_d$};
+  \node (pdt) at (0.45, 0.80) {$\cdots$};
+  \node[v] (p0) at (1.35, 0.80) {$0$};
+  \draw (rt) -- (l1);
+  \draw (rt) -- (l2);
+  \draw (rt) -- (pd);
+  \draw (rt) -- (p0);
+  \node[tri] (p1) at (0.70, -0.15) {$P_1$};
+  \node[tri] (c0) at (2.00, -0.15) {$\psi_k(c_0)$};
+  \draw (p0) -- (p1);
+  \draw (p0) -- (c0);
+  \node[font=\scriptsize, align=center] at (-0.15, -0.88)
+    {$\emb$-chain $\lf{0}\emb\lf{0}\emb P_d\emb\cdots\emb P_0$,\\
+     $P_d=\psi_k(c_d)$, $P_{j-1}=\nd{0}{P_j,\psi_k(c_{j-1})}$};
+
+  % Vertical divider
+  \draw[densely dotted, black!40] (2.90, 2.75) -- (2.90, -1.25);
+
+  % Panel (b): clocked code vs opening separators
+  \node[font=\footnotesize\bfseries] at (6.95, 2.55) {(b) Clocked code vs.\ opening separators};
+
+  % Clocked code x * c
+  \node[v] (cr) at (4.25, 1.75) {$0$};
+  \node[tri] (cx) at (3.60, 0.70) {$x$};
+  \node[clk] (cc) at (4.90, 0.70) {$\bar{c}$};
+  \draw (cr) -- (cx);
+  \draw (cr) -- (cc);
+  \node[font=\scriptsize, align=center] at (4.25, -0.58)
+    {$x\ast c=\nd{0}{x,\bar{c}}$\\[-1pt]
+     data $<r$ \; clock $r$};
+
+  % Separator 1: clock above data (r >= 2)
+  \node[v, fill=black!10] (dr) at (6.80, 1.75) {$r$};
+  \node[v] (d1) at (6.80, 0.90) {$1$};
+  \node[tri] (ds) at (6.80, 0.05) {$s'_j$};
+  \draw (dr) -- (d1);
+  \draw (d1) -- (ds);
+  \node[font=\scriptsize, align=center] at (6.80, -0.75)
+    {clock above data\\[-1pt]($Q,D_i$, $r\ge2$)};
+
+  % Separator 2: two clock children (r = 1)
+  \node[v] (wr) at (9.55, 1.75) {$0$};
+  \node[v, fill=black!10] (w1) at (8.95, 0.85) {$1$};
+  \node[v, fill=black!10] (w2) at (10.10, 0.85) {$1$};
+  \node[clk] (wc) at (10.10, 0.00) {$\bar{c}_j$};
+  \draw (wr) -- (w1);
+  \draw (wr) -- (w2);
+  \draw (w2) -- (wc);
+  \node[font=\scriptsize, align=center] at (9.55, -0.75)
+    {two clock children\\[-1pt]($O_i,W_j$, $r=1$)};
+\end{tikzpicture}
+\caption{Lower-bound tree encodings. (a)~The compiler $\psi_k(\vt(\xi))$ uses two extra
+$\lf{0}$ leaves to separate principal nodes from binary Cantor sums and stores cumulative
+binary digit prefixes $P_d,\dots,P_0$ so that chain pigeonhole and binary-node cancellation
+recover digit order. (b)~Clocked data codes $x\ast c=\nd{0}{x,\bar{c}}$ place pure data
+($<r$) in one child and pure clock ($r$, shaded) in the other, preventing embeddings from
+the $r\ge2$ separators (clock above data) and the $r=1$ separators (two clock-bearing
+children).}
+\label{fig:coding}
+\ifdefined\JLCsubmission
+\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+\textit{Alt text:} Two-panel diagram. Panel (a) shows the ordinal code tree $\psi_k(\vt(\xi))$ rooted at $q$ with children $0,0,P_d,\dots,P_0$, where $P_0$ is a binary node rooted at $0$ with children $P_1$ and $\psi_k(c_0)$. Panel (b) compares three tree shapes: a clocked code rooted at $0$ with a data subtree $x$ and a shaded clock subtree $\bar{c}$; an $r\ge2$ separator with shaded clock root $r$ above data node $1$ and subtree $s'_j$; and an $r=1$ separator rooted at $0$ with two shaded clock-label $1$ children, the second holding $\bar{c}_j$.
+\end{minipage}
+\fi
+\end{figure}
 
 \subsection{Uniform clock, opening, amplifier, and proofs of \texorpdfstring{\cref{thm:main,cor:minimality,prop:stability,lower:main}}{Theorems 2.8 and 6.1, Corollary 2.9, and Proposition 2.10}}\label{lower:ss-opening}
 
@@ -349,8 +434,7 @@ $t_4\ge f_2^{\,m}(m)=f_3(M+10)$.
 The $v_1$-values in \cref{tab:clock-blocks} decrease lexicographically both within and
 across all four blocks, so the concatenated sequence is bad. Finally,
 $f_3(M+10)=f_2^{\,M+10}(M+10)\ge f_2(f_3(M+9))\ge 2f_3(M+9)$ and $f_3(M+9)\ge M$, so
-subtracting the starting offset $M$ leaves at least $t_4-M\ge f_3(M+9)$ trees
-(\texttt{FDW.clock\_uniform}).
+subtracting the starting offset $M$ leaves at least $t_4-M\ge f_3(M+9)$ trees.
 
 For \ref{lower:opening-tree}, begin with $\lf{0}$ and $\nd{1}{\lf{1}}$. Next take a
 three-vertex path rooted at an endpoint, then three stars with $3,2,1$ leaves; in these
@@ -376,7 +460,7 @@ sequence in $\Tr{n}$ of length $(n-3)+12+f_3(n+18)=n+9+f_3(n+18)$.
 
 \begin{proposition}[Unified lower-bound simulation]\label{lower:sim}
 Let $s$ be any fundamental-sequence system satisfying \ref{G2} (in particular, the
-canonical system of \cref{def:seq} or any \texttt{GoodFS} system). Let $r\ge2$, $k\ge12$,
+canonical system of \cref{def:seq} or any $\mathsf{GoodFS}$ system). Let $r\ge2$, $k\ge12$,
 $\alpha<\Th{r}$ with $\onorm{\alpha}\le U(k+1)$, and $x\le k$. If
 $A(k)\le\TREE(r+1)+2$, then $A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$, hence
 $\Hh{\alpha}^{s}(x)<\TREE(r+2)$.
@@ -392,19 +476,20 @@ $S(U(y+1))\le f_2^{\,4}(t)$. One more iteration yields
 $4(g(y)+y+10)\le f_2^{\,5}(t)\le f_3(y+8)=A(y)$. Set $b=A(k)$, so $x\le k\le\floor{b/2}$.
 Using \cref{lower:opening}\ref{lower:opening-one} for the one-label clock, apply
 \cref{lower:clock} with $M_0=12$. There is a last clock block because the terminal state
-was included. Thus the resulting $b$-controlled bad sequence $Y$ satisfies
+was included. Thus the resulting $b$-controlled bad sequence $Y$ in $\Tr{r+1}$ satisfies
 \[
-   |Y|\ \ge\ A(\floor{b/2}+m)\ \ge\ A(\Hh{\alpha}^{s}(x)).
+   |Y|\ \ge\ A(\floor{b/2}+m)\ \ge\ A(\Hh{\alpha}^{s}(x)),
 \]
-Each of its trees has the form $\psi_r(\alpha_j)\ast c$, so no clock vertex (label $r$)
-has a data vertex (label $<r$) below it.
+and every tree in $Y$ has the clocked form $\psi_r(\alpha_j)\ast c=\nd{0}{\psi_r(\alpha_j),\bar c}$,
+so no clock vertex (label $r$) has a data vertex (label $<r$) below it. Notice that this
+clocked-code construction requires only $r\ge1$ (we reuse it for $r=1$ in \cref{lower:three}).
 
-To remove the initial allowance $b$, we prepend a long prefix whose trees each contain a
-clock vertex \emph{above} a data vertex, preventing any embedding into $Y$. Use
-\cref{lem:leaf} to take a $1$-controlled bad sequence $s_0,\dots,s_{p-3}$ in $\Tr{r}$ of
-length $p-2=\TREE(r+1)-1$, let $s'_j\in\Tr{r+1}$ replace label $0$ by $r$ in $s_j$ (an
-injection on $\{0,\dots,r-1\}$ whose image avoids $0$), and define the sequence $Q$ of
-length $p=\TREE(r+1)+1$ in $\Tr{r+1}$ using the distinct data labels $0,1<r$:
+Now assume $r\ge2$. To remove the initial allowance $b$, we prepend a long prefix whose
+trees each contain a clock vertex \emph{above} a data vertex, preventing any embedding into
+$Y$. Use \cref{lem:leaf} to take a $1$-controlled bad sequence $s_0,\dots,s_{p-3}$ in
+$\Tr{r}$ of length $p-2=\TREE(r+1)-1$, let $s'_j\in\Tr{r+1}$ replace label $0$ by $r$ in
+$s_j$ (an injection on $\{0,\dots,r-1\}$ whose image avoids $0$), and define the sequence $Q$
+of length $p=\TREE(r+1)+1$ in $\Tr{r+1}$ using the distinct data labels $0,1<r$:
 \[
   \nd{r}{\lf{0}},\qquad \nd{0}{\nd{r}{\lf{1}}},\qquad
   \nd{r}{\nd{1}{s'_0}},\ \dots,\ \nd{r}{\nd{1}{s'_{p-3}}}.
@@ -430,10 +515,10 @@ $1+p+|Y|>A(\Hh{\alpha}^{s}(x))$.
 The opening $Q$ has about $\TREE(r+1)$ trees, so \cref{lower:sim} reaches inputs only up to
 roughly $f_3^{-1}(\TREE(r+1))$. A one-label clock block inserted after $Q$ removes this loss.
 
-\begin{proposition}[Amplified simulation]\label{lower:amp}
-Let $s$, $r$, $k$, $\alpha$, and $x$ be as in \cref{lower:sim}, but replace the hypothesis
-$A(k)\le\TREE(r+1)+2$ by $k\le\TREE(r+1)$. Then $A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$. In
-particular, for every $r\ge2$ and every $x\le\TREE(r+1)$,
+\begin{proposition}[Amplified simulation for $r\ge2$]\label{lower:amp}
+Let $s$, $r\ge2$, $k$, $\alpha$, and $x$ be as in \cref{lower:sim}, but replace the
+hypothesis $A(k)\le\TREE(r+1)+2$ by $k\le\TREE(r+1)$. Then $A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$.
+In particular, for every $r\ge2$ and every $x\le\TREE(r+1)$,
 \[
   \Hh{\Th{r}}^{s}(x)\ <\ \TREE(r+2).
 \]
@@ -468,16 +553,115 @@ The codes $Y$ start at position $b\defeq L+3+L'$. Since $k\le L+1$, we have
 $A(k)=f_3(k+8)\le f_3(L+9)\le L'\le b$ and $x\le k\le\floor{b/2}$, so \cref{lower:clock}
 provides a $b$-controlled $Y$ with $\size{Y}\ge A(\floor{b/2}+m)\ge A(\Hh{\alpha}^{s}(x))$
 exactly as before. The fresh leaf, $Q$, the amplifier, and $Y$ form a $0$-controlled bad
-sequence in $\Tr{r+2}$ longer than $A(\Hh{\alpha}^{s}(x))$
-(\texttt{Semantic.prepend\_amplified\_opening}).
+sequence in $\Tr{r+2}$ longer than $A(\Hh{\alpha}^{s}(x))$.
 
 For the last assertion put $k\defeq\TREE(r+1)\ge12$ and $\alpha\defeq\Th{r}\{x\}_s<\Th{r}$.
 Then $\onorm{\alpha}\le P(2,x)\le U(k+1)$ by \cref{lower:names}, and
-$\Hh{\Th{r}}^{s}(x)=\Hh{\alpha}^{s}(x)<A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$
-(\texttt{Semantic.level\_lt\_TREE\_of\_le\_TREE\_succ\_of\_norm\_step}).
+$\Hh{\Th{r}}^{s}(x)=\Hh{\alpha}^{s}(x)<A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$.
 \end{proof}
 
-\begin{proof}[Proof of \cref{lower:main} and the \texttt{GoodFS} two-sided sandwich]
+When $r=1$ (the case of $\TREE(3)$ and the small Veblen ordinal $\Th{1}$), only one data
+label $0$ and one clock label $1$ remain after the initial leaf $\lf{2}$, so the two-data-label
+opening $Q$ and amplifier $D_i$ of \cref{lower:sim,lower:amp} are unavailable. Instead, an
+explicit $16$-tree opening in $\Tr{2}$ reaches offset $14\ge12$ while ensuring that every tree
+either places label $1$ above label $0$, places a mixed subtree below label $0$, or gives its
+$0$-root two distinct children carrying label $1$; none of these shapes can embed into a
+clocked code $u\ast c=\nd{0}{u,\bar c}$.
+
+\begin{proposition}[Small Veblen ordinal lower bound for $\TREE(3)$]\label{lower:three}
+Let $s$ be any fundamental-sequence system satisfying \ref{G2} (in particular, the canonical
+system of \cref{def:seq} or any $\mathsf{GoodFS}$ system). Then for every $x\le15$,
+\[
+  f_3\bigl(\Hh{\Th{1}}^{s}(x)+8\bigr)\ <\ \TREE(3),
+\]
+and in particular $\Hh{\Th{1}}^{s}(x)<\TREE(3)$ (including $x=\TREE(2)=3$).
+\end{proposition}
+
+\begin{proof}
+Fix $x\le15$ and put $k\defeq15\ge12$ and $\alpha\defeq\Th{1}\{x\}_s<\Th{1}$. By
+\cref{lower:names}(2)--(3), $\onorm{\alpha}\le P(2,x)\le U(16)=U(k+1)$. As noted in the proof
+of \cref{lower:sim}, the clocked-code construction with $r=1$ (data label $0$, clock label $1$,
+allowance $b=A(15)=f_3(23)$) produces an $f_3(23)$-controlled bad sequence $Y$ in $\Tr{2}$ of
+length $|Y|\ge A(\Hh{\alpha}^{s}(x))=f_3(\Hh{\Th{1}}^{s}(x)+8)$ whose members all have the form
+$u\ast c=\nd{0}{u,\bar c}$ with $u$ pure-$0$ and $\bar c$ pure-$1$.
+
+We construct a $1$-controlled bad sequence in $\Tr{2}$ of length at least $16+f_3(23)$ none of
+whose trees embeds into any clocked code $\nd{0}{u,\bar c}$. Write
+$S_m\defeq\nd{1}{\lf{1},\dots,\lf{1}}$ ($m$ leaves, $\size{S_m}=m+1$, unlabeled value
+$v_1(S_m)=m$) and $P_3\defeq\nd{1}{\nd{1}{\lf{1}}}$ ($\size{P_3}=3$, $v_1(P_3)=\omega$).
+Let $O_0,\dots,O_{15}$ be the following sixteen trees in $\Tr{2}$:
+\begin{gather*}
+  O_0=\nd{1}{\lf{0}},\quad
+  O_1=\nd{0}{\nd{0}{\lf{1}}},\quad
+  O_2=\nd{0}{\lf{0},\lf{1},\lf{1}},\quad
+  O_3=\nd{0}{S_1,S_1}, \\
+  O_{4},\dots,O_{15}=\nd{0}{\underbrace{\lf{1},\dots,\lf{1}}_{m\text{ leaves}},\,B}
+\end{gather*}
+with $(m,B)$ taking the twelve values
+$(2,P_3)$, $(2,S_3)$, $(4,S_2)$, $(3,S_2)$, $(2,S_2)$, and $(8,S_1),(7,S_1),\dots,(2,S_1)$ in
+that order. At index $i$ ($0\le i\le 15$), the $1$-controlled vertex bound is $i+2$; the
+sixteen sizes are
+\[
+  2,\,3,\,4,\,5,\,6,\,7,\,8,\,7,\,6,\,11,\,10,\,9,\,8,\,7,\,6,\,5,
+\]
+each at most $i+2$ (reaching equality at $i=0,1,2,3,4,5,6,9$).
+
+To see that $O_0,\dots,O_{15}$ is bad:
+\begin{itemize}
+\item $O_0=\nd{1}{\lf{0}}$ has label $1$ strictly above label $0$, whereas in every $O_j$
+($j\ge1$) every label-$1$ vertex has only label-$1$ descendants; hence $O_0\nemb O_j$.
+\item $O_1$ and $O_2$ each contain two $0$-vertices, whereas $O_3,\dots,O_{15}$ each contain
+only one $0$-vertex (the root); hence $O_1,O_2\nemb O_j$ for $j\ge3$. Moreover $O_1\nemb O_2$:
+no child of $O_2$ has size $\ge3$, and at a root match the child $\nd{0}{\lf{1}}$ of $O_1$
+(size~$2$, containing $0$) cannot embed into $\lf{0}$ (size~$1$) or $\lf{1}$ (no label~$0$).
+\item $O_3=\nd{0}{S_1,S_1}$ has a $0$-root with two children of size~$2$. For $j\ge4$, every
+child of $O_j$ is pure-$1$ (ruling out \ref{emb:sub}) and at most one child has size $\ge2$
+(ruling out an injective child match under \ref{emb:root}), so $O_3\nemb O_j$.
+\item For $4\le i<j\le 15$, forgetting labels gives the strictly decreasing $v_1$-values
+\[
+  \omega^{\omega}+2>\omega^{3}+2>\omega^{2}+4>\omega^{2}+3>\omega^{2}+2
+  >\omega+8>\omega+7>\dots>\omega+2,
+\]
+so monotonicity of $v_1$ prevents $O_i\emb O_j$.
+\end{itemize}
+
+Next, apply \cref{lower:opening}\ref{lower:opening-one} at $M=14\ge12$ to obtain a
+$14$-controlled bad sequence $c_0,\dots,c_{L'-1}$ in $\Tr{1}$ of length $L'\ge f_3(23)$, and
+put
+\[
+  W_j\defeq\nd{0}{\lf{1},\,\nd{1}{\bar c_j}}\qquad(0\le j<L'),
+\]
+where $\bar c_j$ carries label $1$ throughout. Standing at index $16+j$, the tree $W_j$ has
+size $3+\size{c_j}\le 3+(j+15)=(16+j)+2$, so $O_0,\dots,O_{15},W_0,\dots,W_{L'-1}$ is
+$1$-controlled. The sequence $(W_j)$ is bad: each $W_j$ has a unique $0$-vertex (its root),
+ruling out \ref{emb:sub}, and under \ref{emb:root} the child $\nd{1}{\bar c_j}$ of size $\ge2$
+cannot map to $\lf{1}$, forcing $\nd{1}{\bar c_j}\emb\nd{1}{\bar c_{j'}}$ and hence
+$c_j\emb c_{j'}$. No $O_i$ embeds into $W_j$: $O_0$ has $1$ above $0$; $O_1,O_2$ have two
+$0$-vertices while $W_j$ has one; $O_3$ has two children of size~$2$ while $W_j$ has one; and
+each $O_i$ ($i\ge4$) has a $0$-root with at least three children while the unique $0$-vertex of
+$W_j$ has only two children.
+
+Finally, no tree in $O_0,\dots,O_{15},W_0,\dots,W_{L'-1}$ embeds into any clocked code
+$u\ast c=\nd{0}{u,\bar c}$ ($u$ pure-$0$, $\bar c$ pure-$1$): $O_0$ has label $1$ above
+label $0$; $O_1=\nd{0}{\nd{0}{\lf{1}}}$ contains both labels (ruling out \ref{emb:sub} into
+pure-$0$ $u$ or pure-$1$ $\bar c$), and under \ref{emb:root} its child $\nd{0}{\lf{1}}$ also
+contains both labels and cannot embed into $u$ or $\bar c$; and every remaining tree
+$O_2,\dots,O_{15}$ and $W_j$ has a $0$-root with at least two distinct children carrying
+label~$1$—again ruling out \ref{emb:sub}, while under \ref{emb:root} both label-$1$-bearing
+children would have to map into $\bar c$ (since $u$ is pure-$0$), violating injectivity
+(\cref{fig:coding}(b)).
+
+Prepending a fresh leaf $\lf{2}$ (\cref{lem:leaf}) together with
+$O_0,\dots,O_{15},W_0,\dots,W_{L'-1}$ reaches position $1+16+L'\ge 17+f_3(23)>f_3(23)=b$,
+so appending $Y$ yields a $0$-controlled bad sequence in $\Tr{3}$ of length strictly greater
+than $|Y|\ge f_3(\Hh{\Th{1}}^{s}(x)+8)$. Thus $f_3(\Hh{\Th{1}}^{s}(x)+8)<\TREE(3)$.
+\end{proof}
+
+Combining \cref{lower:three} ($r=1$, since $\TREE(2)=3\le15$) with \cref{lower:amp} ($r\ge2$)
+establishes $\Hh{\Th{r}}^{s}(x)<\TREE(r+2)$ for \emph{every} $r\ge1$ and every
+$x\le\TREE(r+1)$ under \ref{G2}.
+
+\begin{proof}[Proof of \cref{lower:main} and the $\mathsf{GoodFS}$ two-sided sandwich]
 Let $s$ satisfy \ref{G1} and \ref{G2}. For any $i\ge2$, put $a\defeq\Th{i}\{i\}_s<\Th{i}$
 and $k\defeq i+10\ge12$. Then $\Hh{\Lam}^{s}(i)=\Hh{\Th{i}}^{s}(i)=\Hh{a}^{s}(i)$,
 $\onorm{a}\le U(i+1)\le U(k+1)$ (\cref{lower:names}(3)), and
@@ -488,22 +672,21 @@ $A(k)=f_3(i+18)\le\TREE(i+1)+1$. \Cref{lower:sim} with $r=i$ and $x=i$ yields
 \end{equation}
 and hence $\Hh{\Lam}^{s}(i)<\TREE(i+2)$ since $z<A(z)$. Combining this with
 \cref{hardy:goodfs-upper} yields the two-sided sandwich
-$\Hh{\Lam}^{s}(n-2)<\TREE(n)<\Hh{\Lam}^{s}(n-1)$ for every \texttt{GoodFS} system $s$ and
-every $n\ge4$ (\texttt{TreeHardy.main\_of\_goodFS}). For the canonical system, $i=0,1$
-were already checked directly at the start of \cref{sec:lower}, completing the proof of
-\cref{lower:main} and of \cref{thm:main}\ref{main:diag}.
+$\Hh{\Lam}^{s}(n-2)<\TREE(n)<\Hh{\Lam}^{s}(n-1)$ for every $\mathsf{GoodFS}$ system $s$ and
+every $n\ge4$. For the canonical system, $i=0,1$ were already checked directly at the start of
+\cref{sec:lower}, completing the proof of \cref{lower:main} and of \cref{thm:main}\ref{main:diag}.
 \end{proof}
 
-\begin{proof}[Lower estimates in \cref{cor:minimality} and their \texttt{GoodFS} extension]
-For \ref{win:level} (under the canonical system), when $n\ge4$ \cref{lower:amp} at $r=n-2\ge2$
-directly gives $\Hh{\Th{n-2}}(x)<\TREE(n)$ for every $x\le\TREE(n-1)$ (which contains both
-$x\le\Hh{\Lam}(n-3)$ by \cref{lower:main} and $x\le\TREE(n-2)$ by monotonicity of $\TREE$).
-For $n=3$ only $x=0,1$ occur: $\Th{1}\{0\}=\omega$, so $\Hh{\Th{1}}(0)=0$, and
-$\Hh{\Th{1}}(1)=2<\TREE(3)$. Combining the two level bounds at $n=k+1$ and $n=k+2$ gives
-$\TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)$ throughout $2\le x\le\TREE(k+1)$, and strict
-increase of $\TREE$ gives the least label count $k+2$ (\texttt{TreeHardy.least\_labels\_at\_level}).
+\begin{proof}[Lower estimates in \cref{cor:minimality} and their $\mathsf{GoodFS}$ extension]
+For \ref{win:level}, under any system satisfying \ref{G2} (in particular, the canonical
+system), \cref{lower:three} ($n=3$, covering all $x\le15$ and hence $x\le3=\TREE(2)$) and
+\cref{lower:amp} ($n\ge4$) yield $\Hh{\Th{n-2}}(x)<\TREE(n)$ for every $n\ge3$ and every
+$x\le\TREE(n-1)$ (which contains both $x\le\Hh{\Lam}(n-3)$ by \cref{lower:main} and
+$x\le\TREE(n-2)$ by monotonicity of $\TREE$). Combining the two level bounds at $n=k+1$ and
+$n=k+2$ gives $\TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)$ for every $k\ge1$ throughout
+$2\le x\le\TREE(k+1)$, and strict increase of $\TREE$ gives the least label count $k+2$.
 
-For \ref{win:minimality}, let $s$ be any \texttt{GoodFS} system (in particular, the
+For \ref{win:minimality}, let $s$ be any $\mathsf{GoodFS}$ system (in particular, the
 canonical system). Notice first that for every $m\in\N$ and every $n\ge2m+2$,
 $\omega^{m}<\Th{n}<\Lam$ has norm at most $2m+2\le n$, so \ref{G1}, \ref{G3}, and \ref{G4}
 give $y>n$ with $\Hh{\Lam}^{s}(n)=\Hh{\Th{n}}^{s}(n)=\Hh{\omega^{m}}^{s}(y)=f_m(y)\ge f_m(n+1)$.
@@ -511,10 +694,9 @@ Now fix $\alpha<\Lam$ and choose $r_0$ with $\alpha<\Th{r_0}$. For all
 $n\ge\max\{r_0+4,\onorm{\alpha}+20\}$, put $r=n-2\ge\max\{2,r_0+1\}$ and
 $k=\Hh{\Lam}^{s}(n-3)$. Taking $m=0$ above gives $k\ge n-1\ge\max\{12,\onorm{\alpha}\}$,
 so $\alpha<\Th{r}$, $\onorm{\alpha}\le k\le U(k+1)$, and \eqref{lower:eq-amplified} gives
-$A(k)<\TREE(r+1)$. Applying \cref{lower:sim} covers every $x\le k$
-(\texttt{TreeHardy.ordinal\_minimality\_of\_goodFS}).
+$A(k)<\TREE(r+1)$. Applying \cref{lower:sim} covers every $x\le k$.
 
-To see the assertion about finite compositions (likewise valid for any \texttt{GoodFS}
+To see the assertion about finite compositions (likewise valid for any $\mathsf{GoodFS}$
 system $s$), fix a shift $c\in\N$ and induct on the length of a composition $G$ at fixed
 indices below $\Lam$ to show $G(n)<\Hh{\Lam}^{s}(n-c)$ eventually. For the empty
 composition, taking $m=1$ above gives $\Hh{\Lam}^{s}(t)\ge2(t+1)$ for $t\ge4$, hence

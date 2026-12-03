@@ -37,7 +37,7 @@ indices from the root (with the empty path $\varepsilon$ at the root). The ances
 is the prefix order on paths, so the infimum of two vertices is their longest common prefix
 $\operatorname{lcp}(p,q)$. We verify that $s\emb t$ holds if and only if there is an
 injection $h$ from the vertices of $s$ to those of $t$ preserving labels and
-$\operatorname{lcp}$ (\texttt{TreeHardy.embeds\_iff}).
+$\operatorname{lcp}$.
 For the forward implication, induct on a derivation of $s\emb t$. In \ref{emb:sub}, if $h$
 embeds $s$ into child $t_j$, then $p\mapsto j\cdot h(p)$ preserves labels, injectivity, and
 $\operatorname{lcp}$. In \ref{emb:root}, given an injection $f$ and embeddings $h_i$ of
@@ -71,8 +71,8 @@ and $\TREE(k)\defeq\LL{k}{0}$.
 
 At each position only finitely many labeled trees meet the size bound. If bad sequences
 had unbounded length, K\H{o}nig's lemma would give an infinite bad sequence, contradicting
-Kruskal's theorem. The formalization obtains the maximum for $\TREE$ directly from the
-upper bound proved below.
+Kruskal's theorem. The formalization obtains the exact maximum $\LL{k}{N}$ (and in particular
+$\TREE(k)=\LL{k}{0}$) for every $k,N\in\N$ directly from the upper bound proved below.
 
 \subsection{The collapsing function}\label{ss:collapse}
 
@@ -299,22 +299,25 @@ determines $\Hh{\alpha}$ uniquely from \eqref{eq:hardy}.
 
 \subsection{The main theorems and stability}\label{ss:main}
 
-For $k\ge1$ put $F_k(u)=\vt(\OmW k+u)$, $b_k=\vt(\OmW k+\Omega)$ and
-$\widehat b_k=b_k\{3\}=F_k^3(0)$, with the row from \cref{def:seq}.
-Clause \ref{H4e} gives $b_k\{1\}=\Th{k}$, and \cref{prop:unique,lem:values} give
-$\Th{k}<\widehat b_k<b_k<\Th{k+1}$.
+For $k\ge1$ put $F_k(u)=\vt(\OmW k+u)$, $b_k=\vt(\OmW k+\Omega)$,
+$\hat{b}_k=b_k\{3\}=F_k^3(0)$ (in the canonical row of \cref{def:seq}), and
+$\rho_k=\vt(\OmW k+\vt(\Omega\cdot\Th{k}+1))$.
+Clause \ref{H4e} gives $b_k\{1\}=\Th{k}$, and \cref{prop:unique,lem:values,hardy:refined} give
+$\Th{k}<\rho_k<\hat{b}_k<b_k<\Th{k+1}$.
 
 \begin{theorem}\label{thm:main}
 \begin{enumerate}
-\item\label{main:step} \emph{(Bounds at the preceding tree value.)} For every $k\ge2$,
+\item\label{main:step} \emph{(Bounds at the preceding tree value.)} For every $k\ge1$,
 \[
-  \Hh{\Th{k}}\bigl(\TREE(k+1)\bigr)\ <\ \TREE(k+2)\ <\ \Hh{\widehat b_k}\bigl(\TREE(k+1)\bigr).
+  \Hh{\Th{k}}\bigl(\TREE(k+1)\bigr)\ <\ \TREE(k+2)\ <\ \Hh{\hat{b}_k}\bigl(\TREE(k+1)\bigr).
 \]
-\item\label{main:window} \emph{(Independent inputs.)} For every $k\ge2$, all $2\le x\le\TREE(k+1)$,
-and all $w\ge55$,
+\item\label{main:window} \emph{(Independent inputs and residual-collapse bound.)} For every
+$k\ge1$, all $2\le x\le\TREE(k+1)$, and all $w\ge3$,
 \[
-  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\ <\ \Hh{\widehat b_k}(w).
+  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\ <\ \Hh{\hat{b}_k}(w).
 \]
+Moreover, $\TREE(k+2)<\Hh{\rho_k}(w)$ for every $k\ge1$ and every $w\ge16$, and
+$\Hh{\Th{1}}(x)<\TREE(3)$ for every $x\le15$.
 \item\label{main:diag} \emph{(Consecutive inputs.)} For every $n\ge3$,
 \[
   \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1).
@@ -322,30 +325,34 @@ and all $w\ge55$,
 \end{enumerate}
 \end{theorem}
 
-Write $T=\TREE(k+1)$ and $Y=\TREE(k+2)$. Equality $\Hh{\alpha}(T)=Y$ within the
+Write $T=\TREE(k+1)$ and $Y=\TREE(k+2)$. Equality $\Hh{\alpha}(x)=Y$ within the
 displayed ordinal interval would impose an additional arithmetic condition.
-For every $\Th{k}\le\alpha\le\widehat b_k$ we have $\omega^2<\alpha<\Lam$ and
-$\onorm{\omega^2}=5\le T$. By \cref{hardy:regular} its computation passes through
-$(\omega^2,t)$ for some $t>T$, so $\Hh{\alpha}(T)=t\,2^t$. The two bounds do not
+Whenever $x\ge5$ (in particular at $x=T$ for $k\ge2$, since $\TREE(3)>5$) and
+$\Th{k}\le\alpha\le\hat{b}_k$, we have $\omega^2<\alpha<\Lam$ and
+$\onorm{\omega^2}=5\le x$. By \cref{hardy:regular} the computation passes through
+$(\omega^2,t)$ for some $t>x$, so $\Hh{\alpha}(x)=t\,2^t$. The two bounds do not
 determine whether $Y$ has this form. If indices may be chosen freely, the least
 index attaining $Y$ is simply the finite ordinal $Y-T$, since $\Hh{j}(T)=T+j$ for
 every finite $j$. The least-label conclusion in \cref{cor:minimality}\ref{win:level}
 concerns the inverse problem for the integer-valued function $\TREE$.
 
 Part \ref{main:step} is the case $x=w=\TREE(k+1)$ of \ref{main:window}, because
-$\TREE(k+1)\ge\TREE(3)\ge83$ (\cref{lower:opening}\ref{lower:opening-tree}). Part
-\ref{main:diag} also follows from \ref{main:window}, since $\Hh{\Lam}(i)=\Hh{\Th{i}}(i)$ by
-\ref{H3}. For its upper half take $k=n-1$ and $x=n-1$. For its lower half with $n\ge4$ take
-$k=n-2$ and $x=n-2\le\TREE(n-1)$; for $n=3$ it reads $\Hh{\Lam}(1)=2<\TREE(3)$. In
-\ref{main:window}, the bound $\TREE(k+1)<\Hh{\Th{k}}(x)$ is \cref{hardy:upper}, the bound
-$\TREE(k+2)<\Hh{\widehat b_k}(w)$ is \cref{hardy:refined}, and $\Hh{\Th{k}}(x)<\TREE(k+2)$ is
-\cref{lower:amp}.
+$\TREE(k+1)\ge\TREE(2)=3$ for all $k\ge1$. Part \ref{main:diag} also follows from
+\ref{main:window}, since $\Hh{\Lam}(i)=\Hh{\Th{i}}(i)$ by \ref{H3}: strict monotonicity of
+$\TREE$ and $\TREE(2)=3$ give $m<\TREE(m)$ for all $m\ge2$, so for the upper half of
+\ref{main:diag} ($n\ge3$) taking $k=n-1\ge2$ and $x=n-1$ satisfies $2\le x<\TREE(n)$
+(or directly apply \cref{hardy:upper}). For the lower half, $n\ge4$ takes $k=n-2\ge2$ and
+$x=n-2<\TREE(n-1)$, while $n=3$ reads $\Hh{\Lam}(1)=\Hh{\Th{1}}(1)=2<\TREE(3)$ (and even
+all $x\le15$ keep $\Hh{\Th{1}}(x)<\TREE(3)$). In \ref{main:window}, the bound
+$\TREE(k+1)<\Hh{\Th{k}}(x)$ is \cref{hardy:upper}, the upper bounds at $\rho_k$ ($w\ge16$)
+and $\hat{b}_k$ ($w\ge3$) are \cref{hardy:refined}, and $\Hh{\Th{k}}(x)<\TREE(k+2)$ is
+\cref{lower:three} for $k=1$ and \cref{lower:amp} for $k\ge2$.
 
 The case $n=2$ of \ref{main:diag} fails because $\TREE(2)=3>2=\Hh{\Lam}(1)$. Together with
 $\TREE(1)=\Hh{\Lam}(0)=1$ (\cref{sec:outline}), \ref{main:diag} gives the full interleaving
-\[
+{\small\[
   \Hh{\Lam}(0)=\TREE(1)<\Hh{\Lam}(1)<\TREE(2)<\TREE(3)<\Hh{\Lam}(2)<\TREE(4)<\Hh{\Lam}(3)<\cdots.
-\]
+\]}
 In particular, $\Hh{\Lam}$ is strictly increasing, and
 $\Hh{\Lam}(i)<\TREE(i+2)$ holds even for $i=0,1$.
 For the fundamental sequences of \cref{def:seq}, the least $i$ with $\TREE(n)\le\Hh{\Lam}(i)$
@@ -355,16 +362,15 @@ and is $1$ and $2$ for $i=0$ and $i=1$, respectively.
 
 \begin{corollary}[Fixed levels, ordinal minimality, and separation]\label{cor:minimality}
 \begin{enumerate}
-\item\label{win:level} For every $n\ge3$,
+\item\label{win:level} For every $n\ge3$, every $x\le\TREE(n-1)$, and every $y\ge2$,
 \[
-  \Hh{\Th{n-2}}(x)<\TREE(n)<\Hh{\Th{n-1}}(y)
-  \qquad (y\ge2),
+  \Hh{\Th{n-2}}(x)\ <\ \TREE(n)\ <\ \Hh{\Th{n-1}}(y).
 \]
-for every $x\le\TREE(n-1)$ when $n\ge4$ (in particular, for every $x\le\Hh{\Lam}(n-3)$ and
-every $x\le\TREE(n-2)$), and for $x\le1$ when $n=3$. The upper bound also holds for $n=2$
-(where $\TREE(2)=3<4=\Hh{\Th{1}}(2)$), and $\Hh{\Th{k}}(1)=2$ for every $k\in\N$.
-Consequently, for $k\ge2$ and $2\le x\le\TREE(k+1)$, the least $m$ with
-$\Hh{\Th{k}}(x)\le\TREE(m)$ is $k+2$.
+In particular, the lower bound holds for every $x\le\Hh{\Lam}(n-3)$ and every
+$x\le\TREE(n-2)$, and at $n=3$ it holds for all $x\le15$ (extending past $\TREE(2)=3$).
+The upper bound also holds for $n=2$ (where $\TREE(2)=3<4=\Hh{\Th{1}}(2)$), and
+$\Hh{\Th{k}}(1)=2$ for every $k\in\N$. Consequently, for every $k\ge1$ and every
+$2\le x\le\TREE(k+1)$, the least $m$ with $\Hh{\Th{k}}(x)\le\TREE(m)$ is $k+2$.
 \item\label{win:minimality} For every $\alpha<\Lam$ there exists $N$ such that, for every
 $n\ge N$ and every $x\le\Hh{\Lam}(n-3)$, we have $\Hh{\alpha}(x)<\TREE(n)$.
 \item\label{win:gap} For $n\ge3$ and $y\ge2$,
@@ -414,7 +420,7 @@ $n\ge3$.
 \Cref{prop:stability} is proved in \cref{lower:ss-opening} from \cref{cor:minimality}.
 The fixed-level comparison survives an arbitrary change of the top row alone:
 its two indices are below $\Lam$. An arbitrary interior shift can destroy its lower
-inequality. For a fixed $k\ge2$ choose $c=Y=\TREE(k+2)$, and put $T=\TREE(k+1)$.
+inequality. For any fixed $k\ge1$ choose $c=Y=\TREE(k+2)$, and put $T=\TREE(k+1)\ge3$.
 The shift identity gives $\Hh{\Th{k}}^{(c)}(T)+c=\Hh{\Th{k}}(T+c)$.
 By \cref{hardy:regular}, the latter equals $\Hh{\omega}(v)=2v$ for some $v>T+c$
 because $\onorm{\omega}=3\le T+c$. Hence $\Hh{\Th{k}}^{(c)}(T)>Y$.
@@ -436,6 +442,14 @@ $\vt(\Omega)\{1\}=\vt(0)=1$. Case~3.2.2 in the proof of their Theorem~7.3 uses t
 iteration in comparing two rows. The rule for all such collapse arguments is explicit in
 \cite[Definition~6.5(iii)(c)]{FMW26}.
 \end{convention}
+
+Although the quantifier $\tau(\xi)<\Omega$ in \cite[Definition~6.2]{FDW24} is clearly an
+oversight rather than an intended omission (as the cited passages of \cite{FDW24} confirm),
+stating \cref{conv:reading} explicitly is necessary for a complete formal specification:
+without \ref{H4e} at the diagonal ordinals $\alpha_n\defeq\vt(\OmW(n-1)+\Omega^{n})$
+($n\ge1$, where $\tau=\Omega$), any function $h\colon\N\to\N$ with $h(0)=1$ and
+$h(n)\ge2n$ ($n>0$) is realized as $\Hh{\Lam}$ by a strictly increasing cofinal system
+satisfying all remaining clauses (see \cref{sec:formal}).
 
 With \cref{conv:reading}, \cref{def:seq} specializes the rules of \cite{FDW24} to $[0,\Lam]$
 for the collapse onto additively principal ordinals. Clauses \ref{H1}, \ref{H2}, and \ref{H4b}
@@ -462,11 +476,11 @@ $\alpha\{x\}=\vt(\OmW q+\Omega^{i+1})$ and $\gamma=\alpha\{i+2\}=\vt(\OmW q+\Ome
 is a limit (\cref{lem:values}\ref{v:eps}) satisfying $\alpha\{x\}<\gamma<\alpha$
 (\cref{prop:unique}). Clause \ref{H4e} at $\gamma$ starts from seed $0$ and iterates
 $F(u)=\vt(\OmW q+\Omega^{i+1}u)$, so one step gives
-$\gamma\{1\}=\vt(\OmW q+\Omega^{i+1}\cdot0)=\Th{q}<\alpha\{x\}$
-(\texttt{TreeHardy.first\_step\_overshoot}). One further step gives
-$\gamma\{2\}=\vt(\OmW q+\Omega^{i+1}\Th{q})\ge\alpha\{x\}$ (equality at $q=0$, strict for
-$q\ge1$; \texttt{TreeHardy.second\_step\_no\_overshoot}), showing that the failure is a
-one-step offset at index~$1$.
+$\gamma\{1\}=\vt(\OmW q+\Omega^{i+1}\cdot0)=\Th{q}<\alpha\{x\}$. One further step gives
+$\gamma\{2\}=\vt(\OmW q+\Omega^{i+1}\Th{q})\ge\alpha\{x\}$: at $q=0$ we have $\Th{0}=1$ and
+hence exact equality $\gamma\{2\}=\vt(\Omega^{i+1})=\alpha\{x\}$, while for $q\ge1$ we have
+$\Th{q}>1$ and \cref{lem:values}\ref{v:order} gives strict inequality $\alpha\{x\}<\gamma\{2\}$.
+Thus the failure is a one-step offset at index~$1$.
 \end{proof}
 
 Let us trace this counterexample directly in the notation and proof of \cite{FDW24} for
@@ -496,8 +510,7 @@ Thus $\tilde\xi^{*}=0$, whereas $(\xi')^{*}=2$ and $(\xi')^{*}\{1\}=1$.
 The lower bounds on $\tilde\xi^{*}$ in (1a) and (1b) both fail.
 In Case~3.2 of the printed proof, $\xi'[1]=\Omega$ has maximal coefficient $1$.
 The asserted inequality $\tilde\xi^{*}\ge(\xi'[1])^{*}$ there reads $0\ge1$.
-Part~(2), cited in
-\cref{conv:reading}, concerns the entry at index $0$.
+Part~(2), cited in \cref{conv:reading}, concerns the entry at index $0$.
 
 The exact step at which the proof of Theorem~8.1 breaks depends slightly on the version of
 \cite{FDW24}. In Case~1.3.3.2 of the proof, $\tau_1=\omega\{1\}=1$,
@@ -519,34 +532,24 @@ the induction call $\Omega=\check\xi[\tau_1]\le\check\zeta\{1\}=0$ fails in Case
 even though $\chi=2$ is a successor and hence $\tau(\gamma')=\Omega$ gives $\gamma'\{1\}=0$.
 \end{itemize}
 
-Shifting only \ref{H4e} from $F^{n}(z)$ to $F^{n+1}(z)$ (cf.\ \cite[p.~4]{Buchholz03}) gives
-a strictly increasing cofinal system \texttt{TreeHardy.fsShiftOmega} with
-$\gamma\{1\}=\vt(\OmW q+\Omega^{i+1}\Th{q})\ge\alpha\{x\}$, removing the counterexample of
-\cref{prop:overshoot} (\nolinkurl{fsShiftOmega_no_first_overshoot}). It differs from
-\cref{def:seq} ($\vt(\Omega)\{1\}=\omega\ne1$ and $\Hh{\vt(\Omega)}(2)=8\ne4$;
-\nolinkurl{hardy_fsShiftOmega_theta_Omega_two}). Verifying the full Bachmann property across
-\cite{FDW24} would require revising their proof of Theorem~8.1 (Wilken's localization system
-over base~$1$ collapses at index~$0$ and satisfies it \cite{Wilken26}). Every row of
-\texttt{fsShiftOmega} dominates the canonical row entrywise while keeping the linear norm
-step of \cref{lower:names}(2) and \ref{H2}, \ref{H3}, \ref{H4b}, so it satisfies
-\cref{def:goodfs} (\texttt{TreeHardy.fsShiftOmega\_goodFS}); hence
-\cref{thm:main}\ref{main:step}, \cref{thm:main}\ref{main:diag} ($n\ge4$),
-\cref{hardy:goodfs-upper}, and \cref{cor:minimality}\ref{win:minimality} all hold verbatim
-for it. Meanwhile, \cref{prop:stability}\ref{stab:interior} preserves the threshold $n-1$
-under a uniform $1$-step interior shift, and \cref{sec:hardy} bypasses the Bachmann property
-via regularity.
-
-\begin{remark}[Specification role of \cref{conv:reading}]\label{rem:indet}
-Stating \cref{conv:reading} is essential for formalization: the literal quantifier
-$\tau(\xi)<\Omega$ in \cite[Definition~6.2]{FDW24} leaves
-$\alpha_n\defeq\vt(\OmW(n-1)+\Omega^{n})$ ($n\ge1$, $\tau=\Omega$) unconstrained. Without
-\ref{H4e} at the $\alpha_n$, $h\colon\N\to\N$ equals $\Hh{\Lam}$ for a strictly increasing
-cofinal system satisfying all other clauses of \cref{def:seq} iff $h(0)=1$ and $h(n)\ge2n$
-for $n>0$ (\texttt{TreeHardy.literal\_realizes\_iff}). Necessity follows from \ref{H3} at $0$
-and $\beta\{n\}\ge n$; sufficiency sets $\alpha_n\{j\}=j$ ($j<n$), $j+h(n)-2n$
-($n\le j<n+2$), keeps the canonical tail ($j\ge n+2$, where $\alpha_n\{n+2\}>\omega$ by
-\cref{hardy:regular}\ref{hardy:reg-strict}), and rebuilds all other rows by \ref{H1}--\ref{H4}.
-\end{remark}
+Shifting only \ref{H4e} from $F^{n}(z)$ to $F^{n+1}(z)$ (cf.\ \cite[p.~4]{Buchholz03}) defines
+a distinct strictly increasing cofinal system $s_{\mathrm{sh}}$ on $[0,\Lam]$
+($\vt(\Omega)\{1\}_{s_{\mathrm{sh}}}=\omega\ne1$ and
+$\Hh{\vt(\Omega)}^{s_{\mathrm{sh}}}(2)=8\ne4$) with
+$\gamma\{1\}_{s_{\mathrm{sh}}}=\vt(\OmW q+\Omega^{i+1}\Th{q})\ge\alpha\{x\}_{s_{\mathrm{sh}}}$,
+removing the counterexample of \cref{prop:overshoot}. Verifying the full Bachmann property
+across \cite{FDW24} would require revising their proof of Theorem~8.1 (Wilken's localization
+system over base~$1$ collapses at index~$0$ and satisfies it \cite{Wilken26}).
+In \cref{hardy:shift-omega} we prove directly that $s_{\mathrm{sh}}$ dominates \cref{def:seq}
+entrywise and satisfies all five axioms of \cref{def:goodfs}. Consequently,
+\cref{thm:main}\ref{main:step} ($k\ge1$, with the fixed ordinal $\hat{b}_k=F_k^3(0)$ now
+appearing as the index-$2$ entry $b_k\{2\}_{s_{\mathrm{sh}}}$), the residual-collapse upper
+bound at $\rho_k$ ($w\ge16$), \cref{thm:main}\ref{main:diag} ($n\ge4$),
+\cref{hardy:goodfs-upper}, the $\Th{1}$ lower bound $\Hh{\Th{1}}^{s_{\mathrm{sh}}}(x)<\TREE(3)$
+($x\le15$), and \cref{cor:minimality}\ref{win:minimality} all hold for $s_{\mathrm{sh}}$ as
+well. Meanwhile, \cref{prop:stability}\ref{stab:interior} preserves the threshold $n-1$ under
+a uniform $1$-step interior shift, and \cref{sec:hardy} bypasses the Bachmann property via
+regularity.
 
 Finally, truncating the domain of $\vt$ at $\OmE$ does not affect the fundamental sequences or
 Hardy functions below $\Lam$, even when the witness $\gamma$ in the definition of \emph{fixed} is
@@ -569,6 +572,5 @@ $f(\OmE)=\Lam$. Consider a collapse row $\alpha=f(\xi)<\Lam$ in \ref{H4}.
 If $\gamma\in D$ witnesses fixedness of $\xi$, then $f(\gamma)=\lambda\le\mc{\xi}<\alpha<\Lam$.
 Hence $\gamma<\OmE$ by injectivity of $f$ and
 \cref{lem:values}\ref{v:onto}. Uniqueness in \cref{prop:unique} then identifies the fundamental
-sequences and Hardy functions on $[0,\Lam]$ (\texttt{TreeHardy.extension\_agrees} and
-\texttt{TreeHardy.main\_of\_clauses}).
+sequences and Hardy functions on $[0,\Lam]$.
 \end{proof}

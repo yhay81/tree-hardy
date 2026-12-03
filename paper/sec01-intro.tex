@@ -31,29 +31,48 @@ Conversely, \cref{lower:code}\ref{lower:code-order} maps the ordinals below $\vt
 into unordered $k$-label trees and reflects their order. See also \cite{Schmidt79,SvdMW20}.
 
 Fix the fundamental sequences of \cref{def:seq,conv:reading}, and put
-$b_k=\vt(\OmW k+\Omega)$. We use two entries of its canonical row:
-$b_k\{1\}=\Th{k}$ and $\widehat b_k=b_k\{3\}<b_k$.
-For $k\ge2$, writing $T=\TREE(k+1)$ and $Y=\TREE(k+2)$, our fixed-level comparison is
+$b_k=\vt(\OmW k+\Omega)$, $\hat{b}_k=b_k\{3\}<b_k$, and
+$\rho_k=\vt(\OmW k+\vt(\Omega\cdot\Th{k}+1))<\hat{b}_k$.
+For every $k\ge1$, writing $T=\TREE(k+1)$ and $Y=\TREE(k+2)$, our fixed-level comparison is
 \begin{equation}\label{eq:intro-sep}
-  T\ <\ \Hh{\Th{k}}(x)\ <\ Y\ <\ \Hh{\widehat b_k}(w)
-  \qquad (2\le x\le T,\ w\ge55).
+  T\ <\ \Hh{\Th{k}}(x)\ <\ Y\ <\ \Hh{\hat{b}_k}(w)
+  \qquad (2\le x\le T,\ w\ge3),
 \end{equation}
-In particular, evaluating the two Hardy functions at $T$ gives strict bounds on $Y$.
-The least number of labels $m$ with $\TREE(m)\ge\Hh{\Th{k}}(x)$ is exactly $k+2$
-throughout the stated range. Our estimates leave undecided whether the second row entry $b_k\{2\}$ already supplies
-the upper bound at $T$ for every $k\ge2$.
+together with the tighter upper bound $Y<\Hh{\rho_k}(w)$ for all $w\ge16$.
+In particular, \eqref{eq:intro-sep} includes $k=1$: at the small Veblen ordinal $\Th{1}$ and
+$\TREE(2)=3$, we obtain $3<\Hh{\Th{1}}(3)<\TREE(3)<\Hh{\hat{b}_1}(3)$, and in fact
+$\Hh{\Th{1}}(x)<\TREE(3)$ for all $x\le15$.
+Evaluating the two Hardy functions in \eqref{eq:intro-sep} at $x=w=T$ gives strict bounds on $Y$
+for every $k\ge1$, and the least number of labels $m$ with $\TREE(m)\ge\Hh{\Th{k}}(x)$ is
+exactly $k+2$ throughout $2\le x\le T$.
 
 The upper bound uses the first two trees. The first must be a leaf, and its label
-cannot recur. The next tree has at most two vertices. The two possible residual ranks
-after these trees have ordinal norms $2$ and $4$, independently of $k$. Both ranks, with
-room for the $\omega^3$ padding used to count the remaining trees, lie below $\widehat b_k$
-(\cref{upper:first,hardy:refined}). On the lower side, an order-reflecting code uses $k$
-data labels. One more label serves as a clock, and a fresh initial leaf brings the total
-to $k+2$. Inserting a one-label clock block after the opening supplies enough vertices to
-encode the run starting even at $x=T$ (\cref{lower:amp}).
+cannot recur. The next tree has at most two vertices. In the two-vertex case, the true
+maximal order type of the remaining trees is $\vt(\OmW k+\Th{k}^{\omega})$ (reflecting finite
+multisets of $k$-label children; \cref{upper:rem-mot}). Our direct $\vt$-calculus uses
+Higman words of rank $\vt(\Omega\cdot\Th{k})$ as a norm-friendly upper proxy, yielding the
+two residual ranks $\Th{k}$ (norm~$2$) and $R_k=\vt(\OmW k+\vt(\Omega\cdot\Th{k}))$ (norm~$4$)
+and the strict chain
+\[
+  b_k\{2\}\ <\ \vt(\OmW k+\Th{k}^{\omega})\ <\ R_k\ <\ \rho_k\ <\ \hat{b}_k=b_k\{3\}\ <\ b_k.
+\]
+Doubly padding the residual rank gives $Y<\Hh{\rho_k}(w)$ for every $w\ge16$, and a
+five-step norm ladder from $\hat{b}_k$ down to $\rho_k$ lowers the threshold to
+$w\ge3=\TREE(2)$ (\cref{upper:first,hardy:refined}). Here $\hat{b}_k$ is the least
+\emph{canonical} row entry of $b_k$ above $R_k$ (in the shifted system of \cref{ss:fdw},
+the same ordinal $\hat{b}_k$ sits at index~$2$). Our estimates leave open whether
+$b_k\{2\}$ or $\vt(\OmW k+\Th{k}^{\omega})$ already bounds $Y$ at $T$.
 
-Taking $x=k$, using $\Lam\{k\}=\Th{k}$, and handling the first lower bound by $\Hh{\Lam}(1)=2<\TREE(3)$ gives
-$\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ for $n\ge3$.
+On the lower side, an order-reflecting code uses $k$ data labels, one more label serves as a
+clock, and a fresh initial leaf brings the total to $k+2$. For $k=1$, an explicit
+$16$-tree opening in $\Tr{2}$ followed by a one-label clock block yields
+$f_3(\Hh{\Th{1}}(x)+8)<\TREE(3)$ for all $x\le15$ (\cref{lower:three}); for $k\ge2$,
+inserting an amplifier block after the opening supplies enough vertices to encode the run
+starting even at $x=T$ (\cref{lower:amp}).
+
+Taking $x=k$, using $\Lam\{k\}=\Th{k}$, and noting that $\Hh{\Lam}(1)=\Hh{\Th{1}}(1)=2<\TREE(3)$
+at $n=3$ (where the small input $1$ halts early, in contrast to the fixed-level bound at
+$\Th{1}$ up to $x\le15$), we obtain $\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ for all $n\ge3$.
 The fixed-level bounds use only rows strictly below $\Lam$.
 Changing the top row therefore preserves \eqref{eq:intro-sep} but can move the
 least endpoint input reaching $\TREE(n)$. Changes to the interior rows require
@@ -84,9 +103,14 @@ factor~$1$. The ordinal-to-tree map uses binary trees for the digit prefixes and
 a size bound in the same ordinal norm, which the clock construction converts into
 Friedman's vertex bound.
 
-In an informal note, Weiermann \cite{Weiermann17} outlined assigning descending ordinals
-to bad tree sequences and applying a Hardy bound from \cite{BCW94}. Deedlit
-\cite{Deedlit16} proposed $\Lam$ as the fast-growing level of $\TREE$, sketched a lower
+In an informal online note, Weiermann\footnote{A.~Weiermann, answer to
+\emph{Explicit upper bound of TREE(3)}, Mathematics Stack Exchange, 23~February 2017,
+\url{https://math.stackexchange.com/a/2158441}.} outlined assigning descending ordinals
+to bad tree sequences and applying a Hardy bound from \cite{BCW94}.
+Deedlit\footnote{Deedlit, answer to \emph{Where does TREE($n$) sit on the fast growing
+hierarchy?}, Mathematics Stack Exchange, 8~October 2016,
+\url{https://math.stackexchange.com/a/1959090}.} proposed $\Lam$ as the fast-growing
+level of $\TREE$, sketched a lower
 bound using tree-size fundamental sequences, and allowed a linear input rescaling or a
 higher ordinal index on the upper side. The level window in \cref{thm:main} specifies
 both bounds at the same input $\TREE(k+1)$. Wainer \cite[\S5]{Wainer10} used bad
@@ -101,10 +125,11 @@ we adopt the zero-based iteration (\cref{conv:reading}) stated explicitly in
 \cite[Definition~6.5(iii)(c)]{FMW26}. Under this convention the index-$1$ Bachmann
 inequality of \cite[Theorem~8.1]{FDW24} fails at every $\Th{q+1}$ (\cref{prop:overshoot}).
 The example at $q=i=0$ also contradicts Lemma~6.4(1) of \cite{FDW24}; shifting only the
-$\tau=\Omega$ iteration by one step removes it while keeping \cref{def:goodfs}. Our bounds
+$\tau=\Omega$ iteration by one step removes it while keeping all five hypotheses of
+\cref{def:goodfs} (proved directly in \cref{hardy:shift-omega}). Our bounds
 use the strict regularity estimate of \cref{hardy:regular}. \Cref{cor:extension} treats
 larger collapse domains, \cref{prop:stability} treats index changes in the chosen system, and
-\cref{def:goodfs} isolates sufficient hypotheses for the level comparisons.
+\cref{def:goodfs} isolates sufficient hypotheses extracted from our norm-based proofs.
 
 \Cref{sec:theorem} states the definitions, main theorems, stability results, and relation to
 \cite{FDW24} with complete proofs of the basic ordinal and fundamental-sequence properties.
