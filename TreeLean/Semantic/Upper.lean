@@ -273,6 +273,80 @@ theorem first_step_below_marker {q : ℕ} (hq : 1 ≤ q) (t₀ : T (Fin (q + 1))
 
 /-! ## 3. Marker-iteration upper bound (generic over `GoodFS` + Ackermann gap) -/
 
+/-- One marker evaluation at any clock `m₂ ≥ 83` bounds every bad sequence on `q + 2` labels.
+The first-tree residual has constant intrinsic norm `≤ 11`, so the clock already pays both the
+entry into `ω^3 · ord N₀ + ω^3 < b_q` (norm `≤ 51`) and the controlled-length induction
+`nqo_bad_length_le_of_step` (budget `4 · 11 + 40 = 84`). -/
+private theorem marker_bad_length_lt {fs : LimitSteps}
+    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+      ∃ w > x, hardy fs α x = hardy fs β w)
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
+    {r m₂ : ℕ} (hm₂ : 83 ≤ m₂) (xs : List (T (Fin (r + 3)))) (h : Bad xs) :
+    xs.length < hardy fs (markerB (r + 1)) m₂ := by
+  let q := r + 1
+  have hq : 1 ≤ q := Nat.succ_pos r
+  have ep := (marker_bounds q).1
+  let m₃ := hardy fs (markerB q) m₂
+  have hm₃_ge : m₂ ≤ m₃ := le_hardy _ _ m₂
+  change xs.length < m₃
+  cases hlen : xs.length with
+  | zero => omega
+  | succ m =>
+    obtain ⟨ys, hys, hys_len⟩ := (treege_succ_iff (q + 1) m).1 ⟨xs, h, hlen⟩
+    cases ys with
+    | nil => simp only [List.length_nil] at hys_len; omega
+    | cons t₀ tail =>
+      have ht₀ : t₀.size ≤ 2 := by have := hys.size_le 0 (by simp); simpa using this
+      obtain ⟨r₀, hord₀, hnorm₀⟩ := first_step_below_marker hq t₀ ht₀
+      have hω3_lt : ω ^ (3 : Ordinal.{0}) < markerB q :=
+        eps_opow_lt ep ((natCast_lt_omega0 3).trans (omega0_lt_of_omega0_opow_eq_self ep))
+      have hmul_lt : ω ^ (3 : Ordinal.{0}) * ord r₀.target < markerB q := by
+        have hm := isPrincipal_mul_omega0_opow_opow (markerB q)
+        rw [ep, ep] at hm; exact hm hω3_lt hord₀
+      have hpad_lt : ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0}) < markerB q :=
+        eps_principal ep hmul_lt hω3_lt
+      have hnorm_pad : norm (ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0})) ≤ m₂ := by
+        have hn := norm_omega_pow_mul_add 3 (ord r₀.target)
+        have h7 : norm (ω ^ (3 : Ordinal.{0})) = 7 := by simpa using norm_omega_pow 3
+        simp only [Nat.cast_ofNat] at hn; rw [h7] at hn; omega
+      obtain ⟨w₀, hw₀, enter⟩ := hhit (x := m₂) (markerB_lt_limit q) hpad_lt hnorm_pad
+      have hbad_all : BadR (le (.tree (q + 1) [])) ((t₀ :: tail).map encT) :=
+        badR_encT fun i j hij hj => hys.no_emb i j hj hij
+      have hnot₀ : ∀ j (hj : j < tail.length), ¬ le (.tree (q + 1) []) (encT t₀) (encT tail[j]) :=
+        fun j hj => by simpa using (badR_cons.1 hbad_all).1 (encT tail[j]) (List.mem_map_of_mem (List.getElem_mem hj))
+      let tail' : List Val := tail.map (r₀.map ∘ encT)
+      have hmem' : ∀ u ∈ tail', Mem r₀.target u := fun u hu => by
+        obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hu
+        obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ht
+        exact r₀.mem _ (Mem_encT _) (hnot₀ j hj)
+      have hwt' : ∀ i (hi : i < tail'.length), tail'[i].wt ≤ w₀ + 3 * i := fun i hi => by
+        have hi' : i < tail.length := by simpa [tail'] using hi
+        simp only [tail', List.getElem_map, Function.comp_apply]
+        have h1 := r₀.wt_le _ (Mem_encT _) (hnot₀ i hi')
+        have h2 := wt_encT tail[i]
+        have h3 : tail[i].size ≤ i + 3 := by
+          have := hys.size_le (i + 1) (by simpa using hi')
+          simpa [List.getElem_cons_succ] using this
+        omega
+      have hbad' : BadR (le r₀.target) tail' := fun a b hab hb => by
+        have hb' : b < tail.length := by simpa [tail'] using hb
+        have ha' : a < tail.length := hab.trans hb'
+        simp only [tail', List.getElem_map, Function.comp_apply]
+        intro hle
+        have h0 := r₀.reflect _ _ (Mem_encT _) (hnot₀ a ha') (Mem_encT _) (hnot₀ b hb') hle
+        have := hbad_all (a + 1) (b + 1) (Nat.add_lt_add_right hab 1) (by simpa using hb')
+        simp only [List.getElem_map, List.getElem_cons_succ] at this
+        exact this h0
+      have hrec := nqo_bad_length_le_of_step hhit hadd (ord r₀.target) r₀.target r₀.wf rfl tail' w₀
+        (by omega) hmem' hwt' hbad'
+      have hm3_eq : m₃ = hardy fs (ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0})) w₀ :=
+        enter
+      simp only [List.length_map, tail'] at hrec
+      simp only [List.length_cons] at hys_len
+      omega
+
 /-- Three marker iterations already strictly exceed `xs.length` for any fundamental-sequence
 system satisfying global regularity, additive `ω^d`-padding, and `e · ω` iteration. -/
 private theorem marker_stage {fs : LimitSteps}
@@ -319,63 +393,7 @@ private theorem marker_stage {fs : LimitSteps}
     have hpow : 64 ≤ 2 ^ w :=
       (by decide : 64 ≤ 2 ^ 6).trans (Nat.pow_le_pow_right (by decide) (by omega))
     nlinarith
-  have hm₃_ge : m₂ ≤ m₃ := le_hardy _ _ m₂
-  have hlen_lt : xs.length < m₃ := by
-    cases hlen : xs.length with
-    | zero => omega
-    | succ m =>
-      obtain ⟨ys, hys, hys_len⟩ := (treege_succ_iff (q + 1) m).1 ⟨xs, h, hlen⟩
-      cases ys with
-      | nil => simp only [List.length_nil] at hys_len; omega
-      | cons t₀ tail =>
-        have ht₀ : t₀.size ≤ 2 := by have := hys.size_le 0 (by simp); simpa using this
-        obtain ⟨r₀, hord₀, hnorm₀⟩ := first_step_below_marker hq t₀ ht₀
-        have hω3_lt : ω ^ (3 : Ordinal.{0}) < markerB q :=
-          eps_opow_lt ep ((natCast_lt_omega0 3).trans (omega0_lt_of_omega0_opow_eq_self ep))
-        have hmul_lt : ω ^ (3 : Ordinal.{0}) * ord r₀.target < markerB q := by
-          have hm := isPrincipal_mul_omega0_opow_opow (markerB q)
-          rw [ep, ep] at hm; exact hm hω3_lt hord₀
-        have hpad_lt : ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0}) < markerB q :=
-          eps_principal ep hmul_lt hω3_lt
-        have hnorm_pad : norm (ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0})) ≤ m₂ := by
-          have hn := norm_omega_pow_mul_add 3 (ord r₀.target)
-          have h7 : norm (ω ^ (3 : Ordinal.{0})) = 7 := by simpa using norm_omega_pow 3
-          simp only [Nat.cast_ofNat] at hn; rw [h7] at hn; omega
-        obtain ⟨w₀, hw₀, enter⟩ := hhit (x := m₂) (markerB_lt_limit q) hpad_lt hnorm_pad
-        have hbad_all : BadR (le (.tree (q + 1) [])) ((t₀ :: tail).map encT) :=
-          badR_encT fun i j hij hj => hys.no_emb i j hj hij
-        have hnot₀ : ∀ j (hj : j < tail.length), ¬ le (.tree (q + 1) []) (encT t₀) (encT tail[j]) :=
-          fun j hj => by simpa using (badR_cons.1 hbad_all).1 (encT tail[j]) (List.mem_map_of_mem (List.getElem_mem hj))
-        let tail' : List Val := tail.map (r₀.map ∘ encT)
-        have hmem' : ∀ u ∈ tail', Mem r₀.target u := fun u hu => by
-          obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hu
-          obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ht
-          exact r₀.mem _ (Mem_encT _) (hnot₀ j hj)
-        have hwt' : ∀ i (hi : i < tail'.length), tail'[i].wt ≤ w₀ + 3 * i := fun i hi => by
-          have hi' : i < tail.length := by simpa [tail'] using hi
-          simp only [tail', List.getElem_map, Function.comp_apply]
-          have h1 := r₀.wt_le _ (Mem_encT _) (hnot₀ i hi')
-          have h2 := wt_encT tail[i]
-          have h3 : tail[i].size ≤ i + 3 := by
-            have := hys.size_le (i + 1) (by simpa using hi')
-            simpa [List.getElem_cons_succ] using this
-          omega
-        have hbad' : BadR (le r₀.target) tail' := fun a b hab hb => by
-          have hb' : b < tail.length := by simpa [tail'] using hb
-          have ha' : a < tail.length := hab.trans hb'
-          simp only [tail', List.getElem_map, Function.comp_apply]
-          intro hle
-          have h0 := r₀.reflect _ _ (Mem_encT _) (hnot₀ a ha') (Mem_encT _) (hnot₀ b hb') hle
-          have := hbad_all (a + 1) (b + 1) (Nat.add_lt_add_right hab 1) (by simpa using hb')
-          simp only [List.getElem_map, List.getElem_cons_succ] at this
-          exact this h0
-        have hrec := nqo_bad_length_le_of_step hhit hadd (ord r₀.target) r₀.target r₀.wf rfl tail' w₀
-          (by omega) hmem' hwt' hbad'
-        have hm3_eq : m₃ = hardy fs (ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0})) w₀ :=
-          enter
-        simp only [List.length_map, tail'] at hrec
-        simp only [List.length_cons] at hys_len
-        omega
+  have hlen_lt : xs.length < m₃ := marker_bad_length_lt hhit hadd (by omega) xs h
   exact ⟨y, by omega, hlevel, hm₂, hlen_lt⟩
 
 /-- Any ordinal above the Ackermann level can finish the computation once its clock
@@ -399,6 +417,21 @@ theorem bad_length_lt_hardy_level_of_goodFS {fs : LimitSteps} (hfs : GoodFS fs)
   rw [hlevel]
   exact hlen_lt.trans_le
     (Function.monotone_iterate_of_id_le (le_hardy _ _) (show 3 ≤ y by omega) y)
+
+/-- **Marker window, upper side.** For any fundamental-sequence system with global regularity
+and additive `ω^d`-padding, one evaluation of `H_{b_{n-2}}`, `b_{n-2} = ϑ(Ω^ω · (n-2) + Ω)`,
+at any input `w ≥ 83` exceeds the length of every bad sequence on `n ≥ 3` labels. -/
+theorem bad_length_lt_hardy_marker {fs : LimitSteps}
+    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+      ∃ w > x, hardy fs α x = hardy fs β w)
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
+    {n w : ℕ} (hn : 3 ≤ n) (hw : 83 ≤ w) (xs : List (T (Fin n))) (h : Bad xs) :
+    xs.length < hardy fs (collapse (weight * ((n - 2 : ℕ) : Ordinal.{0}) + big)) w := by
+  obtain ⟨r, rfl⟩ : ∃ r, n = r + 3 := ⟨n - 3, by omega⟩
+  rw [show r + 3 - 2 = r + 1 by omega]
+  exact marker_bad_length_lt hhit hadd hw xs h
 
 /-- Four marker iterations suffice at any input `x ≥ 2`: three bound `xs.length`, and the fourth
 pays the Ackermann diagonal `H_{ω^ω}(xs.length)`. -/
@@ -554,6 +587,23 @@ theorem treeNumber_lt_hardy_pred {n : ℕ} (hn : 3 ≤ n) :
   obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec n).1
   rw [← hlen]
   exact bad_length_lt_hardy_pred hn xs hxs
+
+/-- `TREE(n)` lies below one evaluation of the marker level `b_{n-2} = ϑ(Ω^ω · (n-2) + Ω)` at
+any input `w ≥ 83`, for any `GoodFS` fundamental-sequence system. -/
+theorem treeNumber_lt_hardy_marker_of_goodFS {fs : LimitSteps} (hfs : GoodFS fs)
+    {n w : ℕ} (hn : 3 ≤ n) (hw : 83 ≤ w) :
+    treeNumber n < hardy fs (collapse (weight * ((n - 2 : ℕ) : Ordinal.{0}) + big)) w := by
+  obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec n).1
+  rw [← hlen]
+  exact bad_length_lt_hardy_marker hfs.hit_norm hfs.add_block hn hw xs hxs
+
+/-- `TREE(n)` lies below one evaluation of the marker level `b_{n-2} = ϑ(Ω^ω · (n-2) + Ω)` at
+any input `w ≥ 83`. -/
+theorem treeNumber_lt_hardy_marker {n w : ℕ} (hn : 3 ≤ n) (hw : 83 ≤ w) :
+    treeNumber n < hardy semSteps (collapse (weight * ((n - 2 : ℕ) : Ordinal.{0}) + big)) w := by
+  obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec n).1
+  rw [← hlen]
+  exact bad_length_lt_hardy_marker sem_hit_hardy sem_add_block hn hw xs hxs
 
 end
 end TreeLean.Semantic

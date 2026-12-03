@@ -9,7 +9,8 @@ All definitions referenced in the theorem statements live in a single zero-proof
 specification file (`TreeLean/Spec.lean`). Everything else in the repository is the proof.
 
 * `TREE`, `theta`, `Lambda`, `Theta`, `H`, `norm` are the objects of Sections 2 and 5.
-* `main` is Theorem 2.8 (with `main_lower` giving the lower bound for all `i : ℕ`,
+* `marker_window` is Theorem 2.8(1), and `main` is Theorem 2.8(2) (with `main_lower` giving the
+  lower bound for all `i : ℕ`,
   `TREE_one`, `TREE_two` witnessing the sharpness of `n ≥ 3`, and `ordinal_minimality`
   giving the finite-power specialization of ordinal minimality).
 * Corollary 2.9 gives the exact label count across a range of inputs (`least_labels_at_level`),
@@ -86,9 +87,9 @@ theorem fs_cofinal {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Order.IsSuccLi
     {β : Ordinal.{0}} (hβ : β < α) : ∃ n, β < fs.bracket α n :=
   TreeLean.Semantic.sem_cofinal (Lambda_eq ▸ hα) hl hβ
 
-/-! ## Theorem 2.8 and Corollary 2.9 -/
+/-! ## Theorem 2.8(2) and Corollary 2.9 -/
 
-/-- **Theorem 2.8.** For every `n ≥ 3`, `H_Λ(n-2) < TREE(n) < H_Λ(n-1)`. -/
+/-- **Theorem 2.8(2).** For every `n ≥ 3`, `H_Λ(n-2) < TREE(n) < H_Λ(n-1)`. -/
 theorem main {n : ℕ} (hn : 3 ≤ n) : H Lambda (n - 2) < TREE n ∧ TREE n < H Lambda (n - 1) := by
   rw [Lambda_eq]; exact TreeLean.Semantic.hardy_sandwich hn
 
@@ -313,5 +314,24 @@ theorem ordinal_minimality_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS 
       TreeLean.FDW.hardy s α x < TREE n := by
   rw [Lambda_eq] at hα ⊢
   exact TreeLean.Semantic.below_limitOrdinal_lt_TREE_window_of_goodFS hs hα
+
+/-! ## The marker window (Theorem 2.8(1)) -/
+
+/-- The marker `b_k = ϑ(Ω^ω·k + Ω)` just above the finite level `Θ_k = ϑ(Ω^ω·k)` (Section 5). -/
+noncomputable abbrev marker (k : ℕ) : Ordinal.{0} := theta (Omega ^ ω * k + Omega)
+
+/-- **Theorem 2.8(1), the marker window.** `TREE(n)` exceeds the finite level `Θ_{n-2}` at every
+input up to `H_Λ(n-3)` and stays below the marker `b_{n-2} = ϑ(Ω^ω·(n-2) + Ω)` at every input
+`w ≥ 83`; the two indices differ only in the countable part of their collapse arguments. -/
+theorem marker_window {n x w : ℕ} (hn : 3 ≤ n) (hx : x ≤ H Lambda (n - 3)) (hw : 83 ≤ w) :
+    H (Theta (n - 2)) x < TREE n ∧ TREE n < H (marker (n - 2)) w :=
+  ⟨level_lower hn hx, TreeLean.Semantic.treeNumber_lt_hardy_marker hn hw⟩
+
+/-- The upper half of the marker window for *any* fundamental-sequence system satisfying
+`GoodFS` (only global regularity and additive `ω^d`-padding are used). -/
+theorem marker_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
+    {n w : ℕ} (hn : 3 ≤ n) (hw : 83 ≤ w) :
+    TREE n < TreeLean.FDW.hardy s (marker (n - 2)) w :=
+  TreeLean.Semantic.treeNumber_lt_hardy_marker_of_goodFS hs hn hw
 
 end TreeHardy
