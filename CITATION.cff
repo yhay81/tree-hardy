@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "tree-hardy: Lean 4 formalization of the Hardy step from TREE(k+1) to TREE(k+2)"
+title: "Hardy bounds for consecutive values of Friedman's TREE function (Lean formalization)"
 message: "If you use this formalization or refer to its results, please cite it using the metadata below."
 type: software
 authors:
@@ -23,18 +23,15 @@ keywords:
   - Lean 4
   - Mathlib
 abstract: >-
-  Lean 4 / Mathlib formalization proving H_{Θ_k}(TREE(k+1)) < TREE(k+2) < H_{b_k}(TREE(k+1))
-  for all k ≥ 2, where Θ_k = ϑ(Ω^ω·k), b_k = ϑ(Ω^ω·k + Ω), and H_α is the Hardy hierarchy
-  along the Buchholz-style fundamental sequences of Fernández-Duque and Weiermann (2024)
-  with the domain convention stated in the paper. It also proves
-  H_Λ(n-2) < TREE(n) < H_Λ(n-1) for all n ≥ 3, where Λ = ϑ(Ω^ω ω). A single ordinal norm controls both the residuals used for the upper
-  bound and the tree codes used for the lower bound.
-  The public theorems audited in Audit.lean depend only on the standard axioms
-  (propext, Classical.choice, Quot.sound) with no sorry, custom axioms, unsafe
-  declarations, or native_decide.
+  For k ≥ 2 and 2 ≤ x ≤ TREE(k+1), the Hardy value at the finite-label ordinal Θ_k lies
+  strictly between TREE(k+1) and TREE(k+2). The canonical third fundamental-sequence
+  entry of b_k = ϑ(Ω^ω·k + Ω) gives an upper bound for TREE(k+2) at every input w ≥ 55.
+  At the endpoint Λ = sup_k Θ_k the two bounds occur at consecutive inputs n−2 and n−1
+  for n ≥ 3. The formalization states the fundamental-sequence convention explicitly
+  and includes an axiom audit for the results and their component hypotheses.
 preferred-citation:
   type: article
-  title: "From TREE(k+1) to TREE(k+2) in one Hardy step"
+  title: "Hardy bounds for consecutive values of Friedman's TREE function"
   authors:
     - family-names: Hayashi
       given-names: Yusuke

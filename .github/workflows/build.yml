@@ -19,16 +19,23 @@ jobs:
           ! grep -rnE '\bsorry\b|^\s*axiom\s|^\s*unsafe\s|native_decide|implemented_by|@\[extern' --include='*.lean' TreeLean TreeHardy.lean
       - name: Print the axioms of the main statements
         run: |
+          set -o pipefail
           lake env lean Audit.lean | tee audit.txt
           python3 - <<'PY'
           import re, sys
           ok = {"propext", "Classical.choice", "Quot.sound"}
           pub = re.findall(r"^theorem\s+(\w+)", open("TreeHardy.lean").read(), re.M)
           audited = re.findall(r"^#print axioms TreeHardy\.(\w+)", open("Audit.lean").read(), re.M)
-          lines = [l for l in open("audit.txt") if l.strip()]
-          bad = [l for l in lines if not re.search(r"does not depend on any axioms|depends on axioms: \[(.*)\]", l)
-                 or (m := re.search(r"axioms: \[(.*)\]", l)) and not set(x.strip() for x in m.group(1).split(",")) <= ok]
-          if bad or pub != audited or len(lines) != len(pub):
-              print("Public:", pub, "\nAudited:", audited, "\nBad:", "".join(bad))
-              sys.exit(1)
+          names = re.findall(r"^#print axioms ([.\w]+)$", open("Audit.lean").read(), re.M)
+          seen = []
+          output = re.sub(r"\n[ \t]+", " ", open("audit.txt").read())
+          for line in output.splitlines():
+              if not line.strip():
+                  continue
+              m = re.fullmatch(r"'([.\w]+)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])", line.strip())
+              if m is None or (m[2] and not set(m[2].split(", ")) <= ok):
+                  sys.exit(f"Unexpected audit result: {line}")
+              seen.append(m[1])
+          if pub != audited or seen != names:
+              sys.exit("The audit does not cover the declared theorems in order")
           PY

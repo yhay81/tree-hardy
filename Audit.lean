@@ -43,3 +43,23 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.level_window
 #print axioms TreeHardy.tree_step
 #print axioms TreeHardy.tree_step_of_goodFS
+#print axioms TreeHardy.refined_marker_between
+#print axioms TreeHardy.refined_level_window
+#print axioms TreeHardy.refined_tree_step_of_goodFS
+#print axioms TreeHardy.refined_tree_step
+#print axioms TreeHardy.interval_output
+#print axioms TreeHardy.shifted_level_counterexample
+
+/-! Results used by the paper with only their stated component hypotheses. -/
+
+#print axioms TreeLean.Semantic.regular_descent_pad_of_step
+#print axioms TreeLean.Semantic.NQO.nqo_bad_length_le_of_step
+#print axioms TreeLean.Semantic.treeNumber_lt_hardy_thirdMarker
+#print axioms TreeLean.Semantic.treeNumber_lt_hardy_marker_of_step
+#print axioms TreeLean.Semantic.treeNumber_lt_hardy_level_of_step
+#print axioms TreeLean.Semantic.full_states_norm_le
+#print axioms TreeLean.Semantic.level_bracket_states
+#print axioms TreeLean.Semantic.clocked_lower_below
+#print axioms TreeLean.Semantic.clocked_lower_below_amp
+#print axioms TreeLean.Semantic.clocked_endpoint
+#print axioms TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ_of_norm_step

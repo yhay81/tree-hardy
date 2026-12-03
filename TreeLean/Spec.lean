@@ -279,7 +279,12 @@ structure BracketsAway (s : LimitSteps) : Prop where
     ∀ n, s.bracket (collapse (U.value + g)) n =
       principalStep s (Set.Iic endpoint) collapse collapse U g n
 
-/-- Minimal 5-axiom interface (Definition 5.4) on a fundamental-sequence system `s` below
+/-- Linear norm control (G2) at limit ordinals strictly below the endpoint. -/
+abbrev NormStep (s : LimitSteps) : Prop :=
+  ∀ {α : Ordinal.{0}}, α < limitOrdinal → IsSuccLimit α → ∀ n,
+    norm (s.bracket α n) ≤ (n + 2) * norm α + n + 4
+
+/-- Five axioms (Definition 5.4) on a fundamental-sequence system `s` below
 `Λ = ϑ(Ω^ω · ω)` sufficient for the two-sided Hardy sandwich (`n ≥ 4`), level upper bounds
 (`n ≥ 2, y ≥ 2`), uniform ordinal minimality below `Λ`, and the `ϑ`-free regular
 descent-to-Hardy theorem:
@@ -291,8 +296,7 @@ descent-to-Hardy theorem:
 5. `eps_mul_omega`: epsilon-number iteration law `H_{e · ω}(n) = (H_e)^[n](n)`. -/
 structure GoodFS (s : LimitSteps) : Prop where
   top : ∀ n, s.bracket limitOrdinal n = collapse (weight * n)
-  norm_step : ∀ {α : Ordinal.{0}}, α < limitOrdinal → IsSuccLimit α → ∀ n,
-    norm (s.bracket α n) ≤ (n + 2) * norm α + n + 4
+  norm_step : NormStep s
   hit_norm : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
     ∃ w > x, hardy s α x = hardy s β w
   add_block : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,

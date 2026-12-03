@@ -564,7 +564,8 @@ theorem semSteps_goodFS : GoodFS semSteps where
   add_block := sem_add_block
   eps_mul_omega := sem_eps_mul_omega
 
-private theorem full_states_norm_le {s : LimitSteps} (hs : GoodFS s)
+/-- The norm of every state, including the terminal zero, under (G2) alone (Lemma 6.2(3)). -/
+theorem full_states_norm_le {s : LimitSteps} (hstep : NormStep s)
     {a : Ordinal.{0}} (ha : a < limitOrdinal) :
     ∀ {x m : ℕ}, norm a ≤ runNorm m → x ≤ m + 2 →
       ∀ j (hj : j < (states s a x ++ [0]).length),
@@ -594,7 +595,7 @@ private theorem full_states_norm_le {s : LimitSteps} (hs : GoodFS s)
     | succ j =>
       have hsb_lt : s.bracket b x < limitOrdinal := (s.lt b hb x).trans ha
       have hsb_norm : norm (s.bracket b x) ≤ runNorm (m + 1) :=
-        (hs.norm_step ha hb x).trans (stepNorm_mono hnorm hx)
+        (hstep ha hb x).trans (stepNorm_mono hnorm hx)
       have hj' : j < (states s (s.bracket b x) x ++ [0]).length := by
         rw [heq] at hj; simpa using hj
       simpa only [heq, List.cons_append, List.getElem_cons_succ, Nat.add_assoc, Nat.add_comm 1 j] using
@@ -608,7 +609,36 @@ theorem states_norm_le {s : LimitSteps} (hs : GoodFS s)
         norm ((states s a x)[j]) ≤ runNorm (m + j) := by
   intro x m hn hx j hj
   rw [List.getElem_append_left' hj [0]]
-  exact full_states_norm_le hs ha hn hx j (by simp; omega)
+  exact full_states_norm_le hs.norm_step ha hn hx j (by simp; omega)
+
+private theorem positive_level_bracket {s : LimitSteps} (hstep : NormStep s) {i k x : ℕ}
+    (hi : 1 ≤ i) (hx : x ≤ k + 2) :
+    IsSuccLimit (collapse (weight * (i : Ordinal.{0}))) ∧
+      norm (s.bracket (collapse (weight * (i : Ordinal.{0}))) x) ≤ runNorm (k + 1) := by
+  obtain ⟨q, rfl⟩ : ∃ q, i = q + 1 := ⟨i - 1, by omega⟩
+  have hlim := eps_limit (collapse_level_eps q)
+  have hnorm := hstep (collapse_level_lt_top (q + 1)) hlim x
+  rw [norm_collapse_level] at hnorm
+  have hbase : 2 ≤ runNorm k := by have := base_le_runNorm k; omega
+  exact ⟨hlim, hnorm.trans (stepNorm_mono hbase hx)⟩
+
+/-- At a positive finite level the bracket is at a limit. Its full trace remains below
+that level and satisfies the bound in Lemma 6.2(3), using (G2) alone. -/
+theorem level_bracket_states {s : LimitSteps} (hstep : NormStep s) {i : ℕ} (hi : 1 ≤ i) :
+    let level := collapse (weight * (i : Ordinal.{0}))
+    let run := states s (s.bracket level i) i ++ [0]
+    ∀ j (hj : j < run.length),
+      run[j] < level ∧ norm run[j] ≤ runNorm (i + j + 1) := by
+  let level := collapse (weight * (i : Ordinal.{0}))
+  let a := s.bracket level i
+  obtain ⟨hlim, hnorm⟩ := positive_level_bracket hstep hi (by omega : i ≤ i + 2)
+  have htop : level < limitOrdinal := collapse_level_lt_top i
+  have ha : a < level := s.lt _ hlim i
+  dsimp only
+  intro j hj
+  have hjle := (full_states_spec s a i).2.2 _ (List.getElem_mem hj)
+  have hbound := full_states_norm_le hstep (ha.trans htop) hnorm (by omega : i ≤ (i + 1) + 2) j hj
+  exact ⟨hjle.trans_lt ha, by simpa only [Nat.add_right_comm i 1 j] using hbound⟩
 
 /-! ## 3. Canonical base-`Ω` digits and direct ordinal-to-tree compiler `psi` -/
 
@@ -2179,9 +2209,9 @@ private theorem fgh_room (k : ℕ) : 4 * (g_fgh k + k + 10) ≤ A_fgh k := by
   exact hfin.trans hto3
 
 /-- The last clock block bounds the clock function evaluated at the entire Hardy output
-for any `GoodFS` fundamental-sequence system, given an opening that accepts the clocked codes
+under (G2), given an opening that accepts the clocked codes
 at size budget `A_fgh k`. -/
-private theorem clocked_lower_core {s : LimitSteps} (hs_good : GoodFS s)
+private theorem clocked_lower_core {s : LimitSteps} (hstep : NormStep s)
     {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))
     (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
@@ -2203,7 +2233,7 @@ private theorem clocked_lower_core {s : LimitSteps} (hs_good : GoodFS s)
       have hst_top : stList[j] < limitOrdinal :=
         (st.2.2 _ (List.getElem_mem hj')).trans_lt ha_top
       have hst_norm : norm stList[j] ≤ runNorm ((k + 1) + j) :=
-        full_states_norm_le hs_good ha_top hnorm (by omega : x ≤ (k + 1) + 2) j hj'
+        full_states_norm_le hstep ha_top hnorm (by omega : x ≤ (k + 1) + 2) j hj'
       have hsz := psi_size_le m (runNorm (k + j + 1)) hst_top
         (by simpa only [Nat.add_assoc, Nat.add_comm 1 j] using hst_norm)
       simpa only [xs, stList, List.getElem_map, g_fgh] using Nat.le_trans hsz (Nat.le_succ _))
@@ -2225,25 +2255,24 @@ private theorem clocked_lower_core {s : LimitSteps} (hs_good : GoodFS s)
   omega
 
 
-/-- The last clock block after the mixed opening (size budget `TREE(r + 1) + 2`). -/
-private theorem clocked_lower_below {s : LimitSteps} (hs_good : GoodFS s)
+/-- Unified lower-bound simulation under (G2), with the mixed opening (Proposition 6.6). -/
+theorem clocked_lower_below {s : LimitSteps} (hstep : NormStep s)
     {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))
     (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
-    (hopen : A_fgh k ≤ treeNumber (r + 1) + 2) :
-    A_fgh (hardy s a x) < treeNumber (r + 2) :=
-  clocked_lower_core hs_good hr hk ha hnorm hx fun _ legal shape => by
+    (hopen : fgh 3 (k + 8) ≤ treeNumber (r + 1) + 2) :
+    fgh 3 (hardy s a x + 8) < treeNumber (r + 2) :=
+  clocked_lower_core hstep hr hk ha hnorm hx fun _ legal shape => by
     have := prepend_mixed_opening hr legal shape hopen
     omega
 
-/-- The last clock block after the amplified opening: the Hardy input may now be as large as
-`TREE(r + 1)`. -/
-private theorem clocked_lower_below_amp {s : LimitSteps} (hs_good : GoodFS s)
+/-- Amplified simulation under (G2) for Hardy inputs up to `TREE(r + 1)` (Proposition 6.7). -/
+theorem clocked_lower_below_amp {s : LimitSteps} (hstep : NormStep s)
     {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))
     (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k) (hkT : k ≤ treeNumber (r + 1)) :
-    A_fgh (hardy s a x) < treeNumber (r + 2) :=
-  clocked_lower_core hs_good hr hk ha hnorm hx fun _ legal shape =>
+    fgh 3 (hardy s a x + 8) < treeNumber (r + 2) :=
+  clocked_lower_core hstep hr hk ha hnorm hx fun _ legal shape =>
     prepend_amplified_opening hr legal shape (by
       have := fgh_mono 3 (show k + 8 ≤ treeNumber (r + 1) + 8 by omega)
       unfold A_fgh
@@ -2257,54 +2286,53 @@ theorem lower_below_of_goodFS {s : LimitSteps} (hs : GoodFS s)
     (hopen : fgh 3 (k + 8) ≤ treeNumber (r + 1) + 2) :
     hardy s a x < treeNumber (r + 2) := by
   have hlarge := fgh_room (hardy s a x)
-  have hclock := clocked_lower_below hs hr hk ha hnorm hx hopen
+  have hclock := clocked_lower_below hs.norm_step hr hk ha hnorm hx hopen
+  change A_fgh (hardy s a x) < _ at hclock
   omega
 
-private theorem clocked_level_below {s : LimitSteps} (hs : GoodFS s)
+private theorem clocked_level_below {s : LimitSteps} (hstep : NormStep s)
     {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) (hx : x ≤ k)
     (hopen : A_fgh k ≤ treeNumber (r + 1) + 2) :
     A_fgh (hardy s (collapse (weight * (r : Ordinal.{0}))) x) < treeNumber (r + 2) := by
-  obtain ⟨q, rfl⟩ : ∃ q, r = q + 1 := ⟨r - 1, by omega⟩
-  have hlim := eps_limit (collapse_level_eps q)
-  have hnorm := hs.norm_step (collapse_level_lt_top (q + 1)) hlim x
-  rw [norm_collapse_level (q + 1)] at hnorm
-  have hbase : 2 ≤ runNorm k := (by decide : 2 ≤ 6).trans (runNorm_mono (Nat.zero_le k))
+  obtain ⟨hlim, hnorm⟩ := positive_level_bracket hstep (by omega : 1 ≤ r) (by omega : x ≤ k + 2)
   rw [hardy_limit _ hlim]
-  exact clocked_lower_below hs hr hk (s.lt _ hlim x)
-    (hnorm.trans (stepNorm_mono hbase (by omega))) hx hopen
+  exact clocked_lower_below hstep hr hk (s.lt _ hlim x) hnorm hx hopen
 
-private theorem clocked_endpoint {s : LimitSteps} (hs : GoodFS s) {n : ℕ} (hn : 2 ≤ n) :
-    A_fgh (hardy s limitOrdinal n) < treeNumber (n + 2) := by
-  rw [hardy_limit _ (eps_limit top_epsilon), hs.top]
-  apply clocked_level_below hs hn (k := n + 10) (by omega) (by omega)
+/-- The diagonal lower bound (6.3) uses only the top row (G1) and norm control (G2). -/
+theorem clocked_endpoint {s : LimitSteps}
+    (htop : ∀ n : ℕ, s.bracket limitOrdinal n = collapse (weight * n))
+    (hstep : NormStep s) {n : ℕ} (hn : 2 ≤ n) :
+    fgh 3 (hardy s limitOrdinal n + 8) < treeNumber (n + 2) := by
+  rw [hardy_limit _ (eps_limit top_epsilon), htop]
+  apply clocked_level_below hstep hn (k := n + 10) (by omega) (by omega)
   have hf := treeNumber_ge_fgh3 (n := n + 1) (by omega)
   have hmono : A_fgh (n + 10) ≤ fgh 3 (n + 1 + 18) := fgh_mono 3 (by omega)
   omega
 
 /-- Level bound after the amplified opening, for any input `x ≤ k ≤ TREE(r + 1)`. -/
-private theorem clocked_level_below_amp {s : LimitSteps} (hs : GoodFS s)
+private theorem clocked_level_below_amp {s : LimitSteps} (hstep : NormStep s)
     {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) (hx : x ≤ k) (hkT : k ≤ treeNumber (r + 1)) :
     A_fgh (hardy s (collapse (weight * (r : Ordinal.{0}))) x) < treeNumber (r + 2) := by
-  obtain ⟨q, rfl⟩ : ∃ q, r = q + 1 := ⟨r - 1, by omega⟩
-  have hlim := eps_limit (collapse_level_eps q)
-  have hnorm := hs.norm_step (collapse_level_lt_top (q + 1)) hlim x
-  rw [norm_collapse_level (q + 1)] at hnorm
-  have hbase : 2 ≤ runNorm k := (by decide : 2 ≤ 6).trans (runNorm_mono (Nat.zero_le k))
+  obtain ⟨hlim, hnorm⟩ := positive_level_bracket hstep (by omega : 1 ≤ r) (by omega : x ≤ k + 2)
   rw [hardy_limit _ hlim]
-  exact clocked_lower_below_amp hs hr hk (s.lt _ hlim x)
-    (hnorm.trans (stepNorm_mono hbase (by omega))) hx hkT
+  exact clocked_lower_below_amp hstep hr hk (s.lt _ hlim x) hnorm hx hkT
 
 /-- **One Hardy step below the next value of `TREE`.** For `r ≥ 2`, every input up to
-`TREE(r + 1)` keeps the Hardy function at `Θ_r` below `TREE(r + 2)`, for any `GoodFS`
-fundamental-sequence system. The amplified opening (`prepend_amplified_opening`) supplies the
+`TREE(r + 1)` keeps the Hardy function at `Θ_r` below `TREE(r + 2)` under (G2).
+The amplified opening (`prepend_amplified_opening`) supplies the
 size budget for clocked codes at inputs as large as `TREE(r + 1)`. -/
-theorem level_lt_TREE_of_le_TREE_succ_of_goodFS {s : LimitSteps} (hs : GoodFS s)
+theorem level_lt_TREE_of_le_TREE_succ_of_norm_step {s : LimitSteps} (hstep : NormStep s)
     {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
     hardy s (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) := by
   have hT := treeNumber_ge_fgh3 (n := r + 1) (by omega)
-  have h := clocked_level_below_amp hs hr (k := treeNumber (r + 1)) (by omega) hx le_rfl
+  have h := clocked_level_below_amp hstep hr (k := treeNumber (r + 1)) (by omega) hx le_rfl
   have hroom := fgh_room (hardy s (collapse (weight * (r : Ordinal.{0}))) x)
   omega
+
+theorem level_lt_TREE_of_le_TREE_succ_of_goodFS {s : LimitSteps} (hs : GoodFS s)
+    {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
+    hardy s (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) :=
+  level_lt_TREE_of_le_TREE_succ_of_norm_step hs.norm_step hr hx
 
 /-- **One Hardy step below the next value of `TREE`** for the canonical fundamental sequences. -/
 theorem level_lt_TREE_of_le_TREE_succ {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
@@ -2314,7 +2342,8 @@ theorem level_lt_TREE_of_le_TREE_succ {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ tre
 /-- Main lower bound for arguments at least two under any `GoodFS` system. -/
 theorem lower_ge_two_of_goodFS {s : LimitSteps} (hs : GoodFS s) {n : ℕ} (hn : 2 ≤ n) :
     hardy s limitOrdinal n < treeNumber (n + 2) := by
-  have := clocked_endpoint hs hn
+  have h := clocked_endpoint hs.top hs.norm_step hn
+  change A_fgh (hardy s limitOrdinal n) < _ at h
   have := fgh_room (hardy s limitOrdinal n)
   omega
 
@@ -2376,7 +2405,7 @@ private theorem level_lt_TREE_small_input {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤
     hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) := by
   have hf := treeNumber_ge_fgh3 (n := r + 1) (by omega)
   have hmono : A_fgh 12 ≤ fgh 3 (r + 1 + 18) := fgh_mono 3 (by omega)
-  have hclock := clocked_level_below semSteps_goodFS hr (k := 12) (by decide) hx (by omega)
+  have hclock := clocked_level_below semSteps_goodFS.norm_step hr (k := 12) (by decide) hx (by omega)
   have hsize := fgh_room (hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x)
   omega
 
@@ -2408,9 +2437,10 @@ theorem level_lt_TREE_window {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ hardy semSte
     obtain rfl : n = 4 := by omega
     simp [sem_endpoint_one] at hx
     omega
-  have hopen := clocked_endpoint semSteps_goodFS (n := n - 3) (by omega)
+  have hopen := clocked_endpoint sem_top semSteps_goodFS.norm_step (n := n - 3) (by omega)
+  change A_fgh (hardy semSteps limitOrdinal (n - 3)) < _ at hopen
   rw [show n - 3 + 2 = r + 1 by omega] at hopen
-  have hclock := clocked_level_below semSteps_goodFS hr
+  have hclock := clocked_level_below semSteps_goodFS.norm_step hr
     (by omega : 12 ≤ hardy semSteps limitOrdinal (n - 3)) hx (by omega)
   have hsize := fgh_room (hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x)
   omega
@@ -2443,7 +2473,7 @@ theorem below_limitOrdinal_lt_TREE_window_of_goodFS {s : LimitSteps} (hs : GoodF
   have hk := fgh_le_hardy_endpoint hs 0 (n - 3) (by omega)
   change n - 3 + 1 + 1 ≤ k at hk
   have hnorm := base_le_runNorm (k + 1)
-  have hopen := clocked_endpoint hs (n := n - 3) (by omega)
+  have hopen := clocked_endpoint hs.top hs.norm_step (n := n - 3) (by omega)
   change A_fgh k < _ at hopen
   rw [show n - 3 + 2 = r + 1 by omega] at hopen
   have res := lower_below_of_goodFS hs hr (k := k) (by omega) (hr₀.trans ht) (by omega) hx (by

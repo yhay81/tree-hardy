@@ -3389,8 +3389,7 @@ private theorem fgh3_dominates_resBound {w : ℕ} (hw : 40 ≤ w) :
       _ = (fgh 2)^[2] w := rfl
   exact h3.trans (hstep2.trans (iter_mono (fun _ hz => fgh_two_infl hz) (by omega) (by omega)))
 
-/-- **Transfinite Induction for Controlled Bad Sequences in any `NQO`** (for any fundamental-sequence
-system satisfying global regularity and additive `ω^d`-padding).
+/-- Transfinite induction for controlled bad sequences under (G3) and (G4) (Proposition 5.10).
 Bounds the length of any `3`-linearly controlled bad sequence directly by
 `H_{ω^3 · ord Q + ω^3}(w)`. -/
 theorem nqo_bad_length_le_of_step {fs : LimitSteps}

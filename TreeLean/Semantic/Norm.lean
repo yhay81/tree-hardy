@@ -1607,8 +1607,7 @@ private theorem regular_descent_pad_chain {s : LimitSteps}
       hB1
     exact ⟨xL, heq1.trans heq2, by omega⟩
 
-/-- **$\vartheta$-free Regular Descent-to-Hardy Theorem (for any `GoodFS` system and any `d : ℕ`).**
-Uses the pure ordinal fuel pad `ω^d · α_i + ω^d` with zero collapsing function `ϑ`. -/
+/-- Regular descent with the ordinal pad `ω^d · α_i + ω^d`, under (G3) and (G4) (Theorem 5.6). -/
 theorem regular_descent_pad_of_step {s : LimitSteps}
     (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
       ∃ w > x, hardy s α x = hardy s β w)
