@@ -45,12 +45,16 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.tree_step_of_goodFS
 #print axioms TreeHardy.refined_marker_between
 #print axioms TreeHardy.refined_level_window
+#print axioms TreeHardy.refined_tree_step_of_components
 #print axioms TreeHardy.refined_tree_step_of_goodFS
 #print axioms TreeHardy.refined_tree_step
 #print axioms TreeHardy.interval_output
 #print axioms TreeHardy.shifted_level_counterexample
 
-/-! Results used by the paper with only their stated component hypotheses. -/
+/-! Residual ranks and results used by the paper with their component hypotheses. -/
+
+#print axioms TreeLean.Semantic.two_vertex_rank_between
+#print axioms TreeLean.Semantic.first_residual_least_marker_index
 
 #print axioms TreeLean.Semantic.regular_descent_pad_of_step
 #print axioms TreeLean.Semantic.NQO.nqo_bad_length_le_of_step

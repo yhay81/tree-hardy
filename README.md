@@ -8,7 +8,8 @@ The manuscript and its Lean 4 formalization are maintained together here.
 
 The manuscript can be built from this checkout alone using
 `./paper/build.sh` (pdfLaTeX and latexmk). This produces the preprint
-`paper/main.pdf`, the TeX submission archive, and the journal review copy.
+`paper/main.pdf`, the TeX submission archive, and both journal review copies
+(`paper/jsl.pdf`, `paper/jlc.pdf`).
 For every k ≥ 2, put T = TREE(k+1), Y = TREE(k+2), Θ_k = ϑ(Ω^ω·k), and
 b_k = ϑ(Ω^ω·k + Ω). Let B denote the third entry b_k{3} of the canonical row.
 Theorem 2.8 proves
@@ -22,7 +23,10 @@ gives an upper bound at w ≥ 55. The endpoint Λ = sup_k Θ_k satisfies
 H_Λ(n−2) < TREE(n) < H_Λ(n−1) for every n ≥ 3.
 
 The two possible residual ranks after the first two trees have ordinal norms 2
-and 4. This gives a uniform input budget for the upper estimate. The lower
+and 4. For the two-vertex case the residual rank lies strictly between b_k{2}
+and b_k{3}; the index 3 is least for clearing both ranks
+(TreeLean.Semantic.first_residual_least_marker_index). This gives a uniform
+input budget for the upper estimate. The lower
 construction combines an order-reflecting tree code, a one-label clock and an
 amplified opening, so the codes fit the vertex bound even for input T. Section 2
 specifies the extension of the fundamental-sequence clauses at uncountable
@@ -69,7 +73,7 @@ sequence length. The proof modules construct witnesses satisfying these conditio
 | Form with an arbitrary five-axiom system | refined_tree_step_of_goodFS, main_of_goodFS, ordinal_minimality_of_goodFS |
 | Original bounds at b_k and w ≥ 83 | level_window, tree_step, marker_upper_of_goodFS |
 
-The upper marker uses G3 and G4 alone. The level upper estimate uses G3, G4 and
+The upper marker uses G3 and G4 alone. The comparison at T uses G2–G4 (refined_tree_step_of_components). The level upper estimate uses G3, G4 and
 G5. The clocked simulations and the fixed-level lower estimate use only G2.
 [Exact hypotheses and proof modules](paper/sec07-formal.tex) ·
 [Specification](TreeLean/Spec.lean) · [Axiom audit](Audit.lean)

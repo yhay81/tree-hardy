@@ -399,14 +399,22 @@ theorem refined_level_window {k x w : ℕ} (hk : 2 ≤ k) (hx2 : 2 ≤ x)
     TreeLean.Semantic.treeNumber_lt_hardy_thirdMarker fs_goodFS.hit_norm fs_goodFS.add_block
       (by omega) hw⟩
 
+/-- At the preceding TREE value the two bounds require only (G2), (G3) and (G4). -/
+theorem refined_tree_step_of_components {s : TreeLean.FDW.LimitSteps}
+    (hstep : TreeLean.Semantic.NormStep s) (hhit : TreeLean.Semantic.HitNorm s)
+    (hadd : TreeLean.Semantic.AddBlock s) {k : ℕ} (hk : 2 ≤ k) :
+    TreeLean.FDW.hardy s (Theta k) (TREE (k + 1)) < TREE (k + 2) ∧
+      TREE (k + 2) < TreeLean.FDW.hardy s (refinedMarker k) (TREE (k + 1)) :=
+  ⟨TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ_of_norm_step hstep hk le_rfl,
+   TreeLean.Semantic.treeNumber_lt_hardy_thirdMarker hhit hadd
+     (by omega) ((by decide : 55 ≤ 83).trans (TREE_succ_ge_83 hk))⟩
+
 /-- The comparison at the preceding TREE value for any system satisfying the five axioms. -/
 theorem refined_tree_step_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {k : ℕ} (hk : 2 ≤ k) :
     TreeLean.FDW.hardy s (Theta k) (TREE (k + 1)) < TREE (k + 2) ∧
       TREE (k + 2) < TreeLean.FDW.hardy s (refinedMarker k) (TREE (k + 1)) :=
-  ⟨TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ_of_norm_step hs.norm_step hk le_rfl,
-   TreeLean.Semantic.treeNumber_lt_hardy_thirdMarker hs.hit_norm hs.add_block
-     (by omega) ((by decide : 55 ≤ 83).trans (TREE_succ_ge_83 hk))⟩
+  refined_tree_step_of_components hs.norm_step hs.hit_norm hs.add_block hk
 
 /-- Theorem 2.8(1). -/
 theorem refined_tree_step {k : ℕ} (hk : 2 ≤ k) :

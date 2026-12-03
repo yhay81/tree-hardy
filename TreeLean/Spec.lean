@@ -284,6 +284,17 @@ abbrev NormStep (s : LimitSteps) : Prop :=
   ∀ {α : Ordinal.{0}}, α < limitOrdinal → IsSuccLimit α → ∀ n,
     norm (s.bracket α n) ≤ (n + 2) * norm α + n + 4
 
+/-- Hardy-hit regularity (G3) below the endpoint. -/
+abbrev HitNorm (s : LimitSteps) : Prop :=
+  ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+    ∃ w > x, hardy s α x = hardy s β w
+
+/-- Additive padding by a finite power of omega (G4). -/
+abbrev AddBlock (s : LimitSteps) : Prop :=
+  ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+    hardy s (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+      hardy s (ω ^ (d : Ordinal.{0}) * α) (fgh d x)
+
 /-- Five axioms (Definition 5.4) on a fundamental-sequence system `s` below
 `Λ = ϑ(Ω^ω · ω)` sufficient for the two-sided Hardy sandwich (`n ≥ 4`), level upper bounds
 (`n ≥ 2, y ≥ 2`), uniform ordinal minimality below `Λ`, and the `ϑ`-free regular
@@ -297,11 +308,8 @@ descent-to-Hardy theorem:
 structure GoodFS (s : LimitSteps) : Prop where
   top : ∀ n, s.bracket limitOrdinal n = collapse (weight * n)
   norm_step : NormStep s
-  hit_norm : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
-    ∃ w > x, hardy s α x = hardy s β w
-  add_block : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
-    hardy s (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
-      hardy s (ω ^ (d : Ordinal.{0}) * α) (fgh d x)
+  hit_norm : HitNorm s
+  add_block : AddBlock s
   eps_mul_omega : ∀ {e : Ordinal.{0}}, ω ^ e = e → e < limitOrdinal → ∀ n,
     hardy s (e * ω) n = (hardy s e)^[n] n
 

@@ -225,6 +225,11 @@ private theorem singleton_oT (r : ℕ) (u : Ordinal.{0}) :
   simp only [oT, List.reverse_cons, List.reverse_nil, List.nil_append, pack,
     List.length_nil, pow_zero, one_mul, add_zero, big_add_weight_mul_succ]
 
+private theorem secondMarker_eq (r : ℕ) :
+    semSteps.bracket (markerB (r + 1)) 2 = oT (r + 1) [levelAt r] := by
+  simpa [markerB, markerP, singleton_oT, levelAt, Function.iterate_succ_apply']
+    using sem_monomial (r + 1) 0 2
+
 private theorem thirdMarker_eq (r : ℕ) :
     thirdMarker (r + 1) = oT (r + 1) [oT (r + 1) [levelAt r]] := by
   simpa [thirdMarker, markerB, markerP, singleton_oT, levelAt, Function.iterate_succ_apply']
@@ -293,10 +298,16 @@ private theorem norm_word_level (r : ℕ) : norm (ord (.word (.tree (r + 1) []))
       rwa [h1] at hle
   rw [hs]; decide
 
+/-- Rank of the residual target produced after a two-vertex tree, following
+the mandatory first leaf. -/
+abbrev twoVertexRank (q : ℕ) : Ordinal.{0} :=
+  ord (trimTree q [.word (.tree q [])])
+
 private theorem first_residual_ranks (r : ℕ) :
     let q := r + 1
     let b := thirdMarker q
-    ω ^ b = b ∧ ord (.tree q []) < b ∧ ord (trimTree q [.word (.tree q [])]) < b ∧
+    ω ^ b = b ∧ ord (.tree q []) < b ∧
+      (semSteps.bracket (markerB q) 2 < twoVertexRank q ∧ twoVertexRank q < b) ∧
       norm (ord (.tree q [])) = 2 ∧ norm (ord (trimTree q [.word (.tree q [])])) = 4 := by
   dsimp only
   let q := r + 1
@@ -324,14 +335,20 @@ private theorem first_residual_ranks (r : ℕ) :
   have hmid : oT q [u] < oT q [t] :=
     oT_lt_mid q (A := []) (A' := []) (B := []) rfl
       (by simpa using ht.trans top_lt_big) hut (by simpa using hut.trans htlt)
+  have huBig : u < big := (ord_lt_top (.word (.tree q []))).trans top_lt_big
+  have u_lt_R : u < oT q [u] := lt_oT (by simpa using huBig) (by simp)
+  have hsecond : t < oT q [u] :=
+    oT_lt_mid q (A := []) (A' := []) (B := []) rfl
+      (by simpa using huBig) hau (by simpa using hau.trans u_lt_R)
   have hRn : norm (oT q [u]) = 4 := by
     have hu := ord_lt_top (.word (.tree q []))
     rw [norm_singleton_oT r (hu.trans top_lt_big) ((eps_one_lt (collapse_level_eps r)).trans hau)
       hu, norm_word_level]
-  rw [thirdMarker_eq r, ord_leaf_level, ord_trimTree]
+  unfold twoVertexRank
+  rw [secondMarker_eq r, thirdMarker_eq r, ord_leaf_level, ord_trimTree]
   have htree : ord (.tree q [.word (.tree q [])]) = oT q [u] := by rw [ord]; rfl
   rw [htree]
-  exact ⟨hte, (hau.trans hut).trans htlt, hmid, norm_collapse_level q, hRn⟩
+  exact ⟨hte, (hau.trans hut).trans htlt, ⟨hsecond, hmid⟩, norm_collapse_level q, hRn⟩
 
 theorem level_lt_thirdMarker {k : ℕ} (hk : 1 ≤ k) :
     collapse (weight * (k : Ordinal.{0})) < thirdMarker k := by
@@ -340,12 +357,30 @@ theorem level_lt_thirdMarker {k : ℕ} (hk : 1 ≤ k) :
   rw [← ord_leaf_level r]
   exact (first_residual_ranks r).2.1
 
+/-- The two-vertex residual rank lies strictly between canonical entries 2 and 3. -/
+theorem two_vertex_rank_between {q : ℕ} (hq : 1 ≤ q) :
+    semSteps.bracket (markerB q) 2 < twoVertexRank q ∧ twoVertexRank q < thirdMarker q := by
+  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
+  exact (first_residual_ranks r).2.2.1
+
+/-- Three is the first canonical row index whose entry exceeds both residual ranks. -/
+theorem first_residual_least_marker_index {q : ℕ} (hq : 1 ≤ q) :
+    IsLeast {j : ℕ | collapse (weight * q) < semSteps.bracket (markerB q) j ∧
+      twoVertexRank q < semSteps.bracket (markerB q) j} 3 := by
+  obtain ⟨hsecond, hthird⟩ := two_vertex_rank_between hq
+  refine ⟨⟨level_lt_thirdMarker hq, hthird⟩, ?_⟩
+  intro j hj
+  have hrow := sem_strictMono (markerB_lt_limit q).le (eps_limit (marker_bounds q).1)
+  by_contra! hlt
+  have hj2 : j ≤ 2 := by omega
+  exact (hrow.monotone hj2).not_gt (hsecond.trans hj.2)
+
 /-- Both possible first residuals lie below the canonical third marker entry and
 have norm at most four. -/
 theorem first_step_below_thirdMarker (r : ℕ) (t₀ : T (Fin ((r + 1) + 1))) (ht₀ : t₀.size ≤ 2) :
     ∃ z : Residual (.tree ((r + 1) + 1) []) (encT t₀),
       ord z.target < thirdMarker (r + 1) ∧ norm (ord z.target) ≤ 4 := by
-  obtain ⟨_, hleaf, hnode, nleaf, nnode⟩ := first_residual_ranks r
+  obtain ⟨_, hleaf, ⟨_, hnode⟩, nleaf, nnode⟩ := first_residual_ranks r
   obtain ⟨z, h | h⟩ := first_residual_shapes t₀ ht₀
   · exact ⟨z, h ▸ hleaf, h ▸ nleaf.le.trans (by decide)⟩
   · exact ⟨z, h ▸ hnode, h ▸ nnode.le⟩
