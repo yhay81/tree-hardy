@@ -2,8 +2,9 @@
 
 \section{Direct ordinal-to-tree coding and the lower bound}\label{sec:lower}
 
-This section proves the lower bound of \cref{thm:main} (valid for all $i\in\N$),
-\cref{cor:minimality}, the axiomatic \texttt{GoodFS} lower bounds and uniform minimality,
+This section proves the lower half of \cref{thm:main}\ref{main:diag} (valid for all $i\in\N$),
+\cref{cor:minimality} (whose part~\ref{win:level} is the lower half of
+\cref{thm:main}\ref{main:window}), the axiomatic \texttt{GoodFS} lower bounds and uniform minimality,
 and \cref{prop:stability}, using the same intrinsic ordinal norm $\onorm{\alpha}$ from
 \cref{sec:hardy}.
 
@@ -434,7 +435,7 @@ and hence $\Hh{\Lam}^{s}(i)<\TREE(i+2)$ since $z<A(z)$. Combining this with
 $\Hh{\Lam}^{s}(n-2)<\TREE(n)<\Hh{\Lam}^{s}(n-1)$ for every \texttt{GoodFS} system $s$ and
 every $n\ge4$ (\texttt{TreeHardy.main\_of\_goodFS}). For the canonical system, $i=0,1$
 were already checked directly at the start of \cref{sec:lower}, completing the proof of
-\cref{lower:main} and \cref{thm:main}.
+\cref{lower:main} and of \cref{thm:main}\ref{main:diag}.
 \end{proof}
 
 \begin{proof}[Lower estimates in \cref{cor:minimality} and their \texttt{GoodFS} extension]

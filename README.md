@@ -11,15 +11,20 @@ The manuscript can be built from this checkout alone using
 `./paper/build.sh` (pdfLaTeX and latexmk). This produces the preprint
 `paper/main.pdf`, the TeX submission archive, and the journal review copy.
 Sections 4–7 and the Lean sources are synchronized at commit
-[`16e9990`](https://github.com/yhay81/tree-hardy/tree/16e9990c0bb3ba1ae1227c83674b351c8e8af77f),
+[`fcc3732`](https://github.com/yhay81/tree-hardy/tree/fcc3732f49c87928cb7428dfb7e757af4f62dfa4),
 using the weight-nonincreasing normed quasi-order calculus (`TreeLean/Semantic/NQO.lean`),
 the five-axiom `GoodFS` interface, and the `ϑ`-free regular descent-to-Hardy theorem.
 
-The main theorem is
+The main theorem (Theorem 2.8) has two parts. For every `n ≥ 3`:
 
 ```text
-H_Λ(n−2) < TREE(n) < H_Λ(n−1)      for every n ≥ 3,      Λ = ϑ(Ω^ω ω),
+(1) marker window:      H_{Θ_{n−2}}(x) < TREE(n) < H_{b_{n−2}}(w)   for x ≤ H_Λ(n−3), w ≥ 83,
+(2) consecutive inputs: H_Λ(n−2) < TREE(n) < H_Λ(n−1),
 ```
+
+where `Θ_k = ϑ(Ω^ω·k)`, `b_k = ϑ(Ω^ω·k + Ω)`, and `Λ = ϑ(Ω^ω ω)`. The indices in (1)
+differ only in the countable part of their collapse arguments, and neither side of (1)
+refers to the top row `Λ{x} = Θ_x`.
 
 Here `TREE` is Friedman's function on finite unordered trees. The Hardy hierarchy
 uses the fundamental sequences in Definition 2.6 of the paper. On the initial
@@ -72,7 +77,8 @@ sequence length. The proof modules construct witnesses satisfying these conditio
 | Lemma 2.5(1) | `theta_nat` |
 | Definition 2.6 and (2.1): `α{n}`, `H_α` | `fs`, `H` |
 | Proposition 2.7 | `fs_clauses`, `H_clauses` (existence), `extension_agrees` (uniqueness), `fs_strictMono`, `fs_cofinal` |
-| **Theorem 2.8** | **`main`** (lower bound for all `i`: `main_lower`) |
+| **Theorem 2.8(1)** (marker window) | **`marker_window`**, `marker_upper_of_goodFS` |
+| **Theorem 2.8(2)** | **`main`** (lower bound for all `i`: `main_lower`) |
 | `TREE(1) = 1`, `TREE(2) = 3` | `TREE_one`, `TREE_two` |
 | Corollary 2.9(1), fixed levels and least label count | `level_at_one`, `level_upper`, `level_lower`, `level_lower_of_le_TREE`, `least_labels_at_level` |
 | Corollary 2.9(2), ordinal minimality for all inputs up to `H_Λ(n−3)` | `ordinal_minimality_uniform`, `finite_composition_below` (finite-power specialization: `ordinal_minimality`) |
@@ -102,7 +108,7 @@ their proofs use.
 | Intrinsic ordinal norm `N(α)` (Def. 5.2) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L180-L201) | `norm` |
 | Defining clauses (H1)–(H4), `HardyOn`, and diagonal guard (Def. 2.6, Rem. 2.13) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L204-L280) | `Multiple`, `Fixed`, `Multiple.step`, `principalStep`, `CollapseOn`, `BracketsOn`, `HardyOn`, `diagonal`, `BracketsAway` |
 | Minimal 5-axiom fundamental-sequence interface (Def. 5.4) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L292-L302) | `GoodFS` |
-| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L34-L315) | All 35 public theorems in `TreeHardy.lean` |
+| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L35-L335) | All 37 public theorems in `TreeHardy.lean` |
 | Axiom check on all public theorems | [`Audit.lean`](Audit.lean#L1-L40) | `#print axioms` for every theorem in `TreeHardy.lean` |
 
 `TREE_spec` proves that `TREE n` is the maximum length for the stated size rule.
@@ -126,7 +132,7 @@ lake env lean Audit.lean
 The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (23 Lean source files,
 plus `Audit.lean`). It contains no `sorry`, no `axiom` declarations, no `unsafe`, no
 `native_decide`, no `implemented_by`, and no `@[extern`. `Audit.lean` prints the axioms of
-all 35 public theorems in `TreeHardy.lean`, each depending only on `propext`,
+all 37 public theorems in `TreeHardy.lean`, each depending only on `propext`,
 `Classical.choice`, and `Quot.sound`. The CI workflow
 ([`.github/workflows/build.yml`](.github/workflows/build.yml)) enforces both checks.
 

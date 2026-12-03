@@ -22,7 +22,9 @@ $\onorm{\beta}\le x$. Combining this with the $\vt$-free fuel-pad norm bound
 any well-formed quasi-order (\cref{hardy:nqo-bound}). Because the first residual $N_0$ of
 \cref{upper:first} has constant norm $\onorm{\ot{N_0}}\le11$ independently of $q$, three
 iterations of $\Hh{b_q}$ already exceed $\TREE(n)$ for any five-axiom system, and a fourth
-absorbs $\Hh{\omega^\omega}(\TREE(n))$.
+absorbs $\Hh{\omega^\omega}(\TREE(n))$. In fact a single evaluation $\Hh{b_q}(w)$ at any
+input $w\ge83$ exceeds $\TREE(n)$; this is the upper half of the marker window
+(\cref{thm:main}\ref{main:window}).
 
 \subsection{The intrinsic ordinal norm and global strict regularity}
 
@@ -65,6 +67,15 @@ have $\onorm{b_q}=\onorm{c_q}=2$, while $b_q\cdot\omega=\vt(b_q)$
 (\cref{lem:values}\ref{v:eps}) has $\onorm{b_q\cdot\omega}=1+\onorm{b_q}=3$ independently
 of $q$. From $\Th{q+1}$ the computation can therefore reach $c_q$ and then $b_q\cdot\omega$
 even from input $2$.
+
+Unlike the term norms of \cite{BCW94} and \cite[Definition~5.1]{FDW24}, $N$ is not
+finite-to-one on $[0,\Lam)$: all $\Th{q}$, $b_q$ and $c_q$ ($q\ge1$) have norm $2$, which is
+why \cref{hardy:regular} fails at $\Lam$ (see the remark after its proof). It is finite-to-one
+on each initial segment $[0,\Th{k})$. There $q<k$, and induction on $m$ shows that only
+finitely many $\alpha<\Th{k}$ satisfy $\onorm{\alpha}\le m$: an additively principal
+$\alpha=\vt(\xi)$ with $\onorm{\alpha}\le m$ has its nonzero digits at positions below $m$,
+each equal to $1$ or of norm below $m$, and a Cantor sum of norm at most $m$ has at most $m/2$
+summands, each of norm at most $m-2$. We use the word \emph{norm} for $N$ in this sense.
 
 \begin{proposition}[Global strict regularity]\label{hardy:regular}
 Let $x\in\N$ and $\alpha<\Lam$.
@@ -570,6 +581,31 @@ Because $y\ge4\ge3$ and $H(t)\ge t$, taking $xs$ of maximal length gives
 $\TREE(n)<m_3=H^{3}(y)\le H^{y}(y)=\Hh{\Th{q+1}}^{s}(x)$. Under \ref{G1}, taking $x=n-1$
 yields $\TREE(n)<\Hh{\Th{n-1}}^{s}(n-1)=\Hh{\Lam}^{s}(n-1)$
 (\texttt{TreeHardy.level\_upper\_of\_goodFS}).
+\end{proof}
+
+Iterations~1 and~2 only raise the clock: iteration~3 uses its input $m_2$ solely through
+$\onorm{\gamma_0}\le51\le m_2$ and through the resulting entry point $w_0>m_2$. A single
+evaluation of $\Hh{b_q}$ therefore suffices as soon as its input pays these constants. This
+gives the upper half of the marker window.
+
+\begin{proof}[Proof of the upper half of \cref{thm:main}\ref{main:window}]
+Let $s$ satisfy \ref{G3} and \ref{G4}, let $n\ge3$, put $q\defeq n-2\ge1$, and let $w\ge83$.
+We show $\size{xs}<\Hh{b_q}^{s}(w)$ for every $0$-controlled bad sequence $xs$ in $\Tr{n}$.
+If $\size{xs}\le1$ this holds because $\Hh{b_q}^{s}(w)\ge w\ge83$. Otherwise write
+$\size{xs}=m+1$ with $m\ge1$, and let $t_0,\dots,t_{m-1}$, $(N_0,e_0)$, and
+$\gamma_0=\omega^{3}\cdot\ot{N_0}+\omega^{3}<b_q$ be as in iteration~3 of the proof of
+\cref{hardy:goodfs-upper}; thus $\onorm{\ot{N_0}}\le11$ and $\onorm{\gamma_0}\le51\le w$.
+Axiom \ref{G3} at $(b_q,w)$ supplies $w_0>w$, so $w_0\ge84$, with
+$\Hh{b_q}^{s}(w)=\Hh{\gamma_0}^{s}(w_0)$. The sequence $u_i\defeq e_0(\enc(t_{i+1}))$
+($0\le i<m-1$) is bad in $N_0$ with $\wt{u_i}\le3i+8\le w_0+3i$ by
+\ref{upper:R2}--\ref{upper:R4} and \eqref{upper:eq-wt}, and
+$4\onorm{\ot{N_0}}+40\le84\le w_0$. Hence \cref{hardy:nqo-bound} gives
+$w_0+(m-1)\le\Hh{\gamma_0}^{s}(w_0)=\Hh{b_q}^{s}(w)$, and $w_0\ge3$ yields
+$\size{xs}=m+1<\Hh{b_q}^{s}(w)$. Taking $xs$ of maximal length gives
+$\TREE(n)<\Hh{b_{n-2}}^{s}(w)$ (\texttt{TreeHardy.marker\_upper\_of\_goodFS}; for the
+canonical system, \texttt{TreeHardy.marker\_window}). The lower half of
+\cref{thm:main}\ref{main:window} is \cref{cor:minimality}\ref{win:level}, proved in
+\cref{sec:lower}.
 \end{proof}
 
 \begin{proof}[Proof of \cref{hardy:upper}]

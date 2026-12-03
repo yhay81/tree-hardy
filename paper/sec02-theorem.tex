@@ -299,15 +299,40 @@ determines $\Hh{\alpha}$ uniquely from \eqref{eq:hardy}.
 
 \subsection{The main theorems and stability}\label{ss:main}
 
+For $k\in\N$ let $b_k\defeq\vt(\OmW k+\Omega)$ be the \emph{marker} above the finite level
+$\Th{k}=\vt(\OmW k)$. By \cref{lem:values}\ref{v:order}, $\Th{k}<b_k<\Th{k+1}$.
+
 \begin{theorem}\label{thm:main}
-For every $n\ge3$,
+Let $n\ge3$.
+\begin{enumerate}
+\item\label{main:window} \emph{(Marker window.)} For all $x\le\Hh{\Lam}(n-3)$ and all $w\ge83$,
+\[
+  \Hh{\Th{n-2}}(x)\ <\ \TREE(n)\ <\ \Hh{b_{n-2}}(w).
+\]
+\item\label{main:diag} \emph{(Consecutive inputs.)}
 \[
   \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1).
 \]
+\end{enumerate}
 \end{theorem}
 
-The case $n=2$ fails because $\TREE(2)=3>2=\Hh{\Lam}(1)$. Together with
-$\TREE(1)=\Hh{\Lam}(0)=1$ (\cref{sec:outline}), the theorem gives the full interleaving
+The indices in \ref{main:window} have collapse arguments $\OmW(n-2)$ and $\OmW(n-2)+\Omega$:
+they share the coefficient of $\OmW$ and differ only below $\Omega^{2}$. Thus the lower bound,
+which spends one label on a clock, loses no more than the countable part of the argument.
+What \ref{main:window} leaves open is this countable part: it does not decide for which
+$\eta<\Omega$ the index $\vt(\OmW(n-2)+\eta)$ already bounds $\TREE(n)$ at a constant input.
+Neither side of \ref{main:window} refers to the top row
+$\Lam\{\cdot\}$ once the input range on the left is taken to be $x\le\TREE(n-2)$ (remark after
+\cref{cor:minimality}), so it is unaffected by the resampling in
+\cref{prop:stability}\ref{stab:sample}. We have $\Hh{\Lam}(0)=1$, and $\Hh{\alpha}(x)>x$ whenever
+$\alpha>0$ and $x\ge1$, so $n-2\le\Hh{\Lam}(n-3)$; as $\Hh{\Lam}(n-2)=\Hh{\Th{n-2}}(n-2)$ by
+\ref{H3}, the lower half of \ref{main:diag} is the case $x=n-2$ of \ref{main:window}. The upper half of \ref{main:diag}
+does not follow from \ref{main:window}; it is proved through the level
+$\Th{n-1}=\Lam\{n-1\}$ (\cref{hardy:upper}). The upper half of \ref{main:window} is proved after
+\cref{hardy:goodfs-upper}, and its lower half is \cref{cor:minimality}\ref{win:level}.
+
+The case $n=2$ of \ref{main:diag} fails because $\TREE(2)=3>2=\Hh{\Lam}(1)$. Together with
+$\TREE(1)=\Hh{\Lam}(0)=1$ (\cref{sec:outline}), \ref{main:diag} gives the full interleaving
 \[
   \Hh{\Lam}(0)=\TREE(1)<\Hh{\Lam}(1)<\TREE(2)<\TREE(3)<\Hh{\Lam}(2)<\TREE(4)<\Hh{\Lam}(3)<\cdots.
 \]
@@ -339,7 +364,7 @@ $\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$. In particular,
 \end{corollary}
 
 The lower inequality in \ref{win:level} also holds for $x\le\TREE(n-2)$: for $n\ge5$ apply
-\cref{thm:main} at $n-2$, for $n=3$ both bounds equal $1$, and for $n=4$ \cref{sec:lower}
+\cref{thm:main}\ref{main:diag} at $n-2$, for $n=3$ both bounds equal $1$, and for $n=4$ \cref{sec:lower}
 covers $x\le3=\TREE(2)$. The input bound in \ref{win:minimality} eventually exceeds every
 primitive recursive function of $n$ (by \cite{Schmitz16}) and every fixed finite composition
 of Hardy functions with indices below $\Lam$ (\cref{sec:lower}). In particular, taking $x=n$

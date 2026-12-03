@@ -1,26 +1,30 @@
 \section{The formalization}\label{sec:formal}
 
 The Lean~4 formalization \cite{Lean4,mathlib20} is available in the
-\href{https://github.com/yhay81/tree-hardy/tree/16e9990c0bb3ba1ae1227c83674b351c8e8af77f}{\texttt{tree-hardy} repository at commit \texttt{\leancommit}}.
+\href{https://github.com/yhay81/tree-hardy/tree/fcc3732f49c87928cb7428dfb7e757af4f62dfa4}{\texttt{tree-hardy} repository at commit \texttt{\leancommit}}.
 It uses Lean and Mathlib \texttt{v4.36.0} and consists of $23$ source files plus
-\texttt{Audit.lean} ($13{,}665$ lines total). The references to files and declarations
+\texttt{Audit.lean} ($13{,}737$ lines total). The references to files and declarations
 below use this revision. To reproduce the check in a clone, run
 \texttt{git checkout \leancommit}, then \texttt{lake exe cache get},
 \texttt{lake build}, and \texttt{lake env lean Audit.lean}.
 
 \subsection{Axioms and statement map}
 
-The entry point is \texttt{TreeHardy.lean}. For example, the formal statement of
-\cref{thm:main} reads
+The entry point is \texttt{TreeHardy.lean}. For example, the formal statements of
+\cref{thm:main} read
 \begin{quote}\small\ttfamily
+theorem marker\_window \{n x w : $\N$\} (hn : 3 $\le$ n)\\
+\quad(hx : x $\le$ H Lambda (n - 3)) (hw : 83 $\le$ w) :\\
+\quad H (Theta (n - 2)) x < TREE n $\land$ TREE n < H (marker (n - 2)) w\\[2pt]
 theorem main \{n : $\N$\} (hn : 3 $\le$ n) :\\
 \quad H Lambda (n - 2) < TREE n $\land$ TREE n < H Lambda (n - 1)
 \end{quote}
+where \texttt{marker k} abbreviates \texttt{theta (Omega \^{} $\omega$ * k + Omega)}, that is, $b_k$.
 \Cref{tab:lean} identifies the declarations behind each mathematical result. Names
 beginning with \texttt{TreeHardy} refer to the public interface. The remaining names are
 relative to \texttt{TreeLean} and include local lemmas in the listed source files.
 
-\texttt{Audit.lean} prints the axioms of all $35$ public theorems. Continuous integration
+\texttt{Audit.lean} prints the axioms of all $37$ public theorems. Continuous integration
 checks that every public theorem is included and that the only axioms reported are
 \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The source uses no
 \texttt{sorry}, custom axioms, \texttt{unsafe} declarations, \texttt{native\_decide},
@@ -39,7 +43,10 @@ Statement & Lean declarations and files \\
   \texttt{FDW.collapse} (\texttt{Spec}, \texttt{Ordinal/PublishedCollapse}); digits in \texttt{Ordinal/BaseOmega} \\
 \Cref{def:seq} & \texttt{TreeHardy.fs}, \texttt{TreeHardy.H}; clauses \texttt{Semantic.CollapseOn},
   \texttt{BracketsOn}, \texttt{HardyOn} (\texttt{Spec}, \texttt{Semantic/Clauses}) \\
-\Cref{thm:main} & \texttt{TreeHardy.main}, \texttt{TreeHardy.main\_lower},
+\Cref{thm:main}\ref{main:window} & \texttt{TreeHardy.marker\_window},
+  \texttt{TreeHardy.marker\_upper\_of\_goodFS}; \texttt{Semantic.bad\_length\_lt\_hardy\_marker},
+  \texttt{treeNumber\_lt\_hardy\_marker} (\texttt{Semantic/Upper}) \\
+\Cref{thm:main}\ref{main:diag} & \texttt{TreeHardy.main}, \texttt{TreeHardy.main\_lower},
   \texttt{TreeHardy.main\_of\_goodFS} (\texttt{Semantic/Lower}) \\
 $\TREE(1)$, $\TREE(2)$ & \texttt{TreeHardy.TREE\_one}, \texttt{TreeHardy.TREE\_two} (\texttt{Check/Small}, \texttt{Semantic/Upper}) \\
 \Cref{cor:minimality}\ref{win:level} &
@@ -140,7 +147,8 @@ cofinality at limits. By \texttt{extension\_agrees}, any system satisfying the c
 agrees with this one through $\Lam$, and \texttt{main\_of\_clauses} gives the comparison
 for such a system. Independently, \texttt{GoodFS} (\cref{def:goodfs}) packages the five
 abstract properties used by \texttt{regular\_descent\_pad}, \texttt{level\_upper\_of\_goodFS},
-\texttt{main\_of\_goodFS}, and \texttt{ordinal\_minimality\_of\_goodFS}.
+\texttt{marker\_upper\_of\_goodFS}, \texttt{main\_of\_goodFS}, and
+\texttt{ordinal\_minimality\_of\_goodFS}.
 \end{itemize}
 
 Lean verifies the consequences of these explicit clauses. The identification of the
@@ -165,10 +173,10 @@ Clauses \ref{H1}--\ref{H4}, \texttt{HardyOn}, and diagonal guard & \texttt{TreeL
 \addlinespace[1.5pt]
 Five-axiom interface (\cref{def:goodfs}) & \texttt{TreeLean/Spec.lean} (292--302) & \texttt{GoodFS} \\
 \addlinespace[1.5pt]
-Public statements and witnesses & \texttt{TreeHardy.lean} (34--315) &
-  The $35$ public theorems in \cref{tab:lean}, including the witnesses for \cref{prop:unique} and \texttt{GoodFS} \\
+Public statements and witnesses & \texttt{TreeHardy.lean} (35--335) &
+  The $37$ public theorems in \cref{tab:lean}, including the witnesses for \cref{prop:unique} and \texttt{GoodFS} \\
 \addlinespace[1.5pt]
-Axiom audit ($35$ theorems) & \texttt{Audit.lean} (1--40) & \texttt{\#print axioms} for every public theorem \\
+Axiom audit ($37$ theorems) & \texttt{Audit.lean} (1--42) & \texttt{\#print axioms} for every public theorem \\
 \bottomrule
 \end{tabular}
 \par\smallskip

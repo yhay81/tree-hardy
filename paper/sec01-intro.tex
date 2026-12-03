@@ -33,45 +33,61 @@ $k$-label trees and reflects their order. See also \cite{Schmidt79,SvdMW20}.
 We use the Buchholz-style fundamental sequences of Fern\'andez-Duque and Weiermann
 \cite{Buchholz03,FDW24} as specified in \cref{def:seq,conv:reading}. Because
 $\Lam\{k\}=\Th{k}$, input $k$ selects the level for trees on $k$ labels and
-$\Hh{\Lam}(k)=\Hh{\Th{k}}(k)$. Our core comparison separates the fixed levels $\Th{k}$ by
-$\TREE$ uniformly over an entire range of inputs: for every $k\ge2$,
+$\Hh{\Lam}(k)=\Hh{\Th{k}}(k)$. The finite levels $\Th{k}$ are separated by $\TREE$ uniformly
+over an entire range of inputs: for every $k\ge2$,
 \begin{equation}\label{eq:intro-sep}
   \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)
   \qquad\bigl(2\le x\le\Hh{\Lam}(k-1)\bigr),
 \end{equation}
 while $\Hh{\Th{k}}(1)=2$ for every $k\in\N$ (\cref{cor:minimality}\ref{win:level}).
 In particular, $k+2$ labels are necessary already at $x=2$ and suffice throughout the
-interval. At the diagonal endpoint $\Lam$, \eqref{eq:intro-sep} specializes immediately to:
+interval. On the upper side the index can be lowered by almost a full level at the cost of a
+constant input: for $n\ge3$, one evaluation at the marker
+$b_{n-2}\defeq\vt(\OmW(n-2)+\Omega)$, which lies strictly between $\Th{n-2}$ and $\Th{n-1}$,
+exceeds $\TREE(n)$ at every input $w\ge83$. Combined with the lower side of
+\eqref{eq:intro-sep}, and specialized to the diagonal endpoint $\Lam$, this gives our main
+theorem (\cref{thm:main}).
 
 \begin{theorem*}
-For every $n\ge3$,
+Let $n\ge3$.
+\begin{enumerate}
+\item \emph{(Marker window.)} For all $x\le\Hh{\Lam}(n-3)$ and all $w\ge83$,
+\[
+  \Hh{\Th{n-2}}(x)\ <\ \TREE(n)\ <\ \Hh{b_{n-2}}(w).
+\]
+\item \emph{(Consecutive inputs.)}
 \[
   \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1).
 \]
+\end{enumerate}
 \end{theorem*}
 
-The offsets reflect two concrete structural roles. First, the initial tree of a
+The two halves reflect two concrete structural roles. First, the initial tree of a
 $0$-controlled bad sequence in $\Tr{n}$ must be a leaf; its label cannot recur, leaving
-$n-1$ labels of maximal order type $\Th{n-1}$ for the upper bound. Indeed,
-$\Hh{\Th{n-1}}(1)=2<\TREE(n)<\Hh{\Th{n-1}}(2)$ already at input $2$, and even
-$\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$ for every $n\ge3$ and $y\ge2$
-(\cref{cor:minimality}\ref{win:gap}). Second, for the lower bound at $i\ge2$, we encode the
-computation of $\Hh{\Th{i}}(x)$ using $i$ data labels, spend one extra label as a clock to
-delay larger codes until the linear vertex bound permits them, and use one fresh label for
-the opening leaf, yielding $i+2$ labels in total.
+$n-1$ labels of maximal order type $\Th{n-1}$. The next tree has at most two vertices, and
+after it the residual construction of \cref{sec:upper} ranks every continuation below
+$b_{n-2}$ (\cref{upper:first}); this is where the marker in (1) comes from. The coarser
+bounds $\Hh{\Th{n-1}}(1)=2<\TREE(n)<\Hh{\Th{n-1}}(2)$ and
+$\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$ for every $y\ge2$
+(\cref{cor:minimality}\ref{win:gap}) follow from the same argument. Second, for the lower
+bound at $i\ge2$, we encode the computation of $\Hh{\Th{i}}(x)$ using $i$ data labels, spend
+one extra label as a clock to delay larger codes until the linear vertex bound permits them,
+and use one fresh label for the opening leaf, yielding $i+2$ labels in total.
 
-It is important to be explicit about what the consecutive-input sandwich does and does not
-say. At fixed $n$, spending a full label on the clock leaves the ordinal interval
-$(\Th{n-2},\Th{n-1})$ open between the lower and upper bounds; most starkly at $n=3$, the
-lower bound in \cref{thm:main} is only $\Hh{\Lam}(1)=2<\TREE(3)$, and at $n=2$ the upper
-bound $\TREE(2)=3<\Hh{\Th{1}}(2)=4$ holds by a margin of one. Moreover, the exact input
-threshold $n-1$ depends on the top-level assignment $\Lam\{x\}=\Th{x}$: replacing it by
-$\Lam\{x\}=\Th{f(x)}$ moves the threshold to the least $x\ge2$ with $f(x)\ge n-1$. What is
-robust across conventions is the level separation \eqref{eq:intro-sep}, uniform ordinal
+It is important to be explicit about what the theorem does and does not say. The indices
+$\Th{n-2}$ and $b_{n-2}$ in (1) have collapse arguments $\OmW(n-2)$ and $\OmW(n-2)+\Omega$:
+spending a label on the clock costs only the countable part of the argument, and that part
+is what (1) leaves open. The consecutive-input form (2) is much coarser. Its window
+contains $\Hh{\omega^\omega}(\TREE(n))$, and at $n=3$ its lower bound is only
+$\Hh{\Lam}(1)=2<\TREE(3)$. Moreover, its exact input threshold $n-1$ depends on the
+top-level assignment $\Lam\{x\}=\Th{x}$: replacing it by $\Lam\{x\}=\Th{f(x)}$ moves the
+threshold to the least $x\ge2$ with $f(x)\ge n-1$. The marker window does not involve the top
+row at all (with the input range $x\le\TREE(n-2)$ on its lower side). What is robust across
+conventions is the marker window, the level separation \eqref{eq:intro-sep}, uniform ordinal
 minimality below $\Lam$ (\cref{cor:minimality}\ref{win:minimality}), stability under uniform
 index shifts strictly below $\Lam$ (\cref{prop:stability}), and an axiomatic five-property
-criterion (\cref{def:goodfs}) under which the entire comparison persists without reference
-to the specific clauses of \cref{def:seq}.
+criterion (\cref{def:goodfs}) under which the comparisons persist without reference to the
+specific clauses of \cref{def:seq}.
 
 \begin{figure}[htb]
 \centering
@@ -79,16 +95,16 @@ to the specific clauses of \cref{def:seq}.
 \renewcommand{\arraystretch}{1.3}
 \begin{tabular}{@{}l@{\quad}c@{\;}c@{\;}c@{\;}c@{\;}c@{}}
 Upper & trees on $n$ labels & $\longrightarrow$ & weight-nonincreasing residuals
-      & $\longrightarrow$ & run of $\Hh{\Th{n-1}}(x)$ \\
+      & $\longrightarrow$ & run of $\Hh{b_{n-2}}(w)$ \\
 Lower & trees on $n$ labels & $\longleftarrow$ & codes on $n-2$ labels
       & $\longleftarrow$ & run of $\Hh{\Th{n-2}}(x)$
 \end{tabular}
-\caption{Read the upper construction from left to right ($n\ge3$, $x\ge2$)
+\caption{Read the upper construction from left to right ($n\ge3$, $w\ge83$)
 and the lower construction from right to left ($n\ge4$, $x\le\Hh{\Lam}(n-3)$).}\label{fig:roadmap}
 \ifdefined\JLCsubmission
 \par\smallskip\noindent\footnotesize\raggedright
 Alt text: The upper bound takes a sequence on n labels, applies weight-nonincreasing
-residuals, and bounds its length by a Hardy run at Theta(n-1).
+residuals, and bounds its length by a Hardy run at the marker b(n-2) just above Theta(n-2).
 The lower bound starts with a Hardy run at Theta(n-2), encodes its states using n-2
 labels, and adds a clock label and a leading leaf to produce a bad sequence on n labels.
 \fi
@@ -100,9 +116,11 @@ syntax-free intrinsic ordinal norm $\onorm{\alpha}$ defined directly on ordinals
 both sides of \cref{fig:roadmap}. For the upper bound, global strict regularity
 (\cref{hardy:regular}) forces a Hardy computation to hit any smaller ordinal whose norm is
 within the current input; combined with a weight-nonincreasing normed quasi-order calculus
-(\cref{sec:upper}) whose first residual has constant norm at most $11$, three marker
-iterations of $\Hh{b_q}$ bound $\TREE(n)$ via a $\vt$-free $\omega^3$-padded descent
-(\cref{sec:hardy}), and a fourth absorbs $\Hh{\omega^\omega}(\TREE(n))$. For the lower
+(\cref{sec:upper}) whose first residual has constant norm at most $11$, a single
+evaluation of $\Hh{b_{n-2}}$ at any input $w\ge83$ bounds $\TREE(n)$ via a $\vt$-free
+$\omega^3$-padded descent (\cref{sec:hardy}). Starting from $\Th{n-1}$ at input $2$, two
+evaluations of $\Hh{b_{n-2}}$ raise the input past $83$, a third bounds $\TREE(n)$, and a
+fourth absorbs $\Hh{\omega^\omega}(\TREE(n))$. For the lower
 bound, the same norm grows at most linearly per limit step and bounds the tree sizes of an
 order-reflecting ordinal-to-tree compiler (\cref{sec:lower}).
 
@@ -127,9 +145,10 @@ size rule. In an informal note on $\TREE(3)$ on Mathematics Stack Exchange, Weie
 \cite{Weiermann17} outlined assigning descending ordinals to bad sequences and applying a
 Hardy bound from \cite{BCW94}. In another informal Mathematics Stack Exchange post, Deedlit
 \cite{Deedlit16} identified $\Lam$ as the fast-growing level of $\TREE$ and sketched a lower
-bound using tree-size fundamental sequences, while allowing linear input rescaling or a
-higher ordinal index on the upper side. Wainer \cite[\S5]{Wainer10} used bad computation
-sequences for the miniaturized Kruskal theorem with a gap condition and a variable size
+bound using tree-size fundamental sequences. For the upper side it allowed a linear input
+rescaling or a higher ordinal index, and it reported that, according to Weiermann, upper
+bounds could be extracted from the maximal order type but had not been published. Wainer
+\cite[\S5]{Wainer10} used bad computation sequences for the miniaturized Kruskal theorem with a gap condition and a variable size
 allowance, and Friedman and Weiermann \cite[Theorem~6]{FW23} established finiteness and
 unprovability results for bounded-value term sequences including unordered homeomorphic
 embedding.

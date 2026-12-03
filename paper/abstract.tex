@@ -13,14 +13,18 @@ property via a single syntax-free intrinsic ordinal norm satisfying global stric
 regularity on $[0,\Lam)$.
 The same norm yields a weight-nonincreasing normed quasi-order calculus with constant
 initial norm for the upper bound and controls tree-code sizes for the lower bound.
-We prove the fixed-level separation
+We prove the marker window
 \[
-  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\qquad(k\ge2,\ 2\le x\le\Hh{\Lam}(k-1)),
+  \Hh{\Th{n-2}}(x)\ <\ \TREE(n)\ <\ \Hh{\vt(\OmW(n-2)+\Omega)}(w)
+  \qquad(n\ge3,\ x\le\Hh{\Lam}(n-3),\ w\ge83),
 \]
-uniform ordinal minimality below $\Lam$, the Ackermann gap
-$\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$ ($n\ge3$, $y\ge2$), and the consecutive-input
-comparison $\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ ($n\ge3$).
-We also isolate a five-axiom interface on fundamental sequences below $\Lam$ from which the
+whose two indices differ only in the countable part of their collapse arguments, and the
+consecutive-input comparison $\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ ($n\ge3$).
+We also prove the fixed-level
+separation $\TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)$ ($k\ge2$, $2\le x\le\Hh{\Lam}(k-1)$),
+uniform ordinal minimality below $\Lam$, and the Ackermann gap
+$\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$ ($n\ge3$, $y\ge2$).
+Finally, we isolate a five-axiom interface on fundamental sequences below $\Lam$ from which the
 two-sided comparison, a $\vt$-free regular descent theorem, and stability under uniform
 index shifts follow.
 All main theorems are formally verified in Lean~4 with Mathlib.
