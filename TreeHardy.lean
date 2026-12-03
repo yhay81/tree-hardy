@@ -315,7 +315,7 @@ theorem ordinal_minimality_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS 
   rw [Lambda_eq] at hα ⊢
   exact TreeLean.Semantic.below_limitOrdinal_lt_TREE_window_of_goodFS hs hα
 
-/-! ## The marker window (the case `x ≤ H_Λ(n-3)` of Theorem 2.8(2)) -/
+/-! ## The marker window (Theorem 2.8(2) minus its first bound, for `x ≤ H_Λ(n-3)` and `n ≥ 3`) -/
 
 /-- The marker `b_k = ϑ(Ω^ω·k + Ω)` just above the finite level `Θ_k = ϑ(Ω^ω·k)` (Section 5). -/
 noncomputable abbrev marker (k : ℕ) : Ordinal.{0} := theta (Omega ^ ω * k + Omega)
