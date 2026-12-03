@@ -1821,15 +1821,92 @@ private theorem mixed_avoids {r : ℕ} (z d : Fin r) {t : T (Option (Fin r))}
         cnt_map_avoid clockMap (some d) (by simp [clockMap]) c
       omega
 
+/-- **Amplifier tree** `j⟨none⟨j⟩, c̄⟩`: a data root `j` above the clock-over-data stub `none⟨j⟩`
+and a clock copy `c̄` of the one-label tree `c`. A block of these trees, paced by a one-label bad
+sequence, raises the size budget of the opening from `TREE(r + 1)` to `fgh 3 (TREE(r + 1) + 8)`. -/
+private def ampTree {r : ℕ} (j : Fin r) (c : T Unit) : T (Option (Fin r)) :=
+  .node (some j) [wrap none (T.leaf (some j)), T.map clockMap c]
+
+private theorem ampTree_size {r : ℕ} (j : Fin r) (c : T Unit) :
+    (ampTree j c).size = 3 + c.size := by
+  simp only [ampTree, wrap, T.leaf, T.size, T.sizeL, size_map]
+  omega
+
+private theorem clock_avoids_data {r : ℕ} (j : Fin r) (c : T Unit) :
+    cnt (some j) (T.map clockMap c) = 0 :=
+  cnt_map_avoid clockMap (some j) (by simp [clockMap]) c
+
+private theorem ampTree_reflect {r : ℕ} (j : Fin r) {c d : T Unit}
+    (he : T.Emb (ampTree j c) (ampTree j d)) : T.Emb c d := by
+  cases he with
+  | sub hm hh =>
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl
+    · have hs := emb_size_le hh
+      rw [ampTree_size] at hs
+      simp only [wrap, T.leaf, T.size, T.sizeL] at hs
+      omega
+    · have hc := cnt_mono (some j) hh
+      rw [clock_avoids_data] at hc
+      simp [ampTree, cnt, cntL] at hc
+  | root _ _ _ f inj hh =>
+    have hz := hh 0
+    have ho := hh 1
+    have zero : f 0 = 0 := by
+      by_contra h
+      have one : f 0 = 1 := by
+        apply Fin.ext
+        have nb := (f 0).isLt
+        have ne : (f 0).val ≠ 0 := fun q => h (Fin.ext q)
+        change (f 0).val < 2 at nb; change (f 0).val = 1; omega
+      rw [one] at hz
+      change T.Emb (wrap none (T.leaf (some j))) (T.map clockMap d) at hz
+      have hc := cnt_mono (some j) hz
+      rw [clock_avoids_data] at hc
+      simp [wrap, T.leaf, cnt, cntL] at hc
+    have one : f 1 = 1 := by
+      have ne : (f 1).val ≠ 0 := fun h => (by decide : (1 : Fin 2) ≠ 0)
+        (inj ((Fin.ext h).trans zero.symm))
+      apply Fin.ext
+      have nb := (f 1).isLt
+      change (f 1).val < 2 at nb; change (f 1).val = 1; omega
+    rw [one] at ho
+    exact of_not_not (fun h => not_emb_map clockMap (fun _ => ()) (by simp) h ho)
+
+/-- A clock vertex above a data vertex `j` above a nonempty subtree cannot enter an amplifier
+tree: there the only clock vertex with a data descendant has a single leaf below it. -/
+private theorem fill_avoids_amp {r : ℕ} (j : Fin r) (u : T (Option (Fin r))) (c : T Unit) :
+    ¬ T.Emb (wrap none (wrap (some j) u)) (ampTree j c) := by
+  intro he
+  cases he with
+  | sub hm hh =>
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl
+    · have hs := emb_size_le hh
+      have hu := size_pos u
+      simp only [wrap, T.leaf, T.size, T.sizeL] at hs
+      omega
+    · have hc := cnt_mono (some j) hh
+      rw [clock_avoids_data] at hc
+      simp [wrap, cnt, cntL] at hc
+
+/-- Amplifier trees contain a clock vertex above a data vertex, so they never embed into the
+clocked Hardy codes `timed z u d`. -/
+private theorem amp_avoids_timed {r : ℕ} (z j : Fin r) (c : T Unit) (u : T (Fin r))
+    (d : T Unit) : ¬ T.Emb (ampTree j c) (timed z u d) := by
+  intro he
+  exact mixed_avoids z j (t := T.leaf (some j)) (by simp [cnt, cntL]) u d
+    (child_emb he _ _ rfl (wrap none (T.leaf (some j))) (by simp))
+
 /-- **Uniform mixed data+clock opening** for all `r ≥ 2`: uses `Option (Fin r)` (`r + 1 ≥ 3`
 labels) to embed a maximal `TREE(r + 1)` sequence (minus its first leaf) under two wrappers after
 a 2-tree tag-excluding header, achieving opening length `treeNumber (r + 1) + 1` uniformly
-without splitting `r = 2` vs `r ≥ 3`. -/
-private theorem prepend_mixed_opening {r b : ℕ} (hr : 2 ≤ r)
-    {ys : List (T (Option (Fin r)))} (legal : BadWL b ys)
-    (shape : ∀ y ∈ ys, ∃ t c, y = timed ⟨0, by omega⟩ t c)
-    (hroom : b ≤ treeNumber (r + 1) + 2) :
-    treeNumber (r + 1) + 1 + ys.length < treeNumber (r + 2) := by
+without splitting `r = 2` vs `r ≥ 3`. No tree of the opening embeds into a clocked code or into
+an amplifier tree. -/
+private theorem mixed_opening {r : ℕ} (hr : 2 ≤ r) :
+    ∃ pre : List (T (Option (Fin r))), BadWL 1 pre ∧ pre.length = treeNumber (r + 1) + 1 ∧
+      (∀ s ∈ pre, ∀ (u : T (Fin r)) (c : T Unit), ¬ T.Emb s (timed ⟨0, by omega⟩ u c)) ∧
+      (∀ s ∈ pre, ∀ c : T Unit, ¬ T.Emb s (ampTree ⟨1, by omega⟩ c)) := by
   let z0 : Fin r := ⟨0, by omega⟩
   let z1 : Fin r := ⟨1, by omega⟩
   let tag : Option (Fin r) := some z0
@@ -1903,17 +1980,80 @@ private theorem prepend_mixed_opening {r b : ℕ} (hr : 2 ≤ r)
     simp only [pre, firstPair, body, List.length_append, List.length_cons, List.length_nil,
       List.length_map, hlenxs]
     omega
-  rw [← hpre_len]
+  refine ⟨pre, hp, hpre_len, ?_, ?_⟩
+  · intro s hs u c he
+    rcases List.mem_append.1 hs with h | h
+    · simp only [firstPair, List.mem_cons, List.not_mem_nil, or_false] at h
+      rcases h with rfl | rfl
+      · exact mixed_avoids z0 z0 (t := T.leaf tag) (by simp [tag, cnt, cntL]) u c he
+      · exact mixed_avoids z0 z1 (t := T.leaf blue) (by simp [blue, cnt, cntL]) u c
+          (child_emb he _ _ rfl (mix blue) (by simp))
+    · obtain ⟨v, _, rfl⟩ := List.mem_map.1 h
+      exact mixed_avoids z0 z1 (t := wrap blue (T.map f v)) (by simp [wrap, blue, cnt]) u c he
+  · intro s hs c he
+    rcases List.mem_append.1 hs with h | h
+    · have hcl : cnt tag (T.map clockMap c) = 0 :=
+        cnt_map_avoid clockMap tag (by simp [clockMap, tag]) c
+      have hz : cnt tag (ampTree z1 c) = 0 := by
+        simp [ampTree, wrap, T.leaf, cnt, cntL, hcl, tag, z0, z1]
+      have hc := cnt_mono tag he
+      rw [hz] at hc
+      simp only [firstPair, List.mem_cons, List.not_mem_nil, or_false] at h
+      rcases h with rfl | rfl <;> simp [mix, wrap, T.leaf, cnt, cntL, tag] at hc
+    · obtain ⟨v, _, rfl⟩ := List.mem_map.1 h
+      exact fill_avoids_amp z1 (T.map f v) c he
+
+private theorem prepend_mixed_opening {r b : ℕ} (hr : 2 ≤ r)
+    {ys : List (T (Option (Fin r)))} (legal : BadWL b ys)
+    (shape : ∀ y ∈ ys, ∃ t c, y = timed ⟨0, by omega⟩ t c)
+    (hroom : b ≤ treeNumber (r + 1) + 2) :
+    treeNumber (r + 1) + 1 + ys.length < treeNumber (r + 2) := by
+  obtain ⟨pre, hp, hlen, hav, -⟩ := mixed_opening hr
+  rw [← hlen]
   refine prepend_disjoint_opening hp legal (by omega) fun s hs y hy he => ?_
   obtain ⟨u, c, rfl⟩ := shape y hy
-  rcases List.mem_append.1 hs with h | h
-  · simp only [firstPair, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with rfl | rfl
-    · exact mixed_avoids z0 z0 (t := T.leaf tag) (by simp [tag, cnt, cntL]) u c he
-    · exact mixed_avoids z0 z1 (t := T.leaf blue) (by simp [blue, cnt, cntL]) u c
-        (child_emb he _ _ rfl (mix blue) (by simp))
-  · obtain ⟨v, _, rfl⟩ := List.mem_map.1 h
-    exact mixed_avoids z0 z1 (t := wrap blue (T.map f v)) (by simp [wrap, blue, cnt]) u c he
+  exact hav s hs u c he
+
+/-- **Amplified opening.** After the mixed opening of length `TREE(r + 1) + 1`, a block of
+amplifier trees paced by a `(TREE(r + 1) - 1)`-controlled one-label bad sequence raises the size
+budget available to the clocked Hardy codes to `TREE(r + 1) + 2 + fgh 3 (TREE(r + 1) + 8)`. -/
+private theorem prepend_amplified_opening {r b : ℕ} (hr : 2 ≤ r)
+    {ys : List (T (Option (Fin r)))} (legal : BadWL b ys)
+    (shape : ∀ y ∈ ys, ∃ t c, y = timed ⟨0, by omega⟩ t c)
+    (hroom : b ≤ treeNumber (r + 1) + 2 + fgh 3 (treeNumber (r + 1) + 8)) :
+    ys.length < treeNumber (r + 2) := by
+  obtain ⟨pre, hp, hlen, hav, hamp⟩ := mixed_opening hr
+  have hT := treeNumber_ge_fgh3 (n := r + 1) (by omega)
+  have hf := fgh_infl 3 (r + 1 + 18) (by omega)
+  obtain ⟨cs, hcs, hcslen⟩ := clock_uniform (treeNumber (r + 1) - 1) (by omega)
+  let z1 : Fin r := ⟨1, by omega⟩
+  let amp := cs.map (ampTree z1)
+  have hampBad : BadWL (1 + pre.length) amp := by
+    constructor
+    · intro i hi
+      have hi' : i < cs.length := by simpa [amp] using hi
+      have h := hcs.size_le i hi'
+      simp only [amp, List.getElem_map, ampTree_size]
+      omega
+    · intro i j hj hij e
+      simp only [amp, List.getElem_map] at e
+      exact hcs.no_emb i j (by simpa [amp] using hj) hij (ampTree_reflect z1 e)
+  have hp' : BadWL 1 (pre ++ amp) := append_badWL hp hampBad fun s hs t ht => by
+    obtain ⟨c, _, rfl⟩ := List.mem_map.1 ht
+    exact hamp s hs c
+  have hlen' : (pre ++ amp).length = treeNumber (r + 1) + 1 + cs.length := by
+    simp [amp, hlen]
+  have hcs9 : fgh 3 (treeNumber (r + 1) + 8) ≤ cs.length := by
+    have e : treeNumber (r + 1) - 1 + 9 = treeNumber (r + 1) + 8 := by omega
+    rw [e] at hcslen
+    exact hcslen
+  have htotal := prepend_disjoint_opening hp' legal (by omega) fun s hs y hy he => by
+    obtain ⟨u, c, rfl⟩ := shape y hy
+    rcases List.mem_append.1 hs with h | h
+    · exact hav s h u c he
+    · obtain ⟨c', _, rfl⟩ := List.mem_map.1 h
+      exact amp_avoids_timed _ z1 c' u c he
+  omega
 
 /-! ## 7. Fast-growing dominance (`fgh 3`), main lower bound, and ordinal minimality -/
 
@@ -2039,12 +2179,15 @@ private theorem fgh_room (k : ℕ) : 4 * (g_fgh k + k + 10) ≤ A_fgh k := by
   exact hfin.trans hto3
 
 /-- The last clock block bounds the clock function evaluated at the entire Hardy output
-for any `GoodFS` fundamental-sequence system. -/
-private theorem clocked_lower_below {s : LimitSteps} (hs_good : GoodFS s)
+for any `GoodFS` fundamental-sequence system, given an opening that accepts the clocked codes
+at size budget `A_fgh k`. -/
+private theorem clocked_lower_core {s : LimitSteps} (hs_good : GoodFS s)
     {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))
     (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
-    (hopen : A_fgh k ≤ treeNumber (r + 1) + 2) :
+    (opening : ∀ ys : List (T (Option (Fin r))), BadWL (A_fgh k) ys →
+      (∀ y ∈ ys, ∃ t c, y = timed (⟨0, by omega⟩ : Fin r) t c) →
+        ys.length < treeNumber (r + 2)) :
     A_fgh (hardy s a x) < treeNumber (r + 2) := by
   obtain ⟨m, rfl⟩ : ∃ m, r = m + 1 := ⟨r - 1, by omega⟩
   have ha_top : a < limitOrdinal := ha.trans (collapse_level_lt_top (m + 1))
@@ -2078,8 +2221,33 @@ private theorem clocked_lower_below {s : LimitSteps} (hs_good : GoodFS s)
   have hx_half : x ≤ A_fgh k / 2 := by have := fgh_room k; omega
   have hlen := (mon (hs.le.trans (Nat.add_le_add_right hx_half xs.length))).trans
     (len (by simp [xs, stList]))
-  have htotal := prepend_mixed_opening hr legal shape' hopen
+  have htotal := opening ys legal shape'
   omega
+
+
+/-- The last clock block after the mixed opening (size budget `TREE(r + 1) + 2`). -/
+private theorem clocked_lower_below {s : LimitSteps} (hs_good : GoodFS s)
+    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
+    (ha : a < collapse (weight * (r : Ordinal.{0})))
+    (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
+    (hopen : A_fgh k ≤ treeNumber (r + 1) + 2) :
+    A_fgh (hardy s a x) < treeNumber (r + 2) :=
+  clocked_lower_core hs_good hr hk ha hnorm hx fun _ legal shape => by
+    have := prepend_mixed_opening hr legal shape hopen
+    omega
+
+/-- The last clock block after the amplified opening: the Hardy input may now be as large as
+`TREE(r + 1)`. -/
+private theorem clocked_lower_below_amp {s : LimitSteps} (hs_good : GoodFS s)
+    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
+    (ha : a < collapse (weight * (r : Ordinal.{0})))
+    (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k) (hkT : k ≤ treeNumber (r + 1)) :
+    A_fgh (hardy s a x) < treeNumber (r + 2) :=
+  clocked_lower_core hs_good hr hk ha hnorm hx fun _ legal shape =>
+    prepend_amplified_opening hr legal shape (by
+      have := fgh_mono 3 (show k + 8 ≤ treeNumber (r + 1) + 8 by omega)
+      unfold A_fgh
+      omega)
 
 /-- Unified trace simulation below `Θ_r` for any `GoodFS` fundamental-sequence system. -/
 theorem lower_below_of_goodFS {s : LimitSteps} (hs : GoodFS s)
@@ -2112,6 +2280,36 @@ private theorem clocked_endpoint {s : LimitSteps} (hs : GoodFS s) {n : ℕ} (hn 
   have hf := treeNumber_ge_fgh3 (n := n + 1) (by omega)
   have hmono : A_fgh (n + 10) ≤ fgh 3 (n + 1 + 18) := fgh_mono 3 (by omega)
   omega
+
+/-- Level bound after the amplified opening, for any input `x ≤ k ≤ TREE(r + 1)`. -/
+private theorem clocked_level_below_amp {s : LimitSteps} (hs : GoodFS s)
+    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) (hx : x ≤ k) (hkT : k ≤ treeNumber (r + 1)) :
+    A_fgh (hardy s (collapse (weight * (r : Ordinal.{0}))) x) < treeNumber (r + 2) := by
+  obtain ⟨q, rfl⟩ : ∃ q, r = q + 1 := ⟨r - 1, by omega⟩
+  have hlim := eps_limit (collapse_level_eps q)
+  have hnorm := hs.norm_step (collapse_level_lt_top (q + 1)) hlim x
+  rw [norm_collapse_level (q + 1)] at hnorm
+  have hbase : 2 ≤ runNorm k := (by decide : 2 ≤ 6).trans (runNorm_mono (Nat.zero_le k))
+  rw [hardy_limit _ hlim]
+  exact clocked_lower_below_amp hs hr hk (s.lt _ hlim x)
+    (hnorm.trans (stepNorm_mono hbase (by omega))) hx hkT
+
+/-- **One Hardy step below the next value of `TREE`.** For `r ≥ 2`, every input up to
+`TREE(r + 1)` keeps the Hardy function at `Θ_r` below `TREE(r + 2)`, for any `GoodFS`
+fundamental-sequence system. The amplified opening (`prepend_amplified_opening`) supplies the
+size budget for clocked codes at inputs as large as `TREE(r + 1)`. -/
+theorem level_lt_TREE_of_le_TREE_succ_of_goodFS {s : LimitSteps} (hs : GoodFS s)
+    {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
+    hardy s (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) := by
+  have hT := treeNumber_ge_fgh3 (n := r + 1) (by omega)
+  have h := clocked_level_below_amp hs hr (k := treeNumber (r + 1)) (by omega) hx le_rfl
+  have hroom := fgh_room (hardy s (collapse (weight * (r : Ordinal.{0}))) x)
+  omega
+
+/-- **One Hardy step below the next value of `TREE`** for the canonical fundamental sequences. -/
+theorem level_lt_TREE_of_le_TREE_succ {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
+    hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) :=
+  level_lt_TREE_of_le_TREE_succ_of_goodFS semSteps_goodFS hr hx
 
 /-- Main lower bound for arguments at least two under any `GoodFS` system. -/
 theorem lower_ge_two_of_goodFS {s : LimitSteps} (hs : GoodFS s) {n : ℕ} (hn : 2 ≤ n) :

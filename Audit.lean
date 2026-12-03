@@ -40,3 +40,6 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.ordinal_minimality_of_goodFS
 #print axioms TreeHardy.marker_window
 #print axioms TreeHardy.marker_upper_of_goodFS
+#print axioms TreeHardy.level_window
+#print axioms TreeHardy.tree_step
+#print axioms TreeHardy.tree_step_of_goodFS

@@ -9,8 +9,8 @@ All definitions referenced in the theorem statements live in a single zero-proof
 specification file (`TreeLean/Spec.lean`). Everything else in the repository is the proof.
 
 * `TREE`, `theta`, `Lambda`, `Theta`, `H`, `norm` are the objects of Sections 2 and 5.
-* `marker_window` is Theorem 2.8(1), and `main` is Theorem 2.8(2) (with `main_lower` giving the
-  lower bound for all `i : ℕ`,
+* `tree_step` is Theorem 2.8(1), `level_window` is Theorem 2.8(2), and `main` is Theorem 2.8(3)
+  (with `main_lower` giving the lower bound for all `i : ℕ`,
   `TREE_one`, `TREE_two` witnessing the sharpness of `n ≥ 3`, and `ordinal_minimality`
   giving the finite-power specialization of ordinal minimality).
 * Corollary 2.9 gives the exact label count across a range of inputs (`least_labels_at_level`),
@@ -87,9 +87,9 @@ theorem fs_cofinal {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Order.IsSuccLi
     {β : Ordinal.{0}} (hβ : β < α) : ∃ n, β < fs.bracket α n :=
   TreeLean.Semantic.sem_cofinal (Lambda_eq ▸ hα) hl hβ
 
-/-! ## Theorem 2.8(2) and Corollary 2.9 -/
+/-! ## Theorem 2.8(3) and Corollary 2.9 -/
 
-/-- **Theorem 2.8(2).** For every `n ≥ 3`, `H_Λ(n-2) < TREE(n) < H_Λ(n-1)`. -/
+/-- **Theorem 2.8(3).** For every `n ≥ 3`, `H_Λ(n-2) < TREE(n) < H_Λ(n-1)`. -/
 theorem main {n : ℕ} (hn : 3 ≤ n) : H Lambda (n - 2) < TREE n ∧ TREE n < H Lambda (n - 1) := by
   rw [Lambda_eq]; exact TreeLean.Semantic.hardy_sandwich hn
 
@@ -315,12 +315,12 @@ theorem ordinal_minimality_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS 
   rw [Lambda_eq] at hα ⊢
   exact TreeLean.Semantic.below_limitOrdinal_lt_TREE_window_of_goodFS hs hα
 
-/-! ## The marker window (Theorem 2.8(1)) -/
+/-! ## The marker window (the case `x ≤ H_Λ(n-3)` of Theorem 2.8(2)) -/
 
 /-- The marker `b_k = ϑ(Ω^ω·k + Ω)` just above the finite level `Θ_k = ϑ(Ω^ω·k)` (Section 5). -/
 noncomputable abbrev marker (k : ℕ) : Ordinal.{0} := theta (Omega ^ ω * k + Omega)
 
-/-- **Theorem 2.8(1), the marker window.** `TREE(n)` exceeds the finite level `Θ_{n-2}` at every
+/-- **The marker window.** `TREE(n)` exceeds the finite level `Θ_{n-2}` at every
 input up to `H_Λ(n-3)` and stays below the marker `b_{n-2} = ϑ(Ω^ω·(n-2) + Ω)` at every input
 `w ≥ 83`; the two indices differ only in the countable part of their collapse arguments. -/
 theorem marker_window {n x w : ℕ} (hn : 3 ≤ n) (hx : x ≤ H Lambda (n - 3)) (hw : 83 ≤ w) :
@@ -333,5 +333,50 @@ theorem marker_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {n w : ℕ} (hn : 3 ≤ n) (hw : 83 ≤ w) :
     TREE n < TreeLean.FDW.hardy s (marker (n - 2)) w :=
   TreeLean.Semantic.treeNumber_lt_hardy_marker_of_goodFS hs hn hw
+
+/-! ## The Hardy step (Theorem 2.8(1)–(2)) -/
+
+private theorem TREE_succ_ge_83 {k : ℕ} (hk : 2 ≤ k) : 83 ≤ TREE (k + 1) := by
+  have hT := TreeLean.Semantic.treeNumber_ge_fgh3 (n := k + 1) (by omega)
+  have h2 := TreeLean.FDW.fgh_mono_level (i := 2) (j := 3) (z := k + 1 + 18) (by omega)
+    (by omega)
+  rw [TreeLean.FDW.fgh_two] at h2
+  have hpow : 64 ≤ 2 ^ (k + 1 + 18) :=
+    (by decide : 64 ≤ 2 ^ 6).trans (Nat.pow_le_pow_right (by decide) (by omega))
+  change 83 ≤ TreeLean.Semantic.treeNumber (k + 1)
+  nlinarith
+
+/-- **Theorem 2.8(2), levels and marker.** For `k ≥ 2`, the Hardy function at `Θ_k` lies strictly
+between `TREE(k + 1)` and `TREE(k + 2)` at every input `2 ≤ x ≤ TREE(k + 1)`, and one evaluation
+at the marker `b_k` with any input `w ≥ 83` exceeds `TREE(k + 2)`. -/
+theorem level_window {k x w : ℕ} (hk : 2 ≤ k) (hx2 : 2 ≤ x) (hx : x ≤ TREE (k + 1))
+    (hw : 83 ≤ w) :
+    TREE (k + 1) < H (Theta k) x ∧ H (Theta k) x < TREE (k + 2) ∧
+      TREE (k + 2) < H (marker k) w := by
+  refine ⟨?_, TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ hk hx, ?_⟩
+  · simpa using level_upper (n := k + 1) (y := x) (by omega) hx2
+  · have h := TreeLean.Semantic.treeNumber_lt_hardy_marker (n := k + 2) (w := w) (by omega) hw
+    rw [show k + 2 - 2 = k by omega] at h
+    exact h
+
+/-- **Theorem 2.8(1), the Hardy step.** For `k ≥ 2`, `TREE(k + 2)` lies strictly between one
+evaluation of the Hardy function at `Θ_k = ϑ(Ω^ω·k)` and one evaluation at the marker
+`b_k = ϑ(Ω^ω·k + Ω)`, both at the input `TREE(k + 1)`. -/
+theorem tree_step {k : ℕ} (hk : 2 ≤ k) :
+    H (Theta k) (TREE (k + 1)) < TREE (k + 2) ∧ TREE (k + 2) < H (marker k) (TREE (k + 1)) := by
+  have h83 := TREE_succ_ge_83 hk
+  obtain ⟨-, hlo, hhi⟩ := level_window hk (by omega) le_rfl h83
+  exact ⟨hlo, hhi⟩
+
+/-- The Hardy step for *any* fundamental-sequence system satisfying `GoodFS`. -/
+theorem tree_step_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s) {k : ℕ}
+    (hk : 2 ≤ k) :
+    TreeLean.FDW.hardy s (Theta k) (TREE (k + 1)) < TREE (k + 2) ∧
+      TREE (k + 2) < TreeLean.FDW.hardy s (marker k) (TREE (k + 1)) := by
+  refine ⟨TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ_of_goodFS hs hk le_rfl, ?_⟩
+  have h := marker_upper_of_goodFS hs (n := k + 2) (w := TREE (k + 1)) (by omega)
+    (TREE_succ_ge_83 hk)
+  rw [show k + 2 - 2 = k by omega] at h
+  exact h
 
 end TreeHardy
