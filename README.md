@@ -1,9 +1,8 @@
-# TREE between two consecutive values of the Hardy function
+# From TREE(k+1) to TREE(k+2) in one Hardy step
 
 The manuscript and its Lean 4 formalization are maintained together here.
 
-> Yusuke Hayashi, *TREE between two consecutive values of the Hardy function at
-> ϑ(Ω^ω ω)*, 2026.
+> Yusuke Hayashi, *From TREE(k+1) to TREE(k+2) in one Hardy step*, 2026.
 
 [Read the paper (PDF)](paper/tree-hardy.pdf) · [LaTeX source](paper/main.tex)
 
@@ -11,7 +10,7 @@ The manuscript can be built from this checkout alone using
 `./paper/build.sh` (pdfLaTeX and latexmk). This produces the preprint
 `paper/main.pdf`, the TeX submission archive, and the journal review copy.
 Sections 4–7 and the Lean sources are synchronized at commit
-[`fe9da25`](https://github.com/yhay81/tree-hardy/tree/fe9da25b3d48e67fb798f3d0c14172bec368a110),
+[`e8f32aa`](https://github.com/yhay81/tree-hardy/tree/e8f32aaf07c71995b1373ca2086c27ae23462a26),
 using the weight-nonincreasing normed quasi-order calculus (`TreeLean/Semantic/NQO.lean`),
 the five-axiom `GoodFS` interface, and the `ϑ`-free regular descent-to-Hardy theorem.
 

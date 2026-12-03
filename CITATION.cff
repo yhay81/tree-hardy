@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "tree-hardy: Lean 4 formalization of TREE between two consecutive values of the Hardy function at ϑ(Ω^ω ω)"
+title: "tree-hardy: Lean 4 formalization of the Hardy step from TREE(k+1) to TREE(k+2)"
 message: "If you use this formalization or refer to its results, please cite it using the metadata below."
 type: software
 authors:
@@ -23,17 +23,18 @@ keywords:
   - Lean 4
   - Mathlib
 abstract: >-
-  Lean 4 / Mathlib formalization proving H_Λ(n-2) < TREE(n) < H_Λ(n-1) for all n ≥ 3,
-  where Λ = ϑ(Ω^ω ω) and H_α is the Hardy hierarchy along the Buchholz-style fundamental
-  sequences of Fernández-Duque and Weiermann (2024) with the domain convention stated
-  in the paper. A single ordinal norm controls both the residuals used for the upper
+  Lean 4 / Mathlib formalization proving H_{Θ_k}(TREE(k+1)) < TREE(k+2) < H_{b_k}(TREE(k+1))
+  for all k ≥ 2, where Θ_k = ϑ(Ω^ω·k), b_k = ϑ(Ω^ω·k + Ω), and H_α is the Hardy hierarchy
+  along the Buchholz-style fundamental sequences of Fernández-Duque and Weiermann (2024)
+  with the domain convention stated in the paper. It also proves
+  H_Λ(n-2) < TREE(n) < H_Λ(n-1) for all n ≥ 3, where Λ = ϑ(Ω^ω ω). A single ordinal norm controls both the residuals used for the upper
   bound and the tree codes used for the lower bound.
   The public theorems audited in Audit.lean depend only on the standard axioms
   (propext, Classical.choice, Quot.sound) with no sorry, custom axioms, unsafe
   declarations, or native_decide.
 preferred-citation:
   type: article
-  title: "TREE between two consecutive values of the Hardy function at ϑ(Ω^ω ω)"
+  title: "From TREE(k+1) to TREE(k+2) in one Hardy step"
   authors:
     - family-names: Hayashi
       given-names: Yusuke
