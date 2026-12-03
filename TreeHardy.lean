@@ -20,7 +20,8 @@ specification file (`TreeLean/Spec.lean`). Everything else in the repository is 
   *any* functions extending `ϑ` (Definition 2.4), the fundamental sequences (Definition 2.6,
   clauses (H1)–(H4)) and the Hardy functions (equation (2.1)) on any larger domain `D`.
 * `GoodFS` (Definition 5.4), `regular_descent_pad` (Theorem 5.6), `regular_descent_hardy`
-  (Remark 5.7), `level_upper_of_goodFS` (Theorem 5.11), `main_of_goodFS`, and
+  (Remark 5.7), `marker_upper_of_goodFS` (Proposition 5.11), `level_upper_of_goodFS`
+  (Theorem 5.12), `tree_step_of_goodFS`, `main_of_goodFS`, and
   `ordinal_minimality_of_goodFS` give the syntax-free descent and five-axiom generalizations
   of Sections 5 and 6.
 -/
@@ -120,13 +121,13 @@ theorem level_lower_of_le_TREE {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ TREE (n - 
     H (Theta (n - 2)) x < TREE n :=
   TreeLean.Semantic.level_lt_TREE_of_le_two_labels_back hn hx
 
-/-- The least label count reaching a fixed level throughout the range in Corollary 2.9(1). -/
-theorem least_labels_at_level {k x : ℕ} (hk : 2 ≤ k) (hx : 2 ≤ x) (hcap : x ≤ H Lambda (k - 1)) :
+/-- The least label count reaching a fixed level throughout the range `2 ≤ x ≤ TREE(k+1)`
+in Theorem 2.8(2) and Corollary 2.9(1). -/
+theorem least_labels_at_level {k x : ℕ} (hk : 2 ≤ k) (hx : 2 ≤ x) (hcap : x ≤ TREE (k + 1)) :
     IsLeast {m : ℕ | H (Theta k) x ≤ TREE m} (k + 2) := by
-  have lower := level_lower (n := k + 2) (x := x) (by omega)
-    (by simpa only [show k + 2 - 3 = k - 1 by omega] using hcap)
+  have lower := TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ hk hcap
   have upper := level_upper (n := k + 1) (by omega) hx
-  simp only [Nat.add_sub_cancel] at lower upper
+  simp only [Nat.add_sub_cancel] at upper
   refine ⟨lower.le, ?_⟩
   intro m hm
   change H (Theta k) x ≤ TREE m at hm
@@ -301,7 +302,7 @@ theorem main_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s) {n : ℕ} (
   rw [Lambda_eq]
   exact TreeLean.Semantic.main_of_goodFS hs hn
 
-/-- Level upper bound (Theorem 5.11) for *any* fundamental-sequence system satisfying `GoodFS`. -/
+/-- Level upper bound (Theorem 5.12) for *any* fundamental-sequence system satisfying `GoodFS`. -/
 theorem level_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {n y : ℕ} (hn : 2 ≤ n) (hy : 2 ≤ y) :
     TREE n < TreeLean.FDW.hardy s (Theta (n - 1)) y :=
@@ -322,13 +323,13 @@ noncomputable abbrev marker (k : ℕ) : Ordinal.{0} := theta (Omega ^ ω * k + O
 
 /-- **The marker window.** `TREE(n)` exceeds the finite level `Θ_{n-2}` at every
 input up to `H_Λ(n-3)` and stays below the marker `b_{n-2} = ϑ(Ω^ω·(n-2) + Ω)` at every input
-`w ≥ 83`; the two indices differ only in the countable part of their collapse arguments. -/
+`w ≥ 83`; the two collapse arguments share `Ω^ω·(n-2)` and differ only by `+Ω` (below `Ω^2`). -/
 theorem marker_window {n x w : ℕ} (hn : 3 ≤ n) (hx : x ≤ H Lambda (n - 3)) (hw : 83 ≤ w) :
     H (Theta (n - 2)) x < TREE n ∧ TREE n < H (marker (n - 2)) w :=
   ⟨level_lower hn hx, TreeLean.Semantic.treeNumber_lt_hardy_marker hn hw⟩
 
-/-- The upper half of the marker window for *any* fundamental-sequence system satisfying
-`GoodFS` (only global regularity and additive `ω^d`-padding are used). -/
+/-- Single-evaluation marker upper bound (Proposition 5.11) for *any* fundamental-sequence system
+satisfying `GoodFS` (only global regularity and additive `ω^d`-padding are used). -/
 theorem marker_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {n w : ℕ} (hn : 3 ≤ n) (hw : 83 ≤ w) :
     TREE n < TreeLean.FDW.hardy s (marker (n - 2)) w :=
