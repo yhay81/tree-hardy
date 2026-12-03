@@ -326,10 +326,14 @@ $\Lam\{\cdot\}$ once the input range on the left is taken to be $x\le\TREE(n-2)$
 \cref{cor:minimality}), so it is unaffected by the resampling in
 \cref{prop:stability}\ref{stab:sample}. We have $\Hh{\Lam}(0)=1$, and $\Hh{\alpha}(x)>x$ whenever
 $\alpha>0$ and $x\ge1$, so $n-2\le\Hh{\Lam}(n-3)$; as $\Hh{\Lam}(n-2)=\Hh{\Th{n-2}}(n-2)$ by
-\ref{H3}, the lower half of \ref{main:diag} is the case $x=n-2$ of \ref{main:window}. The upper half of \ref{main:diag}
-does not follow from \ref{main:window}; it is proved through the level
-$\Th{n-1}=\Lam\{n-1\}$ (\cref{hardy:upper}). The upper half of \ref{main:window} is proved after
-\cref{hardy:goodfs-upper}, and its lower half is \cref{cor:minimality}\ref{win:level}.
+\ref{H3}, the lower half of \ref{main:diag} is the case $x=n-2$ of \ref{main:window}.
+The upper half of \ref{main:diag} also follows from \ref{main:window}. For $x\ge2$ the proof
+of \cref{hardy:goodfs-upper} writes $\Hh{\Th{n-1}}(x)=\Hh{b_{n-2}}^{\,y}(y)=\Hh{b_{n-2}}(w)$
+with $y\ge4$ and $w=\Hh{b_{n-2}}^{\,y-1}(y)\ge\Hh{b_{n-2}}^{\,2}(y)\ge200$, so
+\ref{main:window} at this $w$ gives $\TREE(n)<\Hh{\Th{n-1}}(x)$; take $x=n-1$. Thus
+\ref{main:window} implies \ref{main:diag} and the upper bound of
+\cref{cor:minimality}\ref{win:level} for $n\ge3$. The upper half of \ref{main:window} is proved
+after \cref{hardy:goodfs-upper}, and its lower half is \cref{cor:minimality}\ref{win:level}.
 
 The case $n=2$ of \ref{main:diag} fails because $\TREE(2)=3>2=\Hh{\Lam}(1)$. Together with
 $\TREE(1)=\Hh{\Lam}(0)=1$ (\cref{sec:outline}), \ref{main:diag} gives the full interleaving
