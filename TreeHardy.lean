@@ -14,12 +14,14 @@ specification file (`TreeLean/Spec.lean`). Everything else in the repository is 
   giving the finite-power specialization of ordinal minimality).
 * Corollary 2.9 gives the exact label count across a range of inputs (`least_labels_at_level`),
   ordinal minimality (`ordinal_minimality_uniform`), and the Ackermann gap (`ackermann_gap`).
-* `literal_realizes_iff` and `first_step_overshoot` are Proposition 2.11.
-* `extension_agrees` and `main_of_clauses` (Corollary 2.12) show that the comparison holds for
+* `first_step_overshoot` is Proposition 2.12, and `literal_realizes_iff` is Remark 2.13.
+* `extension_agrees` and `main_of_clauses` (Corollary 2.14) show that the comparison holds for
   *any* functions extending `ϑ` (Definition 2.4), the fundamental sequences (Definition 2.6,
   clauses (H1)–(H4)) and the Hardy functions (equation (2.1)) on any larger domain `D`.
-* `regular_descent_hardy` is the standalone syntax-free Regular Descent-to-Hardy Theorem
-  of Section 5.
+* `GoodFS` (Definition 5.4), `regular_descent_pad` (Theorem 5.6), `regular_descent_hardy`
+  (Remark 5.7), `level_upper_of_goodFS` (Theorem 5.11), `main_of_goodFS`, and
+  `ordinal_minimality_of_goodFS` give the syntax-free descent and five-axiom generalizations
+  of Sections 5 and 6.
 -/
 
 namespace TreeHardy
@@ -60,7 +62,7 @@ noncomputable abbrev fs : TreeLean.FDW.LimitSteps := TreeLean.Semantic.semSteps
 /-- The Hardy functions `H_α` along the fundamental sequences, equation (2.1). -/
 noncomputable abbrev H (α : Ordinal.{0}) : ℕ → ℕ := TreeLean.FDW.hardy fs α
 
-/-- The intrinsic syntax-free ordinal norm `N(α)` on `[0, Λ)` (Definition 5.1). -/
+/-- The intrinsic syntax-free ordinal norm `N(α)` (Definition 5.2). -/
 noncomputable abbrev norm : Ordinal.{0} → ℕ := TreeLean.Semantic.norm
 
 private theorem Lambda_eq : Lambda = TreeLean.FDW.limitOrdinal :=
@@ -163,7 +165,7 @@ theorem ackermann_interleaving {n : ℕ} (hn : 3 ≤ n) :
     exact ackermann_gap hn (by omega)
   · simpa only [show n - 1 + 2 = n + 1 by omega] using main_lower (n - 1)
 
-/-! ## Corollary 2.12: invariance under extensions of `ϑ` -/
+/-! ## Corollary 2.14: invariance under extensions of `ϑ` -/
 
 theorem extension_agrees {s : TreeLean.FDW.LimitSteps} {D : Set Ordinal.{0}}
     {f : Ordinal.{0} → Ordinal.{0}} {Hf : Ordinal.{0} → ℕ → ℕ}
@@ -194,7 +196,7 @@ theorem fs_clauses : TreeLean.Semantic.BracketsOn fs (Set.Iic (Omega ^ ω * ω))
 theorem H_clauses : TreeLean.Semantic.HardyOn H fs Lambda :=
   TreeLean.Semantic.sem_hardyOn
 
-/-! ## Supporting statements and Proposition 2.11 -/
+/-! ## Supporting statements, Proposition 2.12, and Remark 2.13 -/
 
 /-- Lemma 3.2 (first leaf): `TREE(k + 1) = 1 + L_k(1)`, where `maxLength k 1` is characterized
 directly as the greatest length of a `1`-controlled bad sequence in `Tree (Fin k)`. -/
@@ -212,7 +214,7 @@ theorem (remark after Definition 2.2). -/
 theorem embeds_iff {L : Type} {s t : Tree L} : Embeds s t ↔ TreeLean.T.InfEmb s t :=
   TreeLean.T.emb_iff_infEmb
 
-/-- Proposition 2.11(1): without clause (H4e) at the diagonal ordinals `ϑ(Ω^ω·(n-1) + Ω^n)`,
+/-- Remark 2.13: without clause (H4e) at the diagonal ordinals `ϑ(Ω^ω·(n-1) + Ω^n)`,
 every function `h` with `h(0) = 1` and `h(n) ≥ 2n` for `n > 0` is realized as `H_Λ` by a
 strictly increasing cofinal system satisfying all remaining clauses. -/
 theorem literal_realizes (h : ℕ → ℕ) (hz : h 0 = 1) (lo : ∀ n > 0, 2 * n ≤ h n) :
@@ -224,7 +226,7 @@ theorem literal_realizes (h : ℕ → ℕ) (hz : h 0 = 1) (lo : ∀ n > 0, 2 * n
   rw [Lambda_eq]
   exact TreeLean.Semantic.Countermodel.realizes_profile h hz lo
 
-/-- Proposition 2.11(1). Exact characterization of the profiles compatible with the literal clauses. -/
+/-- Remark 2.13. Exact characterization of the profiles compatible with the literal clauses. -/
 theorem literal_realizes_iff (h : ℕ → ℕ) :
     (∃ s : TreeLean.FDW.LimitSteps,
       (∀ a ≤ Lambda, Order.IsSuccLimit a → StrictMono (s.bracket a)) ∧
@@ -233,7 +235,7 @@ theorem literal_realizes_iff (h : ℕ → ℕ) :
     h 0 = 1 ∧ ∀ n > 0, 2 * n ≤ h n :=
   TreeLean.Semantic.Countermodel.realizes_profile_iff h
 
-/-- Proposition 2.11(2): for `α = Θ_{q+1}`, `x = i+1` and `γ = α{i+2}`, the ordinal `γ` is a limit
+/-- Proposition 2.12: for `α = Θ_{q+1}`, `x = i+1` and `γ = α{i+2}`, the ordinal `γ` is a limit
 with `γ{1} = Θ_q < α{x} < γ < α`. So the Bachmann inequality `α{x} ≤ γ{1}` fails at every finite
 level for the sequences of Definition 2.6. -/
 theorem first_step_overshoot (q i : ℕ) :
@@ -244,7 +246,7 @@ theorem first_step_overshoot (q i : ℕ) :
     fs.bracket (Theta (q + 1)) (i + 2) < Theta (q + 1) := by
   simpa only [Theta, Nat.cast_add, Nat.cast_one] using TreeLean.Semantic.sem_first_overshoot q i
 
-/-- **Regular Descent-to-Hardy Theorem (syntax-free Bachmann-free length-function theorem, §5).**
+/-- **Regular Descent-to-Hardy Theorem (`ϑ`-checkpoint variant, Remark 5.7).**
 For any strictly descending sequence `α : Fin (L + 1) → Ordinal.{0}` below `Λ` whose
 checkpoints `ϑ(Ω + α_i)` satisfy `2 · norm(ϑ(Ω + α_i)) + 7 ≤ B_i` with sub-`f_3` budget
 growth `B_{i+1} ≤ f_3(y)` for all `y > B_i`, and any `β` with `ϑ(Ω + α_0) · 2 < β < Λ`
@@ -263,18 +265,18 @@ theorem regular_descent_hardy {L : ℕ} {β : Ordinal.{0}}
   rw [Lambda_eq] at hβ_lt hbound
   exact TreeLean.Semantic.regular_descent_below α B hβ_lt hα_lt hbound hdesc hnorm hstep hw
 
-/-! ## Axiomatic `GoodFS` interface and `ϑ`-free regular descent -/
+/-! ## Axiomatic `GoodFS` interface (Definition 5.4) and `ϑ`-free regular descent (Theorem 5.6) -/
 
-/-- Minimal 5-axiom interface on a fundamental-sequence system below `Λ` sufficient for
-the two-sided Hardy sandwich, level upper bounds, uniform ordinal minimality, and
-`ϑ`-free regular descent-to-Hardy. -/
+/-- Minimal 5-axiom interface (Definition 5.4) on a fundamental-sequence system below `Λ`
+sufficient for the two-sided Hardy sandwich, level upper bounds, uniform ordinal minimality,
+and `ϑ`-free regular descent-to-Hardy. -/
 abbrev GoodFS : TreeLean.FDW.LimitSteps → Prop := TreeLean.Semantic.GoodFS
 
 /-- The paper's canonical fundamental-sequence system `fs` satisfies all 5 axioms of `GoodFS`. -/
 theorem fs_goodFS : GoodFS fs :=
   TreeLean.Semantic.semSteps_goodFS
 
-/-- **`ϑ`-free Regular Descent-to-Hardy Theorem (for any `GoodFS` system and any `d : ℕ`).**
+/-- **`ϑ`-free Regular Descent-to-Hardy Theorem (Theorem 5.6, for any `GoodFS` system and `d : ℕ`).**
 Uses only the pure ordinal fuel pad `ω^d · α_i + ω^d`, with zero dependence on the collapsing
 function `ϑ`. -/
 theorem regular_descent_pad {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
@@ -298,7 +300,7 @@ theorem main_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s) {n : ℕ} (
   rw [Lambda_eq]
   exact TreeLean.Semantic.main_of_goodFS hs hn
 
-/-- Level upper bound for *any* fundamental-sequence system satisfying `GoodFS`. -/
+/-- Level upper bound (Theorem 5.11) for *any* fundamental-sequence system satisfying `GoodFS`. -/
 theorem level_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {n y : ℕ} (hn : 2 ≤ n) (hy : 2 ≤ y) :
     TREE n < TreeLean.FDW.hardy s (Theta (n - 1)) y :=

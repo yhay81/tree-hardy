@@ -121,7 +121,7 @@ private theorem norm_collapse_le_of_digits {ζ : Ordinal.{0}} (hζ : ζ < endpoi
     {m M : ℕ} (hM1 : 1 ≤ M) (hm : ζ % weight < big ^ m) (hmM : m ≤ M + 1)
     (hdig : ∀ j < m, norm (dig big j ζ) ≤ M) :
     norm (collapse ζ) ≤ M + 1 := by
-  rw [norm_collapse hζ hm]
+  have hle := norm_collapse_le hζ hm
   have hsup : (Finset.range m).sup (normDigFn ζ) ≤ M := by
     refine Finset.sup_le fun j hj => ?_
     have hj_lt : j < m := Finset.mem_range.1 hj
@@ -155,15 +155,17 @@ private theorem multiple_mod_add_lt_pow {U : Multiple} {g u : Ordinal.{0}} {k : 
   rw [h2]
   exact pow_principal goodOmega_omegaOne k hU_lt hu_pow
 
-private theorem norm_dig_collapse_le {ξ : Ordinal.{0}} (hξ : ξ < endpoint) (j : ℕ) :
+private theorem norm_dig_collapse_le {ξ : Ordinal.{0}} (hξ : ξ < endpoint)
+    (hcol : collapse ξ < limitOrdinal) (j : ℕ) :
     norm (dig big j ξ) ≤ norm (collapse ξ) := by
-  have hk2 := norm_collapse_ge_two hξ
-  rcases norm_collapse_digit hξ j with hlt | ⟨h1, _⟩
+  have hk2 := norm_collapse_ge_two hξ hcol
+  rcases norm_collapse_digit hξ hcol j with hlt | ⟨h1, _⟩
   · omega
   · rw [h1, norm_one]; omega
 
 private theorem norm_multiple_step_le {U : Multiple} (hu : U.valid) {g z : Ordinal.{0}}
-    (hg : g < big) (hξ : U.value + g < endpoint) (hz_big : z < big)
+    (hg : g < big) (hξ : U.value + g < endpoint) (hcol : collapse (U.value + g) < limitOrdinal)
+    (hz_big : z < big)
     (hz_norm : norm z ≤ norm (collapse (U.value + g)) + 1)
     (hc_rec : ∀ c < collapse (U.value + g), IsSuccLimit c → norm c < norm (collapse (U.value + g)) →
       ∀ x, norm (semSteps.bracket c x) ≤ stepNorm (norm c) x)
@@ -171,8 +173,8 @@ private theorem norm_multiple_step_le {U : Multiple} (hu : U.valid) {g z : Ordin
     norm (U.step semSteps (Set.Iic endpoint) collapse collapse g z x) ≤
       stepNorm (norm (collapse (U.value + g))) x := by
   set k := norm (collapse (U.value + g))
-  have hk2 : 2 ≤ k := norm_collapse_ge_two hξ
-  have hmod_ξ : (U.value + g) % weight < big ^ k := norm_collapse_degree hξ
+  have hk2 : 2 ≤ k := norm_collapse_ge_two hξ hcol
+  have hmod_ξ : (U.value + g) % weight < big ^ k := norm_collapse_degree hξ hcol
   have hU_lt : U.value < endpoint := (le_self_add : U.value ≤ U.value + g).trans_lt hξ
   cases U with
   | level q =>
@@ -262,7 +264,7 @@ private theorem norm_multiple_step_le {U : Multiple} (hu : U.valid) {g z : Ordin
         rw [dig_add_small_pos (big_dvd_digit_any c hdvdV) hg (by omega),
           (dig_add_pow_cases hdvdV hc_big j).2.2 (by omega)]
       rw [← heq_j]
-      exact norm_dig_collapse_le hξ j
+      exact norm_dig_collapse_le hξ hcol j
     by_cases pr : ∃ v, c = v + 1
     · simp only [Multiple.step, dite_eq_left pr]
       let v := pr.choose
@@ -270,7 +272,7 @@ private theorem norm_multiple_step_le {U : Multiple} (hu : U.valid) {g z : Ordin
       have hv_big : v < big := (lt_add_one v).trans (hv_eq ▸ hc_big)
       have hv_norm : norm v ≤ k := by
         have hlt_v : norm v < norm c := hv_eq ▸ norm_lt_succ v
-        have hc_norm : norm c ≤ k := hd_c ▸ norm_dig_collapse_le hξ (d + 1)
+        have hc_norm : norm c ≤ k := hd_c ▸ norm_dig_collapse_le hξ hcol (d + 1)
         omega
       let F : Ordinal.{0} → Ordinal.{0} := fun u => collapse (V + big ^ (d + 1) * v + big ^ d * u)
       have hdvd_mid : big ^ (d + 1) ∣ V + big ^ (d + 1) * v :=
@@ -320,7 +322,7 @@ private theorem norm_multiple_step_le {U : Multiple} (hu : U.valid) {g z : Ordin
         have h0 := ((collapse_isLeast hξ.le).1.2.2.1.2.2.2 (d + 1)).1
         rwa [hd_c] at h0
       have hc_norm_lt : norm c < k := by
-        rcases norm_collapse_digit hξ (d + 1) with hlt | ⟨h1, _⟩
+        rcases norm_collapse_digit hξ hcol (d + 1) with hlt | ⟨h1, _⟩
         · rwa [hd_c] at hlt
         · rw [hd_c] at h1; exact (not_isSuccLimit_one (h1 ▸ hc_lim)).elim
       have hsc_norm : norm (semSteps.bracket c x) ≤ stepNorm (k - 1) x :=
@@ -392,8 +394,8 @@ theorem norm_sem_bracket_le {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : I
       rw [← hξ₀_eq] at hα hl ⊢
       rw [sem_principal U hu g hg hξ₀_lt hα hl x]
       set k := norm (collapse (U.value + g))
-      have hk2 : 2 ≤ k := norm_collapse_ge_two hξ₀_lt
-      have hmod_ξ : (U.value + g) % weight < big ^ k := norm_collapse_degree hξ₀_lt
+      have hk2 : 2 ≤ k := norm_collapse_ge_two hξ₀_lt hα
+      have hmod_ξ : (U.value + g) % weight < big ^ k := norm_collapse_degree hξ₀_lt hα
       have hrec : ∀ c < collapse (U.value + g), IsSuccLimit c → norm c < k →
           ∀ m, norm (semSteps.bracket c m) ≤ stepNorm (norm c) m :=
         fun c hc hcl _ m => ih c (hc.trans_eq hξ₀_eq) (hc.trans hα) hcl m
@@ -407,7 +409,7 @@ theorem norm_sem_bracket_le {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : I
           ((add_lt_add_iff_left U.value).2 (hv_eq ▸ lt_add_one v)).trans hξ₀_lt
         have hv_norm : norm v ≤ k := by
           have hlt_v : norm v < norm g := hv_eq ▸ norm_lt_succ v
-          have hg_norm : norm g ≤ k := hd0 ▸ norm_dig_collapse_le hξ₀_lt 0
+          have hg_norm : norm g ≤ k := hd0 ▸ norm_dig_collapse_le hξ₀_lt hα 0
           omega
         have hz_norm : norm (collapse (U.value + v)) ≤ k + 1 := by
           refine norm_collapse_le_of_digits harg_v (by omega)
@@ -416,17 +418,17 @@ theorem norm_sem_bracket_le {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : I
           · subst hj0; rw [dig_add_small_zero (big_dvd_multiple hu) hv_big]; exact hv_norm
           · rw [dig_add_small_pos (big_dvd_multiple hu) hv_big (by omega),
               ← dig_add_small_pos (big_dvd_multiple hu) hg (by omega)]
-            exact norm_dig_collapse_le hξ₀_lt j
-        exact norm_multiple_step_le hu hg hξ₀_lt (collapse_countable _ harg_v.le) hz_norm hrec x
+            exact norm_dig_collapse_le hξ₀_lt hα j
+        exact norm_multiple_step_le hu hg hξ₀_lt hα (collapse_countable _ harg_v.le) hz_norm hrec x
       · by_cases hz0 : g = 0
         · simp only [principalStep, dite_eq_right pr, ite_eq_left hz0]
-          exact norm_multiple_step_le hu hg hξ₀_lt (Omega_pos goodOmega_omegaOne)
+          exact norm_multiple_step_le hu hg hξ₀_lt hα (Omega_pos goodOmega_omegaOne)
             (by rw [norm_zero]; omega) hrec x
         · by_cases hfx : Fixed (Set.Iic endpoint) collapse (U.value + g) U.value g
           · simp only [principalStep, dite_eq_right pr, ite_eq_right hz0, ite_eq_left hfx]
             have hg_norm : norm g ≤ k + 1 :=
-              (hd0 ▸ norm_dig_collapse_le hξ₀_lt 0).trans (Nat.le_succ k)
-            exact norm_multiple_step_le hu hg hξ₀_lt hg hg_norm hrec x
+              (hd0 ▸ norm_dig_collapse_le hξ₀_lt hα 0).trans (Nat.le_succ k)
+            exact norm_multiple_step_le hu hg hξ₀_lt hα hg hg_norm hrec x
           · simp only [principalStep, dite_eq_right pr, ite_eq_right hz0, ite_eq_right hfx,
               Multiple.step]
             have hg_lim : IsSuccLimit g := limit_of_ne_zero_succ hz0 pr
@@ -434,7 +436,7 @@ theorem norm_sem_bracket_le {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : I
               have h0 := ((collapse_isLeast hξ₀_lt.le).1.2.2.1.2.2.2 0).1
               rwa [hd0] at h0
             have hg_norm_lt : norm g < k := by
-              rcases norm_collapse_digit hξ₀_lt 0 with hlt | ⟨h1, _⟩
+              rcases norm_collapse_digit hξ₀_lt hα 0 with hlt | ⟨h1, _⟩
               · rwa [hd0] at hlt
               · rw [hd0] at h1; exact (not_isSuccLimit_one (h1 ▸ hg_lim)).elim
             have hsg_norm : norm (semSteps.bracket g x) ≤ stepNorm (k - 1) x :=
@@ -452,7 +454,7 @@ theorem norm_sem_bracket_le {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : I
                 rw [dig_add_small_zero (big_dvd_multiple hu) hsg_big]; dsimp [M]; omega
               · rw [dig_add_small_pos (big_dvd_multiple hu) hsg_big (by omega),
                   ← dig_add_small_pos (big_dvd_multiple hu) hg (by omega)]
-                have := norm_dig_collapse_le hξ₀_lt j; dsimp [M]; omega
+                have := norm_dig_collapse_le hξ₀_lt hα j; dsimp [M]; omega
             have hroom : M + 1 ≤ stepNorm k x := by
               dsimp only [M, stepNorm]
               have hsub : (x + 2) * (k - 1) + x + 4 + 1 ≤ (x + 2) * k + x + 4 := by
@@ -717,11 +719,12 @@ theorem canonDigits_lt_collapse {ξ : Ordinal.{0}} (hξ : ξ < endpoint)
   obtain ⟨j, rfl⟩ := canonDigits_mem_dig hc
   exact ((collapse_isLeast hξ.le).1.2.2.1.2.2.2 j).1
 
-theorem canonDigits_length_le_norm {ξ : Ordinal.{0}} (hξ : ξ < endpoint) :
+theorem canonDigits_length_le_norm {ξ : Ordinal.{0}} (hξ : ξ < endpoint)
+    (hcol : collapse ξ < limitOrdinal) :
     (canonDigits ξ).length ≤ norm (collapse ξ) := by
-  have hk2 := norm_collapse_ge_two hξ
+  have hk2 := norm_collapse_ge_two hξ hcol
   obtain ⟨m, hm⟩ : ∃ m, norm (collapse ξ) = m + 1 := ⟨norm (collapse ξ) - 1, by omega⟩
-  have hdeg : polyDeg ξ ≤ m := polyDeg_le_of_lt (hm ▸ norm_collapse_degree hξ)
+  have hdeg : polyDeg ξ ≤ m := polyDeg_le_of_lt (hm ▸ norm_collapse_degree hξ hcol)
   rw [canonDigits_length, hm]; omega
 
 def psums {k : ℕ} (acc : T (Fin (k + 1))) : List (T (Fin (k + 1))) → List (T (Fin (k + 1)))
@@ -1569,10 +1572,10 @@ theorem psi_size_le (k : ℕ) : ∀ (n : ℕ) {α : Ordinal.{0}},
           rw [hξ_eq, mul_add_div _ (W_ne_zero goodOmega_omegaOne),
             div_eq_zero_of_lt hr_w, add_zero]
         have hlen_can : (canonDigits ξ).length ≤ n + 1 :=
-          (canonDigits_length_le_norm hξ).trans hn
+          (canonDigits_length_le_norm hξ hα).trans hn
         have hmem_sz : ∀ c ∈ canonDigits ξ, (psi k c).size ≤ sizeBound n + 3 := fun c hc => by
           obtain ⟨j, hcj⟩ := canonDigits_mem_dig hc
-          rcases norm_collapse_digit hξ j with hlt_n | ⟨h1, _⟩
+          rcases norm_collapse_digit hξ hα j with hlt_n | ⟨h1, _⟩
           · rw [← hcj] at hlt_n
             have hc_lt : c < limitOrdinal := (canonDigits_lt_collapse hξ hc).trans hα
             exact (psi_size_le k n hc_lt (by omega)).trans (by omega)

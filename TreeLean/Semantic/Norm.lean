@@ -83,7 +83,21 @@ private theorem normDigFn_zero_of_bound {ξ : Ordinal.{0}} {m j : ℕ}
   dsimp only
   rw [hdig0, ite_eq_left rfl]
 
-theorem norm_collapse {ξ : Ordinal.{0}} (hξ : ξ < endpoint) {m : ℕ}
+theorem norm_principal_ge_limit {a : Ordinal.{0}} (ha : limitOrdinal ≤ a)
+    (hp : ∃ e : Ordinal.{0}, a = ω ^ e) : norm a = 1 := by
+  obtain ⟨e, rfl⟩ := hp
+  have hne0 : ω ^ e ≠ 0 := (opow_pos e omega0_pos).ne'
+  have hlog : ω ^ Ordinal.log ω (ω ^ e) = ω ^ e := by rw [log_opow one_lt_omega0]
+  have htail : ¬ ω ^ e - ω ^ Ordinal.log ω (ω ^ e) ≠ 0 := by rw [hlog, Ordinal.sub_self]; simp
+  have hnotlt : ¬ (ω ^ e < limitOrdinal ∧ ∃ (ξ : Ordinal.{0}) (m : ℕ),
+      ξ < endpoint ∧ ξ % weight < big ^ m ∧ collapse ξ = ω ^ e ∧ affordable ξ (ω ^ e)) :=
+    fun h => ha.not_gt h.1
+  conv_lhs => rw [norm]
+  dsimp only
+  rw [dite_eq_right hne0, dite_eq_right htail, dite_eq_right hnotlt]
+
+theorem norm_collapse {ξ : Ordinal.{0}} (hξ : ξ < endpoint)
+    (hcol : collapse ξ < limitOrdinal) {m : ℕ}
     (hm : ξ % weight < big ^ m) :
     norm (collapse ξ) = 1 + ((Finset.range m).sup (normDigFn ξ) ⊔ 1) := by
   have hc := (collapse_isLeast hξ.le).1
@@ -94,17 +108,17 @@ theorem norm_collapse {ξ : Ordinal.{0}} (hξ : ξ < endpoint) {m : ℕ}
     rw [he, log_opow one_lt_omega0]
   have htail0 : collapse ξ - ω ^ Ordinal.log ω (collapse ξ) = 0 := by
     rw [hlog, Ordinal.sub_self]
-  have hex : ∃ (ξ' : Ordinal.{0}) (m' : ℕ),
+  have hex : collapse ξ < limitOrdinal ∧ ∃ (ξ' : Ordinal.{0}) (m' : ℕ),
       ξ' < endpoint ∧ ξ' % weight < big ^ m' ∧ collapse ξ' = collapse ξ ∧
-      affordable ξ' (collapse ξ) := ⟨ξ, m, hξ, hm, rfl, hc.2.2.1⟩
+      affordable ξ' (collapse ξ) := ⟨hcol, ξ, m, hξ, hm, rfl, hc.2.2.1⟩
   conv_lhs => rw [norm]
   dsimp only
   rw [dite_eq_right hne0]
   have hnot_tail : ¬ collapse ξ - ω ^ Ordinal.log ω (collapse ξ) ≠ 0 := not_not.2 htail0
   rw [dite_eq_right hnot_tail, dite_eq_left hex]
-  let ξ' := Classical.choose hex
-  let m' := Classical.choose (Classical.choose_spec hex)
-  have hspec := Classical.choose_spec (Classical.choose_spec hex)
+  let ξ' := Classical.choose hex.2
+  let m' := Classical.choose (Classical.choose_spec hex.2)
+  have hspec := Classical.choose_spec (Classical.choose_spec hex.2)
   have hξ_eq : ξ' = ξ := collapse_injective_on hspec.1.le hξ.le hspec.2.2.1
   have hfn_eq : (Finset.range m').sup (normDigFn ξ') = (Finset.range m).sup (normDigFn ξ) := by
     rw [hξ_eq]
@@ -113,6 +127,14 @@ theorem norm_collapse {ξ : Ordinal.{0}} (hξ : ξ < endpoint) {m : ℕ}
       (fun j hj => normDigFn_zero_of_bound hm hj)
   exact congrArg (fun k => 1 + (k ⊔ 1)) hfn_eq
 
+theorem norm_collapse_le {ξ : Ordinal.{0}} (hξ : ξ < endpoint) {m : ℕ}
+    (hm : ξ % weight < big ^ m) :
+    norm (collapse ξ) ≤ 1 + ((Finset.range m).sup (normDigFn ξ) ⊔ 1) := by
+  by_cases hcol : collapse ξ < limitOrdinal
+  · exact (norm_collapse hξ hcol hm).le
+  · rw [norm_principal_ge_limit (not_lt.1 hcol) (collapse_isLeast hξ.le).1.2.1]
+    omega
+
 theorem exists_mod_lt_pow (ξ : Ordinal.{0}) : ∃ m : ℕ, ξ % weight < big ^ m := by
   have hmod : ξ % weight < weight := mod_lt ξ (opow_pos ω (Omega_pos goodOmega_omegaOne)).ne'
   obtain ⟨d, hd⟩ := exists_lt_pow_of_lt_W goodOmega_omegaOne hmod
@@ -120,10 +142,11 @@ theorem exists_mod_lt_pow (ξ : Ordinal.{0}) : ∃ m : ℕ, ξ % weight < big ^ 
 
 /-! ## 2. Concrete values and principal budget of `norm` -/
 
-theorem norm_collapse_ge_two {ξ : Ordinal.{0}} (hξ : ξ < endpoint) :
+theorem norm_collapse_ge_two {ξ : Ordinal.{0}} (hξ : ξ < endpoint)
+    (hcol : collapse ξ < limitOrdinal) :
     2 ≤ norm (collapse ξ) := by
   obtain ⟨m, hm⟩ := exists_mod_lt_pow ξ
-  rw [norm_collapse hξ hm]
+  rw [norm_collapse hξ hcol hm]
   omega
 
 theorem norm_ne_zero_ge_two {a : Ordinal.{0}} (ha0 : a ≠ 0) (ha : a < limitOrdinal) :
@@ -140,7 +163,7 @@ theorem norm_ne_zero_ge_two {a : Ordinal.{0}} (ha0 : a ≠ 0) (ha : a < limitOrd
       have h := Ordinal.add_sub_cancel_of_le (Ordinal.opow_log_le_self ω ha0)
       rwa [htail, add_zero] at h
     obtain ⟨ξ, hξ_lt, rfl⟩ := principal_preimage ha ⟨Ordinal.log ω a, hp_eq.symm⟩
-    exact norm_collapse_ge_two hξ_lt
+    exact norm_collapse_ge_two hξ_lt ha
 
 private theorem lt_pow_of_dig_zero : ∀ (d : ℕ) {k : ℕ} {r : Ordinal.{0}},
     r < big ^ d → (∀ j ≥ k, dig big j r = 0) → r < big ^ k
@@ -155,7 +178,8 @@ private theorem lt_pow_of_dig_zero : ∀ (d : ℕ) {k : ℕ} {r : Ordinal.{0}},
       have hr' : r < big ^ d := hdiv ▸ mod_lt r (pow_ne_zero' goodOmega_omegaOne d)
       exact lt_pow_of_dig_zero d hr' hall
 
-theorem norm_collapse_degree {ξ : Ordinal.{0}} (hξ : ξ < endpoint) :
+theorem norm_collapse_degree {ξ : Ordinal.{0}} (hξ : ξ < endpoint)
+    (hcol : collapse ξ < limitOrdinal) :
     ξ % weight < big ^ norm (collapse ξ) := by
   obtain ⟨m, hm⟩ := exists_mod_lt_pow ξ
   obtain ⟨q, r, hr, hξ_eq⟩ := exists_decomp goodOmega_omegaOne hξ
@@ -170,15 +194,16 @@ theorem norm_collapse_degree {ξ : Ordinal.{0}} (hξ : ξ < endpoint) :
       unfold normDigFn; dsimp only; rw [ite_eq_right hdig_ξ]; exact le_max_left _ _
     have hle_sup : j ≤ (Finset.range m).sup (normDigFn ξ) :=
       hle_fn.trans (Finset.le_sup (f := normDigFn ξ) (Finset.mem_range.2 (not_le.1 hjm)))
-    have hnorm_eq := norm_collapse hξ hm
+    have hnorm_eq := norm_collapse hξ hcol hm
     omega
 
-theorem norm_collapse_digit {ξ : Ordinal.{0}} (hξ : ξ < endpoint) (j : ℕ) :
+theorem norm_collapse_digit {ξ : Ordinal.{0}} (hξ : ξ < endpoint)
+    (hcol : collapse ξ < limitOrdinal) (j : ℕ) :
     norm (dig big j ξ) < norm (collapse ξ) ∨ (dig big j ξ = 1 ∧ weight ≤ ξ) := by
   by_cases hc0 : dig big j ξ = 0
   · left
     rw [hc0, norm_zero]
-    exact norm_collapse_ge_two hξ
+    exact norm_collapse_ge_two hξ hcol
   · obtain ⟨m, hm⟩ := exists_mod_lt_pow ξ
     have hj_lt_m : j < m := by
       by_contra! hge
@@ -212,14 +237,16 @@ theorem norm_collapse_digit {ξ : Ordinal.{0}} (hξ : ξ < endpoint) (j : ℕ) :
         unfold normDigFn; dsimp only; rw [ite_eq_right hc0, ite_eq_right hunit]; exact le_max_right _ _
       have hle_sup : norm (dig big j ξ) ≤ (Finset.range m).sup (normDigFn ξ) :=
         hle_fn.trans (Finset.le_sup (f := normDigFn ξ) (Finset.mem_range.2 hj_lt_m))
-      rw [norm_collapse hξ hm]
+      rw [norm_collapse hξ hcol hm]
       omega
 
 theorem norm_one : norm 1 = 2 := by
   have h0_ep : (0 : Ordinal.{0}) < endpoint :=
     mul_pos (opow_pos _ (Omega_pos goodOmega_omegaOne)) omega0_pos
+  have h0_lt : collapse 0 < limitOrdinal := by
+    rw [collapse_zero]; exact eps_one_lt top_epsilon
   have hm : (0 : Ordinal.{0}) % weight < big ^ 0 := by simp
-  have h := norm_collapse h0_ep hm
+  have h := norm_collapse h0_ep h0_lt hm
   simpa [collapse_zero] using h
 
 theorem norm_collapse_level (n : ℕ) : norm (collapse (weight * (n : Ordinal.{0}))) = 2 := by
@@ -230,7 +257,7 @@ theorem norm_collapse_level (n : ℕ) : norm (collapse (weight * (n : Ordinal.{0
       mul_lt_mul_of_pos_left (natCast_lt_omega0 _) (opow_pos ω (Omega_pos goodOmega_omegaOne))
     have hm : (weight * ((q + 1 : ℕ) : Ordinal.{0})) % weight < big ^ 0 := by
       rw [Ordinal.mul_mod, pow_zero]; exact zero_lt_one
-    rw [norm_collapse hlt hm]
+    rw [norm_collapse hlt (collapse_level_lt_top (q + 1)) hm]
     simp
 
 theorem norm_nat : ∀ {k : ℕ}, 1 ≤ k → norm (k : Ordinal.{0}) = 2 * k
@@ -257,7 +284,10 @@ theorem norm_omega_pow (d : ℕ) : norm (ω ^ (d : Ordinal.{0})) = if d = 0 then
   have hd_big : (d : Ordinal.{0}) < big := (natCast_lt_omega0 d).trans omega0_lt_omegaOne
   have hm : (d : Ordinal.{0}) % weight < big ^ 1 := by
     rw [mod_eq_of_lt hd_w, pow_one]; exact hd_big
-  rw [← collapse_nat d, norm_collapse hd_ep hm]
+  have hd_col : collapse (d : Ordinal.{0}) < limitOrdinal := by
+    rw [collapse_nat d]
+    exact eps_opow_lt top_epsilon ((natCast_lt_omega0 d).trans (omega0_lt_of_omega0_opow_eq_self top_epsilon))
+  rw [← collapse_nat d, norm_collapse hd_ep hd_col hm]
   have hq0 : (d : Ordinal.{0}) / weight = 0 := div_eq_zero_of_lt hd_w
   have hd0 : dig big 0 (d : Ordinal.{0}) = d := by rw [dig_zero, mod_eq_of_lt hd_big]
   by_cases h0 : d = 0
@@ -286,7 +316,10 @@ theorem norm_omega_omega : norm ((ω : Ordinal.{0}) ^ (ω : Ordinal.{0})) = 4 :=
     rw [mod_eq_of_lt hωw, pow_one]; exact omega0_lt_omegaOne
   have hnω : norm (ω : Ordinal.{0}) = 3 := by simpa using norm_omega_pow 1
   have hd0 : dig big 0 (ω : Ordinal.{0}) = ω := by rw [dig_zero, mod_eq_of_lt omega0_lt_omegaOne]
-  rw [← collapse_omega, norm_collapse hωep hm]
+  have hω_col : collapse (ω : Ordinal.{0}) < limitOrdinal := by
+    rw [collapse_omega]
+    exact eps_opow_lt top_epsilon (omega0_lt_of_omega0_opow_eq_self top_epsilon)
+  rw [← collapse_omega, norm_collapse hωep hω_col hm]
   simp only [Finset.range_one, Finset.sup_singleton, normDigFn, hd0, omega0_ne_zero, ite_false,
     div_eq_zero_of_lt hωw, nonpos_iff_eq_zero, one_ne_zero, false_and, Nat.zero_max, hnω]
   decide
@@ -374,7 +407,7 @@ private theorem regular_of_key {α : Ordinal.{0}} (hα : α < limitOrdinal) (key
           have h := Ordinal.add_sub_cancel_of_le (Ordinal.opow_log_le_self ω hβ0)
           rwa [htail, add_zero] at h
         obtain ⟨ξ, hξ_lt, rfl⟩ := principal_preimage (hβ.trans hα) ⟨Ordinal.log ω β, hp_eq.symm⟩
-        have hx2 : 2 ≤ x := (norm_collapse_ge_two hξ_lt).trans hx
+        have hx2 : 2 ≤ x := (norm_collapse_ge_two hξ_lt (hβ.trans hα)).trans hx
         have ih_shorter : ∀ δ < α, norm δ < norm (collapse ξ) → ∀ n : ℕ, norm δ ≤ n →
             δ < semSteps.bracket α n :=
           fun δ hδ hnd n hdn => ih_k (norm δ) (hsz ▸ hnd) rfl hδ hdn
@@ -387,7 +420,7 @@ private theorem regular_of_key {α : Ordinal.{0}} (hα : α < limitOrdinal) (key
             refine (affordable_epsilon (hkey.le.trans (hk x hx1).le) ep).2 fun j => ?_
             have hdj_α : dig big j ξ < α :=
               (((collapse_isLeast hξ_lt.le).1.2.2.1.2.2.2 j).1).trans hβ
-            rcases norm_collapse_digit hξ_lt j with hlt_n | ⟨h1, _⟩
+            rcases norm_collapse_digit hξ_lt (hβ.trans hα) j with hlt_n | ⟨h1, _⟩
             · rw [← hstep x hx1]
               exact ih_shorter _ hdj_α hlt_n x (hlt_n.le.trans hx)
             · rw [h1]; exact eps_one_lt ep
@@ -499,7 +532,7 @@ private theorem seed_step_regular {U : Multiple} (hu : U.valid) {g z : Ordinal.{
         · have hrmod : (weight * q' + r) % weight = r := by
             rw [mul_add_mod_self, mod_eq_of_lt hr]
           have hr_lt : r < big ^ m :=
-            (hrmod ▸ norm_collapse_degree hξ).trans_le (pow_le_pow' goodOmega_omegaOne hnorm)
+            (hrmod ▸ norm_collapse_degree hξ (hξ_α.trans hlt_top)).trans_le (pow_le_pow' goodOmega_omegaOne hnorm)
           rw [add_assoc]
           exact (add_lt_add_iff_left _).2 (hr_lt.trans_le le_self_add)
   | digit V d c =>
@@ -589,7 +622,7 @@ private theorem seed_step_regular {U : Multiple} (hu : U.valid) {g z : Ordinal.{
           let a := dig big d ξ
           have ha_α : a < α := (((collapse_isLeast hξ.le).1.2.2.1.2.2.2 d).1).trans hξ_α
           have ha_lt_iter : a < F^[m - 1] z := by
-            rcases norm_collapse_digit hξ d with hna | ⟨ha1, hw_le⟩
+            rcases norm_collapse_digit hξ (hξ_α.trans hlt_top) d with hna | ⟨ha1, hw_le⟩
             · have hm1_eq : semSteps.bracket α (m - 1) = F^[m - 1] z := by
                 rw [hstep_eq (m - 1)]; simp [Multiple.step, pr, F, v]
               rw [← hm1_eq]
@@ -722,7 +755,7 @@ private theorem seed_step_regular {U : Multiple} (hu : U.valid) {g z : Ordinal.{
             rw [show a = rem / big ^ (d + 1) from hdig_d1]
             exact (lt_mul_iff_div_lt (pow_ne_zero' goodOmega_omegaOne (d + 1))).1 hrem_lt
           have ha_lt_sc : a < semSteps.bracket c m := by
-            rcases norm_collapse_digit hξ (d + 1) with hna | ⟨ha1, _⟩
+            rcases norm_collapse_digit hξ (hξ_α.trans hlt_top) (d + 1) with hna | ⟨ha1, _⟩
             · exact hrec c hc_α hc_lim ha_lt_c (hna.le.trans hnorm)
             · have h1_lt_c : (1 : Ordinal.{0}) < c :=
                 (Order.one_le_iff_pos.2 hc_lim.bot_lt).lt_of_ne fun he1 =>
@@ -928,7 +961,7 @@ theorem sem_strict_regular {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : Is
                 have hd0 : dig big 0 ξ = rem := by
                   rw [← hrem_eq, dig_add_small_zero (big_dvd_multiple hu) hrem_big]
                 have hrem_sc : rem < semSteps.bracket g m := by
-                  rcases norm_collapse_digit hξ 0 with hna | ⟨ha1, _⟩
+                  rcases norm_collapse_digit hξ (hξ_lt_α.trans hα) 0 with hna | ⟨ha1, _⟩
                   · rw [hd0] at hna
                     exact hrec g hg_α hg_lim hrem_lt (hna.le.trans hnorm)
                   · rw [hd0] at ha1

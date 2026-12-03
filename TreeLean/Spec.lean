@@ -173,20 +173,20 @@ noncomputable section
 def maxLength (k N : ℕ) : ℕ :=
   sSup {n | ∃ xs : List (T (Fin k)), BadWL N xs ∧ xs.length = n}
 
-/-- Intrinsic syntax-free ordinal norm `N(a)` on `[0, Λ)`:
-additive over Cantor normal form summands, and taking `1 + max_{j ∈ S} max(j, N_dig(q, c_j))`
+/-- Intrinsic syntax-free ordinal norm `N(a)` (Definition 5.2):
+additive over Cantor normal form summands, taking `1 + max_{j ∈ S} max(j, N_dig(q, c_j))`
 on additively principal `a = ϑ(Ω^ω · q + ∑ Ω^j · c_j) < Λ` (with unit digits at `q ≥ 1`
-contributing `0`). -/
+contributing `0`), and `1` on additively principal `a ≥ Λ`. -/
 def norm (a : Ordinal.{0}) : ℕ :=
   if ha : a = 0 then 1
   else
     let head := ω ^ Ordinal.log ω a
     let tail := a - head
     if htail : tail ≠ 0 then norm head + norm tail
-    else if hξ : ∃ (ξ : Ordinal.{0}) (m : ℕ),
+    else if hξ : a < limitOrdinal ∧ ∃ (ξ : Ordinal.{0}) (m : ℕ),
         ξ < endpoint ∧ ξ % weight < big ^ m ∧ collapse ξ = a ∧ affordable ξ a then
-      let ξ := Classical.choose hξ
-      let m := Classical.choose (Classical.choose_spec hξ)
+      let ξ := Classical.choose hξ.2
+      let m := Classical.choose (Classical.choose_spec hξ.2)
       1 + (((Finset.range m).sup fun j =>
         let c := dig big j ξ
         if c = 0 then 0
@@ -198,7 +198,7 @@ decreasing_by
     calc head < head + tail := lt_add_of_pos_right head (pos_iff_ne_zero.2 htail)
       _ = a := Ordinal.add_sub_cancel_of_le hle
   · exact Ordinal.sub_omega0_opow_log_lt ha
-  · exact ((Classical.choose_spec (Classical.choose_spec hξ)).2.2.2.2.2.2 j).1
+  · exact ((Classical.choose_spec (Classical.choose_spec hξ.2)).2.2.2.2.2.2 j).1
 
 /-- Decomposition of a multiple of `Ω` below `Ω^ω · ω` into `Ω^ω · q` or `V + Ω^{d+1} · c`. -/
 inductive Multiple where
@@ -263,7 +263,7 @@ structure HardyOn (H : Ordinal.{0} → ℕ → ℕ) (s : LimitSteps) (top : Ordi
   succ : ∀ a, a + 1 ≤ top → ∀ n, H (a + 1) n = H a (n + 1)
   limit : ∀ a ≤ top, IsSuccLimit a → ∀ n, H a n = H (s.bracket a n) n
 
-/-- The diagonal ordinals `α_{q+1} = ϑ(Ω^ω · q + Ω^{q+1})` of Proposition 2.11(1). -/
+/-- The diagonal ordinals `α_{q+1} = ϑ(Ω^ω · q + Ω^{q+1})` of Remark 2.13. -/
 def diagonal (q : ℕ) : Ordinal.{0} := collapse (weight * q + big ^ (q + 1))
 
 /-- Every clause of Definition 2.6 except (H4e) at the diagonal ordinals `diagonal q`. -/
@@ -279,9 +279,10 @@ structure BracketsAway (s : LimitSteps) : Prop where
     ∀ n, s.bracket (collapse (U.value + g)) n =
       principalStep s (Set.Iic endpoint) collapse collapse U g n
 
-/-- Minimal 5-axiom interface on a fundamental-sequence system `s` below `Λ = ϑ(Ω^ω · ω)`
-sufficient for the two-sided Hardy sandwich (`n ≥ 4`), level upper bounds (`n ≥ 2, y ≥ 2`),
-uniform ordinal minimality below `Λ`, and the `ϑ`-free regular descent-to-Hardy theorem:
+/-- Minimal 5-axiom interface (Definition 5.4) on a fundamental-sequence system `s` below
+`Λ = ϑ(Ω^ω · ω)` sufficient for the two-sided Hardy sandwich (`n ≥ 4`), level upper bounds
+(`n ≥ 2, y ≥ 2`), uniform ordinal minimality below `Λ`, and the `ϑ`-free regular
+descent-to-Hardy theorem:
 1. `top`: top-level diagonal `Λ{n} = Θ_n`.
 2. `norm_step`: linear norm control `N(α{n}) ≤ (n + 2) · N(α) + n + 4` on limits `α < Λ`.
 3. `hit_norm`: global strict regularity in Hardy-hit form (`β < α < Λ`, `N(β) ≤ x` implies

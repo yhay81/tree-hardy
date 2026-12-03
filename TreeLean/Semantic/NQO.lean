@@ -1168,7 +1168,7 @@ theorem norm_collapse_big_add_le {α : Ordinal.{0}} (hα : α < limitOrdinal) :
   have hξ_w : big + α < weight := hξ_lt2.trans (pow_lt_W goodOmega_omegaOne 2)
   have hξ_ep : big + α < endpoint := big_add_lt_endpoint hα_big
   have hm : (big + α) % weight < big ^ 2 := by rwa [mod_eq_of_lt hξ_w]
-  rw [norm_collapse hξ_ep hm]
+  rw [norm_collapse hξ_ep (checkpoint_lt_top hα) hm]
   have hsup : (Finset.range 2).sup (normDigFn (big + α)) ≤ norm α + 1 := by
     refine Finset.sup_le fun j hj => ?_
     have hj_lt : j < 2 := Finset.mem_range.1 hj
@@ -1229,7 +1229,7 @@ theorem norm_oT_le (m : ℕ) {as : List Ordinal.{0}} {M : ℕ}
       rw [big_add_weight_mul_succ q, mul_add_mod_self,
         mod_eq_of_lt (hpack_k.trans (pow_lt_W goodOmega_omegaOne k))]
       exact hpack_k
-  rw [oT, norm_collapse hξ_ep hm_mod]
+  rw [oT, norm_collapse hξ_ep (oT_lt_top m has) hm_mod]
   have hdig_pack : ∀ j', norm (dig big j' (pack as.reverse)) ≤ max M 1 := fun j' => by
     rcases dig_pack_zero_or_mem hbig j' with h0 | hmem
     · rw [h0, norm_zero]; omega
@@ -1436,7 +1436,7 @@ theorem norm_ord_lt_prod {A B : QO} (h : WF (.prod A B)) (hAne : A ≠ .empty) (
   have hξ_w : big + nadd (ord A) (ord B) < weight := by
     have hbw : big < weight := by simpa only [pow_one] using pow_lt_W goodOmega_omegaOne 1
     exact weight_principal hbw (hsum_big.trans hbw)
-  have hdig := norm_collapse_digit hξ_ep 0
+  have hdig := norm_collapse_digit hξ_ep (by simpa [ord] using ord_lt_top (.prod A B)) 0
   rw [dig_add_small_zero (dvd_refl big) hsum_big] at hdig
   have hlt : norm (nadd (ord A) (ord B)) < norm (ord (.prod A B)) := by
     rw [ord]; exact hdig.resolve_right fun hc => hξ_w.not_ge hc.2
@@ -1451,6 +1451,7 @@ theorem norm_ord_lt_word {A : QO} (hA : WF A) : norm (ord A) < norm (ord (.word 
       rcases hx with rfl | rfl
       · exact Omega_pos goodOmega_omegaOne
       · rw [ord]; exact Omega_pos goodOmega_omegaOne)
+      (by simpa [ord, oT] using ord_lt_top (.word .empty))
   · have hdig := dig_oT_getElem (v := 0) (Ys := [.empty, A])
       (fun Y hY => by simp at hY; rcases hY with rfl | rfl <;> [rw [WF]; exact hA]; trivial)
       (j := 1) (by simp) hAne
@@ -1458,7 +1459,7 @@ theorem norm_ord_lt_word {A : QO} (hA : WF A) : norm (ord A) < norm (ord (.word 
       oT_arg_lt 0 fun x hx => by
         simp only [List.mem_reverse, List.mem_map] at hx
         obtain ⟨Y, _, rfl⟩ := hx; exact ord_lt_big Y
-    have hcd := norm_collapse_digit hξ_ep 1
+    have hcd := norm_collapse_digit hξ_ep (by simpa [ord, oT] using ord_lt_top (.word A)) 1
     rw [hdig] at hcd
     simpa only [ord, oT, List.map_cons, List.map_nil, List.getElem_cons_succ, List.getElem_cons_zero] using
       hcd.resolve_right fun hc => ord_ne_one_of_ne hA hAne hc.1
@@ -1469,17 +1470,19 @@ theorem norm_ord_lt_tree_getD {v : ℕ} {Ys : List QO} (h : WF (.tree v Ys)) (j 
   have hξ_ep : big + weight * (v : Ordinal.{0}) + pack (Ys.map ord).reverse < endpoint :=
     oT_arg_lt v fun x hx => by
       obtain ⟨Y, _, rfl⟩ := List.mem_map.1 (List.mem_reverse.1 hx); exact ord_lt_big Y
+  have hξ_lt_top : collapse (big + weight * (v : Ordinal.{0}) + pack (Ys.map ord).reverse) < limitOrdinal :=
+    by simpa [ord, oT] using ord_lt_top (.tree v Ys)
   by_cases hj : j < Ys.length
   · rw [List.getD_eq_getElem _ _ hj]
     by_cases hne : Ys[j] = .empty
-    · rw [hne, ord, ord, oT, norm_zero]; exact norm_collapse_ge_two hξ_ep
+    · rw [hne, ord, ord, oT, norm_zero]; exact norm_collapse_ge_two hξ_ep hξ_lt_top
     · have hdig := dig_oT_getElem (v := v) h.1 hj hne
-      have hcd := norm_collapse_digit hξ_ep j
+      have hcd := norm_collapse_digit hξ_ep hξ_lt_top j
       rw [hdig] at hcd
       rw [ord, oT]
       exact hcd.resolve_right fun hc => ord_ne_one_of_ne (h.1 _ (List.getElem_mem hj)) hne hc.1
   · rw [List.getD_eq_default _ _ (not_lt.1 hj), ord, ord, oT, norm_zero]
-    exact norm_collapse_ge_two hξ_ep
+    exact norm_collapse_ge_two hξ_ep hξ_lt_top
 
 theorem length_le_norm_ord_tree {v : ℕ} {Ys : List QO} (h : WF (.tree v Ys)) :
     Ys.length ≤ norm (ord (.tree v Ys)) := by
@@ -1496,7 +1499,7 @@ theorem length_le_norm_ord_tree {v : ℕ} {Ys : List QO} (h : WF (.tree v Ys)) :
     have hξ_ep : big + weight * (v : Ordinal.{0}) + pack (Ys.map ord).reverse < endpoint :=
       oT_arg_lt v fun x hx => by
         obtain ⟨Z, _, rfl⟩ := List.mem_map.1 (List.mem_reverse.1 hx); exact ord_lt_big Z
-    have hdeg := norm_collapse_degree hξ_ep
+    have hdeg := norm_collapse_degree hξ_ep (by simpa [ord, oT] using ord_lt_top (.tree v Ys))
     have hdig := dig_oT_getElem (v := v) h.1 hj hlast_ne
     have hdig_ne : dig big j (big + weight * (v : Ordinal.{0}) + pack (Ys.map ord).reverse) ≠ 0 := by
       rw [hdig]; exact ord_ne_zero_of_ne (h.1 _ (List.getElem_mem hj)) hlast_ne

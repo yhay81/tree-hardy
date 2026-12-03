@@ -84,7 +84,7 @@ private theorem norm_markerB {q : ℕ} (hq : 1 ≤ q) : norm (markerB q) = 2 := 
       ((mul_one weight).symm.le.trans
         (mul_le_mul_right (by exact_mod_cast hq : (1 : Ordinal.{0}) ≤ q) weight)).trans le_self_add
     exact one_le_iff_pos.2 ((div_pos (W_ne_zero goodOmega_omegaOne)).2 hq1)
-  rw [markerB, norm_collapse hlt hm]
+  rw [markerB, norm_collapse hlt (markerB_lt_limit q) hm]
   have hd0 : dig big 0 (markerP q) = 0 := by
     rw [markerP, dig_W_mul_add, dig_dvd_zero (by simp) Nat.zero_lt_one]
   have hd1 : dig big 1 (markerP q) = 1 := by
@@ -121,7 +121,7 @@ private theorem norm_markerHigh {q : ℕ} (hq : 1 ≤ q) : norm (markerHigh q) =
         (mul_le_mul_right (by exact_mod_cast hq : (1 : Ordinal.{0}) ≤ q) weight)).trans
         le_self_add).trans le_self_add
     exact one_le_iff_pos.2 ((div_pos (W_ne_zero goodOmega_omegaOne)).2 hq1)
-  rw [markerHigh, norm_collapse hlt hm]
+  rw [markerHigh, norm_collapse hlt ((marker_bounds q).2.2.1.trans (marker_bounds q).2.2.2) hm]
   have hd0 : dig big 0 (markerP q + 1) = 1 := by
     rw [hξ_eq, dig_W_mul_add, dig_add_small_zero (dvd_refl big) (one_lt_Omega goodOmega_omegaOne)]
   have hd1 : dig big 1 (markerP q + 1) = 1 := by
@@ -155,7 +155,10 @@ private theorem norm_markerB_mul_omega {q : ℕ} (hq : 1 ≤ q) : norm (markerB 
   have hq0 : markerB q / weight = 0 := div_eq_zero_of_lt hb_w
   have hd0 : dig big 0 (markerB q) = markerB q := by rw [dig_zero, mod_eq_of_lt hb_big]
   have hne0 : markerB q ≠ 0 := (eps_pos (marker_bounds q).1).ne'
-  rw [norm_collapse hb_ep hm]
+  have hcol_lt : collapse (markerB q) < limitOrdinal := by
+    rw [hcol]
+    exact (marker_bounds q).2.1.trans ((marker_bounds q).2.2.1.trans (marker_bounds q).2.2.2)
+  rw [norm_collapse hb_ep hcol_lt hm]
   simp only [Finset.range_one, Finset.sup_singleton, normDigFn, hd0, hne0, ite_false,
     hq0, nonpos_iff_eq_zero, one_ne_zero, false_and, Nat.zero_max, norm_markerB hq]
   omega
