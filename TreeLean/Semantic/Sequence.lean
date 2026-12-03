@@ -4,7 +4,7 @@ import TreeLean.Semantic.Clauses
 # Direct `VT`-free construction and uniqueness of fundamental sequences on `[0, Λ]`
 
 This module establishes Proposition 2.7 (existence, uniqueness, extension invariance, and strict
-monotonicity) and Corollary 2.12 directly on `Ordinal.{0}` without auxiliary notation trees:
+monotonicity) and Corollary 2.14 directly on `Ordinal.{0}` without auxiliary notation trees:
 * `semSteps`: constructed directly by transfinite recursion on `a : Ordinal.{0}`;
 * `sem_brackets` and `sem_hardyOn`: existence in Proposition 2.7;
 * `brackets_agree` and `hardy_agrees`: uniqueness and extension invariance;
@@ -572,7 +572,7 @@ theorem principal_ext_local {D f} (F : CollapseOn D f) (s : LimitSteps) (U : Mul
       · exact eq _ (((add_lt_add_iff_left U.value).2
           (s.lt _ (limit_of_ne_zero_succ zero pr) n)).trans room).le
 
-/-- Uniqueness of fundamental sequences on `[0, Λ]` (Proposition 2.7 & Corollary 2.12). -/
+/-- Uniqueness of fundamental sequences on `[0, Λ]` (Proposition 2.7 & Corollary 2.14). -/
 theorem brackets_agree {s D f} (F : CollapseOn D f) (S : BracketsOn s D f) :
     ∀ {a : Ordinal.{0}}, a ≤ limitOrdinal → ∀ n, s.bracket a n = semSteps.bracket a n := by
   have eq := agrees_of_least_candidates F.least

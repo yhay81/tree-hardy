@@ -50,6 +50,21 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.refined_tree_step
 #print axioms TreeHardy.interval_output
 #print axioms TreeHardy.shifted_level_counterexample
+#print axioms TreeHardy.endpoint_sampling_reaches_iff
+#print axioms TreeHardy.endpoint_sampling_even_isLeast
+#print axioms TreeHardy.uniform_shift_reaches_iff
+#print axioms TreeHardy.uniform_shift_isLeast
+#print axioms TreeHardy.interior_shift_eventually_reaches_iff
+#print axioms TreeHardy.interior_shift_one_isLeast
+#print axioms TreeHardy.second_step_no_overshoot
+#print axioms TreeHardy.fsShiftOmega_strictMono
+#print axioms TreeHardy.fsShiftOmega_cofinal
+#print axioms TreeHardy.fsShiftOmega_goodFS
+#print axioms TreeHardy.fsShiftOmega_ne_fs
+#print axioms TreeHardy.fsShiftOmega_theta_Omega_one
+#print axioms TreeHardy.hardy_fs_theta_Omega_two
+#print axioms TreeHardy.hardy_fsShiftOmega_theta_Omega_two
+#print axioms TreeHardy.fsShiftOmega_no_first_overshoot
 
 /-! Residual ranks and results used by the paper with their component hypotheses. -/
 

@@ -1,5 +1,6 @@
 import TreeLean.Check.ShiftStability
 import TreeLean.Check.InfEmb
+import TreeLean.Semantic.ShiftOmega
 
 /-!
 # Hardy bounds for consecutive values of Friedman's TREE function
@@ -15,15 +16,21 @@ specification file (`TreeLean/Spec.lean`). Everything else in the repository is 
   giving the finite-power specialization of ordinal minimality).
 * Corollary 2.9 gives the exact label count across a range of inputs (`least_labels_at_level`),
   ordinal minimality (`ordinal_minimality_uniform`), and the Ackermann gap (`ackermann_gap`).
-* `first_step_overshoot` is Proposition 2.12, and `literal_realizes_iff` is Remark 2.13.
+* Proposition 2.10 gives endpoint resampling (`endpoint_sampling_reaches_iff`,
+  `endpoint_sampling_even_isLeast`), uniform shifts (`uniform_shift_reaches_iff`,
+  `uniform_shift_isLeast`), and interior shifts (`interior_shift_eventually_reaches_iff`,
+  `interior_shift_one_isLeast`).
+* `first_step_overshoot` is Proposition 2.12 (with index-2 recovery `second_step_no_overshoot`),
+  and `literal_realizes_iff` is Remark 2.13.
 * `extension_agrees` and `main_of_clauses` (Corollary 2.14) show that the comparison holds for
   *any* functions extending `ϑ` (Definition 2.4), the fundamental sequences (Definition 2.6,
   clauses (H1)–(H4)) and the Hardy functions (equation (2.1)) on any larger domain `D`.
-* `GoodFS` (Definition 5.4), `regular_descent_pad` (Theorem 5.6), `regular_descent_hardy`
-  (Remark 5.7), `marker_upper_of_goodFS` (the single-evaluation marker bound), `level_upper_of_goodFS`
-  (the axiomatic level upper bound), `tree_step_of_goodFS`, `main_of_goodFS`, and
-  `ordinal_minimality_of_goodFS` give the syntax-free descent and five-axiom generalizations
-  of Sections 5 and 6.
+* `GoodFS` (Definition 5.4), witnessed by both `fs` (`fs_goodFS`) and the genuinely distinct
+  1-step `τ = Ω`-shifted system `fsShiftOmega` (`fsShiftOmega_goodFS`, `fsShiftOmega_ne_fs`,
+  `fsShiftOmega_no_first_overshoot`), together with `regular_descent_pad` (Theorem 5.6),
+  `regular_descent_hardy` (Remark 5.7), `marker_upper_of_goodFS`, `level_upper_of_goodFS`,
+  `refined_tree_step_of_goodFS`, `main_of_goodFS`, and `ordinal_minimality_of_goodFS`, give the
+  syntax-free descent and five-axiom generalizations of Sections 5 and 6.
 -/
 
 namespace TreeHardy
@@ -458,5 +465,135 @@ theorem shifted_level_counterexample {k : ℕ} (hk : 2 ≤ k) :
   change H (Theta k) (T + Y) = H ω v at he
   change TreeLean.FDW.hardy (fs.shift Y) (Theta k) T + Y = H (Theta k) (T + Y) at hs
   omega
+
+/-! ## Proposition 2.10: resampling and shift stability -/
+
+private theorem hardy_eq_steps {s below : TreeLean.FDW.LimitSteps} (f : ℕ → ℕ)
+    (hbelow : ∀ a < Lambda, Order.IsSuccLimit a → ∀ m, s.bracket a m = below.bracket a m)
+    (htop : ∀ m, s.bracket Lambda m = Theta (f m)) (x : ℕ) :
+    TreeLean.FDW.hardy s Lambda x =
+      TreeLean.FDW.hardy (TreeLean.Semantic.LevelSampling.steps f below)
+        TreeLean.FDW.limitOrdinal x := by
+  rw [Lambda_eq]
+  refine TreeLean.FDW.hardy_congr (fun b hb hlim m => ?_) x
+  rcases hb.lt_or_eq with hlt | rfl
+  · rw [hbelow b (Lambda_eq.symm ▸ hlt) hlim m]
+    simp [TreeLean.Semantic.LevelSampling.steps, hlt.ne]
+  · rw [← Lambda_eq, htop m, Lambda_eq]
+    simp [TreeLean.Semantic.LevelSampling.steps, Theta, Omega, TreeLean.FDW.weight]
+
+/-- Proposition 2.10(1): replacing only the top row `Λ{x} = Θ_x` by `Θ_{f(x)}` (`f` strictly
+increasing with `f(0) = 0`) yields `TREE(n) ≤ H^f_Λ(x) ↔ x ≥ 2 ∧ f(x) ≥ n - 1` for `n ≥ 3`. -/
+theorem endpoint_sampling_reaches_iff {s : TreeLean.FDW.LimitSteps} {f : ℕ → ℕ}
+    (hf : StrictMono f) (hzero : f 0 = 0)
+    (hbelow : ∀ a < Lambda, Order.IsSuccLimit a → ∀ x, s.bracket a x = fs.bracket a x)
+    (htop : ∀ x, s.bracket Lambda x = Theta (f x)) {n x : ℕ} (hn : 3 ≤ n) :
+    TREE n ≤ TreeLean.FDW.hardy s Lambda x ↔ 2 ≤ x ∧ n ≤ f x + 1 := by
+  rw [hardy_eq_steps (below := fs) f hbelow htop x]
+  exact TreeLean.Semantic.LevelSampling.reaches_iff hf hzero hn
+
+/-- Proposition 2.10(1), even-level specialization: `f(x) = 2x` has least input `max 2 (n / 2)`. -/
+theorem endpoint_sampling_even_isLeast {s : TreeLean.FDW.LimitSteps}
+    (hbelow : ∀ a < Lambda, Order.IsSuccLimit a → ∀ x, s.bracket a x = fs.bracket a x)
+    (htop : ∀ x, s.bracket Lambda x = Theta (2 * x)) {n : ℕ} (hn : 3 ≤ n) :
+    IsLeast {x : ℕ | TREE n ≤ TreeLean.FDW.hardy s Lambda x} (max 2 (n / 2)) := by
+  simpa only [hardy_eq_steps (below := fs) (fun i => 2 * i) hbelow htop] using
+    TreeLean.Semantic.LevelSampling.even_levels_isLeast hn
+
+/-- Proposition 2.10(2): shifting every limit row on `[0, Λ]` by `c` yields
+`TREE(n) < H^{(c)}_Λ(x) ↔ n - 1 ≤ x + c` for `n ≥ 3`. -/
+theorem uniform_shift_reaches_iff {s : TreeLean.FDW.LimitSteps} {c n x : ℕ} (hn : 3 ≤ n)
+    (hrows : ∀ a ≤ Lambda, Order.IsSuccLimit a → ∀ m, s.bracket a m = fs.bracket a (m + c)) :
+    TREE n < TreeLean.FDW.hardy s Lambda x ↔ n - 1 ≤ x + c := by
+  have heq : TreeLean.FDW.hardy s Lambda x =
+      TreeLean.FDW.hardy (fs.shift c) TreeLean.FDW.limitOrdinal x := by
+    rw [Lambda_eq]
+    exact TreeLean.FDW.hardy_congr (fun b hb hlim m => hrows b (Lambda_eq.symm ▸ hb) hlim m) x
+  rw [heq]
+  exact TreeLean.Semantic.treeNumber_lt_shifted_endpoint_iff hn c x
+
+/-- Proposition 2.10(2): the least `x` with `TREE(n) ≤ H^{(c)}_Λ(x)` is `n - 1 - c`. -/
+theorem uniform_shift_isLeast {s : TreeLean.FDW.LimitSteps} {c n : ℕ} (hn : 3 ≤ n)
+    (hrows : ∀ a ≤ Lambda, Order.IsSuccLimit a → ∀ m, s.bracket a m = fs.bracket a (m + c)) :
+    IsLeast {x : ℕ | TREE n ≤ TreeLean.FDW.hardy s Lambda x} (n - 1 - c) := by
+  have heq : ∀ x, TreeLean.FDW.hardy s Lambda x =
+      TreeLean.FDW.hardy (fs.shift c) TreeLean.FDW.limitOrdinal x := fun x => by
+    rw [Lambda_eq]
+    exact TreeLean.FDW.hardy_congr (fun b hb hlim m => hrows b (Lambda_eq.symm ▸ hb) hlim m) x
+  simpa only [heq] using TreeLean.Semantic.least_input_shifted_endpoint hn c
+
+/-- Proposition 2.10(3): keeping `Λ{x} = Θ_{f(x)}` and shifting strictly below `Λ` by `c`
+leaves the eventual threshold `f(x) ≥ n - 1` unchanged. -/
+theorem interior_shift_eventually_reaches_iff {s : TreeLean.FDW.LimitSteps} {f : ℕ → ℕ}
+    (hf : StrictMono f) (c : ℕ)
+    (hbelow : ∀ a < Lambda, Order.IsSuccLimit a → ∀ m, s.bracket a m = fs.bracket a (m + c))
+    (htop : ∀ m, s.bracket Lambda m = Theta (f m)) :
+    ∃ N : ℕ, ∀ n ≥ N, ∀ x : ℕ, TREE n ≤ TreeLean.FDW.hardy s Lambda x ↔ n ≤ f x + 1 := by
+  simpa only [hardy_eq_steps (below := fs.shift c) f hbelow htop] using
+    TreeLean.Semantic.LevelSampling.eventually_shifted_reaches_iff hf c
+
+/-- Proposition 2.10(3), `f = id, c = 1`: shifting only strictly below `Λ` by `1` preserves
+the exact threshold `n - 1` for every `n ≥ 3`. -/
+theorem interior_shift_one_isLeast {s : TreeLean.FDW.LimitSteps}
+    (hbelow : ∀ a < Lambda, Order.IsSuccLimit a → ∀ m, s.bracket a m = fs.bracket a (m + 1))
+    (htop : ∀ m, s.bracket Lambda m = Theta m) {n : ℕ} (hn : 3 ≤ n) :
+    IsLeast {x : ℕ | TREE n ≤ TreeLean.FDW.hardy s Lambda x} (n - 1) := by
+  simpa only [hardy_eq_steps (below := fs.shift 1) id hbelow htop] using
+    TreeLean.Semantic.LevelSampling.interior_shift_one_isLeast hn
+
+/-! ## Second `GoodFS` system: 1-step shifted `τ = Ω` iteration (Section 2.5 & Definition 5.4) -/
+
+/-- The fundamental-sequence system obtained from `fs` by shifting only clause `(H4e)`
+(`τ = Ω` iteration) by one step from `F^[n](z)` to `F^[n+1](z)`. -/
+noncomputable abbrev fsShiftOmega : TreeLean.FDW.LimitSteps :=
+  TreeLean.Semantic.semStepsShiftOmega
+
+/-- In `fs`, the Proposition 2.12 overshoot at index `1` already reverses at index `2`:
+for `α = Θ_{q+1}`, `x = i + 1`, and `γ = α{i+2}`,
+`γ{2} = ϑ(Ω^ω · q + Ω^{i+1} · Θ_q) ≥ α{x}`. -/
+theorem second_step_no_overshoot (q i : ℕ) :
+    fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2 =
+      theta (Omega ^ ω * q + Omega ^ (i + 1) * Theta q) ∧
+    fs.bracket (Theta (q + 1)) (i + 1) ≤
+      fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2 := by
+  simpa only [Theta, Nat.cast_add, Nat.cast_one] using TreeLean.Semantic.sem_second_step_ge q i
+
+theorem fsShiftOmega_strictMono {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Order.IsSuccLimit α) :
+    StrictMono (fsShiftOmega.bracket α) :=
+  TreeLean.Semantic.semStepsShiftOmega_strictMono (Lambda_eq ▸ hα) hl
+
+theorem fsShiftOmega_cofinal {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Order.IsSuccLimit α)
+    {β : Ordinal.{0}} (hβ : β < α) : ∃ n, β < fsShiftOmega.bracket α n :=
+  TreeLean.Semantic.semStepsShiftOmega_cofinal (Lambda_eq ▸ hα) hl hβ
+
+/-- The 1-step `τ = Ω`-shifted system `fsShiftOmega` is a second instance of `GoodFS`. -/
+theorem fsShiftOmega_goodFS : GoodFS fsShiftOmega :=
+  TreeLean.Semantic.semStepsShiftOmega_goodFS
+
+/-- `fsShiftOmega` is genuinely distinct from the canonical system `fs`. -/
+theorem fsShiftOmega_ne_fs : fsShiftOmega ≠ fs :=
+  TreeLean.Semantic.semStepsShiftOmega_ne_semSteps
+
+/-- Shifting `(H4e)` changes `ϑ(Ω){1}` from `1` to `ω`. -/
+theorem fsShiftOmega_theta_Omega_one : fsShiftOmega.bracket (theta Omega) 1 = ω :=
+  TreeLean.Semantic.shiftOmega_theta_Omega_one
+
+/-- Canonical Hardy value `H_{ϑ(Ω)}(2) = 4`. -/
+theorem hardy_fs_theta_Omega_two : H (theta Omega) 2 = 4 :=
+  TreeLean.Semantic.hardy_sem_theta_Omega_two
+
+/-- Shifted Hardy value `H'_{ϑ(Ω)}(2) = 8 ≠ 4`. -/
+theorem hardy_fsShiftOmega_theta_Omega_two : TreeLean.FDW.hardy fsShiftOmega (theta Omega) 2 = 8 :=
+  TreeLean.Semantic.hardy_shiftOmega_theta_Omega_two
+
+/-- In `fsShiftOmega`, the index-1 Bachmann inequality holds at every finite-level counterexample
+of Proposition 2.12: `α{i+1} ≤ γ{1} = ϑ(Ω^ω · q + Ω^{i+1} · Θ_q)`. -/
+theorem fsShiftOmega_no_first_overshoot (q i : ℕ) :
+    fsShiftOmega.bracket (fsShiftOmega.bracket (Theta (q + 1)) (i + 2)) 1 =
+      theta (Omega ^ ω * q + Omega ^ (i + 1) * Theta q) ∧
+    fsShiftOmega.bracket (Theta (q + 1)) (i + 1) ≤
+      fsShiftOmega.bracket (fsShiftOmega.bracket (Theta (q + 1)) (i + 2)) 1 := by
+  simpa only [Theta, Nat.cast_add, Nat.cast_one] using
+    TreeLean.Semantic.shiftOmega_no_first_overshoot q i
 
 end TreeHardy
