@@ -66,7 +66,8 @@ induction on $\ot{Q}$ (\cref{hardy:nqo-bound}) bounds the entire bad sequence st
 $\Hh{b_q}^{\,3}(y)$, using only five abstract properties of the fundamental sequences
 (\cref{def:goodfs}). The third iteration needs nothing from the first two except an input
 of at least $83$, so a single evaluation $\Hh{b_q}(w)$ with $w\ge83$ already bounds the
-sequence; this is the upper half of the marker window (\cref{thm:main}\ref{main:window}).
+sequence; this is the marker bound $\TREE(n)<\Hh{b_{n-2}}(w)$ of
+\cref{thm:main}\ref{main:window}.
 For the canonical system, the fourth iteration absorbs even
 $\Hh{\omega^\omega}(\TREE(n))$ (\cref{hardy:upper}).
 
@@ -88,3 +89,12 @@ and a fresh leading leaf brings the offset to zero. The clock blocks contribute 
 $m$ terms and the opening and leaf at least $i$ more, giving a sequence on $i+2$ labels
 longer than $\Hh{\Lam}(i)$ (\cref{lower:clock,lower:sim}).
 For $n=3$ the lower bound follows directly from $\Hh{\Lam}(1)=2<3=\TREE(2)\le\TREE(3)$.
+
+The opening has about $\TREE(i+1)$ trees, so it pays for codes of states at inputs up to
+roughly $f_3^{-1}(\TREE(i+1))$ only. To start the computation at an input as large as
+$\TREE(i+1)$, we insert an \emph{amplifier} after the opening: a one-label clock sequence
+whose trees are kept apart from both neighbours by a clock vertex sitting above a single
+data leaf. It is paced by the opening's offset, so its length is at least
+$f_3(\TREE(i+1)+8)$, and the clocked codes that follow may start at any input
+$x\le\TREE(i+1)$. This gives $\Hh{\Th{i}}(x)<\TREE(i+2)$ for all such $x$
+(\cref{lower:amp}), in particular the Hardy step of \cref{thm:main}\ref{main:step}.

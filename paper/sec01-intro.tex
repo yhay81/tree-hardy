@@ -33,61 +33,57 @@ $k$-label trees and reflects their order. See also \cite{Schmidt79,SvdMW20}.
 We use the Buchholz-style fundamental sequences of Fern\'andez-Duque and Weiermann
 \cite{Buchholz03,FDW24} as specified in \cref{def:seq,conv:reading}. Because
 $\Lam\{k\}=\Th{k}$, input $k$ selects the level for trees on $k$ labels and
-$\Hh{\Lam}(k)=\Hh{\Th{k}}(k)$. The finite levels $\Th{k}$ are separated by $\TREE$ uniformly
-over an entire range of inputs: for every $k\ge2$,
-\begin{equation}\label{eq:intro-sep}
-  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)
-  \qquad\bigl(2\le x\le\Hh{\Lam}(k-1)\bigr),
-\end{equation}
-while $\Hh{\Th{k}}(1)=2$ for every $k\in\N$ (\cref{cor:minimality}\ref{win:level}).
-In particular, $k+2$ labels are necessary already at $x=2$ and suffice throughout the
-interval. On the upper side the index can be lowered by almost a full level at the cost of a
-constant input: for $n\ge3$, one evaluation at the marker
-$b_{n-2}\defeq\vt(\OmW(n-2)+\Omega)$, which lies strictly between $\Th{n-2}$ and $\Th{n-1}$,
-exceeds $\TREE(n)$ at every input $w\ge83$. Combined with the lower side of
-\eqref{eq:intro-sep}, and specialized to the diagonal endpoint $\Lam$, this gives our main
-theorem (\cref{thm:main}).
+$\Hh{\Lam}(k)=\Hh{\Th{k}}(k)$. For $k\ge2$ let $b_k\defeq\vt(\OmW k+\Omega)$ be the
+\emph{marker} above $\Th{k}$; it lies strictly between $\Th{k}$ and $\Th{k+1}$. Our main result
+says that a single evaluation of the Hardy hierarchy carries each value of $\TREE$ to the
+next one (\cref{thm:main}\ref{main:step}).
 
 \begin{theorem*}
-Let $n\ge3$.
-\begin{enumerate}
-\item \emph{(Marker window.)} For all $x\le\Hh{\Lam}(n-3)$ and all $w\ge83$,
+For every $k\ge2$,
 \[
-  \Hh{\Th{n-2}}(x)\ <\ \TREE(n)\ <\ \Hh{b_{n-2}}(w).
+  \Hh{\Th{k}}\bigl(\TREE(k+1)\bigr)\ <\ \TREE(k+2)\ <\ \Hh{b_k}\bigl(\TREE(k+1)\bigr).
 \]
-\item \emph{(Consecutive inputs.)}
-\[
-  \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1).
-\]
-\end{enumerate}
 \end{theorem*}
 
-The two halves reflect two concrete structural roles. First, the initial tree of a
-$0$-controlled bad sequence in $\Tr{n}$ must be a leaf; its label cannot recur, leaving
-$n-1$ labels of maximal order type $\Th{n-1}$. The next tree has at most two vertices, and
-after it the residual construction of \cref{sec:upper} ranks every continuation below
-$b_{n-2}$ (\cref{upper:first}); this is where the marker in (1) comes from. The coarser
-bounds $\Hh{\Th{n-1}}(1)=2<\TREE(n)<\Hh{\Th{n-1}}(2)$ and
-$\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$ for every $y\ge2$
-(\cref{cor:minimality}\ref{win:gap}) follow from the same argument. Second, for the lower
-bound at $i\ge2$, we encode the computation of $\Hh{\Th{i}}(x)$ using $i$ data labels, spend
-one extra label as a clock to delay larger codes until the linear vertex bound permits them,
-and use one fresh label for the opening leaf, yielding $i+2$ labels in total.
+The two indices have collapse arguments $\OmW k$ and $\OmW k+\Omega$. They agree in the
+coefficient of $\OmW$ and differ only in the countable part of the argument, and neither
+depends on the top row $\Lam\{\cdot\}$. The theorem is the case $x=w=\TREE(k+1)$ of the level
+comparison
+\begin{equation}\label{eq:intro-sep}
+  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\ <\ \Hh{b_k}(w)
+  \qquad\bigl(2\le x\le\TREE(k+1),\ w\ge83\bigr)
+\end{equation}
+of \cref{thm:main}\ref{main:window}, while $\Hh{\Th{k}}(1)=2$ for every $k\in\N$. Thus exactly
+$k+2$ labels are needed for $\TREE$ to exceed $\Hh{\Th{k}}(x)$, for every input from $2$ up
+to $\TREE(k+1)$. Taking $x=k$ and using $\Lam\{k\}=\Th{k}$, together with
+$\Hh{\Lam}(1)=2$, gives the comparison at consecutive inputs of the diagonal function
+(\cref{thm:main}\ref{main:diag}):
+\[
+  \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1)\qquad(n\ge3).
+\]
 
-It is important to be explicit about what the theorem does and does not say. The indices
-$\Th{n-2}$ and $b_{n-2}$ in (1) have collapse arguments $\OmW(n-2)$ and $\OmW(n-2)+\Omega$:
-spending a label on the clock costs only the countable part of the argument, and that part
-is what (1) leaves open. The consecutive-input form (2) is much coarser. Its window
-contains $\Hh{\omega^\omega}(\TREE(n))$, and at $n=3$ its lower bound is only
-$\Hh{\Lam}(1)=2<\TREE(3)$. Moreover, its exact input threshold $n-1$ depends on the
-top-level assignment $\Lam\{x\}=\Th{x}$: replacing it by $\Lam\{x\}=\Th{f(x)}$ moves the
-threshold to the least $x\ge2$ with $f(x)\ge n-1$. The marker window does not involve the top
-row at all (with the input range $x\le\TREE(n-2)$ on its lower side). What is robust across
-conventions is the marker window, the level separation \eqref{eq:intro-sep}, uniform ordinal
-minimality below $\Lam$ (\cref{cor:minimality}\ref{win:minimality}), stability under uniform
-index shifts strictly below $\Lam$ (\cref{prop:stability}), and an axiomatic five-property
-criterion (\cref{def:goodfs}) under which the comparisons persist without reference to the
-specific clauses of \cref{def:seq}.
+The bounds reflect concrete structural roles. On the upper side, the initial tree of a
+$0$-controlled bad sequence in $\Tr{k+2}$ must be a leaf, and its label cannot recur. The
+next tree has at most two vertices, and after it the residual construction of
+\cref{sec:upper} ranks every continuation below $b_k$ (\cref{upper:first}); this is where the
+marker comes from. On the lower side, we encode a computation of $\Hh{\Th{k}}$ using $k$ data
+labels, spend one extra label as a clock that delays larger codes until the linear vertex
+bound permits them, and use one fresh label for the opening leaf, $k+2$ labels in all. An
+opening segment of about $\TREE(k+1)$ trees, followed by an amplifying one-label clock block,
+pays for starting the computation at any input up to $\TREE(k+1)$ (\cref{lower:amp}).
+
+It is important to be explicit about what the theorem does and does not say. Spending a
+label on the clock costs only the countable part of the index, and that part is what the
+Hardy step leaves open. The consecutive-input form is much coarser: its window contains
+$\Hh{\omega^\omega}(\TREE(n))$ (\cref{cor:minimality}\ref{win:gap}), and at $n=3$ its lower
+bound is only $\Hh{\Lam}(1)=2<\TREE(3)$. Moreover, its exact input threshold $n-1$ depends on
+the top-level assignment $\Lam\{x\}=\Th{x}$: replacing it by $\Lam\{x\}=\Th{f(x)}$ moves the
+threshold to the least $x\ge2$ with $f(x)\ge n-1$. What is robust across conventions is the
+Hardy step, the level comparison \eqref{eq:intro-sep}, uniform ordinal minimality below
+$\Lam$ (\cref{cor:minimality}\ref{win:minimality}), stability under uniform index shifts
+strictly below $\Lam$ (\cref{prop:stability}), and an axiomatic five-property criterion
+(\cref{def:goodfs}) under which the comparisons persist without reference to the specific
+clauses of \cref{def:seq}.
 
 \begin{figure}[htb]
 \centering
@@ -100,13 +96,14 @@ Lower & trees on $n$ labels & $\longleftarrow$ & codes on $n-2$ labels
       & $\longleftarrow$ & run of $\Hh{\Th{n-2}}(x)$
 \end{tabular}
 \caption{Read the upper construction from left to right ($n\ge3$, $w\ge83$)
-and the lower construction from right to left ($n\ge4$, $x\le\Hh{\Lam}(n-3)$).}\label{fig:roadmap}
+and the lower construction from right to left ($n\ge4$, $x\le\TREE(n-1)$).}\label{fig:roadmap}
 \ifdefined\JLCsubmission
 \par\smallskip\noindent\footnotesize\raggedright
 Alt text: The upper bound takes a sequence on n labels, applies weight-nonincreasing
 residuals, and bounds its length by a Hardy run at the marker b(n-2) just above Theta(n-2).
 The lower bound starts with a Hardy run at Theta(n-2), encodes its states using n-2
-labels, and adds a clock label and a leading leaf to produce a bad sequence on n labels.
+labels, and adds a clock label, an amplified opening and a leading leaf to produce a bad
+sequence on n labels.
 \fi
 \end{figure}
 
@@ -122,7 +119,10 @@ $\omega^3$-padded descent (\cref{sec:hardy}). Starting from $\Th{n-1}$ at input 
 evaluations of $\Hh{b_{n-2}}$ raise the input past $83$, a third bounds $\TREE(n)$, and a
 fourth absorbs $\Hh{\omega^\omega}(\TREE(n))$. For the lower
 bound, the same norm grows at most linearly per limit step and bounds the tree sizes of an
-order-reflecting ordinal-to-tree compiler (\cref{sec:lower}).
+order-reflecting ordinal-to-tree compiler (\cref{sec:lower}). The first code at input $x$
+must fit at its position; a one-label clock block protected by a clock vertex above a data
+leaf raises the available size from about $\TREE(k+1)$ to $f_3(\TREE(k+1))$, which is what
+allows inputs as large as $\TREE(k+1)$.
 
 \subsection{Previous bounds and the choice of fundamental sequences}
 

@@ -11,20 +11,30 @@ The manuscript can be built from this checkout alone using
 `./paper/build.sh` (pdfLaTeX and latexmk). This produces the preprint
 `paper/main.pdf`, the TeX submission archive, and the journal review copy.
 Sections 4–7 and the Lean sources are synchronized at commit
-[`fcc3732`](https://github.com/yhay81/tree-hardy/tree/fcc3732f49c87928cb7428dfb7e757af4f62dfa4),
+[`fe9da25`](https://github.com/yhay81/tree-hardy/tree/fe9da25b3d48e67fb798f3d0c14172bec368a110),
 using the weight-nonincreasing normed quasi-order calculus (`TreeLean/Semantic/NQO.lean`),
 the five-axiom `GoodFS` interface, and the `ϑ`-free regular descent-to-Hardy theorem.
 
-The main theorem (Theorem 2.8) has two parts. For every `n ≥ 3`:
+The main theorem (Theorem 2.8) says that one evaluation of the Hardy hierarchy carries
+each value of `TREE` to the next. For every `k ≥ 2`:
 
 ```text
-(1) marker window:      H_{Θ_{n−2}}(x) < TREE(n) < H_{b_{n−2}}(w)   for x ≤ H_Λ(n−3), w ≥ 83,
-(2) consecutive inputs: H_Λ(n−2) < TREE(n) < H_Λ(n−1),
+(1) Hardy step:         H_{Θ_k}(TREE(k+1)) < TREE(k+2) < H_{b_k}(TREE(k+1)),
+(2) levels and markers: TREE(k+1) < H_{Θ_k}(x) < TREE(k+2) < H_{b_k}(w)  for 2 ≤ x ≤ TREE(k+1), w ≥ 83,
 ```
 
-where `Θ_k = ϑ(Ω^ω·k)`, `b_k = ϑ(Ω^ω·k + Ω)`, and `Λ = ϑ(Ω^ω ω)`. The indices in (1)
-differ only in the countable part of their collapse arguments, and neither side of (1)
-refers to the top row `Λ{x} = Θ_x`.
+and for every `n ≥ 3`:
+
+```text
+(3) consecutive inputs: H_Λ(n−2) < TREE(n) < H_Λ(n−1),
+```
+
+where `Θ_k = ϑ(Ω^ω·k)`, `b_k = ϑ(Ω^ω·k + Ω)`, and `Λ = ϑ(Ω^ω ω)`. The two indices in (1)
+differ only in the countable part of their collapse arguments, and neither (1) nor (2)
+refers to the top row `Λ{x} = Θ_x`. The bound `H_{Θ_k}(x) < TREE(k+2)` for inputs up to
+`TREE(k+1)` comes from an amplified opening: a one-label clock block inserted after a
+`TREE(k+1)`-long opening raises the size budget of the trees that encode the Hardy
+computation (Proposition 6.7).
 
 Here `TREE` is Friedman's function on finite unordered trees. The Hardy hierarchy
 uses the fundamental sequences in Definition 2.6 of the paper. On the initial
@@ -34,15 +44,16 @@ worked examples; Proposition 2.12 exhibits counterexamples at every positive fin
 to the index-1 Bachmann inequality of Theorem 8.1 of [FDW24]. For the canonical system,
 the least input at which `H_Λ` reaches `TREE(n)` is `n−1` for every `n ≥ 3`.
 
-At a fixed level `Θ_k` with `k ≥ 2`, the least label count reaching `H_{Θ_k}(x)`
-is `k+2` throughout `2 ≤ x ≤ H_Λ(k−1)`, while `H_{Θ_k}(1) = 2` for every `k`. Even
-`H_{ω^ω}(TREE(n))` lies strictly below `H_Λ(n−1)` for `n ≥ 3`. Both proofs use the
+By (2), at a fixed level `Θ_k` with `k ≥ 2` the least label count reaching
+`H_{Θ_k}(x)` is `k+2` throughout `2 ≤ x ≤ TREE(k+1)`, while `H_{Θ_k}(1) = 2` for every
+`k`. Even `H_{ω^ω}(TREE(n))` lies strictly below `H_Λ(n−1)` for `n ≥ 3`. Both proofs use the
 same intrinsic norm on Mathlib ordinals (`Definition 5.2`). For the upper bound it
 controls global strict regularity and residual norms directly without auxiliary term
 notations; for the lower bound it controls the sizes of trees encoding the Hardy states.
-Five abstract properties (`GoodFS`, Definition 5.4) suffice for the two-sided sandwich
-(`n ≥ 4`), level upper bounds (`n ≥ 2`, `y ≥ 2`), uniform ordinal minimality below `Λ`,
-and the `ϑ`-free regular descent-to-Hardy theorem (Theorem 5.6).
+Five abstract properties (`GoodFS`, Definition 5.4) suffice for the Hardy step
+(`k ≥ 2`), the two-sided sandwich (`n ≥ 4`), level upper bounds (`n ≥ 2`, `y ≥ 2`),
+uniform ordinal minimality below `Λ`, and the `ϑ`-free regular descent-to-Hardy theorem
+(Theorem 5.6).
 
 The endpoint can instead select level `Θ_{f(x)}` for a strictly increasing `f`
 with `f(0)=0`. With the original sequences below Λ, an input reaches `TREE(n)`
@@ -77,8 +88,9 @@ sequence length. The proof modules construct witnesses satisfying these conditio
 | Lemma 2.5(1) | `theta_nat` |
 | Definition 2.6 and (2.1): `α{n}`, `H_α` | `fs`, `H` |
 | Proposition 2.7 | `fs_clauses`, `H_clauses` (existence), `extension_agrees` (uniqueness), `fs_strictMono`, `fs_cofinal` |
-| **Theorem 2.8(1)** (marker window) | **`marker_window`**, `marker_upper_of_goodFS` |
-| **Theorem 2.8(2)** | **`main`** (lower bound for all `i`: `main_lower`) |
+| **Theorem 2.8(1)** (Hardy step) | **`tree_step`**, `tree_step_of_goodFS` |
+| Theorem 2.8(2) (levels and markers) | `level_window`, `marker_window`, `marker_upper_of_goodFS` |
+| Theorem 2.8(3) (consecutive inputs) | `main` (lower bound for all `i`: `main_lower`) |
 | `TREE(1) = 1`, `TREE(2) = 3` | `TREE_one`, `TREE_two` |
 | Corollary 2.9(1), fixed levels and least label count | `level_at_one`, `level_upper`, `level_lower`, `level_lower_of_le_TREE`, `least_labels_at_level` |
 | Corollary 2.9(2), ordinal minimality for all inputs up to `H_Λ(n−3)` | `ordinal_minimality_uniform`, `finite_composition_below` (finite-power specialization: `ordinal_minimality`) |
@@ -89,10 +101,11 @@ sequence length. The proof modules construct witnesses satisfying these conditio
 | Corollary 2.14 (invariance under extensions of `ϑ`) | `extension_agrees`, `main_of_clauses` |
 | Lemma 3.2 (first leaf) | `first_leaf` |
 | Section 5 (intrinsic ordinal norm & Regular Descent-to-Hardy Theorem) | `norm`, `regular_descent_pad` (Theorem 5.6, `ϑ`-free), `regular_descent_hardy` (Remark 5.7) |
-| Axiomatic 5-property fundamental-sequence interface (`GoodFS`, Definition 5.4) | `GoodFS`, `fs_goodFS`, `main_of_goodFS`, `level_upper_of_goodFS` (Theorem 5.11), `ordinal_minimality_of_goodFS` |
+| Axiomatic 5-property fundamental-sequence interface (`GoodFS`, Definition 5.4) | `GoodFS`, `fs_goodFS`, `tree_step_of_goodFS`, `main_of_goodFS`, `level_upper_of_goodFS` (Theorem 5.11), `marker_upper_of_goodFS`, `ordinal_minimality_of_goodFS` |
 | remark after Definition 2.2 | `embeds_iff` |
 
-Section 7 of the paper relates the lemmas of Sections 4–6 to the files in `TreeLean/`.
+Tables 2 and 3 in Section 7 of the paper relate the statements of Sections 2–6 to the files
+in `TreeLean/`.
 
 ## Checking the specification and the axioms
 
@@ -108,8 +121,8 @@ their proofs use.
 | Intrinsic ordinal norm `N(α)` (Def. 5.2) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L180-L201) | `norm` |
 | Defining clauses (H1)–(H4), `HardyOn`, and diagonal guard (Def. 2.6, Rem. 2.13) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L204-L280) | `Multiple`, `Fixed`, `Multiple.step`, `principalStep`, `CollapseOn`, `BracketsOn`, `HardyOn`, `diagonal`, `BracketsAway` |
 | Minimal 5-axiom fundamental-sequence interface (Def. 5.4) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L292-L302) | `GoodFS` |
-| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L35-L335) | All 37 public theorems in `TreeHardy.lean` |
-| Axiom check on all public theorems | [`Audit.lean`](Audit.lean#L1-L40) | `#print axioms` for every theorem in `TreeHardy.lean` |
+| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L35-L380) | All 40 public theorems in `TreeHardy.lean` |
+| Axiom check on all public theorems | [`Audit.lean`](Audit.lean#L1-L45) | `#print axioms` for every theorem in `TreeHardy.lean` |
 
 `TREE_spec` proves that `TREE n` is the maximum length for the stated size rule.
 `embeds_iff` identifies the inductive embedding with label- and infimum-preserving
@@ -132,7 +145,7 @@ lake env lean Audit.lean
 The development uses Lean `v4.36.0` and Mathlib `v4.36.0` (23 Lean source files,
 plus `Audit.lean`). It contains no `sorry`, no `axiom` declarations, no `unsafe`, no
 `native_decide`, no `implemented_by`, and no `@[extern`. `Audit.lean` prints the axioms of
-all 37 public theorems in `TreeHardy.lean`, each depending only on `propext`,
+all 40 public theorems in `TreeHardy.lean`, each depending only on `propext`,
 `Classical.choice`, and `Quot.sound`. The CI workflow
 ([`.github/workflows/build.yml`](.github/workflows/build.yml)) enforces both checks.
 

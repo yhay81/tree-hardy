@@ -2,9 +2,10 @@
 
 \section{Direct ordinal-to-tree coding and the lower bound}\label{sec:lower}
 
-This section proves the lower half of \cref{thm:main}\ref{main:diag} (valid for all $i\in\N$),
-\cref{cor:minimality} (whose part~\ref{win:level} is the lower half of
-\cref{thm:main}\ref{main:window}), the axiomatic \texttt{GoodFS} lower bounds and uniform minimality,
+This section proves the lower bound $\Hh{\Th{k}}(x)<\TREE(k+2)$ of
+\cref{thm:main}\ref{main:window} for all $x\le\TREE(k+1)$ (\cref{lower:amp}), the lower half of
+\cref{thm:main}\ref{main:diag} for all $i\in\N$ (\cref{lower:main}), \cref{cor:minimality},
+the axiomatic \texttt{GoodFS} lower bounds and uniform minimality,
 and \cref{prop:stability}, using the same intrinsic ordinal norm $\onorm{\alpha}$ from
 \cref{sec:hardy}.
 
@@ -419,6 +420,56 @@ sequence. Every tree of $Q$ contains a clock vertex above a data vertex ($0$ or 
 no tree of $Q$ embeds into any tree of $Y$. Since $b\le p+1$, prepending $Q$ and a fresh
 leaf $\lf{(r+1)}$ gives a $0$-controlled bad sequence in $\Tr{r+2}$ of length
 $1+p+|Y|>A(\Hh{\alpha}^{s}(x))$.
+\end{proof}
+
+The opening $Q$ has about $\TREE(r+1)$ trees, so \cref{lower:sim} reaches inputs only up to
+roughly $f_3^{-1}(\TREE(r+1))$. A one-label clock block inserted after $Q$ removes this loss.
+
+\begin{proposition}[Amplified simulation]\label{lower:amp}
+Let $s$, $r$, $k$, $\alpha$, and $x$ be as in \cref{lower:sim}, but replace the hypothesis
+$A(k)\le\TREE(r+1)+2$ by $k\le\TREE(r+1)$. Then $A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$. In
+particular, for every $r\ge2$ and every $x\le\TREE(r+1)$,
+\[
+  \Hh{\Th{r}}^{s}(x)\ <\ \TREE(r+2).
+\]
+\end{proposition}
+
+\begin{proof}
+Put $L\defeq\TREE(r+1)-1$; by \cref{lower:opening}\ref{lower:opening-tree}, $L\ge12$. We keep
+the fresh leaf, the opening $Q$ of length $L+2$, and the clocked codes $Y$ from the proof of
+\cref{lower:sim}, and insert an \emph{amplifier} between $Q$ and $Y$. By
+\cref{lower:opening}\ref{lower:opening-one} there is an $L$-controlled bad sequence
+$c_0,\dots,c_{L'-1}$ in $\Tr{1}$ of length $L'\ge f_3(L+9)$. Let $\bar c_i$ carry the clock
+label $r$ at every vertex, and put
+\[
+  D_i\defeq\nd{1}{\nd{r}{\lf{1}},\,\bar c_i}\qquad(i<L').
+\]
+The tree $D_i$ stands at position $L+3+i$ and has $3+\size{c_i}\le L+4+i$ vertices, as
+allowed.
+
+The amplifier is bad. Suppose $D_i\emb D_{i'}$ with $i<i'$. Rule \ref{emb:sub} cannot apply,
+because $\nd{r}{\lf{1}}$ has only two vertices and $\bar c_{i'}$ contains no label $1$. So rule
+\ref{emb:root} matches the roots. The child $\nd{r}{\lf{1}}$ contains label $1$, so it must go
+to $\nd{r}{\lf{1}}$; hence $\bar c_i\emb\bar c_{i'}$ and $c_i\emb c_{i'}$, a contradiction.
+
+No tree of $Q$ embeds into an amplifier tree. The first two trees of $Q$ contain label $0$,
+which no $D_i$ contains. A tree $\nd{r}{\nd{1}{s'_j}}$ would need a clock vertex of $D_i$ with
+a descendant of label $1$ that itself has a descendant; but the only clock vertex of $D_i$
+with a data descendant is the root of $\nd{r}{\lf{1}}$, and its descendant $1$ is a leaf. No
+amplifier tree embeds into a tree of $Y$, because $\nd{r}{\lf{1}}$ puts a clock vertex above a
+data vertex.
+
+The codes $Y$ start at position $b\defeq L+3+L'$. Since $k\le L+1$, we have
+$A(k)=f_3(k+8)\le f_3(L+9)\le L'\le b$ and $x\le k\le\floor{b/2}$, so \cref{lower:clock}
+provides a $b$-controlled $Y$ with $\size{Y}\ge A(\floor{b/2}+m)\ge A(\Hh{\alpha}^{s}(x))$
+exactly as before. The fresh leaf, $Q$, the amplifier, and $Y$ form a $0$-controlled bad
+sequence in $\Tr{r+2}$ longer than $A(\Hh{\alpha}^{s}(x))$
+(\texttt{Semantic.prepend\_amplified\_opening}).
+
+For the last assertion put $k\defeq\TREE(r+1)\ge12$ and $\alpha\defeq\Th{r}\{x\}_s<\Th{r}$.
+Then $\onorm{\alpha}\le P(2,x)\le U(k+1)$ by \cref{lower:names}, and
+$\Hh{\Th{r}}^{s}(x)=\Hh{\alpha}^{s}(x)<A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$
+(\texttt{Semantic.level\_lt\_TREE\_of\_le\_TREE\_succ\_of\_goodFS}).
 \end{proof}
 
 \begin{proof}[Proof of \cref{lower:main} and the \texttt{GoodFS} two-sided sandwich]

@@ -303,37 +303,39 @@ For $k\in\N$ let $b_k\defeq\vt(\OmW k+\Omega)$ be the \emph{marker} above the fi
 $\Th{k}=\vt(\OmW k)$. By \cref{lem:values}\ref{v:order}, $\Th{k}<b_k<\Th{k+1}$.
 
 \begin{theorem}\label{thm:main}
-Let $n\ge3$.
 \begin{enumerate}
-\item\label{main:window} \emph{(Marker window.)} For all $x\le\Hh{\Lam}(n-3)$ and all $w\ge83$,
+\item\label{main:step} \emph{(The Hardy step.)} For every $k\ge2$,
 \[
-  \Hh{\Th{n-2}}(x)\ <\ \TREE(n)\ <\ \Hh{b_{n-2}}(w).
+  \Hh{\Th{k}}\bigl(\TREE(k+1)\bigr)\ <\ \TREE(k+2)\ <\ \Hh{b_k}\bigl(\TREE(k+1)\bigr).
 \]
-\item\label{main:diag} \emph{(Consecutive inputs.)}
+\item\label{main:window} \emph{(Levels and markers.)} For every $k\ge2$, all $2\le x\le\TREE(k+1)$,
+and all $w\ge83$,
+\[
+  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\ <\ \Hh{b_k}(w).
+\]
+\item\label{main:diag} \emph{(Consecutive inputs.)} For every $n\ge3$,
 \[
   \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1).
 \]
 \end{enumerate}
 \end{theorem}
 
-The indices in \ref{main:window} have collapse arguments $\OmW(n-2)$ and $\OmW(n-2)+\Omega$:
-they share the coefficient of $\OmW$ and differ only below $\Omega^{2}$. Thus the lower bound,
-which spends one label on a clock, loses no more than the countable part of the argument.
-What \ref{main:window} leaves open is this countable part: it does not decide for which
-$\eta<\Omega$ the index $\vt(\OmW(n-2)+\eta)$ already bounds $\TREE(n)$ at a constant input.
-Neither side of \ref{main:window} refers to the top row
-$\Lam\{\cdot\}$ once the input range on the left is taken to be $x\le\TREE(n-2)$ (remark after
-\cref{cor:minimality}), so it is unaffected by the resampling in
-\cref{prop:stability}\ref{stab:sample}. We have $\Hh{\Lam}(0)=1$, and $\Hh{\alpha}(x)>x$ whenever
-$\alpha>0$ and $x\ge1$, so $n-2\le\Hh{\Lam}(n-3)$; as $\Hh{\Lam}(n-2)=\Hh{\Th{n-2}}(n-2)$ by
-\ref{H3}, the lower half of \ref{main:diag} is the case $x=n-2$ of \ref{main:window}.
-The upper half of \ref{main:diag} also follows from \ref{main:window}. For $x\ge2$ the proof
-of \cref{hardy:goodfs-upper} writes $\Hh{\Th{n-1}}(x)=\Hh{b_{n-2}}^{\,y}(y)=\Hh{b_{n-2}}(w)$
-with $y\ge4$ and $w=\Hh{b_{n-2}}^{\,y-1}(y)\ge\Hh{b_{n-2}}^{\,2}(y)\ge200$, so
-\ref{main:window} at this $w$ gives $\TREE(n)<\Hh{\Th{n-1}}(x)$; take $x=n-1$. Thus
-\ref{main:window} implies \ref{main:diag} and the upper bound of
-\cref{cor:minimality}\ref{win:level} for $n\ge3$. The upper half of \ref{main:window} is proved
-after \cref{hardy:goodfs-upper}, and its lower half is \cref{cor:minimality}\ref{win:level}.
+Part \ref{main:step} says that one evaluation of the Hardy hierarchy carries $\TREE(k+1)$ to
+$\TREE(k+2)$, at an index between $\Th{k}$ and $b_k$. These indices have collapse arguments
+$\OmW k$ and $\OmW k+\Omega$: they share the coefficient of $\OmW$ and differ only below
+$\Omega^{2}$. What \ref{main:step} leaves open is this countable part: it does not decide for
+which $\eta<\Omega$ the index $\vt(\OmW k+\eta)$ is the right one. Neither \ref{main:step}
+nor \ref{main:window} refers to the top row $\Lam\{\cdot\}$, so both are unaffected by the
+resampling in \cref{prop:stability}\ref{stab:sample}.
+
+Part \ref{main:step} is the case $x=w=\TREE(k+1)$ of \ref{main:window}, because
+$\TREE(k+1)\ge\TREE(3)\ge83$ (\cref{lower:opening}\ref{lower:opening-tree}). Part
+\ref{main:diag} also follows from \ref{main:window}, since $\Hh{\Lam}(i)=\Hh{\Th{i}}(i)$ by
+\ref{H3}. For its upper half take $k=n-1$ and $x=n-1$. For its lower half with $n\ge4$ take
+$k=n-2$ and $x=n-2\le\TREE(n-1)$; for $n=3$ it reads $\Hh{\Lam}(1)=2<\TREE(3)$. In
+\ref{main:window}, the bound $\TREE(k+1)<\Hh{\Th{k}}(x)$ is \cref{hardy:upper}, the bound
+$\TREE(k+2)<\Hh{b_k}(w)$ is proved after \cref{hardy:goodfs-upper}, and
+$\Hh{\Th{k}}(x)<\TREE(k+2)$ is \cref{lower:amp}.
 
 The case $n=2$ of \ref{main:diag} fails because $\TREE(2)=3>2=\Hh{\Lam}(1)$. Together with
 $\TREE(1)=\Hh{\Lam}(0)=1$ (\cref{sec:outline}), \ref{main:diag} gives the full interleaving
@@ -367,9 +369,11 @@ $\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$. In particular,
 \end{enumerate}
 \end{corollary}
 
-The lower inequality in \ref{win:level} also holds for $x\le\TREE(n-2)$: for $n\ge5$ apply
-\cref{thm:main}\ref{main:diag} at $n-2$, for $n=3$ both bounds equal $1$, and for $n=4$ \cref{sec:lower}
-covers $x\le3=\TREE(2)$. The input bound in \ref{win:minimality} eventually exceeds every
+The lower inequality in \ref{win:level} also holds for $x\le\TREE(n-2)$: for $n=3$ both
+bounds equal $1$, and for $n\ge4$ \cref{lower:amp} with $r=n-2$ gives it even for all
+$x\le\TREE(n-1)$, a range containing $x\le\Hh{\Lam}(n-3)$ by \cref{lower:main}. With
+\cref{thm:main}\ref{main:window}, the least label count in \ref{win:level} is therefore $k+2$
+for all $2\le x\le\TREE(k+1)$. The input bound in \ref{win:minimality} eventually exceeds every
 primitive recursive function of $n$ (by \cite{Schmitz16}) and every fixed finite composition
 of Hardy functions with indices below $\Lam$ (\cref{sec:lower}). In particular, taking $x=n$
 gives $\Hh{\alpha}(n)<\TREE(n)$ eventually for each $\alpha<\Lam$, so $\Lam$ is the least
