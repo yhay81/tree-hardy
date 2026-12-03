@@ -1,288 +1,408 @@
-% Section 4: direct theta-only names and quantitative residuals. Local macros:
-\providecommand{\nleY}[1]{\not\le_{#1}}        % negation of \leY
-\providecommand{\enc}{\operatorname{enc}}        % encoding of trees with k labels in \U
-\providecommand{\nT}[1]{\mathcal{T}_{#1}}        % the name of \Tr{k}
+% Section 4: weight-nonincreasing normed quasi-orders and direct theta-residuals.
 
-\section{Quasi-order names and direct \texorpdfstring{$\vt$}{theta}-residuals}\label{sec:upper}
+\section{Weight-nonincreasing quasi-orders and \texorpdfstring{$\vt$}{theta}-residuals}\label{sec:upper}
 
 After a tree $z$ occurs in a bad sequence, every later tree $u$ must avoid it:
-$z$ cannot embed into $u$. We describe the remaining choices by a finite \emph{name}.
-The construction must do two things at once. It must assign the new name a smaller
-ordinal, and it must encode the remaining trees so that a comparison of their codes
-would already be a comparison of the original trees. The second property lets us
-repeat the construction along a bad sequence.
+$z$ cannot embed into $u$. We describe the remaining trees by a finite quasi-order
+expression $Q$ drawn from a five-constructor grammar closed under residuals. The
+construction must achieve three properties simultaneously: it must assign the residual
+$Q'$ a strictly smaller direct $\vt$-ordinal $\ot{Q'}<\ot{Q}$, it must reflect the
+quasi-order so that the tail of a bad sequence remains bad, and it must conserve an
+intrinsic element weight $\wt{u}\ge1$ with factor~$1$ ($\wt{e(u)}\le\wt{u}$). Exact
+weight conservation eliminates the exponential blowup of element sizes across iterated
+residuals and lets the Hardy upper bound in \cref{sec:hardy} proceed by direct
+transfinite induction on $\ot{Q}$.
 
-This is the bounding-lemma method of Rathjen and Weiermann \cite{RathjenWeiermann93}
-and Weiermann \cite{Weiermann94}. The latter treats fixed arities and points on
-p.~482 to an unbounded-arity argument in \cite{RathjenWeiermann93}. Here a single
-construction handles both kinds of node and assigns ordinals directly by $\vt$.
+This refines the bounding-lemma method of Rathjen and Weiermann \cite{RathjenWeiermann93}
+and Weiermann \cite{Weiermann94}. Whereas \cite{Weiermann94} treats fixed arities and
+refers on p.~482 to an unbounded-arity argument in \cite{RathjenWeiermann93}, a single
+grammar handles sums, products, words, fixed-arity nodes, and variadic nodes uniformly,
+with ordinals assigned directly via $\vt$.
 
-\subsection{Names and their direct \texorpdfstring{$\vt$}{theta}-ordinals}
+\subsection{Uniform values, exact weights, and quasi-orders}
 
-We use $\U\defeq\TrL{\N}$ as a common set of codes. A name specifies which codes
-are elements and how to compare them. Write $\nsum$ for the Hessenberg natural sum,
-and $\bigoplus$ for its finite iteration, with empty sum $0$.
+Fix a common inductive universe $\Val$ of \emph{values} built by six constructors:
+\begin{itemize}
+\item sum injections $\operatorname{inl}(x)$ and $\operatorname{inr}(x)$ ($x\in\Val$);
+\item ordered pairs $\operatorname{pair}(x,y)$ ($x,y\in\Val$);
+\item words $\operatorname{word}(x_1,\dots,x_r)$ ($r\ge0$, $x_i\in\Val$);
+\item variadic tree nodes $\operatorname{var}(a;c_1,\dots,c_r)$ ($a\in\N$, $r\ge0$, $c_i\in\Val$);
+\item fixed-arity tree nodes $\operatorname{fix}(j;\ell;c_1,\dots,c_j)$ ($j\in\N$, $\ell,c_i\in\Val$).
+\end{itemize}
+Every value $u\in\Val$ receives an \emph{exact intrinsic weight} $\wt{u}\in\N$ by mutual
+recursion with two list weights $\wtL{c_1,\dots,c_r}\defeq\sum_{i=1}^{r}(\wt{c_i}+1)$
+and $\wtS{c_1,\dots,c_r}\defeq\sum_{i=1}^{r}\wt{c_i}$:
+\begin{align*}
+  \wt{\operatorname{inl}(x)} &= \wt{\operatorname{inr}(x)} \defeq \wt{x}, &
+  \wt{\operatorname{pair}(x,y)} &\defeq \wt{x}+\wt{y}, \\
+  \wt{\operatorname{word}(xs)} &\defeq 1+\wtL{xs}, &
+  \wt{\operatorname{var}(a;cs)} &\defeq 2+\wtL{cs}, \\
+  \wt{\operatorname{fix}(j;\ell;cs)} &\defeq 1+\wt{\ell}+\wtS{cs}.
+\end{align*}
+The extra $+1$ per element in $\wtL{\cdot}$ pays for word wrappers when Higman lists are
+split at pivots; the extra $+2$ on $\operatorname{var}$ pays for turning a variadic node
+into a fixed node plus its initial word wrapper. Immediate structural induction yields:
+\begin{itemize}
+\item $\wt{u}\ge1$ for all $u\in\Val$;
+\item $\wtL{u\,v}=\wtL{u}+\wtL{v}$, and removing entry $c_i$ from $cs$ satisfies
+$\wt{c_i}+\wtS{cs\setminus i}=\wtS{cs}$;
+\item every member $c\in cs$ satisfies $\wt{c}<\wtL{cs}<\wt{\operatorname{var}(a;cs)}$
+and $\wt{c}\le\wtS{cs}<\wt{\operatorname{fix}(j;\ell;cs)}$, and the length satisfies
+$\size{cs}\le\wtL{cs}$ and $\size{cs}\le\wtS{cs}$;
+\item if $\wt{f(c)}\le\wt{c}$ for every $c\in cs$, then $\wtL{f[cs]}\le\wtL{cs}$ and
+$\wtS{f[cs]}\le\wtS{cs}$.
+\end{itemize}
+
+Recall that for any relation $\le_A$ on $\Val$, \emph{Higman's subsequence relation}
+$xs\le_{\mathrm{Hig}}(\le_A) ys$ holds if there is a strictly increasing map
+$f\colon\{1,\dots,\size{xs}\}\to\{1,\dots,\size{ys}\}$ with $xs_i\le_A ys_{f(i)}$ for all
+$i$ \cite{Higman52}. Write $\nsum$ for the Hessenberg natural sum of ordinals.
 
 \begin{definition}\label{upper:names}
-From names $B_0,\dots,B_{m-1}$ ($m\ge0$) we form the following names $Y$, with
-element set $Y\subseteq\U$ and quasi-order $\leY{Y}$ on its elements.
+The grammar of \emph{quasi-order expressions} $Q$ is generated by five constructors: the
+empty expression $\nEmpty$, binary sum $A\nSum B$, binary product $A\nProd B$, Higman word
+space $\nWord{A}$, and mixed tree space $\nTree{v}{Y_0,\dots,Y_{m-1}}$ ($v,m\in\N$). For
+indexing convenience set $Y_j\defeq\nEmpty$ whenever $j\ge m$. Each expression $Q$ defines
+a subset $Q\subseteq\Val$ and a relation $\leQ{Q}$ on $\Val$:
 \begin{enumerate}
-\item In the \emph{sum} $\nSum(B_0,\dots,B_{m-1})$, an element $\nd{i}{x}$ consists of
-a tag $i<m$ and an entry $x\in B_i$. Two elements are comparable only at the same tag,
-where we compare their entries in $B_i$.
-\item In the \emph{product} $\nProd(B_0,\dots,B_{m-1})$, elements are tuples
-$\nd{0}{x_0,\dots,x_{m-1}}$ with $x_i\in B_i$, compared coordinatewise.
-\item For finite $V\subseteq\N$, the \emph{tree name} $Y=\nTree{V}{B_0,\dots,B_{m-1}}$
-consists of trees built from two kinds of node:
-\[
-\begin{array}{lll}
-  \nd{0}{\lf{a},c_1,\dots,c_q} & a\in V,\ q\ge0 & \text{(variadic)},\\
-  \nd{(j+1)}{g,c_1,\dots,c_j} & j<m,\ g\in B_j & \text{(fixed arity $j$)}.
-\end{array}
-\]
-The first entry is the label. Only the $c_i\in Y$ are structural children.
-The comparison is generated by three rules. A tree below a structural child is below
-its parent. At two variadic roots with the same symbol, an increasing
-injection must match the source children to target children above them. At two
-fixed roots of the same arity $j$, compare the labels in $B_j$ and the children
-coordinatewise in $Y$.
+\item $\nEmpty$ has no elements and $\leQ{\nEmpty}$ is empty.
+\item $A\nSum B$ consists of $\operatorname{inl}(x)$ ($x\in A$) and $\operatorname{inr}(y)$
+($y\in B$), compared only on matching tags in $A$ or $B$.
+\item $A\nProd B$ consists of $\operatorname{pair}(x,y)$ ($x\in A$, $y\in B$), compared
+coordinatewise: $\operatorname{pair}(x_1,y_1)\leQ{A\nProd B}\operatorname{pair}(x_2,y_2)$
+iff $x_1\leQ{A}x_2$ and $y_1\leQ{B}y_2$.
+\item $\nWord{A}$ consists of $\operatorname{word}(x_1,\dots,x_r)$ ($x_i\in A$), compared
+by Higman's relation $\le_{\mathrm{Hig}}(\leQ{A})$.
+\item $Q=\nTree{v}{Y_0,\dots,Y_{m-1}}$ consists inductively of variadic nodes
+$\operatorname{var}(a;c_1,\dots,c_r)$ with $a<v$ and $c_i\in Q$, and fixed-arity nodes
+$\operatorname{fix}(j;\ell;c_1,\dots,c_j)$ with $j<m$, $\ell\in Y_j$, and $c_i\in Q$.
+The relation $u\leQ{Q} t$ is generated inductively by three rules:
+\begin{itemize}
+\item \emph{subtree}: $u\leQ{Q} d$ for some structural child $d$ of $t$;
+\item \emph{variadic root}: $u=\operatorname{var}(a;cs)$, $t=\operatorname{var}(a;ds)$,
+and $cs\le_{\mathrm{Hig}}(\leQ{Q}) ds$;
+\item \emph{fixed root}: $u=\operatorname{fix}(j;f;cs)$, $t=\operatorname{fix}(j;g;ds)$,
+$f\leQ{Y_j} g$, and $c_i\leQ{Q} d_i$ for all $1\le i\le j$.
+\end{itemize}
 \end{enumerate}
-The \emph{ordinal} $\ot{Y}<\Lam$ of a name is defined directly via $\vt$ by
+An expression $Q$ is \emph{well-formed} if inductively no summand of any $\nSum$ is
+$\nEmpty$ and no tree arity list $[Y_0,\dots,Y_{m-1}]$ ends with $\nEmpty$ (that is,
+$m>0$ implies $Y_{m-1}\ne\nEmpty$).
+
+The \emph{direct $\vt$-ordinal} $\ot{Q}<\Lam$ is defined recursively by
 \begin{gather*}
-  \ot{\nSum(B_0,\dots,B_{m-1})}\defeq\ot{B_0}\nsum\cdots\nsum\ot{B_{m-1}},\\
-  \ot{\nProd(B_0,\dots,B_{m-1})}\defeq\vt\Bigl(\Omega+\bigoplus_{i<m}\ot{B_i}\Bigr),\\
-  \ot{\nTree{V}{Y_0,\dots,Y_{m-1}}}\defeq
-  \vt\Bigl(\Omega+\OmW\size{V}+\sum_{j=0}^{m-1}\Omega^{j}\,\ot{Y_j}\Bigr),
+  \ot{\nEmpty}\defeq 0,\qquad
+  \ot{A\nSum B}\defeq \ot{A}\nsum\ot{B}, \\
+  \ot{A\nProd B}\defeq \vt\bigl(\Omega+\ot{A}\nsum\ot{B}\bigr),\qquad
+  \ot{\nWord{A}}\defeq \vt\bigl(\Omega+\Omega\cdot\ot{A}\bigr), \\
+  \ot{\nTree{v}{Y_0,\dots,Y_{m-1}}}\defeq
+  \vt\Bigl(\Omega+\OmW v+\sum_{j=0}^{m-1}\Omega^{j}\ot{Y_j}\Bigr),
 \end{gather*}
 where the base-$\Omega$ sum is written from highest to lowest power:
 $\Omega^{m-1}\ot{Y_{m-1}}+\dots+\Omega\,\ot{Y_1}+\ot{Y_0}$.
 \end{definition}
 
-In a tree name, $|V|$ occupies the $\OmW$ place and the fixed arities occupy the
-finite places, larger arities first. Thus we can lower the argument of $\vt$ by
-removing a variadic label, or by decreasing one arity coefficient and changing only
-lower places. To conclude that the \emph{collapsed} ordinal decreases, we must also
-bound the new digits by the old ordinal (\cref{lem:values}\ref{v:order}).
+Well-formedness is maintained automatically by two \emph{smart constructors}:
+\begin{itemize}
+\item The \emph{smart sum} $A\boxplus B$ equals $B$ if $A=\nEmpty$, $A$ if $B=\nEmpty$,
+and $A\nSum B$ otherwise. Its injections $\iota_L(B,x)$ and $\iota_R(A,y)$ omit the tag
+when the opposite summand is $\nEmpty$ and apply $\operatorname{inl}$ or
+$\operatorname{inr}$ otherwise. Thus $A\boxplus B$ is well-formed whenever $A,B$ are,
+$\ot{A\boxplus B}=\ot{A}\nsum\ot{B}$, and $\wt{\iota_L(B,x)}=\wt{x}$,
+$\wt{\iota_R(A,y)}=\wt{y}$. We write $\bigoplus_{i<k} Z_i$ for the right-nested smart sum
+of $Z_0,\dots,Z_{k-1}$ (with $\nEmpty$ when $k=0$), and $\iota_i$ for its weight-preserving
+$i$-th injection.
+\item The \emph{trimmed tree} $\nTree{v}{Y_0,\dots,Y_{m-1}}^{\mathrm{trim}}$ removes all
+trailing $\nEmpty$ entries from $[Y_0,\dots,Y_{m-1}]$. Since no value belongs to $\nEmpty$
+and $\Omega^j\cdot0=0$, trimming preserves well-formedness, membership, order, and ordinal
+verbatim.
+\item For a sequence $Z_0,Z_1,\dots$ of well-formed expressions and $i,k\in\N$, define the
+right-nested word product $W(Z;i,k)$ by $W(Z;i,0)\defeq\nWord{Z_i}$ and
+$W(Z;i,k+1)\defeq\nWord{Z_i}\nProd W(Z;i+1,k)$. Each $W(Z;i,k)$ is well-formed.
+\end{itemize}
 
-We will use two closure properties. The ordinal of every product or tree name is an
-epsilon number below $\Lam$. Its argument belongs to $[\Omega,\OmE)$, and its
-maximal coefficient is below $\Lam$ by induction on the name: the child ordinals are
-below $\Lam$, which is closed under finite natural sums. Now apply
-\cref{lem:values}\ref{v:order} and \ref{v:eps}. In particular, $\rho=\ot{\nTree{V}{Y_0,\dots,Y_{m-1}}}$
-exceeds each $\ot{Y_j}$ and is closed under finite natural sums. If $V$ is nonempty
-or $\ot{Y_j}>0$ for some $j\ge1$, its argument is at least $\Omega\cdot2$, so
-$\vt(\Omega+\alpha)<\rho$ whenever $\alpha<\rho$.
-The \emph{word name} $\nWord{A}\defeq\nTree{\emptyset}{\nProd(),A}$ uses a nullary
-node to end a word and a unary node to prepend a letter. Its comparison is
-subsequence embedding over $A$ \cite{Higman52}, and its ordinal is
-$\vt\bigl(\Omega+\Omega\,\ot{A}+\vt(\Omega)\bigr)$.
+We record the elementary ordinal properties of $\ot{Q}$. By induction on $Q$ using
+\cref{lem:values}\ref{v:order}--\ref{v:eps}, every expression satisfies $\ot{Q}<\Lam$, and
+the ordinal of every product, word, or tree expression is an epsilon number (its
+$\vt$-argument lies in $[\Omega,\OmE)$ and its maximal coefficient is below $\Lam$). In
+particular, every well-formed $Q\ne\nEmpty$ satisfies $\omega\le\ot{Q}<\Lam$; hence
+$\ot{Q}\notin\{0,1\}$. In a tree expression $Q=\nTree{v}{Y_0,\dots,Y_{m-1}}$, the ordinal
+$\rho=\ot{Q}$ exceeds every $\ot{Y_j}$ (since $\ot{Y_j}$ is at most the $j$-th
+base-$\Omega$ digit of its argument, which is strictly below $\rho$ by \cref{def:collapse})
+and is closed under $\nsum$. Whenever $v>0$ or $\ot{Y_j}>0$ for some $j\ge1$, the argument
+of $\rho$ is at least $\Omega\cdot2$, so $\vt(\Omega+\alpha)<\rho$ whenever $\alpha<\rho$
+by \cref{lem:values}\ref{v:order}; the same holds for $\nWord{A}$ whenever $A\ne\nEmpty$.
 
-For ordinary $k$-label trees use $\nT{k}\defeq\nTree{\{0,\dots,k-1\}}{\,}$ and set
+For ordinary $k$-label trees, put $\nT{k}\defeq\nTree{k}{}$ (empty arity list) and encode
+$\Tr{k}$ into $\Val$ by
 \[
-  \enc(\nd{a}{t_1,\dots,t_q})\defeq\nd{0}{\lf{a},\enc(t_1),\dots,\enc(t_q)}.
+  \enc(\nd{a}{t_1,\dots,t_r})\ \defeq\ \operatorname{var}\bigl(a;\enc(t_1),\dots,\enc(t_r)\bigr).
 \]
-The code has $2\size{t}$ vertices. A comparison in $\nT{k}$ matches children in order,
-so it yields a homeomorphic embedding of the original trees, which allows any
-injection of children. This implication is enough to send a bad sequence to a bad
-sequence. Since $\Omega+\OmW(k+1)=\OmW(k+1)$, the initial ordinal is exactly
+Then $\enc(t)\in\nT{k}$ for every $t\in\Tr{k}$. By structural induction on $t$,
+\begin{equation}\label{upper:eq-wt}
+  \wt{\enc(t)}\ =\ 3\size{t}-1,
+\end{equation}
+since $2+\sum_{i=1}^{r}\bigl((3\size{t_i}-1)+1\bigr)=3\bigl(1+\sum_{i=1}^{r}\size{t_i}\bigr)-1$.
+Every Higman match on child lists supplies a strictly increasing, hence injective, map of
+children, so $\enc(s)\leQ{\nT{k}}\enc(t)$ implies $s\emb t$ (\cref{def:emb}); thus $\enc$
+sends every bad sequence in $\Tr{k}$ to a bad sequence in $\nT{k}$. Since
+$\Omega+\OmW(k+1)=\OmW(k+1)$, the initial ordinal is exact:
 \begin{equation}\label{upper:eq-exact}
   \ot{\nT{k+1}}\ =\ \vt\bigl(\OmW(k+1)\bigr)\ =\ \Th{k+1}\qquad\text{for all }k\in\N .
 \end{equation}
 
-\subsection{Residuals and the bounding lemma}
+\subsection{Weight-nonincreasing residuals}
 
-Write $D_z=\{u\in Y:z\nleY{Y}u\}$. A \emph{residual} of $Y$ at $z$ is a name $Y'$
-and a map $e\colon\U\to\U$ satisfying
+For $Q$ and $z\in Q$, write $D_z\defeq\{u\in Q:z\nleQ{Q} u\}$. A \emph{weight-nonincreasing
+residual} of a well-formed expression $Q$ at $z\in Q$ is a well-formed expression $Q'$
+together with a map $e\colon\Val\to\Val$ satisfying:
 \begin{enumerate}[label=\textup{(R\arabic*)}]
-\item\label{upper:R1} $\ot{Y'}<\ot{Y}$,
-\item\label{upper:R2} $e(u)\in Y'$ for every $u\in D_z$,
-\item\label{upper:R3} for $u,v\in D_z$, $e(u)\leY{Y'}e(v)$ implies $u\leY{Y}v$.
+\item\label{upper:R1} $\ot{Q'}<\ot{Q}$;
+\item\label{upper:R2} $e(u)\in Q'$ for every $u\in D_z$;
+\item\label{upper:R3} $\wt{e(u)}\le\wt{u}$ for every $u\in D_z$;
+\item\label{upper:R4} for $u,t\in D_z$, $e(u)\leQ{Q'} e(t)$ implies $u\leQ{Q} t$.
 \end{enumerate}
-The ordinal must decrease even if $D_z$ is empty. The values of $e$ outside $D_z$
-are immaterial here and can be taken to be a single leaf. On a bad sequence starting
-with $z$, the last two properties send its tail to a bad sequence in $Y'$.
+The ordinal decrease \ref{upper:R1} is required even when $D_z$ is empty. On any bad
+sequence $z,u_1,\dots,u_r$ in $Q$, properties \ref{upper:R2}--\ref{upper:R4} map the tail
+to a bad sequence $e(u_1),\dots,e(u_r)$ in $Q'$ with the exact same weight bounds.
 
-\begin{theorem}[Bounding lemma]\label{upper:bounding}
-Every name $Y$ has a residual at every $z\in Y$.
+\begin{theorem}[Weight-nonincreasing residual theorem]\label{upper:bounding}
+Every well-formed expression $Q$ has a weight-nonincreasing residual $(Q',e)$ at every
+$z\in Q$.
 \end{theorem}
 
 \begin{proof}
-Induct on $\size{z}$ for all names $Y$. Whenever a comparison with $z$ fails,
-the code records where it failed.
-
-\emph{Sums and products.}
-In a sum, if $z=\nd{i}{x}$, only summand $i$ changes. Replace it by its residual
-at $x$ and apply the residual map under tag $i$. The tag is preserved, so comparable
-codes come from the same summand. The natural sum of the ranks decreases.
-In a product, write $z=\nd{0}{x_0,\dots,x_{m-1}}$. Every $u\in D_z$ has a least
-coordinate $i$ at which its entry avoids $x_i$. Use $i$ as a tag and encode that entry
-by its residual map, leaving the other entries in place. The new name is the sum of
-these $m$ products. Equal tags allow us to recover a comparison coordinate by
-coordinate. In each product the natural sum of the component ranks has decreased
-and is below the old product rank. Thus each new product rank is smaller by
-\cref{lem:values}\ref{v:order}, and their finite natural sum is still smaller by
-epsilon closure. For the empty product the residual is the empty sum, of rank
-$0<\vt(\Omega)$.
-
-\emph{Tree names.}
-Fix $Y=\nTree{V}{Y_0,\dots,Y_{m-1}}$. Every structural child of a tree in $D_z$
-also belongs to $D_z$, by the subtree rule. We may therefore define $e$ recursively
-on the tree being encoded. For each child $z_i$ of the forbidden root, let
-$(Z_i,e_i)$ be the residual at $z_i$ supplied by induction. We use $e_i$ where a
-child avoids $z_i$, and $e$ on structural children retained by the new node.
+Induct on $\wt{z}+\operatorname{csize}(Q)$, where $\operatorname{csize}(Q)\ge1$ counts the
+constructors in $Q$ ($\operatorname{csize}(\nEmpty)=1$,
+$\operatorname{csize}(A\nSum B)=\operatorname{csize}(A\nProd B)=1+\operatorname{csize}(A)+\operatorname{csize}(B)$,
+$\operatorname{csize}(\nWord{A})=1+\operatorname{csize}(A)$,
+$\operatorname{csize}(\nTree{v}{Y_0,\dots,Y_{m-1}})=1+\sum_{j<m}\operatorname{csize}(Y_j)$).
+Since $z\in Q$, $Q\ne\nEmpty$. We handle the remaining four constructors in turn; in every
+recursive call either $\operatorname{csize}$ strictly drops with nonincreasing $\wt$, or
+$Q$ is unchanged and $\wt$ strictly drops.
 
 \smallskip\noindent
-\emph{Fixed root.} Let $z=\nd{(j+1)}{f,z_1,\dots,z_j}$ and let $(F,e_f)$ be the
-residual of $Y_j$ at $f$. At an input root of arity $j$, write $g$ for its label.
-If $f\nleY{Y_j}g$, retain the arity and replace $g$ by $e_f(g)\in F$.
-If $f\leY{Y_j}g$, some child $c_i$ must avoid $z_i$, since otherwise the root rule
-would embed $z$. Take the least such $i$ and move $c_i$ out of the child list.
-The new root has arity $j-1$. Its label records $i$ and the pair
-$(g,e_i(c_i))\in\nProd(Y_j,Z_i)$. The remaining children keep their order.
-Thus $F$ replaces $Y_j$. When $j>0$, the label name at $j-1$ is the disjoint sum
-of the old $Y_{j-1}$ and one pair name for each $i$. All other arities and all
-variadic symbols retain their labels. When $j=0$, only label failure is possible.
+\emph{1. Binary sum $Q=A\nSum B$.}
+By symmetry suppose $z=\operatorname{inl}(a)$ with $a\in A$. Here $\wt{a}=\wt{z}$ and
+$\operatorname{csize}(A)<\operatorname{csize}(Q)$, so induction supplies a residual
+$(A',e_A)$ of $A$ at $a$. Put $Q'\defeq A'\boxplus B$,
+$e(\operatorname{inl}(x))\defeq\iota_L(B,e_A(x))$, and
+$e(\operatorname{inr}(y))\defeq\iota_R(A',y)$ (and $e(u)\defeq u$ outside $Q$).
+Well-formedness follows from smart sum, and
+$\ot{Q'}=\ot{A'}\nsum\ot{B}<\ot{A}\nsum\ot{B}=\ot{Q}$. For $u=\operatorname{inl}(x)\in D_z$
+we have $a\nleQ{A}x$, so $e(u)\in Q'$ and $\wt{e(u)}=\wt{e_A(x)}\le\wt{x}=\wt{u}$; for
+$u=\operatorname{inr}(y)$ we have $e(u)\in Q'$ and $\wt{e(u)}=\wt{y}=\wt{u}$. For
+\ref{upper:R4}, smart sum never relates left and right images, so $e(u)\leQ{Q'}e(t)$ forces
+matching summands and reflects to $u\leQ{Q}t$ via $e_A$ on the left and directly on the
+right.
 
 \smallskip\noindent
-\emph{Variadic root.} Let $z=\nd{0}{\lf{a},z_1,\dots,z_r}$. At an input root with
-symbol $a$, try to match $z_1,\dots,z_r$ in order. Scan the children from the left,
-marking the first match for each next $z_i$ as a pivot. The scan splits the input into
+\emph{2. Binary product $Q=A\nProd B$.}
+Write $z=\operatorname{pair}(a,b)$ with $a\in A$ and $b\in B$. Both $\wt{a},\wt{b}<\wt{z}$
+and $\operatorname{csize}(A),\operatorname{csize}(B)<\operatorname{csize}(Q)$, so induction
+supplies residuals $(A',e_A)$ of $A$ at $a$ and $(B',e_B)$ of $B$ at $b$. Set
 \[
-     w_0\,b_1\,w_1\,\cdots\, b_p\,w_p .
+  Q'\defeq(A'\nProd B)\boxplus(A\nProd B'),\qquad
+  e(\operatorname{pair}(x,y))\defeq
+  \begin{cases}
+    \iota_R\bigl(A'\nProd B,\operatorname{pair}(x,e_B(y))\bigr) & \text{if }a\leQ{A}x,\\
+    \iota_L\bigl(A\nProd B',\operatorname{pair}(e_A(x),y)\bigr) & \text{if }a\nleQ{A}x.
+  \end{cases}
 \]
-A completed match would embed $z$ at the root. Hence $p<r$, and every child in the
-skipped word $w_k$ avoids $z_{k+1}$. For example, when $r=2$, either no child
-matches $z_1$, or there is a first match and every child after it avoids $z_2$.
-Encode the pivots as the $p$ structural children of a fixed root. Its label stores
-the $p+1$ words, each letter encoded by the appropriate residual map:
+For $u=\operatorname{pair}(x,y)\in D_z$, if $a\leQ{A}x$ then $b\nleQ{B}y$, so $e(u)\in Q'$
+and $\wt{e(u)}=\wt{x}+\wt{e_B(y)}\le\wt{x}+\wt{y}=\wt{u}$; if $a\nleQ{A}x$ then
+$e(u)\in Q'$ and $\wt{e(u)}=\wt{e_A(x)}+\wt{y}\le\wt{u}$. Both $\ot{A'\nProd B}$ and
+$\ot{A\nProd B'}$ are strictly below the epsilon number $\ot{A\nProd B}$ by
+\cref{lem:values}\ref{v:order}, so their $\nsum$-sum $\ot{Q'}$ is also strictly below
+$\ot{A\nProd B}$. Smart sum prevents cross-branch comparisons, so \ref{upper:R4} follows
+from coordinatewise comparison and reflection for $e_A$ or $e_B$.
+
+\smallskip\noindent
+\emph{3. Word space $Q=\nWord{A}$.}
+Write $z=\operatorname{word}(w)$. If $w$ is empty, then $z\leQ{Q} u$ for every $u\in Q$,
+so $D_z=\emptyset$; take $Q'\defeq\nEmpty$ and $e\defeq\mathrm{id}$, noting
+$\ot{\nEmpty}=0<\omega\le\ot{\nWord{A}}$.
+
+Otherwise write $w=(a,z_1,\dots,z_r)$ with $a\in A$. Since $\wt{a}<\wt{z}$,
+$\operatorname{csize}(A)<\operatorname{csize}(Q)$, and
+$\wt{\operatorname{word}(z_1,\dots,z_r)}<\wt{z}$, induction supplies a residual
+$(A',e_A)$ of $A$ at $a$ and a residual $(Z',e_Z)$ of $\nWord{A}$ at
+$\operatorname{word}(z_1,\dots,z_r)$. Set
 \[
-  \nd{(p+1)}{\lambda,e(b_1),\dots,e(b_p)},\qquad
-  \lambda\ \text{records}\ (e_1[w_0],\dots,e_{p+1}[w_p])
-       \in L_p\defeq\nProd\bigl(\nWord{(Z_1)},\dots,\nWord{(Z_{p+1})}\bigr).
+  Q'\defeq \nWord{(A')}\boxplus\Bigl(\nWord{(A')}\nProd(A\nProd Z')\Bigr).
 \]
-Remove $a$ from $V$. For $p<r$, use the disjoint sum $\nSum(Y_p,L_p)$ at arity $p$,
-taking $Y_p=\nSum()$ for a previously absent arity. Old nodes use the first tag and
-pivot codes the second. Other fixed arities and other variadic symbols keep their
-labels. When $r=0$, no root with symbol $a$ survives and no arity is added.
+Given $u=\operatorname{word}(x_1,\dots,x_\ell)\in D_z$, scan left to right for the first
+letter $b$ satisfying $a\leQ{A} b$. If no such letter exists, set
+$e(u)\defeq\iota_L(\dots,\operatorname{word}(e_A[x_1,\dots,x_\ell]))$; then
+$e(u)\in Q'$ and $\wt{e(u)}=1+\wtL{e_A[x_1,\dots,x_\ell]}\le1+\wtL{x_1,\dots,x_\ell}=\wt{u}$.
+If the scan splits $(x_1,\dots,x_\ell)=u'\,b\,v$ with $a\nleQ{A} x$ for all $x\in u'$ and
+$a\leQ{A} b$, then $\operatorname{word}(z_1,\dots,z_r)\nleQ{\nWord{A}}\operatorname{word}(v)$
+(otherwise $z\leQ{\nWord{A}} u$). Set
+\[
+  e(u)\defeq\iota_R\Bigl(\nWord{(A')},\,
+  \operatorname{pair}\bigl(\operatorname{word}(e_A[u']),\,\operatorname{pair}(b,e_Z(\operatorname{word}(v)))\bigr)\Bigr).
+\]
+Then $e(u)\in Q'$, and exact weight conservation holds because the Higman overhead $+1$ of
+$b$ pays for the inner word wrapper on $v$:
+\begin{align*}
+  \wt{e(u)} &= \bigl(1+\wtL{e_A[u']}\bigr)+\wt{b}+\wt{e_Z(\operatorname{word}(v))} \\
+            &\le \bigl(1+\wtL{u'}\bigr)+\wt{b}+\bigl(1+\wtL{v}\bigr) \\
+            &= 1+\wtL{u'}+(\wt{b}+1)+\wtL{v} = 1+\wtL{u'\,b\,v} = \wt{u}.
+\end{align*}
+For \ref{upper:R1}, $a\in A$ gives $A\ne\nEmpty$, so $\ot{A}\ge\omega$ and
+$\rho\defeq\ot{\nWord{A}}=\vt(\Omega+\Omega\cdot\ot{A})$ is an epsilon number whose
+argument is at least $\Omega\cdot2$. We have $\ot{A'}<\ot{A}<\rho$, so
+$\ot{\nWord{(A')}}<\rho$ by \cref{lem:values}\ref{v:order}; since $\ot{Z'}<\rho$, closure
+of $\rho$ under $\nsum$ and $\alpha\mapsto\vt(\Omega+\alpha)$ gives
+$\ot{A\nProd Z'}<\rho$, then $\ot{\nWord{(A')}\nProd(A\nProd Z')}<\rho$, and hence
+$\ot{Q'}<\rho$. For \ref{upper:R4}, smart sum separates the two branches; in the first,
+Higman reflection for $e_A$ recovers $u\leQ{Q} t$; in the second, Higman reflection on $u'$,
+the match $b_1\leQ{A}b_2$, and reflection for $e_Z$ on $v$ concatenate to
+$u'_1 b_1 v_1\le_{\mathrm{Hig}}(\leQ{A}) u'_2 b_2 v_2$.
 
 \smallskip\noindent
-\emph{Recovering a comparison.}
-The constructions give \ref{upper:R2} by induction on the input tree: the stored
-entries belong to their indicated residuals and the retained children are coded
-recursively. For \ref{upper:R3}, induct on a derivation of $e(u)\leY{Y'}e(v)$.
-Both constructions have the same two properties. Every structural child of $e(v)$
-is $e(c)$ for a structural child $c$ of $v$. And a variadic output root retains its
-symbol and the images of its entire ordered child list. Thus a comparison into a
-child lifts by induction and the subtree rule, and a match of variadic output roots
-lifts along the same increasing map of children.
+\emph{4. Tree space $Q=\nTree{v}{Y_0,\dots,Y_{m-1}}$, fixed root $z=\operatorname{fix}(j;f;c_0,\dots,c_{j-1})$.}
+Here $j<m$, $f\in Y_j$, and $c_i\in Q$ ($i<j$). Since $\wt{f}<\wt{z}$,
+$\operatorname{csize}(Y_j)<\operatorname{csize}(Q)$, and $\wt{c_i}<\wt{z}$, induction
+supplies residuals $(F,e_F)$ of $Y_j$ at $f$ and $(Z_i,e_i)$ of $Q$ at $c_i$ ($i<j$).
+Put $S_Z\defeq\bigoplus_{i<j} Z_i$. Form the updated arity list of length $m$ by replacing
+$Y_j$ with $F$ and, when $j=m'+1>0$, replacing $Y_{m'}$ with $Y_{m'}\boxplus(Y_j\nProd S_Z)$,
+leaving all other arities unchanged; then trim trailing $\nEmpty$ entries to form $Q'$.
 
-It remains to decode a match of fixed output roots. Disjoint tags distinguish any
-new label from an old one. For an old arity, compare the original labels and apply
-induction to the children, using reflection for $e_f$ if the label was encoded in
-$F$. For a stored failing coordinate, the tags give the same $i$ on both sides.
-The pair comparison recovers the label comparison and, by reflection for $e_i$, the
-comparison of the omitted children. Reinserting them at $i$ gives the original root
-match. For a pivot code, the common arity gives the same $p$. Comparing its labels
-gives an increasing match between each pair of skipped words by reflection for
-the letter maps. Interleave these matches with the $p$ pivot comparisons supplied
-by induction. This gives the required increasing match of the original child lists.
+Every structural child of a tree $u\in D_z$ lies in $D_z$ by the subtree rule, so we define
+$e(u)$ recursively on $u\in D_z$:
+\begin{itemize}
+\item at $\operatorname{var}(b;ds)$, output $\operatorname{var}(b;e[ds])$;
+\item at $\operatorname{fix}(k;g;ds)$ with $k=j$ and $f\nleQ{Y_j}g$, output
+$\operatorname{fix}(j;e_F(g);e[ds])$;
+\item at $\operatorname{fix}(k;g;ds)$ with $k=j$ and $f\leQ{Y_j}g$, we must have $j=m'+1>0$
+(for $j=0$ would give $z\leQ{Q}u$) and some coordinate $i<j$ with $c_i\nleQ{Q} d_i$; pick
+such an $i$ and move $d_i$ into the arity-$m'$ label by outputting
+\[
+  \operatorname{fix}\Bigl(m';\,\iota_R\bigl(Y_{m'},\operatorname{pair}(g,\iota_i(e_i(d_i)))\bigr);\,e[ds\setminus i]\Bigr);
+\]
+\item at $\operatorname{fix}(k;g;ds)$ with $k\ne j$, output
+$\operatorname{fix}(k;\iota_L(Y_j\nProd S_Z,g);e[ds])$ if $j=m'+1$ and $k=m'$, and
+$\operatorname{fix}(k;g;e[ds])$ otherwise.
+\end{itemize}
+Membership \ref{upper:R2} holds by structural induction on $u$. Weight conservation
+\ref{upper:R3} also follows by induction on $u$; in the moved-child case,
+\begin{align*}
+  \wt{e(u)} &= 1+\wt{g}+\wt{e_i(d_i)}+\wtS{e[ds\setminus i]} \\
+            &\le 1+\wt{g}+\wt{d_i}+\wtS{ds\setminus i} = 1+\wt{g}+\wtS{ds} = \wt{u},
+\end{align*}
+and every other case applies $e$ or $e_F$ directly with weight-preserving smart injections.
+For \ref{upper:R1}, let $\rho\defeq\ot{Q}$. At position $j$ the coefficient drops from
+$\ot{Y_j}$ to $\ot{F}$, and all higher positions are unchanged. If $j=m'+1>0$, then
+$f\in Y_j$ implies $\ot{Y_j}>0$, so the $\vt$-argument of $\rho$ is at least $\Omega\cdot2$;
+as $\ot{Y_j},\ot{Z_i}<\rho$, closure of $\rho$ under $\nsum$ and
+$\alpha\mapsto\vt(\Omega+\alpha)$ yields $\ot{Y_{m'}\boxplus(Y_j\nProd S_Z)}<\rho$.
+Trimming preserves the ordinal, so \cref{lem:values}\ref{v:order} gives $\ot{Q'}<\rho$.
+
+For \ref{upper:R4}, induct on $t\in D_z$ to prove $e(u)\leQ{Q'} e(t)\implies u\leQ{Q} t$.
+Every structural child of $e(t)$ has the form $e(d)$ for a structural child $d$ of $t$, so
+a subtree derivation lifts immediately by induction and the subtree rule. A variadic root
+match lifts directly along the same Higman match by induction. At a fixed root match,
+smart-sum tags separate old arity-$m'$ labels from moved-child labels: old labels compare
+in $Y_k$ (or in $F$, reflecting to $Y_j$ via $e_F$) with coordinatewise child induction; for
+two moved-child nodes, the tags in $S_Z$ force the same omitted coordinate $i$ on both
+sides, recovering $g_1\leQ{Y_j} g_2$ and (by reflection for $e_i$) $d^{(1)}_i\leQ{Q} d^{(2)}_i$,
+which reinsert at $i$ into the coordinatewise match of the remaining $m'$ children.
 
 \smallskip\noindent
-\emph{Decrease of the ordinal.}
-Put $\rho=\ot{Y}$. In the fixed case the coefficient at $j$ falls from $\ot{Y_j}$ to
-$\ot{F}$, and all higher places agree. If $j>0$, then $\ot{Y_j}>0$, so $\rho$ is
-closed under $\alpha\mapsto\vt(\Omega+\alpha)$ as well as finite natural sums.
-Since $\ot{Y_j},\ot{Z_i}<\rho$, each new pair rank and their sum with $\ot{Y_{j-1}}$
-are below $\rho$. At $j=0$ there is no lower coefficient to check.
-In the variadic case the leading coefficient $|V|$ falls by one. The old argument
-is at least $\OmW$, while each word argument $\Omega+\Omega\,\ot{Z_i}+\vt(\Omega)$
-lies below $\OmW$. Its two digits are $1+\ot{Z_i}$ and $\vt(\Omega)$, both below
-$\rho$ by epsilon closure and \cref{lem:values}\ref{v:order}, respectively.
-Thus each word rank, then each product rank $\ot{L_p}$ and each sum rank, lies
-below $\rho$. In both cases the argument has decreased and all new digits are
-below $\rho$. The comparison rule for $\vt$ gives \ref{upper:R1}.
+\emph{5. Tree space $Q=\nTree{v+1}{Y_0,\dots,Y_{m-1}}$, variadic root $z=\operatorname{var}(a;z_0,\dots,z_{p-1})$.}
+Here $a<v+1$ and $z_k\in Q$ ($k<p$). Since $\wt{z_k}<\wt{z}$, induction supplies a residual
+$(Z_k,e_k)$ of $Q$ at $z_k$ for each $k<p$ (set $Z_k\defeq\nEmpty$ for $k\ge p$). Form the
+arity list of length $\max(m,p)$ whose $k$-th entry is $Y_k\boxplus W(Z;0,k)$ for $k<p$ and
+$Y_k$ for $k\ge p$, decrease the variadic count from $v+1$ to $v$, and trim trailing
+$\nEmpty$ entries to form $Q'$.
+
+Define $e(u)$ recursively on $u\in D_z$:
+\begin{itemize}
+\item at $\operatorname{var}(b;ds)$ with $b\ne a$, reindex $b$ into $\{0,\dots,v-1\}$ by
+setting $b'\defeq b$ if $b<a$ and $b'\defeq b-1$ if $b>a$, and output
+$\operatorname{var}(b';e[ds])$;
+\item at $\operatorname{fix}(k;g;ds)$, wrap $g$ in $\iota_L(W(Z;0,k),g)$ when $k<p$ (keep
+$g$ when $k\ge p$) and output $\operatorname{fix}(k;\tilde g;e[ds])$;
+\item at $\operatorname{var}(a;ds)$, since $z\nleQ{Q}u$, we must have $p>0$ and greedy
+left-to-right matching of $z_0,\dots,z_{p-1}$ against $ds$ stalls after $k<p$ pivots
+$b_0,\dots,b_{k-1}$, factoring $ds=w_0\,b_0\,w_1\,\cdots\,b_{k-1}\,w_k$ where $z_r\leQ{Q} b_r$
+for $r<k$ and $z_r\nleQ{Q} x$ for all $x\in w_r$ ($r\le k$). Pack the encoded skipped words
+into the right-nested label $\lambda\in W(Z;0,k)$ defined recursively by
+$\lambda=\operatorname{word}(e_0[w_0])$ if $k=0$ and
+$\lambda=\operatorname{pair}(\operatorname{word}(e_0[w_0]),\lambda')$ if $k>0$ (where
+$\lambda'\in W(Z;1,k-1)$ is the greedy label of $w_1\,b_1\,\cdots\,w_k$ against
+$z_1,\dots,z_{p-1}$), and output
+\[
+  \operatorname{fix}\bigl(k;\,\iota_R(Y_k,\lambda);\,e(b_0),\dots,e(b_{k-1})\bigr).
+\]
+\end{itemize}
+Membership \ref{upper:R2} holds by induction on $u$. For exact weight conservation
+\ref{upper:R3} at $\operatorname{var}(a;ds)$, we first check by induction on $k$ that the
+greedy decomposition satisfies
+\[
+  \wt{\lambda}+\wtS{b_0,\dots,b_{k-1}}\ \le\ 1+\wtL{ds}.
+\]
+When $k=0$ ($ds=w_0$), this is $1+\wtL{e_0[w_0]}\le 1+\wtL{w_0}$. When $k>0$
+($ds=w_0\,b_0\,\text{tail}$ with tail output $(\lambda',b_1,\dots,b_{k-1})$), induction on
+the tail gives
+\begin{align*}
+  \wt{\lambda}+\wtS{b_0,\dots,b_{k-1}}
+  &= \bigl(1+\wtL{e_0[w_0]}\bigr)+\wt{b_0}+\Bigl(\wt{\lambda'}+\wtS{b_1,\dots,b_{k-1}}\Bigr) \\
+  &\le 1+\wtL{w_0}+\wt{b_0}+\bigl(1+\wtL{\text{tail}}\bigr) \\
+  &= 1+\wtL{w_0}+(\wt{b_0}+1)+\wtL{\text{tail}} = 1+\wtL{ds}.
+\end{align*}
+Since $\wt{e(b_r)}\le\wt{b_r}$ by the recursion on $u$, we obtain
+\[
+  \wt{e(u)} = 1+\wt{\lambda}+\wtS{e(b_0),\dots,e(b_{k-1})}
+  \le 1+(1+\wtL{ds}) = 2+\wtL{ds} = \wt{u}.
+\]
+The other two branches of $e$ immediately preserve $\wt{e(u)}\le\wt{u}$.
+
+For \ref{upper:R1}, the leading $\OmW$ coefficient falls from $v+1$ to $v$. Since
+$v+1\ge1$, $\rho=\ot{Q}$ is an epsilon number whose $\vt$-argument is at least $\OmW$.
+Every $\ot{Z_r}<\rho$ gives $\ot{\nWord{Z_r}}=\vt(\Omega+\Omega\cdot\ot{Z_r})<\rho$
+(argument below $\OmW$, digits below $\rho$), and induction on $k$ using
+$\alpha\mapsto\vt(\Omega+\alpha)$ gives $\ot{W(Z;0,k)}<\rho$, hence
+$\ot{Y_k\boxplus W(Z;0,k)}<\rho$. Trimming preserves the ordinal, so
+\cref{lem:values}\ref{v:order} gives $\ot{Q'}<\rho$.
+
+For \ref{upper:R4}, induct on $t\in D_z$. Subtree steps and variadic root matches lift
+directly (note $b'\mapsto b$ is injective on $\{0,\dots,v\}\setminus\{a\}$). At a fixed
+root match, smart-sum tags prevent an old fixed node from matching a greedy pivot node; old
+fixed nodes reflect directly, while two greedy pivot nodes share arity $k$, so their labels
+compare in $W(Z;0,k)$—giving Higman matches between corresponding skipped words $w_r$ by
+reflection for $e_r$—and their $k$ pivot children compare by induction. Interleaving these
+matches yields a Higman match of the original child lists.
 \end{proof}
 
-\subsection{Quantitative residuals and the first tree}
+\subsection{First tree below the marker}
 
-The \emph{constructor count} $\nsize{Y}$ is defined by
-$\nsize{\nSum(B_0,\dots,B_{m-1})}=\nsize{\nProd(B_0,\dots,B_{m-1})}\defeq1+\sum_i\nsize{B_i}$ and
-$\nsize{\nTree{V}{Y_0,\dots,Y_{m-1}}}\defeq1+\size{V}+\sum_i\nsize{Y_i}$. Define the step budget
-\[
-  \sigma_K(0)\defeq1,\qquad \sigma_K(h+1)\defeq(K+h+4)^{3}\bigl(K+\sigma_K(h)+5\bigr).
-\]
-
-\begin{proposition}\label{upper:quant}
-\begin{enumerate}
-\item\label{upper:q-step} If $\nsize{Y}\le K$ and $z\in Y$ has at most $h$ vertices, then $Y$ has
-a residual $(Y',e)$ at $z$ with $\nsize{Y'}\le\sigma_K(h)$ and $\size{e(u)}+2\le8\size{u}$ for all
-$u\in\U$.
-\item\label{upper:q-pow} $\sigma_K(h)\le(K+h+5)^{4h}$ for all $K,h\in\N$.
-\end{enumerate}
-\end{proposition}
-
-\begin{proof}
-For \ref{upper:q-step}, induct on the vertex bound. At bound $0$ there is no tree.
-For a bound $h+1$, put $Q=\sigma_K(h)$. Each recursive call concerns a proper
-subtree of the forbidden code, with at most $h$ vertices. Hence every residual
-name supplied by induction has size at most $Q$. For a sum the new name has size
-at most $K+Q$. For a product it has size at most $1+K(K+Q+2)$, since at most
-$K$ product names are formed and each replaces one coordinate. For a fixed root
-the bound is $2K+Q+4+K(K+Q+2)$: one residual replaces the label name, and at
-most $K$ pair names, each of size at most $K+Q+2$, enter the lower arity.
-For a variadic root there are at most $K+h$ arity entries. Each has size at most
-$K+3+h(Q+2)$, since at most $h$ words are grouped and each word name has size
-at most $Q+2$. The root and the surviving symbols add at most $K$.
-
-To see that the recurrence covers all four cases, put $D=K+Q+5$.
-The first three bounds are at most $(K+2)D$. The variadic bound is at most
-$K+(K+h)(h+1)D\le (K+h+4)^2 D$. Both fit within $\sigma_K(h+1)$.
-
-For the vertex bound, every child at a variadic root is encoded exactly once,
-either as a pivot or as a letter. A word adds one vertex per letter and two for
-its end. Thus the code for a word $w$ has at most $2+8\sum_{c\in w}\size{c}$
-vertices. Each pivot contributes at most $8\size{b_i}-2$, paying the two extra
-vertices of its following word. Only the end of the first word, the new root,
-its tag and the tuple constructor remain to be charged to the original root
-and label. At a fixed root a moved child likewise occurs only once, inside
-the tagged pair, and the root and label cover the new constructors. Outside
-$D_z$ a single leaf satisfies the same bound. This proves
-$\size{e(u)}+2\le8\size{u}$ (\texttt{C.quantitative\_step}).
-
-For \ref{upper:q-pow}, the base case is $1=1$. In the induction step put
-$B=K+h+6$ and $P=B^{4h}\ge1$. Then $\sigma_K(h)\le P$ and
-$K+\sigma_K(h)+5\le(K+5)P+P\le BP$. The recurrence gives
-$\sigma_K(h+1)\le B^3BP=B^{4(h+1)}$.
-\end{proof}
-
-For the Hardy simulation of \cref{sec:hardy}, attach to each name $Y$ the epsilon checkpoint
-\[
-  M(Y)\defeq\vt\bigl(\Omega+\ot{Y}\bigr)<\Lam .
-\]
-By \cref{lem:values}\ref{v:order} and \ref{v:eps}, $M(Y)$ is an epsilon number and
-$\ot{Y'}<\ot{Y}$ implies $M(Y')\cdot2<M(Y)$. For $q\ge1$, let $b_q\defeq\vt(\OmW q+\Omega)$.
+For $q\ge1$, set $b_q\defeq\vt(\OmW q+\Omega)<\Th{q+1}$. Removing the first tree $t_0$ of
+size at most~$2$ from a $1$-controlled bad sequence in $\Tr{q+1}$ lands immediately below
+$b_q$ in one of two fixed quasi-order shapes.
 
 \begin{lemma}[First tree below the marker]\label{upper:first}
-Let $q\ge1$ and let $t_0\in\Tr{q+1}$ satisfy $\size{t_0}\le2$. Then $\nT{q+1}$ has a residual
-$(N_0,e_0)$ at $\enc(t_0)$ such that $\size{e_0(u)}+2\le8\size{u}$ for all $u\in\U$,
-$\nsize{N_0}\le2q+7$, and $M(N_0)\cdot2<b_q$.
+Let $q\ge1$ and let $t_0\in\Tr{q+1}$ satisfy $\size{t_0}\le2$. Then $\nT{q+1}$ has a
+weight-nonincreasing residual $(N_0,e_0)$ at $\enc(t_0)$ whose target $N_0$ is either
+$\nT{q}$ (when $\size{t_0}=1$) or $\nTree{q}{\nWord{\nT{q}}}$ (when $\size{t_0}=2$). In
+either case, $\ot{N_0}<b_q$.
 \end{lemma}
 
 \begin{proof}
-Write $t_0=\nd{a}{c_1,\dots,c_r}$. The children together have at most one vertex,
-so $r\le1$. Removing $a$ leaves $q$ variadic symbols. If there is a child, it is a
-leaf $\lf{b}$ and its residual $Z=\nTree{\{0,\dots,q\}\setminus\{b\}}{\,}$ has
-constructor count $q+1$ and rank $\vt(\OmW q)<b_q$. The construction in
-\cref{upper:bounding} then adds just the nullary label name
-$\nSum(\nSum(),\nProd(\nWord{Z}))$, of size $q+6$. With no child it adds nothing.
-Hence $\nsize{N_0}\le(q+1)+(q+6)=2q+7$. The same encoding satisfies the vertex
-bound of \cref{upper:quant}\ref{upper:q-step}.
+Since $\size{t_0}\le2$, either $t_0=\lf{a}$ is a leaf or $t_0=\nd{a}{\lf{b}}$ has one leaf
+child. In the first case $\enc(t_0)=\operatorname{var}(a;)$ has $p=0$ children, so Case~5
+of \cref{upper:bounding} removes $a$ and adds no arities, yielding $N_0=\nT{q}$ with
+$\ot{\nT{q}}=\vt(\OmW q)<\vt(\OmW q+\Omega)=b_q$ (\cref{lem:values}\ref{v:order}).
 
-Let $\delta$ be the rank of this nullary label name if present, and $0$ otherwise.
-Since $q\ge1$, a collapse argument below $\OmW$ with digits below $b_q$ has value
-below $b_q$, by \cref{lem:values}\ref{v:order}. Applying this to $\Omega$, to the
-word argument for $Z$, and then to the product argument gives $\delta<b_q$.
-Now $\ot{N_0}=\vt(\OmW q+\delta)<\vt(\OmW q+\Omega)=b_q$ by the same comparison
-rule. One more application gives $M(N_0)=\vt(\Omega+\ot{N_0})<b_q$.
-Since $b_q$ is an epsilon number, doubling $M(N_0)$ still leaves it below $b_q$.
+In the second case $\enc(t_0)=\operatorname{var}(a;\operatorname{var}(b;))$ has $p=1$
+child. Its single child $\operatorname{var}(b;)$ has leaf residual $\nT{q}$ just computed,
+so Case~5 of \cref{upper:bounding} inserts $W(\nT{q};0,0)=\nWord{\nT{q}}$ at arity~$0$ and
+lowers the variadic count to $q$, yielding $N_0=\nTree{q}{\nWord{\nT{q}}}$ (already
+trimmed). Because $q\ge1$, $b_q$ is an epsilon number satisfying $\ot{\nT{q}}<b_q$ and
+$\Omega+\Omega\cdot\ot{\nT{q}}<\OmW<\OmW q+\Omega$, so \cref{lem:values}\ref{v:order} gives
+$\ot{\nWord{\nT{q}}}<b_q$. Applying \cref{lem:values}\ref{v:order} once more yields
+\[
+  \ot{N_0}\ =\ \vt\bigl(\OmW q+\ot{\nWord{\nT{q}}}\bigr)\ <\ \vt(\OmW q+\Omega)\ =\ b_q.\qedhere
+\]
 \end{proof}

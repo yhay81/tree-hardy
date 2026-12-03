@@ -2,18 +2,26 @@
 Friedman's $\TREE(n)$ is the greatest length of a sequence of finite rooted unordered
 trees on $n$ labels in which the $i$-th tree has at most $i$ vertices, counting from $1$,
 and no earlier tree embeds into a later one by a label- and infimum-preserving injection.
-Let $\Lam=\vt(\OmE)$ be the supremum of the maximal order types over all finite label sets.
-We specify a Hardy hierarchy on $[0,\Lam]$ using the fundamental sequences of
-Fern\'andez-Duque and Weiermann, extending their iteration rule to collapse arguments
-with uncountable terminal part. For this hierarchy we prove
+Let $\Th{k}=\vt(\OmW k)$ be the maximal order type for $k\ge1$ labels and
+$\Lam=\sup_k\Th{k}=\vt(\OmE)$.
+We specify a Hardy hierarchy on $[0,\Lam]$ following the Buchholz-style fundamental
+sequences of Fern\'andez-Duque and Weiermann under their zero-based iteration rule for
+collapse arguments with uncountable terminal part.
+We show that this zero-based rule produces counterexamples at every positive finite level
+$\Th{q+1}$ to the Bachmann property stated in their Theorem~8.1, and bypass the Bachmann
+property via a single syntax-free intrinsic ordinal norm satisfying global strict
+regularity on $[0,\Lam)$.
+The same norm yields a weight-nonincreasing normed quasi-order calculus with constant
+initial norm for the upper bound and controls tree-code sizes for the lower bound.
+We prove the fixed-level separation
 \[
-  \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1)\qquad(n\ge3).
+  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\qquad(k\ge2,\ 2\le x\le\Hh{\Lam}(k-1)),
 \]
-Thus $n-1$ is the least input at which $\Hh{\Lam}$ reaches $\TREE(n)$.
-One ordinal norm controls both proofs. It allows a single Hardy computation to follow
-the decreasing ranks of the possible continuations of a bad tree sequence. In the
-other direction it bounds the sizes of trees encoding the successive Hardy states,
-so that one extra label can serve as a clock and a fresh label supplies the first leaf.
-The upper bound still holds with $\Hh{\omega^\omega}(\TREE(n))$ in place of $\TREE(n)$.
-Both bounds are verified in Lean~4 with Mathlib.
+uniform ordinal minimality below $\Lam$, the Ackermann gap
+$\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$ ($n\ge3$, $y\ge2$), and the consecutive-input
+comparison $\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ ($n\ge3$).
+We also isolate a five-axiom interface on fundamental sequences below $\Lam$ from which the
+two-sided comparison, a $\vt$-free regular descent theorem, and stability under uniform
+index shifts follow.
+All main theorems are formally verified in Lean~4 with Mathlib.
 \end{abstract}

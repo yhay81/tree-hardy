@@ -1,8 +1,10 @@
-% Section 5: intrinsic ordinal norm, global strict regularity, and direct Hardy simulation.
+% Section 5: intrinsic ordinal norm, global strict regularity, GoodFS, and the Hardy upper bound.
 
 \section{Intrinsic ordinal norm, regularity, and the Hardy upper bound}\label{sec:hardy}
 
-We prove the upper bounds in \cref{cor:minimality}\ref{win:level} and \ref{win:gap}.
+We now prove the upper bounds in \cref{cor:minimality}\ref{win:level} and \ref{win:gap},
+together with their axiomatic generalization to any fundamental-sequence system satisfying
+five abstract properties (\cref{def:goodfs}).
 
 \begin{theorem}\label{hardy:upper}
 For every $n\ge2$, $\Hh{\Th{n-1}}(1)=2$ and $\TREE(n)<\Hh{\Th{n-1}}(x)$ for all $x\ge2$.
@@ -11,27 +13,28 @@ $\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(x)$ holds for every $x\ge2$.
 Taking $x=n-1$ recovers $\TREE(n)<\Hh{\Lam}(n-1)$ for $n\ge3$.
 \end{theorem}
 
-Section~\ref{sec:upper} gives a descending ordinal for each bad sequence. To bound
-its length, we must show that a single Hardy computation reaches the successive
-residual checkpoints with enough input to continue. Two estimates make this
-possible. Strict regularity forces a visit to a smaller ordinal once the input
-covers its norm (\cref{hardy:regular}), and a name of size $\nsize{Y}$ has ordinal
-norm at most $3\nsize{Y}$ (\cref{hardy:write}). An $\omega^3$ tail at each checkpoint
-pays for the next one (\cref{hardy:descent}). At the initial marker, the first
-evaluation supplies the starting input. The second follows the entire descent and
-bounds even $\Hh{\omega^\omega}(\TREE(n))$ for $n\ge3$.
+The key tool is a single intrinsic, syntax-free ordinal norm $\onorm{\alpha}\in\N$
+(\cref{hardy:norm}). Global strict regularity (\cref{hardy:regular}) forces a Hardy
+computation from $(\alpha,x)$ to visit any smaller ordinal $\beta<\alpha$ once
+$\onorm{\beta}\le x$. Combining this with the $\vt$-free fuel-pad norm bound
+(\cref{hardy:fuel-pad}) yields a $\vt$-free Regular Descent-to-Hardy Theorem
+(\cref{hardy:descent}) and a transfinite-induction bound for controlled bad sequences in
+any well-formed quasi-order (\cref{hardy:nqo-bound}). Because the first residual $N_0$ of
+\cref{upper:first} has constant norm $\onorm{\ot{N_0}}\le11$ independently of $q$, three
+iterations of $\Hh{b_q}$ already exceed $\TREE(n)$ for any five-axiom system, and a fourth
+absorbs $\Hh{\omega^\omega}(\TREE(n))$.
 
 \subsection{The intrinsic ordinal norm and global strict regularity}
 
 By \cref{lem:values}\ref{v:order} and \ref{v:onto}, every additively principal ordinal
-$\alpha<\Lam$ equals $\vt(\xi)$ for a unique $\xi<\OmE$, and every base-$\Omega$ digit $c_j$ of
-$\xi$ satisfies $c_j\le\mc{\xi}<\alpha$. Thus the following definition is well-founded directly on
-ordinals, and independent of the choice of upper bound $m$ because zero digits do not affect the
-maximum.
+$\alpha<\Lam$ equals $\vt(\xi)$ for a unique $\xi<\OmE$, and every base-$\Omega$ digit
+$c_j$ of $\xi$ satisfies $c_j\le\mc{\xi}<\alpha$. Thus the following definition is
+well-founded directly on ordinals, and independent of the choice of upper bound $m$ because
+zero digits do not affect the maximum.
 
 \begin{definition}\label{hardy:norm}
-The \emph{intrinsic ordinal norm} $\onorm{\alpha}\in\N$ is defined by transfinite recursion on the
-ordinal $\alpha$:
+The \emph{intrinsic ordinal norm} $\onorm{\alpha}\in\N$ is defined by transfinite
+recursion on the ordinal $\alpha$:
 \begin{itemize}
 \item $\onorm{0}\defeq1$;
 \item if $\alpha=\omega^{\eta}+\rho$ with $0<\rho$ and $\alpha<\omega^{\eta+1}$, then
@@ -47,18 +50,21 @@ $N_{\mathrm{dig}}(q,c)\defeq\onorm{c}$ otherwise;
 \end{itemize}
 \end{definition}
 
-Using $1=\vt(0)$ ($\onorm{1}=2$) and \cref{lem:values}\ref{v:small}, one checks immediately that
-$\onorm{k}=2k$ for $k\ge1$ and $\onorm{\omega^{k}}=\onorm{\vt(k)}=2k+1$ for $k\ge1$ (in particular
-$\onorm{\omega}=3$, $\onorm{\omega^{2}}=5$, and $\onorm{\omega^{3}}=7$). Exempting unit digits
-$c_j=1$ at positive $\OmW$-levels $q\ge1$ is what makes the upper bound sharp down to $n=3$: every
-finite level $\Th{n}=\vt(\OmW n)$ ($n\in\N$) has $\onorm{\Th{n}}=2$, and for every $q\ge1$ the
+Note that $\onorm{\alpha}\ge1$ for all $\alpha$, and $\onorm{\alpha}\ge2$ for all
+$0<\alpha<\Lam$. Using $1=\vt(0)$ ($\onorm{1}=2$) and \cref{lem:values}\ref{v:small}, one
+checks immediately that $\onorm{k}=2k$ for $k\ge1$ and
+$\onorm{\omega^{k}}=\onorm{\vt(k)}=2k+1$ for $k\ge1$ (in particular $\onorm{\omega}=3$,
+$\onorm{\omega^{2}}=5$, and $\onorm{\omega^{3}}=7$). Exempting unit digits $c_j=1$ at
+positive $\OmW$-levels $q\ge1$ keeps the marker norms independent of $q$: every finite
+level $\Th{n}=\vt(\OmW n)$ ($n\in\N$) has $\onorm{\Th{n}}=2$, and for every $q\ge1$ the
 marker ordinals
 \[
   b_q\defeq\vt(\OmW q+\Omega),\qquad c_q\defeq\vt(\OmW q+\Omega+1)
 \]
-have $\onorm{b_q}=\onorm{c_q}=2$, while $b_q\cdot\omega=\vt(b_q)$ (\cref{lem:values}\ref{v:eps})
-has $\onorm{b_q\cdot\omega}=1+\onorm{b_q}=3$ independently of $q$. From $\Th{q+1}$ the
-computation can therefore reach $c_q$ and then $b_q\cdot\omega$ even from input $2$.
+have $\onorm{b_q}=\onorm{c_q}=2$, while $b_q\cdot\omega=\vt(b_q)$
+(\cref{lem:values}\ref{v:eps}) has $\onorm{b_q\cdot\omega}=1+\onorm{b_q}=3$ independently
+of $q$. From $\Th{q+1}$ the computation can therefore reach $c_q$ and then $b_q\cdot\omega$
+even from input $2$.
 
 \begin{proposition}[Global strict regularity]\label{hardy:regular}
 Let $x\in\N$ and $\alpha<\Lam$.
@@ -70,220 +76,452 @@ $(\alpha,x)\hto(\beta,y)$ for some $y>x$.
 \end{enumerate}
 \end{proposition}
 
-In \eqref{eq:small-run}, $\onorm{1}=2$ guarantees a visit to $1$ from $(\omega,2)$
-with increased input. The state is $(1,3)$. The same computation skips the
-ordinal $3$, whose norm is $6$.
+In \eqref{eq:small-run}, $\onorm{1}=2$ guarantees a visit to $1$ from $(\omega,2)$ with
+increased input: the state is $(1,3)$. The same computation skips $3$, whose norm is $6$.
 
 \begin{proof}
-\ref{hardy:reg-gain} follows from \ref{hardy:reg-strict} by transfinite induction on $\alpha$: at
-a successor $\alpha=\alpha'+1$ the computation steps to $(\alpha',x+1)$ (hitting $\beta$ with
-$y=x+1>x$ if $\beta=\alpha'$, and recursing with budget $x+1$ if $\beta<\alpha'$), while at a limit
-$\alpha$ it steps to $(\alpha\{x\},x)$ with $\beta<\alpha\{x\}$ by \ref{hardy:reg-strict}. Thus
-$\beta$ is always entered through a successor step, strictly increasing the input.
+\ref{hardy:reg-gain} follows from \ref{hardy:reg-strict} by transfinite induction on
+$\alpha$: at a successor $\alpha=\alpha'+1$ the computation steps to $(\alpha',x+1)$
+(hitting $\beta$ with $y=x+1>x$ if $\beta=\alpha'$, and recursing with budget $x+1$ if
+$\beta<\alpha'$), while at a limit $\alpha$ it steps to $(\alpha\{x\},x)$ with
+$\beta<\alpha\{x\}$ by \ref{hardy:reg-strict}. Thus $\beta$ is always entered through a
+successor step, strictly increasing the input.
 
-For \ref{hardy:reg-strict}, proceed by transfinite induction on the limit $\alpha<\Lam$, and within
-each $\alpha$ by strong induction on $k\defeq\onorm{\beta}\le x$ simultaneously over all $x\ge k$
-(fully verified in Lean as \texttt{Semantic.sem\_strict\_regular}; \cref{tab:lean}). If $\beta=0$,
-then $\alpha\{x\}>0$ for $x\ge\onorm{0}=1$ because $(\alpha\{n\})$ is strictly increasing from
-$\alpha\{0\}\ge0$. Suppose $\beta=\omega^{\eta}+\rho$ with $\rho>0$ is in the
-nonprincipal case of \cref{hardy:norm}. Both $\omega^{\eta}$ and $\rho$ have
-norm below $k$. In \ref{H2}, write $\alpha=\omega^{\eta'}+\rho'$. If
-$\eta<\eta'$, then $\beta<\omega^{\eta'}\le\alpha\{x\}$. Otherwise
-$\eta=\eta'$ and $\rho<\rho'$, so the outer induction gives $\rho<\rho'\{x\}$.
-In \ref{H4b}, write $\beta=z\cdot r+\delta$ with $r<\omega$ and $\delta<z$.
-Each of the $r$ summands $z$ has norm at least $2$, so $2r\le k\le x$.
-As $x\ge1$, this gives $r<x$ and $\beta<z\cdot(r+1)\le z\cdot x=\alpha\{x\}$.
-In the remaining subclauses of \ref{H4}, $\alpha\{x\}$ is additively principal
-for $x\ge1$. The inner induction puts both $\omega^{\eta}$ and $\rho$ below it,
-and hence also their sum.
+For \ref{hardy:reg-strict}, proceed by transfinite induction on the limit $\alpha<\Lam$,
+and within each $\alpha$ by strong induction on $k\defeq\onorm{\beta}\le x$ simultaneously
+over all $x\ge k$ (\texttt{Semantic.sem\_strict\_regular}; \cref{tab:lean}). If $\beta=0$,
+then $\alpha\{x\}>0$ for $x\ge\onorm{0}=1$ because $(\alpha\{n\})$ is strictly increasing
+from $\alpha\{0\}\ge0$ (\cref{prop:unique}). Suppose $\beta=\omega^{\eta}+\rho$ with
+$\rho>0$ is in the nonprincipal case of \cref{hardy:norm}. Both $\omega^{\eta}$ and $\rho$
+have norm below $k$. In \ref{H2}, write $\alpha=\omega^{\eta'}+\rho'$. If $\eta<\eta'$,
+then $\beta<\omega^{\eta'}\le\alpha\{x\}$. Otherwise $\eta=\eta'$ and $\rho<\rho'$, so
+the outer induction gives $\rho<\rho'\{x\}$. In \ref{H4b} ($U=0$), as in the proof of
+\cref{prop:unique}, \cref{lem:values}\ref{v:eps} yields $\alpha=z\cdot\omega$ with $z<\Lam$
+additively principal (hence $\onorm{z}\ge2$). Write $\beta=z\cdot r+\delta$ with
+$r<\omega$ and $\delta<z$. If $r=0$, then $\beta=\delta<z\le z\cdot x=\alpha\{x\}$ since
+$x\ge1$. If $r\ge1$, the $r$ summands $z$ in the Cantor normal form of $\beta$ contribute
+at least $2r$ to $k=\onorm{\beta}$, so $r+1\le2r\le k\le x$ and
+$\beta<z\cdot(r+1)\le z\cdot x=\alpha\{x\}$. In the remaining subclauses of \ref{H4},
+$\alpha\{x\}$ is additively principal for $x\ge1$. The inner induction puts both
+$\omega^{\eta}$ and $\rho$ below it, and hence also their sum.
 
 If $\beta$ is principal and $\alpha=\omega^{\eta'}+\rho'$ is not, then
-$\beta\le\omega^{\eta'}<\omega^{\eta'}+\rho'\{x\}=\alpha\{x\}$, since $\rho'$ is a
-limit and $x\ge1$. It remains to compare two principal ordinals. Write
-$\beta=\vt(\xi)<\alpha$. Then $k=\onorm{\beta}\ge2$ gives the
-\emph{principal budget} of $\xi=\OmW q'+\zeta$ ($\zeta<\OmW$): we have $\zeta<\Omega^{k}$ (since
-every nonzero digit position $j$ satisfies $j\le k-1$), and every base-$\Omega$ digit $c_j$ of
-$\zeta$ satisfies either $\onorm{c_j}<k$ or ($c_j=1$ and $q'\ge1$). For \ref{H4b}, the principal ordinals below $z\cdot\omega$ are
-at most $z=\alpha\{1\}<\alpha\{x\}$. In the other cases write
-$\alpha=\vt(U+g)$ and $\alpha\{x\}=\vt(A_x)$.
+$\beta\le\omega^{\eta'}<\omega^{\eta'}+\rho'\{x\}=\alpha\{x\}$, since $\rho'$ is a limit
+and $x\ge1$. It remains to compare two principal ordinals. Write $\beta=\vt(\xi)<\alpha$.
+Then $k=\onorm{\beta}\ge2$ gives the \emph{principal budget} of $\xi=\OmW q'+\zeta$
+($\zeta<\OmW$): we have $\zeta<\Omega^{k}$ (since every nonzero digit position $j$
+satisfies $j\le k-1$), and every base-$\Omega$ digit $c_j$ of $\zeta$ satisfies either
+$\onorm{c_j}<k$ or ($c_j=1$ and $q'\ge1$). In \ref{H4b}, where $\alpha=z\cdot\omega$ with
+$z$ additively principal, every principal ordinal below $z\cdot\omega$ is at most
+$z=z\cdot1<z\cdot x=\alpha\{x\}$ because $x\ge k\ge2$. In the other subclauses of \ref{H4},
+write $\alpha=\vt(U+g)$ and $\alpha\{x\}=\vt(A_x)$.
 
-First suppose $\xi<A_x$. If $A_x<\Omega$, then
-$\mc{\xi}=\xi<A_x<\vt(A_x)$. If $A_x\ge\Omega$, then $\vt(A_x)$ is an
-epsilon number. It exceeds the unit digits of $\xi$, all finite positions and
-the entries $q',\omega$ from its leading term. Each remaining digit is below
-$\beta<\alpha$ and has norm below $k$, so the inner induction hypothesis puts
-it below $\alpha\{x\}$. In both cases \cref{lem:values}\ref{v:order}
-gives $\beta<\vt(A_x)$. We can therefore finish each case by showing either
-$\xi<A_x$ or $\beta<\vt(A_x)$ directly.
+First suppose $\xi<A_x$. If $A_x<\Omega$, then $\mc{\xi}=\xi<A_x<\vt(A_x)$. If
+$A_x\ge\Omega$, then $\vt(A_x)$ is an epsilon number. It exceeds the unit digits of $\xi$,
+all finite positions, and the entries $q',\omega$ from its leading term. Each remaining
+digit is below $\beta<\alpha$ and has norm below $k$, so the inner induction hypothesis
+puts it below $\alpha\{x\}$. In both cases \cref{lem:values}\ref{v:order} gives
+$\beta<\vt(A_x)$. We can therefore finish each case by showing either $\xi<A_x$ or
+$\beta<\vt(A_x)$ directly.
 
-In \ref{H4a}, $A_x=U+g\{x\}$. If $\xi<U$, then $\xi<A_x$. If
-$U\le\xi<U+g$, write $\xi=U+a$. The last digit $a<g$ has norm at most $x$,
-including when $a=1$ since $\onorm{1}=2\le x$. The outer induction at $g$
-gives $a<g\{x\}$. Equality $\xi=U+g$ would give $\beta=\alpha$.
-If $\xi>U+g$, then $\xi\ge\Omega$: otherwise
-$\mc{U+g}=U+g<\xi<\beta$ would imply $\alpha<\beta$.
-Hence $\beta$ is an epsilon number. If a digit of $U$ is at least $\beta$,
-it persists in $A_x$ and $\beta<\vt(A_x)$. Otherwise $\mc{U}<\beta$.
-Now $g<\beta$ would give $\alpha<\beta$, and $g=\beta=\vt(\xi)$ would
-make $U+g$ fixed. Thus $\beta<g$, and the outer induction gives
+In \ref{H4a}, $A_x=U+g\{x\}$. If $\xi<U$, then $\xi<A_x$. If $U\le\xi<U+g$, write
+$\xi=U+a$. Because $a$ is the $0$-digit of $\xi$, either $\onorm{a}<k\le x$ or $a=1$ (in
+which case $\onorm{a}=2\le k\le x$); the outer induction at $g$ gives $a<g\{x\}$ and hence
+$\xi<A_x$. Equality $\xi=U+g$ would give $\beta=\alpha$. If $\xi>U+g$, then $\xi\ge\Omega$:
+otherwise $\mc{(U+g)}=U+g<\xi<\beta$ would imply $\alpha<\beta$. Hence $\beta$ is an
+epsilon number. If a digit of $U$ is at least $\beta$, it persists in $A_x$ and
+$\beta<\vt(A_x)$. Otherwise $\mc{U}<\beta$. Now $g<\beta$ would give $\alpha<\beta$, and
+$g=\beta=\vt(\xi)$ would make $U+g$ fixed. Thus $\beta<g$, and the outer induction gives
 $\beta<g\{x\}<\vt(A_x)$.
 
-In \ref{H4c}--\ref{H4e}, $U\ge\Omega$. For $\xi<U$, compare at the
-first changed position:
+In \ref{H4c}--\ref{H4e}, $U\ge\Omega$. For $\xi<U$, compare at the first changed position:
 \begin{itemize}
-\item In \ref{H4c}, $U=\OmW(q+1)$ gives $q'\le q$ and
-$\zeta<\Omega^k\le\Omega^x$, hence $\xi<\OmW q+\Omega^x+z=A_x$.
-\item In \ref{H4d}, write $U=V+\Omega^{d+1}c$. If $\xi\ge V$, its digit
-$a$ at $d+1$ is below $c$ and has norm at most $x$. By the outer induction
-$a<c\{x\}$, so $\xi<V+\Omega^{d+1}c\{x\}\le A_x$. If $\xi<V$ this
-inequality already holds.
+\item In \ref{H4c}, $U=\OmW(q+1)$ gives $q'\le q$ and $\zeta<\Omega^k\le\Omega^x$, hence
+$\xi<\OmW q+\Omega^x+z=A_x$.
+\item In \ref{H4d}, write $U=V+\Omega^{d+1}c$. If $\xi\ge V$, its $(d+1)$-digit $a<c$
+satisfies either $\onorm{a}<k\le x$ or $a=1$ ($\onorm{1}=2\le x$). By the outer induction
+$a<c\{x\}$, so $\xi<V+\Omega^{d+1}c\{x\}\le A_x$. If $\xi<V$ this already holds.
 \item In \ref{H4e}, put $D=V+\Omega^{d+1}v$, so $U=D+\Omega^{d+1}$ and
-$A_x=D+\Omega^d F^{x-1}(z)$. For $D\le\xi<U$, let $a$ be its digit at $d$.
-If $\onorm{a}<k$, apply the inner induction at the same $\alpha$ with input
-$x-1$ to get $a<\alpha\{x-1\}=F^{x-1}(z)$. In the exceptional case
-$a=1$, $q'\ge1$ implies $V\ge\OmW$, so $F^{x-1}(z)$ is an epsilon number
-as $x-1\ge1$. Thus $\xi<A_x$ in either case, and this also holds for $\xi<D$.
+$A_x=D+\Omega^d F^{x-1}(z)$. For $D\le\xi<U$, let $a$ be its $d$-digit. If $\onorm{a}<k$,
+then $\onorm{a}\le x-1$ and $a<\beta<\alpha$, so inner induction at $\alpha$ with input
+$x-1$ gives $a<\alpha\{x-1\}=F^{x-1}(z)$. In the exceptional case $a=1$ with $q'\ge1$, we
+have $\OmW\le\xi<V+\Omega^{d+1}(v+1)$, which forces $V\ge\OmW$ since $v<\Omega$; hence
+$D\ge\OmW$, so $F^{x-1}(z)$ is an epsilon number (as $x-1\ge1$) and exceeds $1=a$. Thus
+$\xi<A_x$ in either case, and this also holds for $\xi<D$.
 \end{itemize}
 
-It remains to treat $\xi\ge U$ in these three clauses. Here $\beta$ is an
-epsilon number, and $\xi=U+g$ would give $\beta=\alpha$. For $g>0$, the
-seed $z$ is a digit of $A_1$ in each clause, so $z<\alpha\{1\}\le\alpha\{x\}$.
-Suppose first $\mc{U}<\beta$. We claim $\beta\le z$.
-For $U\le\xi<U+g$, write $\xi=U+a$. If $g=v+1$, then $a\le v$ and
-comparison with $U+v$ gives $\beta\le\vt(U+v)=z$ (all digits of $U$ and $v$
-are below $z$). If $g$ is a fixed limit tail, then $a<g$, $\mc{U}<g$ and
-$g=\vt(\gamma)$ for some $\gamma>U+g$, giving $\beta<g=z$.
-For $\xi>U+g$, the alternative $\beta>z$ implies $g<\beta$ and hence
-$\mc{U+g}<\beta$, contradicting $\beta<\alpha$ by \cref{lem:values}\ref{v:order}.
-This proves the claim. It excludes $g=0$, since then $z=0$, and gives
-$\beta\le z<\alpha\{x\}$ for $g>0$.
+It remains to treat $\xi\ge U$ in \ref{H4c}--\ref{H4e}. Here $\beta$ is an epsilon number,
+and $\xi=U+g$ would give $\beta=\alpha$. For $g>0$, the seed $z$ is a digit of $A_1$ in
+each clause, so $z<\alpha\{1\}\le\alpha\{x\}$. Suppose first $\mc{U}<\beta$. We claim
+$\beta\le z$. For $U\le\xi<U+g$, write $\xi=U+a$. If $g=v+1$, then $a\le v$ and
+$\mc{(U+a)}\le\mc{(U+v)}<\vt(U+v)=z$, giving $\beta\le z$ by
+\cref{lem:values}\ref{v:order}. If $g$ is a fixed limit tail, then by definition of being
+fixed we have $\mc{U}<g$ and $g=\vt(\gamma)$ for some $\gamma>U+g>\xi$; since $a<g$,
+$\mc{\xi}<g$ and \cref{lem:values}\ref{v:order} gives $\beta<g=z$. For $\xi>U+g$, if
+$\beta>z$ then $g<\beta$ (obvious if $g=0$ or $g=z$; if $g=v+1$ then $v<z<\beta$ and
+$\beta$ is a limit, so $v+1<\beta$), whence $\mc{(U+g)}<\beta$, contradicting $\beta<\alpha$
+by \cref{lem:values}\ref{v:order}. This proves the claim. It excludes $g=0$ (since then
+$z=0<\beta$) and gives $\beta\le z<\alpha\{x\}$ for $g>0$.
 
-Finally suppose $\mc{U}\ge\beta$. This cannot occur in \ref{H4c}, where
-$\mc{U}=\omega$. In \ref{H4d} and \ref{H4e}, any digit of $V$ at least
-$\beta$ persists in $A_x$. We may thus assume $\mc{V}<\beta$ and the
-coefficient at $d+1$ is at least $\beta$. For the successor coefficient
-$v+1$ in \ref{H4e}, $\beta$ is a limit, so $\beta\le v<\vt(A_x)$.
-For the limit coefficient $c$ in \ref{H4d}, if $\beta<c$ the outer induction
-gives $\beta<c\{x\}<\vt(A_x)$. If $\beta=c$ and $g>0$, then $c<z$ by
-the definition of the seed. If $\beta=c$ and $g=0$, then $\xi>U$
-because $\beta<\alpha=\vt(U)$. Thus $c=\vt(\xi)$ and $\mc{V}<c$ witness
-that $U$ is fixed. This is exactly the case in which \ref{H4d} sets
-$z'=c$, giving $\beta=c<\vt(A_x)$ through its last digit.
+Finally suppose $\mc{U}\ge\beta$. This cannot occur in \ref{H4c}, where $\mc{U}=\omega$ and
+$\beta$ is an epsilon number. In \ref{H4d} and \ref{H4e}, any digit of $V$ at least $\beta$
+persists in $A_x$, giving $\beta<\vt(A_x)$. We may thus assume $\mc{V}<\beta$ and the
+coefficient at $d+1$ is at least $\beta$. For the successor coefficient $v+1$ in \ref{H4e},
+$\beta$ is a limit, so $\beta\le v<\vt(A_x)$. For the limit coefficient $c$ in \ref{H4d}, if
+$\beta<c$ the outer induction gives $\beta<c\{x\}<\vt(A_x)$. If $\beta=c$ and $g>0$, then
+$c<z$ by the definition of the seed (for $g=v+1$, $c$ is a digit of $U+v$; for $g$ fixed,
+$c\le\mc{U}<g=z$). If $\beta=c$ and $g=0$, then $\xi>U$ because $\beta<\alpha=\vt(U)$. Thus
+$c=\vt(\xi)$ and $\mc{V}<c$ witness that $U$ is fixed. This is exactly the case in which
+\ref{H4d} sets $z'=c$, giving $\beta=c<\vt(A_x)$ through its last digit.
 \end{proof}
 
-Notice that \cref{hardy:regular}\ref{hardy:reg-strict} requires $\alpha<\Lam$: at $\alpha=\Lam$, for each $x\ge2$
-the marker $b_x$ has $\onorm{b_x}=2$ while $b_x>\Th{x}=\Lam\{x\}$.
+Notice that \cref{hardy:regular}\ref{hardy:reg-strict} requires $\alpha<\Lam$: at
+$\alpha=\Lam$, for each $x\ge2$ the marker $b_x$ has $\onorm{b_x}=2$ while
+$b_x>\Th{x}=\Lam\{x\}$.
 
-\subsection{Linear norm bound for quasi-order names}
+\subsection{The five-axiom interface \texttt{GoodFS} and \texorpdfstring{$\vt$}{theta}-free regular descent}
 
-Because $\onorm{\vt(\xi)}$ takes a maximum rather than a sum over the base-$\Omega$ digits and
-exponents of $\xi$, the norm of $\ot{Y}$ grows only linearly in the constructor count $\nsize{Y}$.
-
-\begin{lemma}\label{hardy:write}
-\begin{enumerate}
-\item $\onorm{\alpha\nsum\beta}\le\onorm{\alpha}+\onorm{\beta}$ for all ordinals $\alpha,\beta$.
-\item Every quasi-order name $Y$ satisfies $\onorm{\ot{Y}}\le3\nsize{Y}$ and
-$\onorm{M(Y)}=\onorm{\vt(\Omega+\ot{Y})}\le3\nsize{Y}+2$.
-\end{enumerate}
-\end{lemma}
-
-\begin{proof}
-(1) Writing $\alpha$ and $\beta$ in Cantor normal form, $\alpha\nsum\beta$ merges their multisets
-of $\omega$-power summands in nonincreasing order; at finite summands $k_1,k_2\ge1$ we have
-$\onorm{k_1+k_2}=2(k_1+k_2)=\onorm{k_1}+\onorm{k_2}$, while distinct or higher $\omega$-powers add
-linearly by \cref{hardy:norm}. Consequently, for any nonempty list $\alpha_1,\dots,\alpha_r$
-($r\ge1$), $\onorm{\alpha_1\nsum\cdots\nsum\alpha_r}\le\sum_{i=1}^{r}\onorm{\alpha_i}$.
-
-(2) For any $\alpha<\Lam$, $\Omega+\alpha=\Omega\cdot1+\alpha<\OmW$ has nonzero digits only at
-$j=1$ ($c_1=1$, $\onorm{1}=2$) and $j=0$ ($c_0=\alpha$), so
-$\onorm{\vt(\Omega+\alpha)}=1+\max\{1,2,\onorm{\alpha}\}\le\onorm{\alpha}+2$. We prove
-$\onorm{\ot{Y}}\le3\nsize{Y}$ by structural induction on $Y$:
-\begin{itemize}
-\item For $Y=\nSum(B_0,\dots,B_{m-1})$, if $m=0$ then $\onorm{0}=1\le3=3\nsize{Y}$; if $m\ge1$,
-part~(1) gives $\onorm{\ot{Y}}\le\sum_{i<m}3\nsize{B_i}<3(1+\sum_{i<m}\nsize{B_i})=3\nsize{Y}$.
-\item For $Y=\nProd(B_0,\dots,B_{m-1})$, $\ot{Y}=\vt(\Omega+\bigoplus_{i<m}\ot{B_i})$ gives
-$\onorm{\ot{Y}}\le\onorm{\bigoplus_{i<m}\ot{B_i}}+2\le3(\sum_{i<m}\nsize{B_i}+1)=3\nsize{Y}$
-(checking $m=0$ directly via $\onorm{\vt(\Omega)}=3$).
-\item For $Y=\nTree{V}{Y_0,\dots,Y_{m-1}}$, consider
-$\xi=\Omega+\OmW\size{V}+\sum_{j<m}\Omega^{j}\ot{Y_j}$. When $\size{V}\ge1$ we have
-$\Omega+\OmW\size{V}=\OmW\size{V}$, while when $\size{V}=0$ the leading $\Omega$ either is absorbed
-by a nonzero digit at $j\ge2$ or replaces the $j=1$ digit $\ot{Y_1}\in\{0\}\cup[\varepsilon_0,\Lam)$
-by $1+\ot{Y_1}\in\{1,\ot{Y_1}\}$. Since each $\nsize{Y_i}\ge1$, every nonzero digit position $j$
-and digit norm in $\xi$ is at most $3\sum_{i<m}\nsize{Y_i}+2$, giving
-$\onorm{\ot{Y}}\le3\sum_{i<m}\nsize{Y_i}+3\le3\nsize{Y}$.
-\end{itemize}
-Finally, $\onorm{M(Y)}=\onorm{\vt(\Omega+\ot{Y})}\le\onorm{\ot{Y}}+2\le3\nsize{Y}+2$.
-\end{proof}
-
-\subsection{The Regular Descent-to-Hardy Theorem and proof of \texorpdfstring{\cref{hardy:upper}}{Theorem 5.1}}
-
-Whenever $\gamma=\omega^{e}\cdot v$ and $0<a\le\omega^{e}$ with $\gamma+a<\Lam$, repeated
+Recall the finite fast-growing hierarchy $(f_d)_{d\in\N}$ defined by $f_0(m)\defeq m+1$ and
+$f_{d+1}(m)\defeq f_d^{\,m}(m)$ (so $f_1(m)=2m$, $f_2(m)=2^{m}m$, $f_3(m)=f_2^{\,m}(m)$).
+For the canonical fundamental-sequence system of \cref{def:seq}, whenever
+$\gamma=\omega^{e}\cdot v$ and $0<a\le\omega^{e}$ with $\gamma+a<\Lam$, repeated
 application of \ref{H2} gives $(\gamma+\lambda)\{n\}=\gamma+\lambda\{n\}$ for every limit
 $\lambda\le a$, and hence
 \begin{equation}\label{hardy:eq-tail}
   (\gamma+a,n)\ \hto\ \bigl(\gamma,\Hh{a}(n)\bigr).
 \end{equation}
-If moreover $(\omega^{e}\cdot\omega)\{n\}=\omega^{e}\cdot n$, then
-$\Hh{\omega^{e}\cdot\omega}(n)=\Hh{\omega^{e}}^{\,n}(n)$. By \ref{H4b}, this holds in two cases:
-for $e\in\N$ (since $\omega^{e+1}=\vt(e+1)$ has seed $\omega^{e}$), giving $\Hh{\omega^{k}}=f_k$
-where $f_0(m)=m+1$ and $f_{k+1}(m)=f_k^{\,m}(m)$ (in particular $f_1(m)=2m$, $f_2(m)=2^{m}m$,
-$f_3(m)=f_2^{\,m}(m)$); and for any epsilon number $b=\vt(\xi)<\Lam$ with $\Omega\le\xi<\OmE$ (since
-$b\cdot\omega=\vt(b)<\Lam$ by \cref{lem:values}\ref{v:eps} and \ref{v:order}, the argument $b$ is
-fixed with witness $\xi>b$, and the seed is $b$), giving $\Hh{b\cdot\omega}(y)=\Hh{b}^{\,y}(y)$.
+For $d\in\N$, clause \ref{H4b} at $\omega^{d+1}=\vt(d+1)$ gives
+$(\omega^{d+1})\{n\}=\omega^d\cdot n$ and hence $\Hh{\omega^{d}}=f_d$ by induction on $d$;
+combining this with \eqref{hardy:eq-tail} yields
+$\Hh{\omega^{d}\cdot\alpha+\omega^{d}}(x)=\Hh{\omega^{d}\cdot\alpha}(f_d(x))$ whenever
+$\omega^{d}\cdot\alpha<\Lam$. Likewise, for every epsilon number $e=\vt(\xi)<\Lam$
+($\Omega\le\xi<\OmE$), \cref{lem:values}\ref{v:eps} gives $e\cdot\omega=\vt(e)<\Lam$ with
+$e$ fixed (witness $\xi>e$) and seed $e$, so \ref{H4b} gives $(e\cdot\omega)\{n\}=e\cdot n$
+and \eqref{hardy:eq-tail} yields $\Hh{e\cdot\omega}(n)=\Hh{e}^{\,n}(n)$.
 
-For any ordinal $\alpha<\Lam$, write $M(\alpha)\defeq\vt(\Omega+\alpha)$, so $M(Y)=M(\ot{Y})$ for a
-name $Y$. By \cref{lem:values}\ref{v:order}--\ref{v:eps}, $M(\alpha)<\Lam$ is an epsilon number,
-$\onorm{M(\alpha)\cdot2}=\onorm{M(\alpha)+M(\alpha)}=2\onorm{M(\alpha)}$, and $\alpha'<\alpha$
-implies $M(\alpha')\cdot2<M(\alpha)$.
+These properties, together with the linear norm step proved in \cref{lower:names}(2),
+isolate everything our upper and lower bounds actually require of the fundamental
+sequences.
 
-\begin{theorem}[Regular Descent-to-Hardy Theorem]\label{hardy:descent}
-Let $L\in\N$, let $\alpha_0>\alpha_1>\dots>\alpha_L$ be a strictly descending sequence of ordinals
-below $\Lam$, and let $B_0,\dots,B_L\in\N$ satisfy:
-\begin{enumerate}
-\item\label{hd:write} $2\onorm{M(\alpha_i)}+7\le B_i$ for each $i\le L$, where
-$M(\alpha_i)=\vt(\Omega+\alpha_i)$;
-\item\label{hd:step} $B_{i+1}\le f_3(y)$ for each $i<L$ and every $y>B_i$.
+\begin{definition}[Five-axiom interface \texttt{GoodFS}]\label{def:goodfs}
+A fundamental-sequence system $s$ on $[0,\Lam]$ (assigning $\alpha\{n\}_s<\alpha$ to every
+limit $\alpha\le\Lam$, with Hardy functions $\Hh{\alpha}^{s}$ defined by \eqref{eq:hardy})
+satisfies \texttt{GoodFS} if:
+\begin{enumerate}[label=\textup{(G\arabic*)}]
+\item\label{G1} \emph{Top diagonal}: $\Lam\{n\}_s=\Th{n}$ for all $n\in\N$.
+\item\label{G2} \emph{Linear norm step}: $\onorm{\alpha\{n\}_s}\le(n+2)\onorm{\alpha}+n+4$
+for every limit $\alpha<\Lam$ and every $n\in\N$.
+\item\label{G3} \emph{Regularity in Hardy-hit form}: whenever $\beta<\alpha<\Lam$ and
+$\onorm{\beta}\le x$, there exists $w>x$ such that $\Hh{\alpha}^{s}(x)=\Hh{\beta}^{s}(w)$.
+\item\label{G4} \emph{Additive $\omega^{d}$-padding}: whenever $d\in\N$ and
+$\omega^{d}\cdot\alpha<\Lam$, $\Hh{\omega^{d}\cdot\alpha+\omega^{d}}^{s}(x)=
+\Hh{\omega^{d}\cdot\alpha}^{s}(f_d(x))$ for all $x\in\N$.
+\item\label{G5} \emph{Epsilon iteration}: whenever $e<\Lam$ satisfies $\omega^{e}=e$,
+$\Hh{e\cdot\omega}^{s}(n)=(\Hh{e}^{s})^{n}(n)$ for all $n\in\N$.
 \end{enumerate}
-Then for every ordinal $\beta$ with $M(\alpha_0)\cdot2<\beta<\Lam$ and every $w\ge B_0$,
-the computation reaches the last checkpoint with an input $v$ satisfying
+\end{definition}
+
+Specializing \ref{G4} to $\alpha=0$ immediately yields $\Hh{\omega^{d}}^{s}(x)=f_d(x)$ for
+every \texttt{GoodFS} system. As verified above, the canonical system of \cref{def:seq}
+satisfies \ref{G1}, \ref{G3}, \ref{G4}, \ref{G5}; axiom \ref{G2} is verified in
+\cref{lower:names}(2) independently of the results below (\texttt{TreeHardy.fs\_goodFS}).
+
+To turn ordinal descent into a Hardy bound without invoking the collapsing function $\vt$
+inside the checkpoints, we pad each ordinal $\alpha$ with $\omega^{d}\cdot\alpha+\omega^{d}$.
+
+\begin{lemma}[$\vt$-free fuel-pad norm bound]\label{hardy:fuel-pad}
+For every $d\in\N$ and every ordinal $\alpha$,
 \[
-  (\beta,w)\ \hto\ (M(\alpha_L)\cdot2,v),\qquad w+L<v.
+  \onorm{\omega^{d}\cdot\alpha+\omega^{d}}\ \le\ (d+1)\onorm{\alpha}+\onorm{\omega^{d}}.
 \]
-In particular, $w+L<\Hh{\beta}(w)$.
+\end{lemma}
+
+\begin{proof}
+We first verify $\onorm{\omega^{d+e}}\le(d+1)\onorm{\omega^{e}}$ for every ordinal $e$. If
+$e\ge\omega$, then $d+e=e$ and $1\le d+1$. If $e=m<\omega$, then at $m=0$ we have
+$\onorm{\omega^{d}}\le 2d+2=(d+1)\onorm{1}$ (both for $d=0$, where $\onorm{1}=2$, and for
+$d\ge1$, where $\onorm{\omega^{d}}=2d+1$), while for $m\ge1$ we have $2d\le2dm$ and hence
+$\onorm{\omega^{d+m}}=2(d+m)+1\le (d+1)(2m+1)=(d+1)\onorm{\omega^{m}}$.
+
+Now induct on $\alpha$. For $\alpha=0$, $\onorm{\omega^{d}}\le(d+1)\cdot1+\onorm{\omega^{d}}$.
+For $\alpha>0$, write $\alpha=\omega^{e}+\rho$ with $\rho<\alpha<\omega^{e+1}$. Then
+$\omega^{d}\cdot\alpha+\omega^{d}=\omega^{d+e}+(\omega^{d}\cdot\rho+\omega^{d})$ with
+$\omega^{d}\cdot\rho+\omega^{d}>0$ and
+$\omega^{d}\cdot\alpha+\omega^{d}=\omega^{d}\cdot(\alpha+1)<\omega^{d}\cdot\omega^{e+1}=\omega^{d+e+1}$.
+By \cref{hardy:norm},
+\[
+  \onorm{\omega^{d}\cdot\alpha+\omega^{d}}
+  = \onorm{\omega^{d+e}} + \onorm{\omega^{d}\cdot\rho+\omega^{d}}.
+\]
+If $\rho=0$, then $\alpha=\omega^{e}$, giving
+$\onorm{\omega^{d+e}}+\onorm{\omega^{d}}\le(d+1)\onorm{\alpha}+\onorm{\omega^{d}}$. If
+$\rho>0$, then $\onorm{\alpha}=\onorm{\omega^{e}}+\onorm{\rho}$ and the induction
+hypothesis at $\rho<\alpha$ yields
+\[
+  \onorm{\omega^{d}\cdot\alpha+\omega^{d}}
+  \le (d+1)\onorm{\omega^{e}} + (d+1)\onorm{\rho} + \onorm{\omega^{d}}
+  = (d+1)\onorm{\alpha} + \onorm{\omega^{d}}.\qedhere
+\]
+\end{proof}
+
+\begin{theorem}[$\vt$-free Regular Descent-to-Hardy Theorem]\label{hardy:descent}
+Let $s$ be any fundamental-sequence system satisfying \ref{G3} and \ref{G4} (in particular,
+any \texttt{GoodFS} system), let $d,L\in\N$, let $\alpha_0>\alpha_1>\dots>\alpha_L$ be
+ordinals below $\Lam$, and let $B_0,\dots,B_L\in\N$ satisfy:
+\begin{enumerate}
+\item $(d+1)\onorm{\alpha_i}+\onorm{\omega^{d}}\le B_i$ for each $i\le L$;
+\item $B_{i+1}\le f_d(B_i)$ for each $i<L$.
+\end{enumerate}
+Then for every ordinal $\beta$ with $\omega^{d}\cdot\alpha_0+\omega^{d}<\beta<\Lam$ and
+every $w\ge B_0$, we have $w+L<\Hh{\beta}^{s}(w)$.
 \end{theorem}
 
 \begin{proof}
-Write $M_i=M(\alpha_i)$. At checkpoint $M_i\cdot2$ the input $x\ge B_i$
-covers the norm of $M_i+\omega^3$, which is $\onorm{M_i}+7$. This ordinal lies
-strictly between $M_i$ and $M_i\cdot2$, since $M_i$ is an epsilon number.
-Strict regularity, followed by \eqref{hardy:eq-tail}, therefore gives
-\[
-   (M_i\cdot2,x)\ \hto\ (M_i+\omega^3,y)\ \hto\ (M_i,f_3(y)),
-   \qquad y>x .
-\]
-For $i<L$ the new input covers the next checkpoint:
-$\onorm{M_{i+1}\cdot2}=2\onorm{M_{i+1}}\le B_{i+1}\le f_3(y)$.
-Since $M_{i+1}\cdot2<M_i$, strict regularity reaches it with input
-$x'>f_3(y)\ge y$. Thus each step supplies both an increase of at least one and
-the budget for the next step.
+Put $\pi(\gamma)\defeq\omega^{d}\cdot\gamma+\omega^{d}$. By \cref{hardy:fuel-pad},
+$\onorm{\pi(\alpha_i)}\le B_i$ for every $i\le L$; since $\onorm{\omega^{d}}\ge2$, every
+$B_i\ge2$. At the start, $\onorm{\pi(\alpha_0)}\le B_0\le w$ and
+$\pi(\alpha_0)<\beta<\Lam$, so \ref{G3} yields $x_0>w$ (hence $x_0\ge B_0$) with
+$\Hh{\beta}^{s}(w)=\Hh{\pi(\alpha_0)}^{s}(x_0)$.
 
-To start, $\onorm{M_0\cdot2}\le B_0\le w$ and $M_0\cdot2<\beta$, so strict
-regularity reaches $M_0\cdot2$ with input $x_0>w$. After $L$ checkpoint transitions
-the state is $(M_L\cdot2,v)$ with $v\ge x_0+L>w+L$. The final input $\Hh{\beta}(w)$
-is at least $v$.
+Now suppose at step $i<L$ we have $x_i\ge B_i$. Since $\omega^{d}\cdot\alpha_i<\Lam$ (by
+epsilon closure of $\Lam$), \ref{G4} gives
+$\Hh{\pi(\alpha_i)}^{s}(x_i)=\Hh{\omega^{d}\cdot\alpha_i}^{s}(f_d(x_i))$. Because
+$x_i\ge2$ we have $f_d(x_i)\ge x_i+1$, and monotonicity of $f_d$ gives
+$B_{i+1}\le f_d(B_i)\le f_d(x_i)$. From $\alpha_{i+1}<\alpha_i$ we have
+$\pi(\alpha_{i+1})=\omega^{d}\cdot(\alpha_{i+1}+1)\le\omega^{d}\cdot\alpha_i$. If equality
+holds, set $x_{i+1}\defeq f_d(x_i)$; if $\pi(\alpha_{i+1})<\omega^{d}\cdot\alpha_i$, then
+$\onorm{\pi(\alpha_{i+1})}\le B_{i+1}\le f_d(x_i)$, so \ref{G3} supplies $x_{i+1}>f_d(x_i)$
+with $\Hh{\omega^{d}\cdot\alpha_i}^{s}(f_d(x_i))=\Hh{\pi(\alpha_{i+1})}^{s}(x_{i+1})$. In
+either case $x_{i+1}\ge x_i+1$, $x_{i+1}\ge B_{i+1}$, and
+$\Hh{\pi(\alpha_i)}^{s}(x_i)=\Hh{\pi(\alpha_{i+1})}^{s}(x_{i+1})$. Chaining all $L$ steps
+gives $x_L\ge x_0+L>w+L$ with $\Hh{\beta}^{s}(w)=\Hh{\pi(\alpha_L)}^{s}(x_L)\ge x_L>w+L$.
 \end{proof}
 
-\begin{proof}[Proof of \cref{hardy:upper}]
-First, $\Hh{\Th{0}}(z)=z+1$ since $\Th{0}=1$. At input $1$, clauses \ref{H4c} and \ref{H4e} give
-$\Th{j+1}\{1\}=\vt(\OmW j+\Omega)$ and $\vt(\OmW j+\Omega)\{1\}=\Th{j}$.
-Thus $\Hh{\Th{j}}(1)=2$ for every $j$. For $n=2$ and $x\ge2$, the computation from
-$(\Th{1},x)$ visits $\Th{0}=1$ at some $w>x$ by \cref{hardy:regular}\ref{hardy:reg-gain},
-since $\onorm{1}=2$. Thus $\Hh{\Th{1}}(x)=w+1>3=\TREE(2)$.
+\begin{remark}
+For the canonical system of \cref{def:seq}, a checkpoint variant of \cref{hardy:descent}
+using $M(\alpha)\defeq\vt(\Omega+\alpha)$ and $M(\alpha_i)\cdot2$ is also formalized as
+\texttt{TreeHardy.regular\_descent\_hardy}; \cref{hardy:descent}
+(\texttt{TreeHardy.regular\_descent\_pad}) removes $\vt$ entirely from the checkpoints and
+applies uniformly to every \texttt{GoodFS} system and every $d\in\N$.
+\end{remark}
 
-Now fix $n\ge3$ and $x\ge2$, and put $q\defeq n-2$. Recall $b_q=\vt(\OmW q+\Omega)$ and
+\subsection{Norm control on quasi-orders and proof of \texorpdfstring{\cref{hardy:upper}}{Theorem 5.1}}
+
+We now measure the quasi-orders of \cref{sec:upper} directly with $\onorm{\ot{Q}}$,
+without any auxiliary constructor-count parameter.
+
+\begin{lemma}[Norm extraction and upper bounds on quasi-orders]\label{hardy:nqo-norm}
+\begin{enumerate}
+\item\label{nqo:nadd} For all nonzero ordinals $\alpha,\beta$,
+$\onorm{\alpha\nsum\beta}=\onorm{\alpha}+\onorm{\beta}$, and in general
+$\onorm{\alpha\nsum\beta}\le\onorm{\alpha}+\onorm{\beta}$.
+\item\label{nqo:extract} Let $Q$ be well-formed.
+\begin{itemize}
+\item If $Q=A\nSum B$, or $Q=A\nProd B$ with $A,B\ne\nEmpty$, then
+$\onorm{\ot{A}}<\onorm{\ot{Q}}$ and $\onorm{\ot{B}}<\onorm{\ot{Q}}$.
+\item If $Q=\nWord{A}$, then $\onorm{\ot{A}}<\onorm{\ot{Q}}$.
+\item If $Q=\nTree{v}{Y_0,\dots,Y_{m-1}}$, then $\onorm{\ot{Y_j}}<\onorm{\ot{Q}}$ for
+every $j\in\N$ (with $Y_j=\nEmpty$ for $j\ge m$), and $m\le\onorm{\ot{Q}}$.
+\end{itemize}
+\item\label{nqo:bounds} For all well-formed expressions:
+\begin{align*}
+  \onorm{\ot{A\boxplus B}} &\le \onorm{\ot{A}}+\onorm{\ot{B}}, \\
+  \onorm{\ot{A\nProd B}} &\le \onorm{\ot{A}}+\onorm{\ot{B}}+2, \\
+  \onorm{\ot{\nWord{A}}} &\le \onorm{\ot{A}}+5, \\
+  \onorm{\ot{\nTree{v}{Y_0,\dots,Y_{m-1}}^{\mathrm{trim}}}} &\le \max(m,M)+3
+\end{align*}
+whenever $\onorm{\ot{Y_j}}\le M$ for all $j<m$. Consequently, if $\onorm{\ot{Z_i}}\le M$
+for all $i$, then $\onorm{\ot{\bigoplus_{i<k} Z_i}}\le kM+1$ and
+$\onorm{\ot{W(Z;i,k)}}\le(k+1)(M+7)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{nqo:nadd} Expanding each Cantor normal form coefficient into repeated copies of its
+principal summand, \cref{hardy:norm} makes $\onorm{\cdot}$ the sum of the norms of those
+copies for every nonzero ordinal. Because $\alpha\nsum\beta$ adds the finite multiplicities
+at each $\omega$-power exponent, $\onorm{\alpha\nsum\beta}=\onorm{\alpha}+\onorm{\beta}$
+for nonzero $\alpha,\beta$; if one argument is $0$, $\onorm{0}=1$ gives subadditivity.
+
+\ref{nqo:extract} For $Q=A\nSum B$, well-formedness gives $A,B\ne\nEmpty$, so
+$\ot{A},\ot{B}\ne0$; \ref{nqo:nadd} and $\onorm{\cdot}\ge1$ yield
+$\onorm{\ot{A}},\onorm{\ot{B}}<\onorm{\ot{A}}+\onorm{\ot{B}}=\onorm{\ot{Q}}$. For
+$Q=A\nProd B$ with $A,B\ne\nEmpty$, the argument $\Omega+\ot{A}\nsum\ot{B}<\OmW$ has $q=0$
+(so no unit-digit exemption applies) and $0$-digit $\ot{A}\nsum\ot{B}\ne0$, giving
+$\onorm{\ot{Q}}>\onorm{\ot{A}\nsum\ot{B}}=\onorm{\ot{A}}+\onorm{\ot{B}}$.
+
+For $Q=\nTree{v}{Y_0,\dots,Y_{m-1}}$, consider
+$\xi=\Omega+\OmW v+\sum_{r<m}\Omega^{r}\ot{Y_r}$. Whenever $Y_j\ne\nEmpty$, well-formedness
+gives $\ot{Y_j}\ge\omega$. Hence $\ot{Y_j}$ is the exact $j$-th base-$\Omega$ digit of
+$\xi$: if $v>0$ then $\Omega+\OmW v=\OmW v$; if $v=0$, then $\Omega$ is either absorbed
+into a nonzero digit at some $r\ge2$ or shifts the $1$-digit $\ot{Y_1}$ to
+$1+\ot{Y_1}=\ot{Y_1}$ since $\ot{Y_1}\ge\omega$. Moreover $\ot{Y_j}\ge\omega>1$, so the
+unit-digit exemption in \cref{hardy:norm} never applies to $c_j=\ot{Y_j}$, giving
+$\onorm{\ot{Y_j}}<\onorm{\ot{Q}}$; when $Y_j=\nEmpty$, $\onorm{0}=1<2\le\onorm{\ot{Q}}$.
+For $m\le\onorm{\ot{Q}}$, if $m>0$ then well-formedness gives $Y_{m-1}\ne\nEmpty$, so the
+$(m-1)$-th digit $\ot{Y_{m-1}}$ is nonzero and \cref{hardy:norm} gives
+$\onorm{\ot{Q}}\ge1+(m-1)=m$. The word case $\nWord{A}$ is the same argument applied to
+$\Omega+\Omega\cdot\ot{A}$.
+
+\ref{nqo:bounds} The smart-sum bound is \ref{nqo:nadd}. For $A\nProd B$, the argument
+$\Omega+\alpha<\OmW$ ($\alpha=\ot{A}\nsum\ot{B}$) has nonzero digits only at $j=1$ (digit
+$1$, norm $2$) and $j=0$ (digit $\alpha$), so
+$\onorm{\vt(\Omega+\alpha)}\le1+\max\{2,\onorm{\alpha}\}\le\onorm{\alpha}+2$. For a
+trimmed tree $\nTree{v}{Y_0,\dots,Y_{m-1}}^{\mathrm{trim}}$, trimming leaves the ordinal
+unchanged; every nonzero base-$\Omega$ digit of
+$\xi=\Omega+\OmW v+\sum_{r<m}\Omega^{r}\ot{Y_r}$ occurs at some position $j<\max(2,m)$
+(hence $j\le\max(m,M)+1$) and equals either $1$ (norm $2$, possible only at $v=0,j=1$ when
+$Y_1=\nEmpty$) or $\ot{Y_j}$ (norm $\le M$, since $1+\ot{Y_1}=\ot{Y_1}$ when
+$Y_1\ne\nEmpty$). Thus \cref{hardy:norm} gives
+$\onorm{\ot{Q}}\le1+\max\{1,m-1,2,M\}\le\max(m,M)+3$. Specializing to
+$\ot{\nWord{A}}=\vt(\Omega+\Omega\cdot\ot{A})$ (length $2$, $M=\onorm{\ot{A}}$) yields
+$\onorm{\ot{\nWord{A}}}\le\max(2,\onorm{\ot{A}})+3\le\onorm{\ot{A}}+5$. The bounds for
+$\bigoplus_{i<k}Z_i$ and $W(Z;i,k)$ follow by induction on $k$: at $k=0$ we have
+$\onorm{0}=1$ and $\onorm{\ot{\nWord{Z_i}}}\le M+5\le M+7$, and each step adds $M$ or
+$(M+5)+2=M+7$.
+\end{proof}
+
+In particular, for the first residual $N_0\in\{\nT{q},\,\nTree{q}{\nWord{\nT{q}}}\}$ of
+\cref{upper:first} ($q\ge1$, $\size{t_0}\le2$), \cref{hardy:nqo-norm}\ref{nqo:bounds}
+immediately gives the \emph{constant} intrinsic norm bound
+\begin{equation}\label{hardy:eq-first-norm}
+  \onorm{\ot{\nT{q}}}\le3,\qquad
+  \onorm{\ot{\nWord{\nT{q}}}}\le8,\qquad
+  \onorm{\ot{N_0}}\le\max(1,8)+3=11,
+\end{equation}
+completely independent of the label count $q$.
+
+Next, define the single-variable norm recurrence $\rho\colon\N\to\N$ by
+\[
+  \rho(0)\defeq1,\qquad \rho(s+1)\defeq(s+4)\rho(s)+10s+25.
+\]
+
+\begin{proposition}[Single-variable residual norm bound]\label{hardy:quant}
+\begin{enumerate}
+\item\label{hq:pow} $\rho(s)\le(s+6)^{2s}$ for all $s\in\N$.
+\item\label{hq:step} For every well-formed expression $Q$, every $z\in Q$, and every
+$s\in\N$ with $\wt{z}+\onorm{\ot{Q}}\le s$, the weight-nonincreasing residual $(Q',e)$ of
+\cref{upper:bounding} satisfies $\onorm{\ot{Q'}}\le\rho(s)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For \ref{hq:pow}, the base $s=0$ is $1\le1$. For $s\to s+1$, put $B\defeq s+7$. By
+induction $\rho(s)\le(s+6)^{2s}\le B^{2s}$, and $10s+25\le(s+7)^2=B^2$. At $s=0$ we check
+$4\cdot1+25=29\le49=B^2$. For $s\ge1$, $B^2\le B^{2s}$ gives
+\[
+  \rho(s+1) \le (s+4)B^{2s}+B^2 \le (s+5)B^{2s} \le B^2 B^{2s} = B^{2(s+1)}.
+\]
+
+For \ref{hq:step}, induct on $s$. The case $s=0$ is vacuous since $\wt{z}\ge1$. Assume the
+result for $s$ and let $\wt{z}+\onorm{\ot{Q}}\le s+1$; then $\onorm{\ot{Q}}\le s$.
+In each constructor of \cref{upper:bounding}, \cref{hardy:nqo-norm}\ref{nqo:extract} and
+the weight inequalities guarantee that every recursive pair $(Q_1,z_1)$ satisfies
+$\wt{z_1}+\onorm{\ot{Q_1}}\le s$, so its residual has ordinal norm at most $\rho(s)$:
+\begin{itemize}
+\item \emph{Sum} $A\nSum B$, $z=\operatorname{inl}(a)$ (right symmetric): $\wt{a}=\wt{z}$
+and $\onorm{\ot{A}}<\onorm{\ot{Q}}$, so $\onorm{\ot{A'\boxplus B}}\le\rho(s)+s\le\rho(s+1)$.
+\item \emph{Product} $A\nProd B$, $z=\operatorname{pair}(a,b)$: both $A,B\ne\nEmpty$, so
+$\onorm{\ot{A}},\onorm{\ot{B}}<\onorm{\ot{Q}}$ and $\wt{a},\wt{b}<\wt{z}$, giving
+$\onorm{\ot{Q'}}\le(\rho(s)+s+2)+(s+\rho(s)+2)=2\rho(s)+2s+4\le\rho(s+1)$.
+\item \emph{Word} $\nWord{A}$: at $z=\operatorname{word}()$, $\onorm{0}=1\le\rho(s+1)$; at
+$z=\operatorname{word}(a,zs)$, both $(A,a)$ and $(\nWord{A},\operatorname{word}(zs))$ fit
+in $s$, giving
+$\onorm{\ot{Q'}}\le(\rho(s)+5)+\bigl((\rho(s)+5)+(s+\rho(s)+2)+2\bigr)=3\rho(s)+s+14\le\rho(s+1)$.
+\item \emph{Tree, fixed root} $\operatorname{fix}(j;f;c_0,\dots,c_{j-1})$ in
+$\nTree{v}{Y_0,\dots,Y_{m-1}}$: by \cref{hardy:nqo-norm}\ref{nqo:extract},
+$m\le\onorm{\ot{Q}}\le s$, and $j=\size{cs}\le\wtS{cs}<\wt{z}$ gives $j\le s$. Both
+$(Y_j,f)$ and each $(Q,c_i)$ fit in $s$, so $\onorm{\ot{F}}\le\rho(s)$ and
+$\onorm{\ot{S_Z}}\le j\rho(s)+1$. Every entry of the new untrimmed arity list (of length
+$m\le s$) has norm at most $M\defeq(j+1)\rho(s)+2s+6$ (checking arity $j-1$ when $j>0$:
+$s+(s+(j\rho(s)+1)+2)=j\rho(s)+2s+3\le M$). Thus
+$\onorm{\ot{Q'}}\le\max(m,M)+3\le(s+1)\rho(s)+2s+9\le\rho(s+1)$.
+\item \emph{Tree, variadic root} $\operatorname{var}(a;z_0,\dots,z_{p-1})$ in
+$\nTree{v+1}{Y_0,\dots,Y_{m-1}}$: again $m\le\onorm{\ot{Q}}\le s$ and
+$p\le\wtL{zs}<\wt{z}$ gives $p\le s$, and each $(Q,z_k)$ fits in $s$. For $k<p$,
+\cref{hardy:nqo-norm}\ref{nqo:bounds} gives
+$\onorm{\ot{W(Z;0,k)}}\le(k+1)(\rho(s)+7)\le s(\rho(s)+7)$, so every entry of the new
+untrimmed arity list (of length $\max(m,p)\le s$) has norm at most
+$M\defeq s+s(\rho(s)+7)=s\rho(s)+8s$. Hence
+$\onorm{\ot{Q'}}\le\max(s,M)+3=s\rho(s)+8s+3\le\rho(s+1)$.
+\end{itemize}
+All five cases are bounded by $\rho(s+1)$ (\texttt{NQO.exists\_residual}).
+\end{proof}
+
+\begin{proposition}[Transfinite induction for controlled bad sequences]\label{hardy:nqo-bound}
+Let $s$ be any fundamental-sequence system satisfying \ref{G3} and \ref{G4}. Let $Q$ be a
+well-formed expression with $\alpha\defeq\ot{Q}$, let $w\in\N$ satisfy
+$4\onorm{\alpha}+40\le w$, and let $u_0,\dots,u_{L-1}$ be a bad sequence in $Q$ with
+$\wt{u_i}\le w+3i$ for all $i<L$. Then
+\[
+  w+L\ \le\ \Hh{\omega^{3}\cdot\alpha+\omega^{3}}^{s}(w).
+\]
+\end{proposition}
+
+\begin{proof}
+First note the elementary bound $4\rho(2w)+40\le f_3(w)$ for all $w\ge40$. Induction on
+$w\ge5$ gives $2w+6\le 2^{w}$, so \cref{hardy:quant}\ref{hq:pow} yields
+$\rho(2w)\le(2w+6)^{4w}\le(2^{w})^{4w}=2^{4w^2}$. Since $w\ge40$,
+$40\le 12\cdot 2^{4w^2}$, giving $4\rho(2w)+40\le 16\cdot 2^{4w^2}=2^{4w^2+4}$. Induction on
+$w\ge6$ gives $4w+1\le 2^{w}$, hence $4w^2+4\le w2^{w}=f_2(w)$ and therefore
+\[
+  4\rho(2w)+40\ \le\ 2^{f_2(w)}\ \le\ f_2(f_2(w))\ \le\ f_2^{\,w}(w)\ =\ f_3(w).
+\]
+In particular we also have $w+3\le f_2(w)\le f_3(w)$.
+
+Now proceed by transfinite induction on $\alpha=\ot{Q}<\Lam$. If $L=0$, the claim is
+$w\le\Hh{\omega^{3}\alpha+\omega^{3}}^{s}(w)$, which holds trivially. Assume $L\ge1$ and
+put $z\defeq u_0$. Then $\wt{z}\le w$ and $\onorm{\alpha}<w$, so
+$\wt{z}+\onorm{\alpha}\le2w$. \Cref{hardy:quant}\ref{hq:step} supplies a
+weight-nonincreasing residual $(Q',e)$ of $Q$ at $z$ with $\alpha'\defeq\ot{Q'}<\alpha$ and
+$\onorm{\alpha'}\le\rho(2w)$. Put $y\defeq f_3(w)$. Since $\omega^{3}\cdot\alpha<\Lam$,
+axiom \ref{G4} gives
+\[
+  \Hh{\omega^{3}\alpha+\omega^{3}}^{s}(w)\ =\ \Hh{\omega^{3}\alpha}^{s}(y).
+\]
+By the arithmetic estimate above, $4\onorm{\alpha'}+40\le 4\rho(2w)+40\le y$ and $w+3\le y$.
+Because $\alpha'<\alpha$, we have
+$\omega^{3}\alpha'+\omega^{3}=\omega^{3}(\alpha'+1)\le\omega^{3}\alpha$. By
+\cref{hardy:fuel-pad} and $\onorm{\omega^{3}}=7$,
+$\onorm{\omega^{3}\alpha'+\omega^{3}}\le 4\onorm{\alpha'}+7\le y$. Thus either equality
+holds (take $w'\defeq y$) or \ref{G3} yields $w'>y$ with
+$\Hh{\omega^{3}\alpha}^{s}(y)=\Hh{\omega^{3}\alpha'+\omega^{3}}^{s}(w')$.
+
+Let $u'_i\defeq e(u_{i+1})$ ($0\le i<L-1$). By \ref{upper:R2}--\ref{upper:R4},
+$u'_0,\dots,u'_{L-2}$ is a bad sequence in $Q'$ satisfying exact weight conservation:
+\[
+  \wt{u'_i}\ \le\ \wt{u_{i+1}}\ \le\ w+3(i+1)\ =\ (w+3)+3i\ \le\ w'+3i.
+\]
+Since $4\onorm{\alpha'}+40\le y\le w'$, the induction hypothesis at $\alpha'<\alpha$ gives
+\[
+  w+L\ \le\ w'+(L-1)\ \le\ \Hh{\omega^{3}\alpha'+\omega^{3}}^{s}(w')
+  \ =\ \Hh{\omega^{3}\alpha+\omega^{3}}^{s}(w),
+\]
+using $w'\ge y\ge w+3\ge w+1$ (\texttt{NQO.nqo\_bad\_length\_le\_of\_goodFS}).
+\end{proof}
+
+We first record the marker-iteration upper bound for any \texttt{GoodFS} system and then
+deduce \cref{hardy:upper} by adding the fourth iteration for the canonical system.
+
+\begin{theorem}[Axiomatic level upper bound]\label{hardy:goodfs-upper}
+Let $s$ be any fundamental-sequence system satisfying \ref{G3}, \ref{G4}, and \ref{G5} (in
+particular, any \texttt{GoodFS} system). Then for every $n\ge2$ and every $x\ge2$,
+\[
+  \TREE(n)\ <\ \Hh{\Th{n-1}}^{s}(x).
+\]
+If $s$ also satisfies \ref{G1}, then $\TREE(n)<\Hh{\Lam}^{s}(n-1)$ for all $n\ge3$.
+\end{theorem}
+
+\begin{proof}
+For $n=2$ and $x\ge2$, since $1<\Th{1}<\Lam$ and $\onorm{1}=2\le x$, axiom \ref{G3} gives
+$w>x\ge2$ with $\Hh{\Th{1}}^{s}(x)=\Hh{1}^{s}(w)=w+1\ge4>3=\TREE(2)$.
+
+Now fix $n\ge3$ and $x\ge2$, and put $q\defeq n-2\ge1$. Recall $b_q=\vt(\OmW q+\Omega)$ and
 $c_q=\vt(\OmW q+\Omega+1)$. By \cref{lem:values} and \cref{hardy:norm},
 \[
-  \underbrace{\omega^{2}}_{\onorm{\cdot}=5}
+  \underbrace{\omega}_{\onorm{\cdot}=3}
+  \ <\ \underbrace{\omega^{2}}_{\onorm{\cdot}=5}
+  \ <\ \omega^{3}
   \ <\ \Th{1}\ \le\ \Th{q}
   \ <\ \underbrace{b_q}_{\onorm{\cdot}=2}
   \ <\ \underbrace{b_q\cdot\omega}_{\onorm{\cdot}=3}
@@ -292,76 +530,72 @@ $c_q=\vt(\OmW q+\Omega+1)$. By \cref{lem:values} and \cref{hardy:norm},
   \ <\ \Lam.
 \]
 
-\emph{Reaching the marker.} Applying \cref{hardy:regular}\ref{hardy:reg-gain} twice gives
-\[
-  (\Th{q+1},x)\ \hto\ (c_q,u)\ \hto\ (b_q\cdot\omega,y)
-\]
-with $u>x\ge2$ and $y>u$, hence $y\ge4$. By \ref{H4b} and \eqref{hardy:eq-tail},
-$\Hh{\Th{q+1}}(x)=\Hh{b_q\cdot\omega}(y)=\Hh{b_q}^{\,y}(y)$.
+\emph{Reaching the marker.} Applying \ref{G3} twice gives $u>x\ge2$ and $y>u$ (so $y\ge4$)
+with $\Hh{\Th{q+1}}^{s}(x)=\Hh{c_q}^{s}(u)=\Hh{b_q\cdot\omega}^{s}(y)$. Since $b_q<\Lam$ is
+an epsilon number, \ref{G5} gives $\Hh{\Th{q+1}}^{s}(x)=(\Hh{b_q}^{s})^{y}(y)$. Put
+$H\defeq\Hh{b_q}^{s}$, $m_1\defeq H(y)$, $m_2\defeq H(m_1)$, and $m_3\defeq H(m_2)$.
 
-\emph{The first iteration pays the initial budget.}
-Write $m_1=\Hh{b_q}(y)$. In this computation, strict regularity first takes us from $b_q$
-through $\Th{q},\Th{q-1},\dots,\Th{1}$, gaining at least one unit of input at each of
-the $q$ levels, all of norm $2$. The input at $\Th{1}$ is therefore at least $y+q\ge5$.
-Since $\onorm{\omega^2}=5$, one more application of strict regularity reaches $\omega^2$
-at an input $w\ge y+q+1\ge q+5\ge6$. For $K_0=2q+7$, this gives
-\[
-  m_1=\Hh{\omega^2}(w)=2^w w\ \ge\ 64(q+5)\ >\ 12q+118
-  =6K_0+16+60\defeq B_0.
-\]
+\emph{Iterations~1 and~2 boost the clock past $200$.} Since $\omega<b_q$ has norm
+$3\le4\le y$, \ref{G3} gives $v>y\ge4$ ($v\ge5$) with
+$m_1=\Hh{\omega}^{s}(v)=f_1(v)=2v\ge10$ (using \ref{G4} at $\alpha=0$). Since
+$\omega^2<b_q$ has norm $5\le10\le m_1$, \ref{G3} gives $w>m_1\ge10$ ($w\ge11$) with
+$m_2=\Hh{\omega^2}^{s}(w)=f_2(w)=2^{w}w\ge 2^{6}\cdot11>200$.
 
-\emph{The second iteration follows the residuals.}
-Let $s$ be any $0$-controlled bad sequence in $\Tr{n}$. We shall reach an ordinal above
-$\omega^\omega$ with input at least $\size{s}$ during this evaluation of $\Hh{b_q}(m_1)$.
-If $\size{s}\le m_1$, the starting state $(b_q,m_1)$ already suffices.
-Otherwise, \cref{lem:leaf} yields
-a $1$-controlled bad sequence $t_0,t_1,\dots,t_L$ in $\Tr{q+1}$ of length $L+1=\size{s}-1$ with
-$\size{t_0}\le2$ and $\size{t_{i+1}}\le i+3$ ($i<L$). By \cref{upper:first}, $\nT{q+1}$ has a
-residual $(N_0,e_0)$ at $\enc(t_0)$ with $\nsize{N_0}\le K_0$, $\size{e_0(\enc(u))}\le
-F_0\size{u}$ ($F_0\defeq16$), and $M(N_0)\cdot2<b_q<\Lam$.
-Write $E_0=e_0\circ\enc$ for the encoding of the remaining trees. At step $i<L$,
-apply \cref{upper:quant}\ref{upper:q-step} to $z_i=E_i(t_{i+1})\in N_i$, of size at
-most $h_i=F_i(i+3)$. If the residual map is $e_{i+1}$, the new encoding is
-$E_{i+1}=e_{i+1}\circ E_i$. Reflection keeps the remaining sequence bad and each
-map increases sizes by at most a factor of eight. We obtain
-$\ot{N_0}>\dots>\ot{N_L}$ with $\nsize{N_i}\le K_i$,
-$K_{i+1}=\sigma_{K_i}(h_i)$ and $F_{i+1}=8F_i$.
+\emph{Iteration~3 bounds every $0$-controlled bad sequence $xs$ in $\Tr{n}$.} We show
+$\size{xs}<m_3$. If $\size{xs}\le1$ this is trivial since $m_3\ge m_2\ge200$. Otherwise
+write $\size{xs}=m+1$ with $m\ge1$. By \cref{lem:leaf}, there is a $1$-controlled bad sequence
+$t_0,t_1,\dots,t_{m-1}$ in $\Tr{q+1}$ of length $m$ with $\size{t_0}\le2$ and
+$\size{t_{i+1}}\le i+3$ ($i<m-1$). By \cref{upper:first} and \eqref{hardy:eq-first-norm},
+$\nT{q+1}$ has a weight-nonincreasing residual $(N_0,e_0)$ at $\enc(t_0)$ with
+$\ot{N_0}<b_q$ and $\onorm{\ot{N_0}}\le11$.
 
-Set $\alpha_i\defeq\ot{N_i}$ and $B_i\defeq6K_i+F_i+i+60$ ($i\le L$). By \cref{hardy:write},
-$2\onorm{M(\alpha_i)}+7\le2(3K_i+2)+7=6K_i+11\le B_i$. For any $i<L$ and $y>B_i$, we have
-$K_i,F_i,i+3<y$, so $h_i=F_i(i+3)\le y^2$. Since $y>60$,
-$K_i+h_i+5\le2y^2\le 2^y$. By \cref{upper:quant}\ref{upper:q-pow},
+Put $\gamma_0\defeq\omega^{3}\cdot\ot{N_0}+\omega^{3}$. Since $b_q$ is an epsilon number
+exceeding both $\omega^{3}$ and $\ot{N_0}$, we have $\gamma_0<b_q$. By
+\cref{hardy:fuel-pad},
 \[
-  \sigma_{K_i}(h_i)\le (2^y)^{4h_i}\le 2^{4y^3}\defeq T .
+  \onorm{\gamma_0}\ \le\ 4\onorm{\ot{N_0}}+7\ \le\ 4\cdot11+7\ =\ 51\ \le\ 200\ \le\ m_2.
 \]
-Also $8F_i+(i+1)+60\le10y\le10T$, hence $B_{i+1}\le16T=2^{4y^3+4}$.
-The elementary bound $4y^2+1\le2^y$ for $y\ge 9$ (by induction) gives
-$4y^3+4\le y2^y=f_2(y)$ for $y>60$. Consequently
+Axiom \ref{G3} at $(b_q,m_2)$ therefore supplies $w_0>m_2\ge200$ with
+$m_3=\Hh{b_q}^{s}(m_2)=\Hh{\gamma_0}^{s}(w_0)$. Now set $u_i\defeq e_0(\enc(t_{i+1}))$ for
+$0\le i<m-1$. By \ref{upper:R2}--\ref{upper:R4} and \eqref{upper:eq-wt},
+$u_0,\dots,u_{m-2}$ is a bad sequence in $N_0$ with
 \[
-   B_{i+1}\le2^{f_2(y)}\le f_2(f_2(y))\le f_2^{\,y}(y)=f_3(y).
+  \wt{u_i}\ \le\ \wt{\enc(t_{i+1})}\ =\ 3\size{t_{i+1}}-1\ \le\ 3(i+3)-1\ =\ 3i+8\ \le\ w_0+3i
 \]
-By \cref{hardy:descent} the computation from $(b_q,m_1)$ reaches
-$M(\alpha_L)\cdot2$ with input $v>m_1+L\ge L+2=\size{s}$. Here $M(\alpha_L)$ is an
-epsilon number, so $\omega^\omega<M(\alpha_L)\cdot2$. Thus in either case we have reached
-a state $(\gamma,v)$ with $\omega^\omega<\gamma<\Lam$ and $v\ge\max\{4,\size{s}\}$.
+(since $w_0>200$), and $4\onorm{\ot{N_0}}+40\le 84\le w_0$. \Cref{hardy:nqo-bound} yields
+$w_0+(m-1)\le\Hh{\gamma_0}^{s}(w_0)=m_3$. Since $w_0\ge201\ge3$, we obtain
+$\size{xs}=m+1<w_0+(m-1)\le m_3$.
 
-We have $\vt(\omega)=\omega^\omega$ by \cref{def:collapse}, since
-$\vt(k)=\omega^k$ for $k<\omega$. Its norm is $1+\onorm{\omega}=4$.
-The argument $\omega$ is not fixed because $\vt(1)=\omega$ and $\vt$ is injective.
-As $\omega\{z\}=z$, clause \ref{H4a} gives
-$(\omega^\omega)\{z\}=\omega^z$ and hence $\Hh{\omega^\omega}(z)=f_z(z)$.
-This diagonal function is strictly increasing for $z\ge2$. Indeed, each $f_j$ is nondecreasing
-and $f_j(t)>t$ for $t\ge2$, by induction on $j$. Thus $f_j(t)\le f_{j+1}(t)$ there, and for
-$2\le v<w$ we have $f_v(v)\le f_v(w)<f_v^2(w)\le f_{v+1}(w)\le f_w(w)$.
+Because $y\ge4\ge3$ and $H(t)\ge t$, taking $xs$ of maximal length gives
+$\TREE(n)<m_3=H^{3}(y)\le H^{y}(y)=\Hh{\Th{q+1}}^{s}(x)$. Under \ref{G1}, taking $x=n-1$
+yields $\TREE(n)<\Hh{\Th{n-1}}^{s}(n-1)=\Hh{\Lam}^{s}(n-1)$
+(\texttt{TreeHardy.level\_upper\_of\_goodFS}).
+\end{proof}
 
-Strict regularity at $(\gamma,v)$ now reaches $\omega^\omega$ at an input $w'>v$.
-In particular, taking $s$ of maximum length, $w'>\TREE(n)\ge3$. The value of the
-computation is preserved along these steps, giving
+\begin{proof}[Proof of \cref{hardy:upper}]
+First, $\Hh{\Th{0}}(z)=z+1$ since $\Th{0}=1$. At input $1$, clauses \ref{H4c} and \ref{H4e}
+give $\Th{j+1}\{1\}=\vt(\OmW j+\Omega)$ and $\vt(\OmW j+\Omega)\{1\}=\Th{j}$, so induction
+on $j$ gives $\Hh{\Th{j}}(1)=2$ for every $j\in\N$. For $n\ge2$ and $x\ge2$,
+\cref{hardy:goodfs-upper} applied to the canonical system already gives
+$\TREE(n)<\Hh{\Th{n-1}}(x)$ and $\TREE(n)<\Hh{\Lam}(n-1)$ ($n\ge3$).
+
+For the Ackermann separation at $n\ge3$ and $x\ge2$, keep the notation $q=n-2$, $H=\Hh{b_q}$,
+$y\ge4$, $m_2\ge200$, and $m_3=H^{3}(y)>\TREE(n)$ from the proof of
+\cref{hardy:goodfs-upper}. We have $\vt(\omega)=\omega^{\omega}$ by \cref{def:collapse}
+(since $\vt(k)=\omega^{k}$ for $k<\omega$), with norm $1+\onorm{\omega}=4$. The argument
+$\omega$ is not fixed because $\vt(1)=\omega$ and $\vt$ is injective. As $\omega\{z\}=z$,
+clause \ref{H4a} gives $(\omega^{\omega})\{z\}=\omega^{z}$ and hence
+$\Hh{\omega^{\omega}}(z)=f_z(z)$. This diagonal function is strictly increasing for
+$z\ge2$: each $f_j$ is nondecreasing and $f_j(t)>t$ for $t\ge2$ by induction on $j$, so
+$f_j(t)\le f_{j+1}(t)$, and for $2\le v<w$ we have
+$f_v(v)\le f_v(w)<f_v^{2}(w)\le f_{v+1}(w)\le f_w(w)$.
+
+Since $\omega^{\omega}<b_q$ (as $b_q$ is an epsilon number) and
+$m_3\ge m_2\ge200\ge4=\onorm{\omega^{\omega}}$, \cref{hardy:regular}\ref{hardy:reg-gain} at
+$(b_q,m_3)$ gives $w'>m_3>\TREE(n)\ge3$ with $\Hh{b_q}(m_3)=\Hh{\omega^{\omega}}(w')$.
+Using $y\ge4$ for the fourth iteration yields
 \[
-  \Hh{\omega^\omega}(\TREE(n)) < \Hh{\omega^\omega}(w')
-    = \Hh{b_q}^{\,2}(y) \le \Hh{b_q}^{\,y}(y)=\Hh{\Th{q+1}}(x).
+  \Hh{\omega^{\omega}}(\TREE(n))\ <\ \Hh{\omega^{\omega}}(w')\ =\ \Hh{b_q}(m_3)
+  \ =\ H^{4}(y)\ \le\ H^{y}(y)\ =\ \Hh{\Th{q+1}}(x).\qedhere
 \]
-The last inequality uses $y\ge4$ and $\Hh{b_q}(t)\ge t$. As
-$\TREE(n)\le\Hh{\omega^\omega}(\TREE(n))$, the length bound follows as well.
-Finally \ref{H3} identifies $\Hh{\Th{n-1}}(n-1)$ with $\Hh{\Lam}(n-1)$.
 \end{proof}

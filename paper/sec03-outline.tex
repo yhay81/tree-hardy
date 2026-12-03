@@ -48,24 +48,24 @@ sequence gives a $0$-controlled bad sequence in $\Tr{k+1}$.
 \end{proof}
 
 \medskip\noindent\emph{Upper bound.}
-Take a longest $0$-controlled bad sequence in $\Tr{n}$, where $n\ge3$. It has at least
-$\TREE(2)=3$ terms. Removing the first leaf leaves $n-1$ labels, and the first remaining
-tree has at most two vertices. After reading this tree we encode every possible
-continuation in a \emph{residual name}. Its codes record how the later trees avoid the
-tree just read. A comparison between codes would give a comparison between the original
-trees, so the tail is still bad. This lets us repeat the step, each time with a smaller
-ordinal (\cref{upper:first,upper:bounding}).
+Let $n\ge3$ and $x\ge2$, and put $q=n-2\ge1$. Removing the mandatory first leaf from a
+$0$-controlled bad sequence in $\Tr{n}$ leaves a $1$-controlled bad sequence
+$t_0,t_1,\dots$ in $\Tr{q+1}$ with $\size{t_0}\le2$. We embed $\Tr{q+1}$ into a
+weight-nonincreasing normed quasi-order calculus (\cref{sec:upper}) whose elements carry an
+intrinsic weight $\wt{u}\ge1$ with $\wt{\enc(t)}=3\size{t}-1$. After reading $t_0$, the
+first residual lands in a quasi-order $N_0$ with $\ot{N_0}<b_q\defeq\vt(\OmW q+\Omega)$ and
+constant intrinsic ordinal norm $\onorm{\ot{N_0}}\le11$, independently of $q$
+(\cref{upper:first}). Crucially, every residual map preserves the weight bound with factor
+$1$ ($\wt{e(u)}\le\wt{u}$), so the linear control $w+3i$ never suffers exponential blowup.
 
-The two-vertex bound puts the first residual below a marker $b$ at which the Hardy
-recursion expresses $\Hh{\Lam}(n-1)$ as repeated evaluations of $\Hh{b}$. Two
-evaluations suffice. The first supplies enough input to reach the first checkpoint
-and account for the first two trees. The second follows the residuals. Each has an
-ordinal checkpoint whose norm is bounded linearly by the size of its name. Strict
-regularity forces a visit to that checkpoint with increased input, and an $\omega^3$
-tail provides enough input for the next one (\cref{hardy:write,hardy:descent}).
-At the last checkpoint the input is at least $\TREE(n)$ and the ordinal is still above
-$\omega^\omega$. Continuing the same evaluation gives even
-$\Hh{\omega^\omega}(\TREE(n))<\Hh{\Lam}(n-1)$ (\cref{hardy:upper}).
+From $(\Th{q+1},x)$, global strict regularity (\cref{hardy:regular}) reaches
+$(b_q\cdot\omega,y)$ with $y\ge4$, unfolding $\Hh{\Th{q+1}}(x)$ into $\Hh{b_q}^{\,y}(y)$.
+The first two iterations of $\Hh{b_q}$ boost the clock past $200$. The third iteration enters
+the $\vt$-free padded ordinal $\omega^3\cdot\ot{N_0}+\omega^3<b_q$, and transfinite
+induction on $\ot{Q}$ (\cref{hardy:nqo-bound}) bounds the entire bad sequence strictly below
+$\Hh{b_q}^{\,3}(y)$, using only five abstract properties of the fundamental sequences
+(\cref{def:goodfs}). For the canonical system, the fourth iteration absorbs even
+$\Hh{\omega^\omega}(\TREE(n))$ (\cref{hardy:upper}).
 
 \medskip\noindent\emph{Lower bound.}
 Write $i=n-2$ and suppose $i\ge2$. After the first two steps in \eqref{eq:first}, the
