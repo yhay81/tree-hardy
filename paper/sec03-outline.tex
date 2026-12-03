@@ -1,32 +1,18 @@
 \section{Proof roadmap}\label{sec:outline}
 
-We begin with the two observations used in \cref{fig:roadmap}. In a Hardy
-computation, only successor steps increase the input. In a bad sequence of trees
-starting with a single leaf, the label of that leaf cannot occur again.
-
 \begin{definition}\label{def:hits}
-Let $\alpha\le\Lam$ and $x\in\N$. The \emph{computation} of $\Hh{\alpha}(x)$ is the finite
-sequence of pairs $(\alpha_0,x_0),\dots,(\alpha_m,x_m)$ with $(\alpha_0,x_0)=(\alpha,x)$ and
-$\alpha_m=0$ in which
-\[
-  (\alpha_{j+1},x_{j+1})=
-  \begin{cases}
-    (\beta,x_j+1)&\text{if }\alpha_j=\beta+1,\\
-    (\alpha_j\{x_j\},x_j)&\text{if }\alpha_j\text{ is a limit.}
-  \end{cases}
-\]
-We write $(\alpha,x)\hto(\beta,y)$ if $(\beta,y)$ occurs in this sequence, and say that the
-computation \emph{passes through} $\alpha_0,\dots,\alpha_m$.
+For $\alpha\le\Lam$, the \emph{computation} of $\Hh{\alpha}(x)$ starts at $(\alpha,x)$,
+steps from $(\beta+1,y)$ to $(\beta,y+1)$ and from $(\lambda,y)$ to $(\lambda\{y\},y)$
+at a limit $\lambda$, and stops at ordinal $0$. The ordinals strictly decrease, so the
+run is finite. Write $(\alpha,x)\hto(\beta,y)$ when it visits $(\beta,y)$.
 \end{definition}
 
-For example, $\omega\{2\}=2$, so the full computation of $\Hh{\omega}(2)$ is
+By \eqref{eq:hardy} the output is $x$ plus the number of successor steps, and
+$(\alpha,x)\hto(\beta,y)$ implies $x\le y$ and $\Hh{\alpha}(x)=\Hh{\beta}(y)$. For example,
 \begin{equation}\label{eq:small-run}
   (\omega,2)\longrightarrow(2,2)\longrightarrow(1,3)\longrightarrow(0,4).
 \end{equation}
-The limit step keeps the input at $2$. The two successor steps raise it to $4$.
-In general, $(\alpha,x)\hto(\beta,y)$ implies $\Hh{\alpha}(x)=\Hh{\beta}(y)$ and
-$x\le y$ by \eqref{eq:hardy}. The output is $x$ plus the number of successor steps.
-For $x\ge1$, clauses \ref{H3} and \ref{H4c} give the first two steps from $(\Lam,x)$:
+For $x\ge1$, \ref{H3} and \ref{H4c} give the first two steps from $(\Lam,x)$:
 \begin{equation}\label{eq:first}
   \Hh{\Lam}(x)=\Hh{\Th{x}}(x)=\Hh{a}(x)\qquad\text{with}\qquad
   a=\Th{x}\{x\}=\vt\bigl(\OmW(x-1)+\Omega^{x}\bigr).
@@ -39,62 +25,14 @@ $\TREE(k+1)=1+\LL{k}{1}$ for all $k\in\N$.
 \end{lemma}
 
 \begin{proof}
-In a nonempty $0$-controlled bad sequence $t_0,\dots,t_{m-1}$ in $\Tr{k+1}$, we have $t_0=\lf{a}$
-for some label $a$. By rules \ref{emb:root} and \ref{emb:sub} of \cref{def:emb}, $\lf{a}$ embeds
-into every tree containing $a$, so $t_1,\dots,t_{m-1}$ avoid $a$ and, after relabeling, form a
-$1$-controlled bad sequence in $\Tr{k}$: its term at index $i$ has size at most
-$i+2$. Conversely, prepending a leaf with the unused label $k$ to any such
-sequence gives a $0$-controlled bad sequence in $\Tr{k+1}$.
+The first tree in a nonempty $0$-controlled bad sequence in $\Tr{k+1}$ is a leaf.
+It embeds into every tree carrying its label by \cref{def:emb}. The tail therefore uses
+at most $k$ labels and is $1$-controlled. Conversely, prepend a leaf of a fresh label
+to any $1$-controlled bad sequence in $\Tr{k}$.
 \end{proof}
 
-\medskip\noindent\emph{Upper bound.}
-Let $n\ge3$ and $x\ge2$, and put $q=n-2\ge1$. Removing the mandatory first leaf from a
-$0$-controlled bad sequence in $\Tr{n}$ leaves a $1$-controlled bad sequence
-$t_0,t_1,\dots$ in $\Tr{q+1}$ with $\size{t_0}\le2$. We embed $\Tr{q+1}$ into a
-weight-nonincreasing normed quasi-order calculus (\cref{sec:upper}) whose elements carry an
-intrinsic weight $\wt{u}\ge1$ with $\wt{\enc(t)}=3\size{t}-1$. After reading $t_0$, the
-first residual lands in a quasi-order $N_0$ with $\ot{N_0}<b_q\defeq\vt(\OmW q+\Omega)$ and
-constant intrinsic ordinal norm $\onorm{\ot{N_0}}\le11$, independently of $q$
-(\cref{upper:first}). Crucially, every residual map preserves the weight bound with factor
-$1$ ($\wt{e(u)}\le\wt{u}$), so the linear control $w+3i$ never suffers exponential blowup.
-
-From $(\Th{q+1},x)$, global strict regularity (\cref{hardy:regular}) reaches
-$(b_q\cdot\omega,y)$ with $y\ge4$, unfolding $\Hh{\Th{q+1}}(x)$ into $\Hh{b_q}^{\,y}(y)$.
-The first two iterations of $\Hh{b_q}$ boost the clock past $200$. The third iteration enters
-the $\vt$-free padded ordinal $\omega^3\cdot\ot{N_0}+\omega^3<b_q$, and transfinite
-induction on $\ot{Q}$ (\cref{hardy:nqo-bound}) bounds the entire bad sequence strictly below
-$\Hh{b_q}^{\,3}(y)$, using only five abstract properties of the fundamental sequences
-(\cref{def:goodfs}). The third iteration needs nothing from the first two except an input
-of at least $83$, so a single evaluation $\Hh{b_q}(w)$ with $w\ge83$ already bounds the
-sequence; this is the marker bound $\TREE(n)<\Hh{b_{n-2}}(w)$ of
-\cref{thm:main}\ref{main:window}.
-For the canonical system, the fourth iteration absorbs even
-$\Hh{\omega^\omega}(\TREE(n))$ (\cref{hardy:upper}).
-
-\medskip\noindent\emph{Lower bound.}
-Write $i=n-2$ and suppose $i\ge2$. After the first two steps in \eqref{eq:first}, the
-computation stays below $\Th{i}$. Count all $m$ states from there, including the terminal
-$0$. Its output is less than $i+m$, since each of the $m-1$ steps increases the input
-by at most one. Encode these states as trees with $i$ data labels. If an earlier code
-embedded into a later one, its ordinal would be at most the later ordinal, contrary to
-strict descent (\cref{lower:code}).
-
-The codes thus form a bad sequence, but a tree can be too large for its position.
-At fixed input a fundamental-sequence step grows the norm at most linearly.
-This bounds the sizes of the coded trees and tells us how long to delay each one
-(\cref{lower:names,lower:code}). One extra label serves as a clock. We pair each code
-in turn with the members of a one-label bad sequence. Later codes then occur at positions
-where more vertices are allowed. An opening segment supplies the initial allowance,
-and a fresh leading leaf brings the offset to zero. The clock blocks contribute at least
-$m$ terms and the opening and leaf at least $i$ more, giving a sequence on $i+2$ labels
-longer than $\Hh{\Lam}(i)$ (\cref{lower:clock,lower:sim}).
-For $n=3$ the lower bound follows directly from $\Hh{\Lam}(1)=2<3=\TREE(2)\le\TREE(3)$.
-
-The opening has about $\TREE(i+1)$ trees, so it pays for codes of states at inputs up to
-roughly $f_3^{-1}(\TREE(i+1))$ only. To start the computation at an input as large as
-$\TREE(i+1)$, we insert an \emph{amplifier} after the opening: a one-label clock sequence
-whose trees are kept apart from both neighbours by a clock vertex sitting above a single
-data leaf. It is paced by the opening's offset, so its length is at least
-$f_3(\TREE(i+1)+8)$, and the clocked codes that follow may start at any input
-$x\le\TREE(i+1)$. This gives $\Hh{\Th{i}}(x)<\TREE(i+2)$ for all such $x$
-(\cref{lower:amp}), in particular the Hardy step of \cref{thm:main}\ref{main:step}.
+Starting with $k+2$ labels ($k\ge2$), the next tree has at most two vertices. Its residual sends the tail to a bad
+sequence with the same linear weight bound, whose rank gives the upper estimate
+(\cref{upper:first,hardy:nqo-bound,hardy:refined}). Conversely, encode the states below
+$\Th{k}$ on $k$ labels. A clock and an amplified opening give each code room under the
+vertex bound for every starting input $x\le\TREE(k+1)$ (\cref{lower:code,lower:clock,lower:amp}).

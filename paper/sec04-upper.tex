@@ -7,17 +7,17 @@ $z$ cannot embed into $u$. We describe the remaining trees by a finite quasi-ord
 expression $Q$ drawn from a five-constructor grammar closed under residuals. The
 construction must achieve three properties simultaneously: it must assign the residual
 $Q'$ a strictly smaller direct $\vt$-ordinal $\ot{Q'}<\ot{Q}$, it must reflect the
-quasi-order so that the tail of a bad sequence remains bad, and it must conserve an
-intrinsic element weight $\wt{u}\ge1$ with factor~$1$ ($\wt{e(u)}\le\wt{u}$). Exact
-weight conservation eliminates the exponential blowup of element sizes across iterated
-residuals and lets the Hardy upper bound in \cref{sec:hardy} proceed by direct
-transfinite induction on $\ot{Q}$.
+quasi-order so that the tail of a bad sequence remains bad, and it must satisfy $\wt{e(u)}\le\wt{u}$
+for the intrinsic element weight $\wt{u}\ge1$. Iterating such maps preserves the original
+size bound, so \cref{sec:hardy} can proceed by transfinite induction on $\ot{Q}$.
 
-This refines the bounding-lemma method of Rathjen and Weiermann \cite{RathjenWeiermann93}
-and Weiermann \cite{Weiermann94}. Whereas \cite{Weiermann94} treats fixed arities and
-refers on p.~482 to an unbounded-arity argument in \cite{RathjenWeiermann93}, a single
-grammar handles sums, products, words, fixed-arity nodes, and variadic nodes uniformly,
-with ordinals assigned directly via $\vt$.
+We follow the bounding-lemma method of Rathjen and Weiermann \cite{RathjenWeiermann93}
+and Weiermann \cite{Weiermann94}. A related residual map for leaf-labeled trees keeps
+matched children as subtrees and stores the remaining children in a root label
+\cite[Lemma~5.4]{VanDerMeeren15}. Our variadic case uses the order of the child list
+to group the unmatched children into words between successive matches. Their weights
+pay for the new labels. This gives a single weight bound for every iteration of the
+residual map.
 
 \subsection{Uniform values, exact weights, and quasi-orders}
 
@@ -172,14 +172,12 @@ $z\in Q$.
 \end{theorem}
 
 \begin{proof}
-Induct on $\wt{z}+\operatorname{csize}(Q)$, where $\operatorname{csize}(Q)\ge1$ counts the
-constructors in $Q$ ($\operatorname{csize}(\nEmpty)=1$,
-$\operatorname{csize}(A\nSum B)=\operatorname{csize}(A\nProd B)=1+\operatorname{csize}(A)+\operatorname{csize}(B)$,
-$\operatorname{csize}(\nWord{A})=1+\operatorname{csize}(A)$,
-$\operatorname{csize}(\nTree{v}{Y_0,\dots,Y_{m-1}})=1+\sum_{j<m}\operatorname{csize}(Y_j)$).
-Since $z\in Q$, $Q\ne\nEmpty$. We handle the remaining four constructors in turn; in every
-recursive call either $\operatorname{csize}$ strictly drops with nonincreasing $\wt$, or
-$Q$ is unchanged and $\wt$ strictly drops.
+Induct on $\wt{z}+\operatorname{csize}(Q)$, where $\operatorname{csize}$ counts one for the
+outer constructor plus the sum of the sizes of its immediate subexpressions. These are the
+two arguments of a sum or product, the alphabet at a word space, and the arity entries
+$Y_0,\ldots,Y_{m-1}$ at a tree space. Thus $\operatorname{csize}(\nEmpty)=1$.
+Since $z\in Q$, $Q\ne\nEmpty$. Each recursive call reduces the expression size without
+increasing the weight, or keeps $Q$ and reduces the weight.
 
 \smallskip\noindent
 \emph{1. Binary sum $Q=A\nSum B$.}
@@ -242,7 +240,7 @@ $a\leQ{A} b$, then $\operatorname{word}(z_1,\dots,z_r)\nleQ{\nWord{A}}\operatorn
   e(u)\defeq\iota_R\Bigl(\nWord{(A')},\,
   \operatorname{pair}\bigl(\operatorname{word}(e_A[u']),\,\operatorname{pair}(b,e_Z(\operatorname{word}(v)))\bigr)\Bigr).
 \]
-Then $e(u)\in Q'$, and exact weight conservation holds because the Higman overhead $+1$ of
+Then $e(u)\in Q'$, and its weight bound holds because the Higman overhead $+1$ of
 $b$ pays for the inner word wrapper on $v$:
 \begin{align*}
   \wt{e(u)} &= \bigl(1+\wtL{e_A[u']}\bigr)+\wt{b}+\wt{e_Z(\operatorname{word}(v))} \\
@@ -337,7 +335,7 @@ $z_1,\dots,z_{p-1}$), and output
   \operatorname{fix}\bigl(k;\,\iota_R(Y_k,\lambda);\,e(b_0),\dots,e(b_{k-1})\bigr).
 \]
 \end{itemize}
-Membership \ref{upper:R2} holds by induction on $u$. For exact weight conservation
+Membership \ref{upper:R2} holds by induction on $u$. For the weight bound
 \ref{upper:R3} at $\operatorname{var}(a;ds)$, we first check by induction on $k$ that the
 greedy decomposition satisfies
 \[

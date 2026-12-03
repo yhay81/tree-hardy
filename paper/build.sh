@@ -2,7 +2,8 @@
 set -eu
 cd "$(dirname "$0")"
 
-latexmk -pdf -halt-on-error -interaction=nonstopmode main.tex jlc.tex
+latexmk -pdf -halt-on-error -interaction=nonstopmode main.tex jlc.tex jsl.tex
+cp main.pdf tree-hardy.pdf
 # Keep a single TeX entry point and only the dependencies of the preprint.
 export COPYFILE_DISABLE=1
 tar -czf arxiv-submission.tar.gz main.tex preamble.tex macros.tex abstract.tex \

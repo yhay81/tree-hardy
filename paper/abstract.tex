@@ -1,31 +1,19 @@
 \begin{abstract}
-Friedman's $\TREE(n)$ is the greatest length of a sequence of finite rooted unordered
-trees on $n$ labels in which the $i$-th tree has at most $i$ vertices, counting from $1$,
-and no earlier tree embeds into a later one by a label- and infimum-preserving injection.
-Let $\Th{k}=\vt(\OmW k)$ be the maximal order type for $k\ge1$ labels and
-$\Lam=\sup_k\Th{k}=\vt(\OmE)$.
-We specify a Hardy hierarchy on $[0,\Lam]$ following the Buchholz-style fundamental
-sequences of Fern\'andez-Duque and Weiermann under their zero-based iteration rule for
-collapse arguments with uncountable terminal part.
-We show that this zero-based rule produces counterexamples at every positive finite level
-$\Th{q+1}$ to the Bachmann property stated in their Theorem~8.1, and bypass the Bachmann
-property via a single syntax-free intrinsic ordinal norm satisfying global strict
-regularity on $[0,\Lam)$.
-The same norm yields a weight-nonincreasing normed quasi-order calculus with constant
-initial norm for the upper bound and controls tree-code sizes for the lower bound.
-We prove that one evaluation of this hierarchy carries each value of $\TREE$ to the next:
-for every $k\ge2$,
+Let $\TREE(n)$ be the maximum length of a bad sequence of finite rooted unordered trees
+on $n$ labels, ordered by label- and infimum-preserving embeddings, with at most $i$
+vertices in the $i$-th tree. We compare consecutive values with a Hardy hierarchy
+at the finite-label ordinals $\Th{k}=\vt(\OmW k)$. Put $b_k=\vt(\OmW k+\Omega)$ and let
+$\widehat b_k=b_k\{3\}$ in the specified fundamental sequences. For every $k\ge2$,
 \[
-  \Hh{\Th{k}}\bigl(\TREE(k+1)\bigr)\ <\ \TREE(k+2)\ <\ \Hh{\vt(\OmW k+\Omega)}\bigl(\TREE(k+1)\bigr),
+  \TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)<\Hh{\widehat b_k}(w)
+  \qquad(2\le x\le\TREE(k+1),\ w\ge55).
 \]
-where the two collapse arguments share the leading $\OmW k$ term and differ only by $+\Omega$
-(below $\Omega^{2}$). More generally $\TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)$ for
-$2\le x\le\TREE(k+1)$; the lower bound amplifies the size budget of a $\TREE(k+1)$-long opening
-by a one-label clock block. We also prove the consecutive-input comparison $\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ ($n\ge3$),
-uniform ordinal minimality below $\Lam$, and the Ackermann gap
-$\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$ ($n\ge3$, $y\ge2$).
-Finally, we isolate a five-axiom interface on fundamental sequences below $\Lam$ from which the
-two-sided comparison, a $\vt$-free regular descent theorem, and stability under uniform
-index shifts follow.
-All main theorems are formally verified in Lean~4 with Mathlib.
+Thus $k+2$ is the least label count reaching $\Hh{\Th{k}}(x)$ throughout this input range.
+The upper bound uses the two possible residual ranks after the initial leaf and the next
+tree. An order-reflecting tree code, a one-label clock and an amplified opening give the
+lower bound under the linear vertex constraint. At $\Lam=\sup_k\Th{k}$ we obtain
+$\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ for $n\ge3$.
+We specify the iteration convention at uncountable terminal parts and exhibit a failure of
+the index-$1$ Bachmann inequality under that convention. A single ordinal norm gives both
+bounds without using this inequality. The comparisons are formalized in Lean~4.
 \end{abstract}

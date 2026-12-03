@@ -49,8 +49,8 @@ In particular, the canonical system satisfies axiom \ref{G2} (and hence all five
 Let $s$ be any fundamental-sequence system satisfying \ref{G2}. If
 $(\alpha_0,x_0),\dots,(\alpha_m,x_m)$ is the computation of $\Hh{\alpha}^{s}(x)$ for
 $\alpha<\Lam$, then $\onorm{\alpha_j}\le U(y+j)$ for all $j\le m$ whenever $x\le y+2$ and
-$\onorm{\alpha}\le U(y)$. In particular, for any system satisfying \ref{G1} and \ref{G2},
-since $\onorm{\Th{i}}=2$, every state $\alpha_j$ of $\Hh{\Th{i}\{i\}_s}^{s}(i)$ satisfies
+$\onorm{\alpha}\le U(y)$. In particular, for $i\ge1$ and the same system $s$,
+every state $\alpha_j$ of $\Hh{\Th{i}\{i\}_s}^{s}(i)$ satisfies
 $\alpha_j<\Th{i}$ and $\onorm{\alpha_j}\le U(i+j+1)$.
 \end{enumerate}
 \end{lemma}
@@ -93,8 +93,10 @@ and hence $\onorm{F^{x}(z)}\le k+x+1\le P(k,x)$.
 (3) At a successor step $\beta+1\mapsto(\beta,x+1)$, part~(1) gives
 $\onorm{\beta}<\onorm{\beta+1}\le U(y)$, while at a limit step
 $\beta\mapsto(\beta\{x\}_s,x)$ axiom \ref{G2} bounds the next norm by
-$P(U(y),y+2)=U(y+1)$. The argument increases by at most one at each step. Finally,
-$\onorm{\Th{i}}=2\le U(i)$ gives $\onorm{\Th{i}\{i\}_s}\le P(2,i)\le U(i+1)$. The
+$P(U(y),y+2)=U(y+1)$. The argument increases by at most one at each step. For $i\ge1$,
+$\Th{i}$ is a limit and $\onorm{\Th{i}}=2\le U(i)$, so \ref{G2} gives
+$\onorm{\Th{i}\{i\}_s}\le P(2,i)\le U(i+1)$. The initial bracket is below $\Th{i}$, and
+every subsequent state is smaller. The
 recurrence also gives $y+6\le U(y)\le 2^{(y+3)^2}$ by induction: $U(y+1)\le(y+6)U(y)$ and
 $y+6\le2^{2y+7}$.
 \end{proof}
@@ -102,6 +104,8 @@ $y+6\le2^{2y+7}$.
 \subsection{Direct ordinal-to-tree compiler and structural reflection}\label{lower:ss-codes}
 
 A tree embedding may permute children, but the order of the base-$\Omega$ digits matters.
+For fixed arity, Van der Meeren \cite[Lemma~2.5 and Theorem~2.6]{VanDerMeeren15}
+records the natural sums of successive digit prefixes to recover this order.
 To retain it, we store successive prefixes of the digit list. Each prefix tree embeds into
 the next, so a match of two equal-length lists of prefixes compares them position by
 position. Two extra leaves distinguish a principal root from the binary root for a Cantor
@@ -469,7 +473,7 @@ sequence in $\Tr{r+2}$ longer than $A(\Hh{\alpha}^{s}(x))$
 For the last assertion put $k\defeq\TREE(r+1)\ge12$ and $\alpha\defeq\Th{r}\{x\}_s<\Th{r}$.
 Then $\onorm{\alpha}\le P(2,x)\le U(k+1)$ by \cref{lower:names}, and
 $\Hh{\Th{r}}^{s}(x)=\Hh{\alpha}^{s}(x)<A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$
-(\texttt{Semantic.level\_lt\_TREE\_of\_le\_TREE\_succ\_of\_goodFS}).
+(\texttt{Semantic.level\_lt\_TREE\_of\_le\_TREE\_succ\_of\_norm\_step}).
 \end{proof}
 
 \begin{proof}[Proof of \cref{lower:main} and the \texttt{GoodFS} two-sided sandwich]

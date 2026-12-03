@@ -1,9 +1,13 @@
 \pdfoutput=1
-\documentclass[11pt,reqno]{amsart}
+\ifdefined\JSLsubmission
+  \documentclass[10pt,reqno]{amsart}
+\else
+  \documentclass[11pt,reqno]{amsart}
+\fi
 \input{preamble}
 \input{macros}
 
-\title{From $\TREE(k+1)$ to $\TREE(k+2)$ in one Hardy step}
+\title{Hardy bounds for consecutive values of Friedman's $\TREE$ function}
 \ifdefined\JLCsubmission
   \author[Yusuke Hayashi]{Yusuke Hayashi\textsuperscript{*}}
   \thanks{\textsuperscript{*}Corresponding author: Yusuke Hayashi, \texttt{yusuke.hayashi@haya-inc.co.jp}, ORCID: \href{https://orcid.org/0009-0008-1145-8072}{0009-0008-1145-8072}.}
@@ -23,6 +27,7 @@ collapsing function, formal proof, Lean}
 \input{abstract}
 
 \maketitle
+\ifdefined\JSLsubmission\enlargethispage{2pt}\fi
 
 \input{sec01-intro}
 \input{sec02-theorem}

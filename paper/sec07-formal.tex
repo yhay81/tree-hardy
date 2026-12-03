@@ -1,220 +1,73 @@
 \section{The formalization}\label{sec:formal}
 
-The Lean~4 formalization \cite{Lean4,mathlib20} is available in the
-\href{https://github.com/yhay81/tree-hardy/tree/2d8d9a9c4c0a04223ee83434f4556339ff3a20dc}{\texttt{tree-hardy} repository at commit \texttt{\leancommit}}.
-It uses Lean and Mathlib \texttt{v4.36.0} and consists of $23$ source files plus
-\texttt{Audit.lean} ($13{,}984$ lines total). The references to files and declarations
-below use this revision. To reproduce the check in a clone, run
-\texttt{git checkout \leancommit}, then \texttt{lake exe cache get},
-\texttt{lake build}, and \texttt{lake env lean Audit.lean}.
+The artifact uses Lean~4 and Mathlib \texttt{v4.36.0} \cite{Lean4,mathlib20}.
+The accompanying source archive contains the formalization at Git revision
+\texttt{\leancommit}; the project is maintained in the
+\href{https://github.com/yhay81/tree-hardy}{\texttt{tree-hardy} repository}.
+From the source root run \texttt{lake exe cache get}, \texttt{lake build}, and
+\texttt{lake env lean Audit.lean}.
 
-\subsection{Axioms and statement map}
+\subsection{Reading the specification}
 
-The entry point is \texttt{TreeHardy.lean}. For example, the formal statements of
-\cref{thm:main}\ref{main:step} and \ref{main:diag} read
-\begin{quote}\small\ttfamily
-theorem tree\_step \{k : $\N$\} (hk : 2 $\le$ k) :\\
-\quad H (Theta k) (TREE (k + 1)) < TREE (k + 2) $\land$\\
-\quad TREE (k + 2) < H (marker k) (TREE (k + 1))\\[2pt]
-theorem main \{n : $\N$\} (hn : 3 $\le$ n) :\\
-\quad H Lambda (n - 2) < TREE n $\land$ TREE n < H Lambda (n - 1)
-\end{quote}
-where \texttt{marker k} abbreviates \texttt{theta (Omega \^{} $\omega$ * k + Omega)}, that is, $b_k$.
-Part \ref{main:window} is \texttt{level\_window}.
-\Cref{tab:lean,tab:lean-proofs} identify the declarations behind each mathematical result. Names
-beginning with \texttt{TreeHardy} refer to the public interface. The remaining names are
-relative to \texttt{TreeLean} and include local lemmas in the listed source files.
+Start with \texttt{TreeLean/Spec.lean}. The inductive embedding permits an arbitrary
+injection between immediate children. The theorem \texttt{TreeHardy.embeds\_iff}
+identifies it with a label- and infimum-preserving injection of vertices.
+\texttt{IsTREE} specifies the greatest attainable length at offset zero;
+\texttt{TREE\_spec} proves this characterization. The offset-one maximum is
+characterized by \texttt{first\_leaf}. For larger offsets the lower proof constructs
+bad sequences directly. The identification of the finite-label ordinal with the
+maximal order type also uses the literature on ordered trees cited in \cref{sec:intro}.
 
-\texttt{Audit.lean} prints the axioms of all $40$ public theorems. Continuous integration
-checks that every public theorem is included and that the only axioms reported are
-\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The source uses no
-\texttt{sorry}, custom axioms, \texttt{unsafe} declarations, \texttt{native\_decide},
-\texttt{implemented\_by}, or \texttt{@[extern} attributes. The kernel checks every
-numerical estimate as part of the proofs.
+\texttt{CollapseOn}, \texttt{BracketsOn}, and \texttt{HardyOn} specify the three
+recursive objects. Existence is witnessed by \texttt{theta\_clauses},
+\texttt{fs\_clauses}, and \texttt{H\_clauses}. The theorem \texttt{extension\_agrees}
+identifies any witnesses satisfying those clauses through $\Lam$. The comparison of
+the chosen clauses with the printed definitions in \cite{FDW24} is the textual
+argument in \cref{ss:fdw}.
 
-\begin{table}[tp]
-\centering\scriptsize\renewcommand{\arraystretch}{0.95}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{11.5cm}@{}}
+In \texttt{TreeHardy.lean}, \texttt{refinedMarker k} is the third entry of the
+\emph{canonical} row of $b_k$, including when a theorem varies the Hardy system $s$.
+The declarations \nolinkurl{refined_tree_step}, \nolinkurl{refined_level_window}, and
+\texttt{main} are the three parts of \cref{thm:main}. The label threshold is
+\nolinkurl{least_labels_at_level}. The output restriction and shift example in
+\cref{ss:main} are \nolinkurl{interval_output} and \nolinkurl{shifted_level_counterexample}.
+The least row index clearing both residual ranks is
+\nolinkurl{Semantic.first_residual_least_marker_index} in \texttt{Semantic/Upper.lean}.
+The declarations \nolinkurl{first_step_overshoot} and \nolinkurl{literal_realizes_iff}
+correspond to \cref{prop:overshoot,rem:indet}.
+The theorem \nolinkurl{refined_tree_step_of_components} gives \cref{thm:main}\ref{main:step}
+under G2--G4 alone. Its two inequalities use G2 and G3--G4 respectively.
+
+\subsection{Which hypotheses enter the proofs}
+
+\Cref{tab:lean-proofs} identifies declarations in the namespace
+\texttt{TreeLean.Semantic}. Each can be checked with the indicated subset of
+\cref{def:goodfs}. The canonical system satisfies the full record by
+\texttt{TreeHardy.fs\_goodFS}. \texttt{Audit.lean} checks these declarations and
+every public theorem in \texttt{TreeHardy.lean}; the continuous-integration job
+compares the names with its output and checks the reported axioms against
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lll@{}}
 \toprule
-Statement & Lean declarations and files \\
+Result & Hypotheses on $s$ & Declaration \\
 \midrule
-\Cref{def:trees,def:emb,def:bad} & \texttt{TreeHardy.Tree}, \texttt{TreeHardy.Embeds}, \texttt{TreeHardy.TREE},
-  \texttt{TreeHardy.TREE\_spec} (\texttt{Spec}, \texttt{Semantic/Upper}); \texttt{TreeHardy.embeds\_iff} (\texttt{Check/InfEmb}) \\
-\Cref{def:collapse} & \texttt{TreeHardy.theta}, \texttt{TreeHardy.Theta}, \texttt{TreeHardy.Lambda};
-  \texttt{FDW.collapse} (\texttt{Spec}, \texttt{Ordinal/PublishedCollapse}); digits in \texttt{Ordinal/BaseOmega} \\
-\Cref{def:seq} & \texttt{TreeHardy.fs}, \texttt{TreeHardy.H}; clauses \texttt{Semantic.CollapseOn},
-  \texttt{BracketsOn}, \texttt{HardyOn} (\texttt{Spec}, \texttt{Semantic/Clauses}) \\
-\Cref{thm:main}\ref{main:step} & \texttt{TreeHardy.tree\_step}, \texttt{TreeHardy.tree\_step\_of\_goodFS} \\
-\Cref{thm:main}\ref{main:window} & \texttt{TreeHardy.level\_window}, \texttt{TreeHardy.marker\_window},
-  \texttt{TreeHardy.marker\_upper\_of\_goodFS}; \texttt{Semantic.bad\_length\_lt\_hardy\_marker},
-  \texttt{treeNumber\_lt\_hardy\_marker} (\texttt{Semantic/Upper});
-  \texttt{Semantic.level\_lt\_TREE\_of\_le\_TREE\_succ} (\texttt{Semantic/Lower}) \\
-\Cref{thm:main}\ref{main:diag} & \texttt{TreeHardy.main}, \texttt{TreeHardy.main\_lower},
-  \texttt{TreeHardy.main\_of\_goodFS} (\texttt{Semantic/Lower}) \\
-$\TREE(1)$, $\TREE(2)$ & \texttt{TreeHardy.TREE\_one}, \texttt{TreeHardy.TREE\_two} (\texttt{Check/Small}, \texttt{Semantic/Upper}) \\
-\Cref{cor:minimality}\ref{win:level} &
-  \texttt{TreeHardy}: \texttt{level\_upper}, \texttt{level\_lower}, \texttt{level\_at\_one},
-  \texttt{level\_lower\_of\_le\_TREE}, \texttt{least\_labels\_at\_level} \\
-\Cref{cor:minimality}\ref{win:minimality} &
-  \texttt{TreeHardy.ordinal\_minimality\_uniform}, \texttt{TreeHardy.ordinal\_minimality},
-  \texttt{TreeHardy.ordinal\_minimality\_of\_goodFS}, \texttt{TreeHardy.finite\_composition\_below} \\
-\Cref{cor:minimality}\ref{win:gap} &
-  \texttt{TreeHardy.ackermann\_gap}, \texttt{TreeHardy.ackermann\_interleaving} \\
-\Cref{prop:stability} & \texttt{Semantic.LevelSampling.reaches\_iff}, \texttt{even\_levels\_isLeast}
-  (\texttt{Check/LevelSampling}); \texttt{Semantic.treeNumber\_lt\_shifted\_endpoint\_iff},
-  \texttt{least\_input\_shifted\_endpoint} (\texttt{Check/HardyShift});
-  \texttt{LevelSampling.eventually\_shifted\_reaches\_iff}, \texttt{interior\_shift\_one\_isLeast}
-  (\texttt{Check/ShiftStability}) \\
-\Cref{lem:values} & \texttt{TreeHardy.theta\_nat}, \texttt{TreeHardy.Lambda\_eq\_sup}; \texttt{FDW.collapse\_lt\_iff},
-  \texttt{FDW.collapse\_injective\_on}, \texttt{FDW.high\_candidate\_epsilon} (\texttt{Ordinal/PublishedCollapse});
-  \texttt{Semantic.collapse\_high\_value}, \texttt{Semantic.principal\_preimage} (\texttt{Semantic/Clauses}) \\
-\Cref{prop:unique} & existence: \texttt{TreeHardy.theta\_clauses}, \texttt{TreeHardy.fs\_clauses}, \texttt{TreeHardy.H\_clauses}
-  (\texttt{Semantic/Sequence}); uniqueness: \texttt{TreeHardy.extension\_agrees},
-  \texttt{Semantic.brackets\_agree}; \texttt{TreeHardy.fs\_strictMono} (\texttt{Semantic/Sequence});
-  \texttt{TreeHardy.fs\_cofinal} (\texttt{Semantic/Norm}) \\
-\Cref{prop:overshoot} & \texttt{TreeHardy.first\_step\_overshoot}; \texttt{Semantic.sem\_first\_overshoot}
-  (\texttt{Semantic/Countermodel}) \\
-\Cref{rem:indet} & \texttt{TreeHardy.literal\_realizes}, \texttt{TreeHardy.literal\_realizes\_iff}
-  (\texttt{Semantic/Countermodel}) \\
-\Cref{cor:extension} & \texttt{TreeHardy.extension\_agrees}, \texttt{TreeHardy.main\_of\_clauses}
-  (\texttt{Semantic/Clauses}, \texttt{Semantic/Sequence}) \\
+\Cref{hardy:descent} & G3, G4 & \texttt{regular\_descent\_pad\_of\_step}\\
+\Cref{hardy:nqo-bound} & G3, G4 & \texttt{NQO.nqo\_bad\_length\_le\_of\_step}\\
+\Cref{hardy:refined} & G3, G4 & \texttt{treeNumber\_lt\_hardy\_thirdMarker}\\
+& G3, G4 & \texttt{treeNumber\_lt\_hardy\_marker\_of\_step}\\
+\Cref{hardy:goodfs-upper} (finite level) & G3--G5 & \texttt{treeNumber\_lt\_hardy\_level\_of\_step}\\
+\Cref{lower:names} (state bounds) & G2 & \texttt{full\_states\_norm\_le}, \texttt{level\_bracket\_states}\\
+\Cref{lower:sim,lower:amp} & G2 & \texttt{clocked\_lower\_below}, \texttt{clocked\_lower\_below\_amp}\\
+\eqref{lower:eq-amplified} (endpoint) & G1, G2 & \texttt{clocked\_endpoint}\\
 \bottomrule
 \end{tabular}
-\par\smallskip
-\caption{Lean declarations for the definitions and results of \cref{sec:theorem}. File paths
-are relative to \texttt{TreeLean/} with \texttt{.lean} omitted.}\label{tab:lean}
+\caption{Fundamental-sequence assumptions used by the upper and lower bounds.
+The state bounds for positive levels use G2; the starting state at zero is explicit.}
+\label{tab:lean-proofs}
 \end{table}
-
-\begin{table}[tp]
-\centering\scriptsize\renewcommand{\arraystretch}{0.95}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{11.5cm}@{}}
-\toprule
-Statement & Lean declarations and files \\
-\midrule
-\Cref{lem:leaf} & \texttt{TreeHardy.first\_leaf} (\texttt{C/OrdinaryLeaf}, \texttt{Semantic/Upper}) \\
-\Cref{upper:names}, \eqref{upper:eq-wt}--\eqref{upper:eq-exact} & \texttt{NQO.Val}, \texttt{Val.wt}, \texttt{QO},
-  \texttt{WF}, \texttt{ord}, \texttt{encT}, \texttt{wt\_encT} (\texttt{Semantic/NQO}, \texttt{Ordinal/NatSum}) \\
-\Cref{upper:bounding} & \texttt{NQO.Residual}, \texttt{residualSumLeft}, \texttt{residualProd},
-  \texttt{residualWordCons}, \texttt{residualFix}, \texttt{residualVar} (\texttt{Semantic/NQO}) \\
-\Cref{upper:first} & \texttt{Semantic.first\_step\_below\_marker} (\texttt{Semantic/Upper}) \\
-\Cref{hardy:upper,hardy:goodfs-upper} & \texttt{TreeHardy.level\_upper\_of\_goodFS};
-  \texttt{Semantic.ackermann\_bad\_length\_lt\_hardy\_level}, \texttt{existsUnique\_isTREE},
-  \texttt{treeNumber\_lt\_hardy\_pred} (\texttt{Semantic/Upper}) \\
-\Cref{hardy:norm,hardy:regular} & \texttt{TreeHardy.norm} (\texttt{Spec}); \texttt{Semantic.norm\_principal\_ge\_limit},
-  \texttt{sem\_strict\_regular}, \texttt{hit\_norm} (\texttt{Semantic/Norm}) \\
-\Cref{def:goodfs} & \texttt{TreeHardy.GoodFS} (\texttt{Spec}), \texttt{TreeHardy.fs\_goodFS} (\texttt{Semantic/Lower}) \\
-\Cref{hardy:fuel-pad,hardy:descent} & \texttt{Semantic.norm\_omega\_pow\_mul\_add},
-  \texttt{TreeHardy.regular\_descent\_pad}, \texttt{TreeHardy.regular\_descent\_hardy} (\texttt{Semantic/Norm}) \\
-\Cref{hardy:nqo-norm,hardy:quant,hardy:nqo-bound} & \texttt{NQO.norm\_nadd\_eq}, \texttt{norm\_ord\_lt\_tree\_getD},
-  \texttt{length\_le\_norm\_ord\_tree}, \texttt{norm\_ord\_trimTree\_le}, \texttt{resBound},
-  \texttt{resBound\_le\_pow}, \texttt{exists\_residual}, \texttt{nqo\_bad\_length\_le\_of\_goodFS} (\texttt{Semantic/NQO}) \\
-\Cref{hardy:marker} & \texttt{TreeHardy.marker\_upper\_of\_goodFS};
-  \texttt{Semantic.bad\_length\_lt\_hardy\_marker}, \texttt{treeNumber\_lt\_hardy\_marker}
-  (\texttt{Semantic/Upper}) \\
-\Cref{lower:main} & \texttt{Semantic.hardy\_lt\_TREE\_add\_two}, \texttt{Semantic.lower\_ge\_two}
-  (\texttt{Semantic/Lower}) \\
-\eqref{lower:eq-states}, \Cref{lower:names} & \texttt{Semantic.norm\_sem\_bracket\_le},
-  \texttt{Semantic.full\_states\_spec}, \texttt{Semantic.full\_states\_norm\_le} (\texttt{Semantic/Lower}) \\
-\Cref{lower:code} & \texttt{Semantic.psi} (indexed by $k-1$), \texttt{Semantic.psi\_collapse},
-  \texttt{Semantic.chain\_pigeonhole}, \texttt{Semantic.node\_pair\_cancel},
-  \texttt{Semantic.psi\_le\_of\_emb}, \texttt{Semantic.psi\_reflect},
-  \texttt{Semantic.psi\_size\_le} (\texttt{Semantic/Lower}) \\
-\Cref{lower:clock} & \texttt{Semantic.clock\_blocks\_of\_pair} (\texttt{Semantic/Lower}) \\
-\Cref{lower:opening} & \texttt{FDW.clock\_uniform}, \texttt{FDW.bad\_three\_of\_badWL\_add12}
-  (\texttt{Proof/OneLabelClock}); \texttt{Semantic.treeNumber\_ge\_fgh3} (\texttt{Semantic/Lower}) \\
-\Cref{lower:sim} & \texttt{Semantic.clocked\_lower\_below}, \texttt{Semantic.prepend\_mixed\_opening}
-  (\texttt{Semantic/Lower}) \\
-\Cref{lower:amp} & \texttt{Semantic.mixed\_opening}, \texttt{Semantic.prepend\_amplified\_opening},
-  \texttt{Semantic.clocked\_lower\_below\_amp},
-  \texttt{Semantic.level\_lt\_TREE\_of\_le\_TREE\_succ\_of\_goodFS} (\texttt{Semantic/Lower}) \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\caption{Lean declarations for the lemmas of \crefrange{sec:outline}{sec:lower}, with file
-paths as in \cref{tab:lean}.}\label{tab:lean-proofs}
-\end{table}
-
-\subsection{Checking the mathematical specification}
-
-To compare the formal statement with the paper, inspect \texttt{TreeLean/Spec.lean} and
-the public characterizations in \texttt{TreeHardy.lean}. The specification imports Mathlib
-and contains the following definitions and conditions independently of their
-implementations in the proof files (\cref{tab:audit}).
-
-\begin{itemize}
-\item \emph{Trees.} \texttt{IsTREE} specifies a greatest length among $0$-controlled bad
-sequences in \texttt{T (Fin n)}. The theorem \texttt{TREE\_spec} shows that the
-constructed function has this property for every $n$. Theorems \texttt{embeds\_iff} and
-\texttt{first\_leaf} identify the inductive embedding with label- and infimum-preserving
-vertex injections and characterize the offset-one maximum in \cref{lem:leaf}. Note that
-\texttt{maxLength k N} is defined via \texttt{sSup} on $\N$; it is formally characterized
-as an actual maximum (\texttt{IsGreatest}) at $N=0$ (\texttt{TREE\_spec}) and $N=1$
-(\texttt{first\_leaf}), while \cref{lower:opening}\ref{lower:opening-one} constructs
-explicit $M$-controlled one-label bad sequences directly without invoking \texttt{sSup}.
-\item \emph{Ordinals.} The specification defines $\Omega$ as the first uncountable ordinal
-in Mathlib and computes base-$\Omega$ coefficients with \texttt{dig}. The least-candidate
-definition of \texttt{FDW.collapse} implements \cref{def:collapse}, and
-\texttt{Lambda\_eq\_sup} proves $\vt(\OmE)=\sup_k\vt(\OmW k)$. The interpretation of
-$\vt(\OmW k)$ as the maximal order type of unordered $k$-label trees for $k\ge1$ also uses
-Schmidt's calculation for ordered trees and the order-reflecting code, as explained in
-\cref{sec:intro}. The intrinsic norm \texttt{norm} is defined directly on Mathlib ordinals
-and matches \cref{hardy:norm} on every ordinal, including additively principal
-$\alpha\ge\Lam$ (\texttt{Semantic.norm\_principal\_ge\_limit}).
-\item \emph{Fundamental sequences and \texttt{GoodFS}.} \texttt{CollapseOn},
-\texttt{BracketsOn}, and \texttt{HardyOn} state the defining clauses, including the
-fixed-point convention of \cref{ss:seq}. The public theorems \texttt{theta\_clauses},
-\texttt{fs\_clauses}, and \texttt{H\_clauses} show that the constructed functions satisfy
-them. Theorems \texttt{fs\_strictMono} and \texttt{fs\_cofinal} give strict increase and
-cofinality at limits. By \texttt{extension\_agrees}, any system satisfying the clauses
-agrees with this one through $\Lam$, and \texttt{main\_of\_clauses} gives the comparison
-for such a system. Independently, \texttt{GoodFS} (\cref{def:goodfs}) packages the five
-abstract properties on which \texttt{regular\_descent\_pad} and the theorems
-\texttt{level\_upper\_of\_goodFS}, \texttt{marker\_upper\_of\_goodFS},
-\texttt{tree\_step\_of\_goodFS}, \texttt{main\_of\_goodFS}, and
-\texttt{ordinal\_minimality\_of\_goodFS} depend.
-\end{itemize}
-
-Lean verifies the consequences of these explicit clauses. The identification of the
-clauses with the printed definitions and examples of \cite{FDW24} is the textual argument
-in \cref{ss:fdw}.
-
-\begin{table}[tp]
-\centering\footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
-\toprule
-Specification component & File and lines (commit \texttt{\leancommit}) & Declarations to inspect \\
-\midrule
-Trees, embeddings, \texttt{Bad}, \texttt{IsTREE}, \texttt{BadWL}, \texttt{maxLength} & \texttt{TreeLean/Spec.lean} (27--106, 173--174) & \texttt{T}, \texttt{T.size}, \texttt{T.Emb}, \texttt{label}, \texttt{at?}, \texttt{lcp}, \texttt{IsInfEmb}, \texttt{InfEmb}, \texttt{Bad}, \texttt{IsTREE}, \texttt{BadWL}, \texttt{maxLength} \\
-\addlinespace[1.5pt]
-Base $\Omega=\omega_1$, digits, and collapsing function $\vt$ (\cref{def:collapse}) & \texttt{TreeLean/Spec.lean} (116--146) & \texttt{dig}, \texttt{omegaOne}, \texttt{big}, \texttt{weight}, \texttt{endpoint}, \texttt{affordable}, \texttt{candidates}, \texttt{collapse}, \texttt{limitOrdinal} \\
-\addlinespace[1.5pt]
-Hardy recursion \eqref{eq:hardy} and $f_k$ & \texttt{TreeLean/Spec.lean} (149--161) & \texttt{LimitSteps}, \texttt{hardy}, \texttt{fgh} \\
-\addlinespace[1.5pt]
-Intrinsic ordinal norm (\cref{hardy:norm}) & \texttt{TreeLean/Spec.lean} (180--201) & \texttt{norm} \\
-\addlinespace[1.5pt]
-Clauses \ref{H1}--\ref{H4}, \texttt{HardyOn}, and diagonal guard & \texttt{TreeLean/Spec.lean} (204--280) & \texttt{Multiple}, \texttt{Fixed}, \texttt{Multiple.step}, \texttt{principalStep}, \texttt{CollapseOn}, \texttt{BracketsOn}, \texttt{HardyOn}, \texttt{diagonal}, \texttt{BracketsAway} \\
-\addlinespace[1.5pt]
-Five-axiom interface (\cref{def:goodfs}) & \texttt{TreeLean/Spec.lean} (292--302) & \texttt{GoodFS} \\
-\addlinespace[1.5pt]
-Public statements and witnesses & \texttt{TreeHardy.lean} (35--381) &
-  The $40$ public theorems in \cref{tab:lean,tab:lean-proofs}, including the witnesses for \cref{prop:unique} and \texttt{GoodFS} \\
-\addlinespace[1.5pt]
-Axiom audit ($40$ theorems) & \texttt{Audit.lean} (1--45) & \texttt{\#print axioms} for every public theorem \\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\caption{Where to inspect the specification, the public statements, and their axiom dependencies.}\label{tab:audit}
-\end{table}
-
-The architecture of the formalization simplified substantially over several iterations. An
-initial prototype using both Veblen and $\vt$ term notations had $135$ files and $22{,}700$
-lines. A second version used $\vt$ alone but kept two term languages ($64$ files,
-$14{,}247$ lines). A third version eliminated ordinal term notations in favor of direct
-recursion on Mathlib ordinals while retaining an eight-file constructor-counted residual
-calculus with factor-$8$ size blowup ($26$ files). The current formalization ($23$ files)
-replaces that residual calculus with the single-file weight-nonincreasing
-\texttt{Semantic/NQO.lean}, where exact weight conservation (factor~$1$) and the single
-intrinsic norm $\onorm{\ot{Q}}$ control both residual growth and tree-code size directly.
 
 \subsection{Funding}
 
@@ -231,11 +84,10 @@ proof search, Lean~4 formalization and refactoring, and the full drafting and ed
 the manuscript. The models also assisted in comparing the prose with the Lean
 specifications.
 
-The exposition has not been independently verified by a human. The formal evidence for the
-results consists of the kernel-checked proofs over Mathlib, the axiom audit, and the
-statements and definitions identified in \cref{tab:audit}. Evaluating their correspondence
-with the intended mathematics requires reading those statements and definitions. The human
-author takes full responsibility for releasing the manuscript and the formal artifact.
+The author's personal review of the revised mathematical exposition, its correspondence
+with the Lean statements, and the source attributions is pending. The kernel checks
+the formal statements, and the axiom audit records their dependencies. The human
+author is responsible for the manuscript and the formal artifact.
 
 \subsection{Related formalizations}
 

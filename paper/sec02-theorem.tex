@@ -299,19 +299,21 @@ determines $\Hh{\alpha}$ uniquely from \eqref{eq:hardy}.
 
 \subsection{The main theorems and stability}\label{ss:main}
 
-For $k\in\N$ let $b_k\defeq\vt(\OmW k+\Omega)$ be the \emph{marker} above the finite level
-$\Th{k}=\vt(\OmW k)$. By \cref{lem:values}\ref{v:order}, $\Th{k}<b_k<\Th{k+1}$.
+For $k\ge1$ put $F_k(u)=\vt(\OmW k+u)$, $b_k=\vt(\OmW k+\Omega)$ and
+$\widehat b_k=b_k\{3\}=F_k^3(0)$, with the row from \cref{def:seq}.
+Clause \ref{H4e} gives $b_k\{1\}=\Th{k}$, and \cref{prop:unique,lem:values} give
+$\Th{k}<\widehat b_k<b_k<\Th{k+1}$.
 
 \begin{theorem}\label{thm:main}
 \begin{enumerate}
-\item\label{main:step} \emph{(The Hardy step.)} For every $k\ge2$,
+\item\label{main:step} \emph{(Bounds at the preceding tree value.)} For every $k\ge2$,
 \[
-  \Hh{\Th{k}}\bigl(\TREE(k+1)\bigr)\ <\ \TREE(k+2)\ <\ \Hh{b_k}\bigl(\TREE(k+1)\bigr).
+  \Hh{\Th{k}}\bigl(\TREE(k+1)\bigr)\ <\ \TREE(k+2)\ <\ \Hh{\widehat b_k}\bigl(\TREE(k+1)\bigr).
 \]
-\item\label{main:window} \emph{(Levels and markers.)} For every $k\ge2$, all $2\le x\le\TREE(k+1)$,
-and all $w\ge83$,
+\item\label{main:window} \emph{(Independent inputs.)} For every $k\ge2$, all $2\le x\le\TREE(k+1)$,
+and all $w\ge55$,
 \[
-  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\ <\ \Hh{b_k}(w).
+  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\ <\ \Hh{\widehat b_k}(w).
 \]
 \item\label{main:diag} \emph{(Consecutive inputs.)} For every $n\ge3$,
 \[
@@ -320,15 +322,15 @@ and all $w\ge83$,
 \end{enumerate}
 \end{theorem}
 
-Part \ref{main:step} says that one evaluation of the Hardy hierarchy carries $\TREE(k+1)$ to
-$\TREE(k+2)$, at an index between $\Th{k}$ and $b_k$. These indices have collapse arguments
-$\OmW k$ and $\OmW k+\Omega$: they share the coefficient of $\OmW$ and differ only by the
-$+\Omega$ term below $\Omega^{2}$. By \ref{H4e},
-$b_k=\sup_n F^{n}(0)=\sup_{\eta<b_k}\vt(\OmW k+\eta)$ where $F(u)=\vt(\OmW k+u)$ (by
-\cref{lem:values}\ref{v:order}, $\vt(\OmW k+\eta)<b_k$ holds precisely for $\eta<b_k$). What
-\ref{main:step} leaves open is the exact threshold inside the interval $(\Th{k},b_k)$. Neither
-\ref{main:step} nor \ref{main:window} refers to the top row $\Lam\{\cdot\}$, so both are
-unaffected by the resampling in \cref{prop:stability}\ref{stab:sample}.
+Write $T=\TREE(k+1)$ and $Y=\TREE(k+2)$. Equality $\Hh{\alpha}(T)=Y$ within the
+displayed ordinal interval would impose an additional arithmetic condition.
+For every $\Th{k}\le\alpha\le\widehat b_k$ we have $\omega^2<\alpha<\Lam$ and
+$\onorm{\omega^2}=5\le T$. By \cref{hardy:regular} its computation passes through
+$(\omega^2,t)$ for some $t>T$, so $\Hh{\alpha}(T)=t\,2^t$. The two bounds do not
+determine whether $Y$ has this form. If indices may be chosen freely, the least
+index attaining $Y$ is simply the finite ordinal $Y-T$, since $\Hh{j}(T)=T+j$ for
+every finite $j$. The least-label conclusion in \cref{cor:minimality}\ref{win:level}
+concerns the inverse problem for the integer-valued function $\TREE$.
 
 Part \ref{main:step} is the case $x=w=\TREE(k+1)$ of \ref{main:window}, because
 $\TREE(k+1)\ge\TREE(3)\ge83$ (\cref{lower:opening}\ref{lower:opening-tree}). Part
@@ -336,7 +338,7 @@ $\TREE(k+1)\ge\TREE(3)\ge83$ (\cref{lower:opening}\ref{lower:opening-tree}). Par
 \ref{H3}. For its upper half take $k=n-1$ and $x=n-1$. For its lower half with $n\ge4$ take
 $k=n-2$ and $x=n-2\le\TREE(n-1)$; for $n=3$ it reads $\Hh{\Lam}(1)=2<\TREE(3)$. In
 \ref{main:window}, the bound $\TREE(k+1)<\Hh{\Th{k}}(x)$ is \cref{hardy:upper}, the bound
-$\TREE(k+2)<\Hh{b_k}(w)$ is \cref{hardy:marker}, and $\Hh{\Th{k}}(x)<\TREE(k+2)$ is
+$\TREE(k+2)<\Hh{\widehat b_k}(w)$ is \cref{hardy:refined}, and $\Hh{\Th{k}}(x)<\TREE(k+2)$ is
 \cref{lower:amp}.
 
 The case $n=2$ of \ref{main:diag} fails because $\TREE(2)=3>2=\Hh{\Lam}(1)$. Together with
@@ -410,12 +412,16 @@ $n\ge3$.
 \end{proposition}
 
 \Cref{prop:stability} is proved in \cref{lower:ss-opening} from \cref{cor:minimality}.
-Notice that the interior-shift stability in \ref{stab:interior} shows that the threshold
-$n-1$ is insensitive to $0$-based versus $1$-based indexing below $\Lam$ as long as the
-endpoint selects $\Th{x}$. In \cref{sec:hardy} we go further and isolate a five-axiom
-interface (\cref{def:goodfs}) on an arbitrary fundamental-sequence system below $\Lam$ from
-which the two-sided comparison for $n\ge4$, the level upper bounds, and uniform ordinal
-minimality follow without referencing the specific clauses \ref{H1}--\ref{H4}.
+The fixed-level comparison survives an arbitrary change of the top row alone:
+its two indices are below $\Lam$. An arbitrary interior shift can destroy its lower
+inequality. For a fixed $k\ge2$ choose $c=Y=\TREE(k+2)$, and put $T=\TREE(k+1)$.
+The shift identity gives $\Hh{\Th{k}}^{(c)}(T)+c=\Hh{\Th{k}}(T+c)$.
+By \cref{hardy:regular}, the latter equals $\Hh{\omega}(v)=2v$ for some $v>T+c$
+because $\onorm{\omega}=3\le T+c$. Hence $\Hh{\Th{k}}^{(c)}(T)>Y$.
+This choice of $c$ depends on $k$ and is compatible with the eventual assertion for
+each fixed $c$ in \ref{stab:interior}. The five sufficient hypotheses in
+\cref{def:goodfs} concern another class of systems. For example, \ref{G4} at
+$d=1$, $\alpha=0$ requires $\Hh{\omega}(x)=2x$, whereas the shifted row gives $2x+c$.
 
 \subsection{Relation to Fern\'andez-Duque and Weiermann}\label{ss:fdw}
 
@@ -423,11 +429,12 @@ minimality follow without referencing the specific clauses \ref{H1}--\ref{H4}.
 Definition~6.2 of \cite{FDW24} quantifies over $\xi$ with terminal part $\tau(\xi)<\Omega$.
 On our initial segment we apply its clauses (4) and (5) to every argument of $\vt$. The
 additional case in \cref{def:seq} is \ref{H4e} with $g=0$. Here $\tau(U)=\Omega$ and the
-iteration starts at $0$. This gives the value $\vt(\Omega)\{1\}=\vt(0)=1$ computed after
-Lemma~6.9 of \cite{FDW24}. The same zero-based iteration occurs in their Lemma~4.8
-(zero correction), Lemma~6.4(2) (where $\Theta(\xi)\{0\}=\Theta^{*}(\xi)$ for
-$\tau(\xi)=\Omega$), and Case~3.2.2 of the proof of Theorem~7.3; the same rule is stated
-directly for all collapse arguments in \cite[Definition~6.5(iii)(c)]{FMW26}.
+iteration starts at $0$. Lemma~4.8 of \cite{FDW24} proves convergence of the iteration
+starting at the correction term. The proof of their Lemma~6.4(2) identifies that term
+with the entry at index $0$, and the computation after Lemma~6.9 gives
+$\vt(\Omega)\{1\}=\vt(0)=1$. Case~3.2.2 in the proof of their Theorem~7.3 uses the
+iteration in comparing two rows. The rule for all such collapse arguments is explicit in
+\cite[Definition~6.5(iii)(c)]{FMW26}.
 \end{convention}
 
 With \cref{conv:reading}, \cref{def:seq} specializes the rules of \cite{FDW24} to $[0,\Lam]$
@@ -471,12 +478,23 @@ Thus $\check\xi=\xi$, and using $\omega\{m\}=m$ (Lemma~6.9(2)), clauses 6.2(3)--
 \]
 Now put $\zeta=\Omega^2$. Here $\zeta[t]=\Omega\cdot t$ and
 $\mc{\zeta}=2\ne\tau(\zeta)=\Omega$, so $\vt^{*}(\zeta)=0$ and $\check\zeta=\zeta$.
-Lemma~4.8 and \cref{conv:reading} give $\gamma\{0\}=0$ and
-$\gamma\{1\}=\vt(\zeta[0])=\vt(0)=1$ (matching the worked calculation
-$\vt(\Omega)\{1\}=\vt(0)=1$ after Lemma~6.9). Since $\alpha$ is a countable limit we have
+It is at this argument $\zeta$ that \cref{conv:reading} supplies a row outside the
+printed quantifier of Definition~6.2. It gives $\gamma\{0\}=0$ and
+$\gamma\{1\}=\vt(\zeta[0])=\vt(0)=1$. Since $\alpha$ is a countable limit we have
 $\tau(\alpha)=\alpha<\Omega$, and $1<\vt(\Omega)<\gamma<\alpha$, so $x=1$ satisfies the
 hypotheses of Theorem~8.1 of \cite{FDW24} while its conclusion would require
 $\vt(\Omega)\le1$.
+
+The same calculation also tests Lemma~6.4(1) of \cite{FDW24}. Take
+$\xi'=\Omega^2$ and $n=1$. Its collapse $\gamma$ is an epsilon number, hence a limit
+of additively principal ordinals as the lemma requires. Any witness
+$\tilde\xi$ with $\vt(\tilde\xi)=\gamma\{1\}=1$ must be $0$ by injectivity.
+Thus $\tilde\xi^{*}=0$, whereas $(\xi')^{*}=2$ and $(\xi')^{*}\{1\}=1$.
+The lower bounds on $\tilde\xi^{*}$ in (1a) and (1b) both fail.
+In Case~3.2 of the printed proof, $\xi'[1]=\Omega$ has maximal coefficient $1$.
+The asserted inequality $\tilde\xi^{*}\ge(\xi'[1])^{*}$ there reads $0\ge1$.
+Part~(2), cited in
+\cref{conv:reading}, concerns the entry at index $0$.
 
 The exact step at which the proof of Theorem~8.1 breaks depends slightly on the version of
 \cite{FDW24}. In Case~1.3.3.2 of the proof, $\tau_1=\omega\{1\}=1$,
@@ -519,10 +537,25 @@ $[0,\Lam]$ satisfying every clause of \cref{def:seq} except possibly \ref{H4e} a
 $\alpha_n$ if and only if $h(0)=1$ and $h(n)\ge2n$ for all $n>0$
 (\texttt{TreeHardy.literal\_realizes\_iff}). Necessity follows from \ref{H3} at $n=0$ and
 strict increase ($\beta\{n\}\ge n$ at every limit $\beta$, giving $\Hh{\beta}(n)\ge n+j$ for
-$j\le\min(n,\beta)$ by induction on $\beta$). For sufficiency, since $\Th{n-1}<\alpha_n<\Th{n}$,
-modifying only a finite prefix of each row $\alpha_n$ to send $n\mapsto h(n)-n$ while keeping a
-tail agreeing with \cref{def:seq} preserves strict increase and cofinality at every limit
-below $\Lam$ and produces $H'_{\Lam}(n)=H'_{\alpha_n}(n)=h(n)$.
+$j\le\min(n,\beta)$ by induction on $\beta$).
+
+For sufficiency, let $n\ge1$. Prescribe the new row at $\alpha_n$ by setting its $j$-th
+entry to $j$ for $j<n$, to $j+h(n)-2n$ for $n\le j<n+2$, and to the original entry
+for $j\ge n+2$. These finite entries increase strictly, and the first retained entry
+exceeds $\omega$ by \cref{hardy:regular}\ref{hardy:reg-strict}, since
+$\onorm{\omega}=3\le n+2$ and $\omega<\alpha_n$. Rebuild all other rows by transfinite
+recursion using \ref{H1}--\ref{H4} on the new smaller rows. The strict-increase and
+descent induction in \cref{prop:unique} applies, using the prescribed row at each $\alpha_n$.
+
+For cofinality, fix $K\ge1$. All rows below $\Th{K}$ agree with their original values
+at indices $j\ge K+3$. Indeed, $\Th{n-1}<\alpha_n<\Th{n}$ implies $n\le K$ for
+each diagonal row below $\Th{K}$. At every other row the claim follows by transfinite
+induction, since each recursive call in \ref{H2}, \ref{H4a}, or \ref{H4d} uses the
+same index $j$. Every $\beta<\Lam$ lies below some $\Th{K}$, so each limit row below
+$\Lam$ has a cofinal tail. The top row is still given by \ref{H3}. Finally,
+at every $n\ge1$ the run from $\Lam$ goes through $\Th{n}$ to $\alpha_n$, whose new
+$n$-th entry is $h(n)-n$. The remaining successor steps give $H'_{\Lam}(n)=h(n)$.
+At $n=0$ the computation gives $H'_{\Lam}(0)=1$.
 \end{remark}
 
 Finally, truncating the domain of $\vt$ at $\OmE$ does not affect the fundamental sequences or

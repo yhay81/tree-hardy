@@ -19,12 +19,11 @@ computation from $(\alpha,x)$ to visit any smaller ordinal $\beta<\alpha$ once
 $\onorm{\beta}\le x$. Combining this with the $\vt$-free fuel-pad norm bound
 (\cref{hardy:fuel-pad}) yields a $\vt$-free Regular Descent-to-Hardy Theorem
 (\cref{hardy:descent}) and a transfinite-induction bound for controlled bad sequences in
-any well-formed quasi-order (\cref{hardy:nqo-bound}). Because the first residual $N_0$ of
-\cref{upper:first} has constant norm $\onorm{\ot{N_0}}\le11$ independently of $q$, three
-iterations of $\Hh{b_q}$ already exceed $\TREE(n)$ for any five-axiom system, and a fourth
-absorbs $\Hh{\omega^\omega}(\TREE(n))$. In fact a single evaluation $\Hh{b_q}(w)$ at any
-input $w\ge83$ exceeds $\TREE(n)$; with $n=k+2$ this is the marker bound
-$\TREE(k+2)<\Hh{b_k}(w)$ of \cref{thm:main}\ref{main:window}.
+any well-formed quasi-order (\cref{hardy:nqo-bound}). The first residual $N_0$ in \cref{upper:first} has one of two ordinal
+ranks of norms $2$ and $4$. A single evaluation at $b_q$ or at its third canonical
+entry $b_q\{3\}$ bounds $\TREE(q+2)$ for every input $w\ge55$
+(\cref{hardy:refined}). Three iterations of $\Hh{b_q}$ suffice when starting from
+$\Th{q+1}$ at input $2$, and a fourth absorbs $\Hh{\omega^\omega}(\TREE(q+2))$.
 
 \subsection{The intrinsic ordinal norm and global strict regularity}
 
@@ -102,7 +101,7 @@ successor step, strictly increasing the input.
 
 For \ref{hardy:reg-strict}, proceed by transfinite induction on the limit $\alpha<\Lam$,
 and within each $\alpha$ by strong induction on $k\defeq\onorm{\beta}\le x$ simultaneously
-over all $x\ge k$ (\texttt{Semantic.sem\_strict\_regular}; \cref{tab:lean-proofs}). If $\beta=0$,
+over all $x\ge k$ (\texttt{Semantic.sem\_strict\_regular}). If $\beta=0$,
 then $\alpha\{x\}>0$ for $x\ge\onorm{0}=1$ because $(\alpha\{n\})$ is strictly increasing
 from $\alpha\{0\}\ge0$ (\cref{prop:unique}). Suppose $\beta=\omega^{\eta}+\rho$ with
 $\rho>0$ is in the nonprincipal case of \cref{hardy:norm}. Both $\omega^{\eta}$ and $\rho$
@@ -394,15 +393,13 @@ $\onorm{0}=1$ and $\onorm{\ot{\nWord{Z_i}}}\le M+5\le M+7$, and each step adds $
 $(M+5)+2=M+7$.
 \end{proof}
 
-In particular, for the first residual $N_0\in\{\nT{q},\,\nTree{q}{\nWord{\nT{q}}}\}$ of
-\cref{upper:first} ($q\ge1$, $\size{t_0}\le2$), \cref{hardy:nqo-norm}\ref{nqo:bounds}
-immediately gives the \emph{constant} intrinsic norm bound
+For $q\ge1$ the first residual of \cref{upper:first} has one of two shapes. Its exact norm is
 \begin{equation}\label{hardy:eq-first-norm}
-  \onorm{\ot{\nT{q}}}\le3,\qquad
-  \onorm{\ot{\nWord{\nT{q}}}}\le8,\qquad
-  \onorm{\ot{N_0}}\le\max(1,8)+3=11,
+  \onorm{\ot{\nT{q}}}=2,\qquad
+  \onorm{\ot{\nWord{\nT{q}}}}=3,\qquad
+  \onorm{\ot{\nTree{q}{\nWord{\nT{q}}}}}=4.
 \end{equation}
-completely independent of the label count $q$.
+The two nontrivial digit calculations are given in the proof of \cref{hardy:refined}.
 
 Next, define the single-variable norm recurrence $\rho\colon\N\to\N$ by
 \[
@@ -501,7 +498,7 @@ holds (take $w'\defeq y$) or \ref{G3} yields $w'>y$ with
 $\Hh{\omega^{3}\alpha}^{s}(y)=\Hh{\omega^{3}\alpha'+\omega^{3}}^{s}(w')$.
 
 Let $u'_i\defeq e(u_{i+1})$ ($0\le i<L-1$). By \ref{upper:R2}--\ref{upper:R4},
-$u'_0,\dots,u'_{L-2}$ is a bad sequence in $Q'$ satisfying exact weight conservation:
+$u'_0,\dots,u'_{L-2}$ is a bad sequence in $Q'$. Its weights satisfy
 \[
   \wt{u'_i}\ \le\ \wt{u_{i+1}}\ \le\ w+3(i+1)\ =\ (w+3)+3i\ \le\ w'+3i.
 \]
@@ -510,47 +507,72 @@ Since $4\onorm{\alpha'}+40\le y\le w'$, the induction hypothesis at $\alpha'<\al
   w+L\ \le\ w'+(L-1)\ \le\ \Hh{\omega^{3}\alpha'+\omega^{3}}^{s}(w')
   \ =\ \Hh{\omega^{3}\alpha+\omega^{3}}^{s}(w),
 \]
-using $w'\ge y\ge w+3\ge w+1$ (\texttt{NQO.nqo\_bad\_length\_le\_of\_goodFS}).
+using $w'\ge y\ge w+3\ge w+1$ (\texttt{NQO.nqo\_bad\_length\_le\_of\_step}).
 \end{proof}
 
 We first isolate the single-evaluation marker bound, then deduce the level upper bound for
 any \texttt{GoodFS} system and \cref{hardy:upper} for the canonical system.
 
-\begin{proposition}[Single-evaluation marker upper bound]\label{hardy:marker}
-Let $s$ be any fundamental-sequence system satisfying \ref{G3} and \ref{G4} (in particular,
-any \texttt{GoodFS} system). Then for every $n\ge3$ and every $w\ge83$,
+\begin{proposition}[Third marker entry]\label{hardy:refined}
+For $q\ge1$ put $\widehat b_q=b_q\{3\}$, using the canonical row of
+\cref{def:seq}. Then $\Th{q}<\widehat b_q<b_q$, and $3$ is the least index $j$
+for which $b_q\{j\}$ strictly exceeds both residual ranks of \cref{upper:first}.
+For every fundamental-sequence system $s$ satisfying \ref{G3} and \ref{G4}, and every
+$w\ge55$,
 \[
-  \TREE(n)\ <\ \Hh{b_{n-2}}^{s}(w).
+  \TREE(q+2)<\Hh{\widehat b_q}^{s}(w)
+  \qquad\text{and}\qquad
+  \TREE(q+2)<\Hh{b_q}^{s}(w).
 \]
-In particular, with $n=k+2$ this gives the marker bound $\TREE(k+2)<\Hh{b_k}(w)$ of
-\cref{thm:main}\ref{main:window}.
 \end{proposition}
 
 \begin{proof}
-Put $q\defeq n-2\ge1$. We show $\size{xs}<\Hh{b_q}^{s}(w)$ for every $0$-controlled bad
-sequence $xs$ in $\Tr{n}$. If $\size{xs}\le1$ this holds because $\Hh{b_q}^{s}(w)\ge w\ge83$.
-Otherwise write $\size{xs}=m+1$ with $m\ge1$. By \cref{lem:leaf}, there is a $1$-controlled
-bad sequence $t_0,t_1,\dots,t_{m-1}$ in $\Tr{q+1}$ of length $m$ with $\size{t_0}\le2$ and
-$\size{t_{i+1}}\le i+3$ ($i<m-1$). By \cref{upper:first} and \eqref{hardy:eq-first-norm},
-$\nT{q+1}$ has a weight-nonincreasing residual $(N_0,e_0)$ at $\enc(t_0)$ with
-$\ot{N_0}<b_q$ and $\onorm{\ot{N_0}}\le11$.
+Set $F(u)=\vt(\OmW q+u)$. Clause \ref{H4e} at $b_q$ starts with $0$ and iterates $F$,
+so $b_q\{1\}=\Th{q}$, $b_q\{2\}=F(\Th{q})$, and
+$\widehat b_q=F(F(\Th{q}))<b_q$. These entries strictly increase by \cref{prop:unique}.
+The two residuals in \cref{upper:first} have ranks $\Th{q}$ and
+$R=F(\delta)$, where $\delta=\vt(\Omega+\Omega\cdot\Th{q})$ is the rank of
+$\nWord{\nT{q}}$. The latter collapse argument equals $\Omega\cdot\Th{q}$,
+has maximal coefficient $\Th{q}$, and lies below $\OmW$.
+The argument of $F(\Th{q})$ is at least $\OmW$, and its collapse exceeds its digit
+$\Th{q}$. Thus \cref{lem:values}\ref{v:order} gives $\delta<F(\Th{q})$.
+Since $F$ is strictly increasing on countable arguments
+(see the proof of \cref{prop:unique}), $R<\widehat b_q$.
+Also $\Th{q}<\delta$ since the collapse exceeds its maximal coefficient.
+Consequently $b_q\{2\}=F(\Th{q})<R< b_q\{3\}$. The second entry already lies
+below the residual rank in the two-vertex case, so the same application of \ref{G3}
+cannot start there. Thus $3$ is the least canonical row index whose ordinal
+exceeds both residual ranks.
 
-Put $\gamma_0\defeq\omega^{3}\cdot\ot{N_0}+\omega^{3}$. Since $b_q$ is an epsilon number
-exceeding both $\omega^{3}$ and $\ot{N_0}$, we have $\gamma_0<b_q$. By \cref{hardy:fuel-pad},
-\[
-  \onorm{\gamma_0}\ \le\ 4\onorm{\ot{N_0}}+7\ \le\ 4\cdot11+7\ =\ 51\ \le\ 83\ \le\ w.
-\]
-Axiom \ref{G3} at $(b_q,w)$ therefore supplies $w_0>w$, so $w_0\ge84$, with
-$\Hh{b_q}^{s}(w)=\Hh{\gamma_0}^{s}(w_0)$. Now set $u_i\defeq e_0(\enc(t_{i+1}))$ for
-$0\le i<m-1$. By \ref{upper:R2}--\ref{upper:R4} and \eqref{upper:eq-wt},
-$u_0,\dots,u_{m-2}$ is a bad sequence in $N_0$ with
-\[
-  \wt{u_i}\ \le\ \wt{\enc(t_{i+1})}\ =\ 3\size{t_{i+1}}-1\ \le\ 3(i+3)-1\ =\ 3i+8\ \le\ w_0+3i
-\]
-and $4\onorm{\ot{N_0}}+40\le84\le w_0$. \Cref{hardy:nqo-bound} yields
-$w_0+(m-1)\le\Hh{\gamma_0}^{s}(w_0)=\Hh{b_q}^{s}(w)$. Since $w_0\ge84\ge3$, we obtain
-$\size{xs}=m+1<w_0+(m-1)\le\Hh{b_q}^{s}(w)$. Taking $xs$ of maximal length gives
-$\TREE(n)<\Hh{b_{n-2}}^{s}(w)$ (\texttt{TreeHardy.marker\_upper\_of\_goodFS}).
+The nonzero digit of the argument of $\delta$ is $\Th{q}$ at position $1$.
+The only nonzero digit below $\OmW$ in the argument of $R$ is $\delta$ at position $0$.
+As $\onorm{\Th{q}}=2$, \cref{hardy:norm} gives $\onorm{\delta}=3$ and
+$\onorm{R}=4$.
+
+Let $B$ be either $\widehat b_q$ or $b_q$. Both are epsilon numbers below $\Lam$, and both
+exceed the two residual ranks. Consider a $0$-controlled bad sequence in $\Tr{q+2}$.
+Lengths at most one are smaller than $w$. Otherwise remove the first leaf and then the
+first tree $t_0$ of the resulting $1$-controlled sequence
+$t_0,\ldots,t_{m-1}$ in $\Tr{q+1}$. Its residual has rank $a<B$ with $\onorm a\le4$.
+The padded ordinal $\gamma=\omega^3 a+\omega^3$ is below $B$ by epsilon closure.
+Since $a$ is an epsilon number, $\omega^3 a=\omega^{3+a}=\omega^a=a$.
+Cantor normal form additivity gives $\onorm{\gamma}=\onorm{a}+7\le11$.
+(The bound $4\onorm{a}+7\le23$ from \cref{hardy:fuel-pad} also suffices.) Axiom \ref{G3}
+gives $w_0>w$ such that $\Hh B^s(w)=\Hh\gamma^s(w_0)$, so
+$w_0\ge56\ge4\onorm a+40$. For $i<m-1$ the image of $t_{i+1}$ has weight at most
+$3\size{t_{i+1}}-1\le3i+8\le w_0+3i$, and these images form a bad sequence by
+\ref{upper:R2}--\ref{upper:R4}. Thus \cref{hardy:nqo-bound} gives
+$m+1<w_0+m-1\le\Hh\gamma^s(w_0)=\Hh B^s(w)$. Taking a sequence of maximal length
+proves both inequalities.
+\end{proof}
+
+\begin{corollary}[Single-evaluation marker upper bound]\label{hardy:marker}
+Let $s$ satisfy \ref{G3} and \ref{G4}. Then $\TREE(n)<\Hh{b_{n-2}}^s(w)$ for all
+$n\ge3$ and $w\ge83$.
+\end{corollary}
+
+\begin{proof}
+Take $q=n-2$ in \cref{hardy:refined} and use $55\le83$.
 \end{proof}
 
 \begin{theorem}[Axiomatic level upper bound]\label{hardy:goodfs-upper}

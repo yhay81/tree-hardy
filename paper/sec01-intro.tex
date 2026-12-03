@@ -30,99 +30,34 @@ type above \cite[Theorem~1.79 and the discussion following it]{VanDerMeeren15}. 
 \cref{lower:code}\ref{lower:code-order} maps the ordinals below $\vt(\OmW k)$ into unordered
 $k$-label trees and reflects their order. See also \cite{Schmidt79,SvdMW20}.
 
-We use the Buchholz-style fundamental sequences of Fern\'andez-Duque and Weiermann
-\cite{Buchholz03,FDW24} as specified in \cref{def:seq,conv:reading}. Because
-$\Lam\{k\}=\Th{k}$, input $k$ selects the level for trees on $k$ labels and
-$\Hh{\Lam}(k)=\Hh{\Th{k}}(k)$. For $k\ge2$ let $b_k\defeq\vt(\OmW k+\Omega)$ be the
-\emph{marker} above $\Th{k}$; it lies strictly between $\Th{k}$ and $\Th{k+1}$. Our main result
-says that a single evaluation of the Hardy hierarchy carries each value of $\TREE$ to the
-next one (\cref{thm:main}\ref{main:step}).
-
-\begin{theorem*}
-For every $k\ge2$,
-\[
-  \Hh{\Th{k}}\bigl(\TREE(k+1)\bigr)\ <\ \TREE(k+2)\ <\ \Hh{b_k}\bigl(\TREE(k+1)\bigr).
-\]
-\end{theorem*}
-
-The two indices have collapse arguments $\OmW k$ and $\OmW k+\Omega$: they agree in the
-$\OmW$-place and differ only by the $+\Omega$ term below $\Omega^{2}$, and neither depends on
-the top row $\Lam\{\cdot\}$. The theorem is the case $x=w=\TREE(k+1)$ of the level comparison:
-for every $k\ge2$, all $2\le x\le\TREE(k+1)$, and all $w\ge83$,
+Fix the fundamental sequences of \cref{def:seq,conv:reading}, and put
+$b_k=\vt(\OmW k+\Omega)$. We use two entries of its canonical row:
+$b_k\{1\}=\Th{k}$ and $\widehat b_k=b_k\{3\}<b_k$.
+For $k\ge2$, writing $T=\TREE(k+1)$ and $Y=\TREE(k+2)$, our fixed-level comparison is
 \begin{equation}\label{eq:intro-sep}
-  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\ <\ \Hh{b_k}(w)
+  T\ <\ \Hh{\Th{k}}(x)\ <\ Y\ <\ \Hh{\widehat b_k}(w)
+  \qquad (2\le x\le T,\ w\ge55).
 \end{equation}
-(\cref{thm:main}\ref{main:window}), while $\Hh{\Th{k}}(1)=2$ for every $k\in\N$. Thus exactly
-$k+2$ labels are needed for $\TREE$ to exceed $\Hh{\Th{k}}(x)$, for every input from $2$ up
-to $\TREE(k+1)$. Taking $x=k$ and using $\Lam\{k\}=\Th{k}$, together with
-$\Hh{\Lam}(1)=2$, gives the comparison at consecutive inputs of the diagonal function
-(\cref{thm:main}\ref{main:diag}):
-\[
-  \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1)\qquad(n\ge3).
-\]
+In particular, evaluating the two Hardy functions at $T$ gives strict bounds on $Y$.
+The least number of labels $m$ with $\TREE(m)\ge\Hh{\Th{k}}(x)$ is exactly $k+2$
+throughout the stated range. Our estimates leave undecided whether the second row entry $b_k\{2\}$ already supplies
+the upper bound at $T$ for every $k\ge2$.
 
-The bounds reflect concrete structural roles. On the upper side, the initial tree of a
-$0$-controlled bad sequence in $\Tr{k+2}$ must be a leaf, and its label cannot recur. The
-next tree has at most two vertices, and after it the residual construction of
-\cref{sec:upper} ranks every continuation below $b_k$ (\cref{upper:first}); this is where the
-marker comes from. On the lower side, we encode a computation of $\Hh{\Th{k}}$ using $k$ data
-labels, spend one extra label as a clock that delays larger codes until the linear vertex
-bound permits them, and use one fresh label for the opening leaf, $k+2$ labels in all. An
-opening segment of about $\TREE(k+1)$ trees, followed by an amplifying one-label clock block,
-pays for starting the computation at any input up to $\TREE(k+1)$ (\cref{lower:amp}).
+The upper bound uses the first two trees. The first must be a leaf, and its label
+cannot recur. The next tree has at most two vertices. The two possible residual ranks
+after these trees have ordinal norms $2$ and $4$, independently of $k$. Both ranks, with
+room for the $\omega^3$ padding used to count the remaining trees, lie below $\widehat b_k$
+(\cref{upper:first,hardy:refined}). On the lower side, an order-reflecting code uses $k$
+data labels. One more label serves as a clock, and a fresh initial leaf brings the total
+to $k+2$. Inserting a one-label clock block after the opening supplies enough vertices to
+encode the run starting even at $x=T$ (\cref{lower:amp}).
 
-It is important to be explicit about what the theorem does and does not say. Spending a
-label on the clock leaves the $\OmW$-place unchanged and costs only the $+\Omega$ step from
-$\Th{k}$ to $b_k=\vt(\OmW k+\Omega)$; the resulting interval $(\Th{k},b_k)$ is what the Hardy
-step leaves open. The consecutive-input form is much coarser: its window contains
-$\Hh{\omega^\omega}(\TREE(n))$ (\cref{cor:minimality}\ref{win:gap}), and at $n=3$ its lower
-bound is only $\Hh{\Lam}(1)=2<\TREE(3)$. Moreover, its exact input threshold $n-1$ depends on
-the top-level assignment $\Lam\{x\}=\Th{x}$: replacing it by $\Lam\{x\}=\Th{f(x)}$ moves the
-threshold to the least $x\ge2$ with $f(x)\ge n-1$. What is robust across conventions is the
-Hardy step, the level comparison \eqref{eq:intro-sep}, uniform ordinal minimality below
-$\Lam$ (\cref{cor:minimality}\ref{win:minimality}), stability under uniform index shifts
-strictly below $\Lam$ (\cref{prop:stability}), and an axiomatic five-property criterion
-(\cref{def:goodfs}) under which the comparisons persist without reference to the specific
-clauses of \cref{def:seq}.
-
-\begin{figure}[htb]
-\centering
-\small
-\renewcommand{\arraystretch}{1.3}
-\begin{tabular}{@{}l@{\quad}c@{\;}c@{\;}c@{\;}c@{\;}c@{}}
-Upper & trees on $n$ labels & $\longrightarrow$ & weight-nonincreasing residuals
-      & $\longrightarrow$ & run of $\Hh{b_{n-2}}(w)$ \\
-Lower & trees on $n$ labels & $\longleftarrow$ & codes on $n-2$ labels
-      & $\longleftarrow$ & run of $\Hh{\Th{n-2}}(x)$
-\end{tabular}
-\caption{Read the upper construction from left to right ($n\ge3$, $w\ge83$)
-and the lower construction from right to left ($n\ge4$, $x\le\TREE(n-1)$).}\label{fig:roadmap}
-\ifdefined\JLCsubmission
-\par\smallskip\noindent\footnotesize\raggedright
-Alt text: The upper bound takes a sequence on n labels, applies weight-nonincreasing
-residuals, and bounds its length by a Hardy run at the marker b(n-2) just above Theta(n-2).
-The lower bound starts with a Hardy run at Theta(n-2), encodes its states using n-2
-labels, and adds a clock label, an amplified opening and a leading leaf to produce a bad
-sequence on n labels.
-\fi
-\end{figure}
-
-Why does either direction require a size estimate? A decreasing ordinal sequence starting
-at $\omega$ can jump to an arbitrary natural number and count down to zero. A single
-syntax-free intrinsic ordinal norm $\onorm{\alpha}$ defined directly on ordinals controls
-both sides of \cref{fig:roadmap}. For the upper bound, global strict regularity
-(\cref{hardy:regular}) forces a Hardy computation to hit any smaller ordinal whose norm is
-within the current input; combined with a weight-nonincreasing normed quasi-order calculus
-(\cref{sec:upper}) whose first residual has constant norm at most $11$, a single
-evaluation of $\Hh{b_{n-2}}$ at any input $w\ge83$ bounds $\TREE(n)$ via a $\vt$-free
-$\omega^3$-padded descent (\cref{sec:hardy}). Starting from $\Th{n-1}$ at input $2$, two
-evaluations of $\Hh{b_{n-2}}$ raise the input past $83$, a third bounds $\TREE(n)$, and a
-fourth absorbs $\Hh{\omega^\omega}(\TREE(n))$. For the lower
-bound, the same norm grows at most linearly per limit step and bounds the tree sizes of an
-order-reflecting ordinal-to-tree compiler (\cref{sec:lower}). The first code at input $x$
-must fit at its position; a one-label clock block protected by a clock vertex above a data
-leaf raises the available size from about $\TREE(k+1)$ to $f_3(\TREE(k+1))$, which is what
-allows inputs as large as $\TREE(k+1)$.
+Taking $x=k$, using $\Lam\{k\}=\Th{k}$, and handling the first lower bound by $\Hh{\Lam}(1)=2<\TREE(3)$ gives
+$\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ for $n\ge3$.
+The fixed-level bounds use only rows strictly below $\Lam$.
+Changing the top row therefore preserves \eqref{eq:intro-sep} but can move the
+least endpoint input reaching $\TREE(n)$. Changes to the interior rows require
+separate hypotheses (\cref{prop:stability,def:goodfs}).
 
 \subsection{Previous bounds and the choice of fundamental sequences}
 
@@ -165,7 +100,7 @@ argument to ordinals of countable terminal part. For arguments of terminal part 
 we adopt the zero-based iteration (\cref{conv:reading}) stated explicitly in
 \cite[Definition~6.5(iii)(c)]{FMW26}. Under this convention the index-$1$ Bachmann
 inequality of \cite[Theorem~8.1]{FDW24} fails at every $\Th{q+1}$ (\cref{prop:overshoot}).
-The least example also contradicts part~(1) of their Lemma~6.4. Our bounds use the
+The example at $q=i=0$ in \cref{prop:overshoot} also contradicts part~(1) of their Lemma~6.4. Our bounds use the
 strict regularity estimate of \cref{hardy:regular}. \Cref{cor:extension} treats larger
 collapse domains, \cref{prop:stability} treats changes of indices in the chosen system,
 and \cref{def:goodfs} gives sufficient hypotheses for the level comparisons.
@@ -174,6 +109,6 @@ and \cref{def:goodfs} gives sufficient hypotheses for the level comparisons.
 \cite{FDW24} with complete proofs of the basic ordinal and fundamental-sequence properties.
 \Cref{sec:outline} outlines the proofs. \Cref{sec:upper,sec:hardy} prove the upper bound and
 axiomatic descent theorems, and \cref{sec:lower} proves the lower bound and stability
-corollaries. \Cref{sec:formal} maps every result to the Lean~4 formalization
+corollaries. \Cref{sec:formal} identifies the main results and their hypotheses in the Lean~4 formalization
 \cite{Lean4,mathlib20}, documents the specification and axiom audit, and states the AI
 disclosure.
