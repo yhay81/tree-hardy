@@ -11,6 +11,14 @@ remaining labels lifts back by adding a fresh leaf. Thus the correspondence
 applies to all attainable positive lengths, including their maximum.
 -/
 
+namespace TreeLean
+
+/-- Internal predicate witnessing `TREE(n) ≥ m`. -/
+def TREEge (n m : Nat) : Prop :=
+  ∃ seq : List (T (Fin n)), Bad seq ∧ seq.length = m
+
+end TreeLean
+
 namespace TreeLean.C
 
 private theorem list_preimage {X Y : Type} (f : X → Y) (ys : List Y)

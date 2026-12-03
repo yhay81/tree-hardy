@@ -10,7 +10,7 @@ This single file contains **all** definitions that appear in the public theorem 
 `TreeHardy.lean` (importing only Mathlib, with zero `TreeLean.*` proof imports):
 
 1. **Finite labelled trees, embeddings, and `TREE`** (`T`, `T.size`, `T.Emb`, `T.InfEmb`, `Bad`,
-   `IsTREE`, `TREEge`, `BadW`, `BadWL`, `maxLength`);
+   `IsTREE`, `BadWL`, `maxLength`);
 2. **Base-`Ω` digits, the collapsing function `ϑ`, `Λ`, and Hardy / FGH recursion**
    (`dig`, `omegaOne`, `big`, `weight`, `endpoint`, `affordable`, `candidates`, `collapse`,
    `limitOrdinal`, `LimitSteps`, `hardy`, `fgh`);
@@ -87,16 +87,6 @@ structure Bad {L : Type} (seq : List (T L)) : Prop where
 def IsTREE (n m : Nat) : Prop :=
   (∃ seq : List (T (Fin n)), Bad seq ∧ seq.length = m) ∧
   ∀ seq : List (T (Fin n)), Bad seq → seq.length ≤ m
-
-/-- `TREE(n) ≥ m`. -/
-def TREEge (n m : Nat) : Prop :=
-  ∃ seq : List (T (Fin n)), Bad seq ∧ seq.length = m
-
-/-- A bad sequence for the unlabelled weak tree function `tree(n)`. -/
-structure BadW (n : Nat) (seq : List (T Unit)) : Prop where
-  size_le : ∀ (i : Nat) (h : i < seq.length), (seq[i]).size ≤ i + 1 + n
-  no_emb : ∀ (i j : Nat) (hj : j < seq.length) (hij : i < j),
-      ¬ T.Emb (seq[i]'(Nat.lt_trans hij hj)) seq[j]
 
 /-- A `w`-controlled bad sequence over `L`: the `i`-th tree (1-indexed) has at most `i + w`
 vertices, none embedding into a later one. -/

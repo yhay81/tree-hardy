@@ -303,6 +303,161 @@ the mandatory first leaf. -/
 abbrev twoVertexRank (q : ℕ) : Ordinal.{0} :=
   ord (trimTree q [.word (.tree q [])])
 
+/-- Immediate collapse above the two-vertex residual rank
+`R_q = ϑ(Ω^ω · q + ϑ(Ω · Θ_q))`: `ρ_q = ϑ(Ω^ω · q + ϑ(Ω · Θ_q + 1))`. -/
+abbrev residualCollapse (q : ℕ) : Ordinal.{0} :=
+  collapse (weight * (q : Ordinal.{0}) +
+    collapse (big * collapse (weight * (q : Ordinal.{0})) + 1))
+
+private theorem omega_pow_mul_eps {d : ℕ} {a : Ordinal.{0}} (he : ω ^ a = a) :
+    ω ^ (d : Ordinal.{0}) * a = a := by
+  have hω : (ω : Ordinal.{0}) ≤ a := (omega0_lt_of_omega0_opow_eq_self he).le
+  have hadd : (d : Ordinal.{0}) + a = a :=
+    isPrincipal_add_omega0.add_eq_right_of_le (natCast_lt_omega0 d) hω
+  calc ω ^ (d : Ordinal.{0}) * a = ω ^ (d : Ordinal.{0}) * ω ^ a := by rw [he]
+    _ = ω ^ ((d : Ordinal.{0}) + a) := (opow_add _ _ _).symm
+    _ = ω ^ a := by rw [hadd]
+    _ = a := he
+
+private theorem norm_eps_add {a b : Ordinal.{0}} (he : ω ^ a = a) (hb0 : b ≠ 0) (hba : b < a) :
+    norm (a + b) = norm a + norm b := by
+  have hp' : a + b < a * ω := by
+    have h1 : a + b < a + a := (add_lt_add_iff_left a).2 hba
+    have h2 : a + a = a * (2 : Ordinal.{0}) := by rw [← one_add_one_eq_two, mul_add, mul_one]
+    exact h1.trans_le (h2.symm ▸ mul_le_mul_right (natCast_lt_omega0 2).le a)
+  simpa only [he] using norm_sum_cnf (e := a) (r := b) hb0 (by simpa only [he] using hp')
+
+private theorem oT0_pair_eq (r : ℕ) (c : Ordinal.{0}) :
+    oT 0 [c, levelAt r] = collapse (big * levelAt r + c) := by
+  rw [oT]
+  simp only [List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append, pack,
+    List.length_nil, List.length_cons, pow_zero, one_mul, add_zero, pow_one,
+    Nat.cast_zero, mul_zero, zero_add]
+  have h := congrArg (fun z : Ordinal.{0} => big * z)
+    (Ordinal.one_add_of_omega0_le (omega0_lt_of_omega0_opow_eq_self (collapse_level_eps r)).le)
+  have h1 : big + big * levelAt r = big * levelAt r := by simpa only [mul_add, mul_one] using h
+  rw [← add_assoc, h1]
+
+private theorem norm_oT0_pair (r : ℕ) {c : Ordinal.{0}} (hc0 : 0 < c) (hc_top : c < limitOrdinal) :
+    norm (oT 0 [c, levelAt r]) = 1 + max 2 (norm c) := by
+  let a := levelAt r
+  have ha_top : a < limitOrdinal := collapse_level_lt_top (r + 1)
+  have ha : a < big := ha_top.trans top_lt_big
+  have hc : c < big := hc_top.trans top_lt_big
+  have he : ω ^ a = a := collapse_level_eps r
+  have hnorm_a : norm a = 2 := norm_collapse_level (r + 1)
+  have htwo : big * a + c < big ^ 2 := by
+    have h1 : big * a + c < big * a + big := (add_lt_add_iff_left _).2 hc
+    have h2 : big * a + big = big * (a + 1) := by rw [mul_add, mul_one]
+    have h3 : big * (a + 1) < big * big :=
+      mul_lt_mul_of_pos_left (add_one_lt_of_limit (Omega_limit goodOmega_omegaOne) ha)
+        (Omega_pos goodOmega_omegaOne)
+    have h4 : big * big = big ^ 2 := by rw [sq]
+    exact h1.trans (h2 ▸ h3.trans_eq h4)
+  have hw := htwo.trans (pow_lt_W goodOmega_omegaOne 2)
+  have hroom : big * a + c < endpoint := hw.trans_le (le_mul_left weight omega0_pos)
+  have htop : collapse (big * a + c) < limitOrdinal := by
+    rw [← oT0_pair_eq r c]
+    exact oT_lt_top 0 (by simp [a, ha_top, hc_top])
+  have hm : (big * a + c) % weight < big ^ 2 := by rw [mod_eq_of_lt hw]; exact htwo
+  have hdvd : big ∣ big * a := dvd_mul_right big a
+  have hd0 : dig big 0 (big * a + c) = c := dig_add_small_zero hdvd hc
+  have hd1 : dig big 1 (big * a + c) = a := by
+    rw [dig_add_small_pos hdvd hc le_rfl]
+    simpa using dig_top goodOmega_omegaOne (k := 1) ha (pow_pos' goodOmega_omegaOne 1)
+  have hq0 : (big * a + c) / weight = 0 := div_eq_zero_of_lt hw
+  have h0 : normDigFn (big * a + c) 0 = norm c := by
+    simp only [normDigFn, hd0, hq0, hc0.ne', ite_false]
+    have hnot1 : ¬ (1 : Ordinal.{0}) ≤ (0 : Ordinal.{0}) := by simp
+    simp only [hnot1, false_and, ite_false, Nat.zero_max]
+  have h1 : normDigFn (big * a + c) 1 = 2 := by
+    simp only [normDigFn, hd1, (eps_pos he).ne', (eps_one_lt he).ne', and_false, ite_false, hnorm_a]
+    decide
+  have hsup : (Finset.range 2).sup (normDigFn (big * a + c)) = max 2 (norm c) := by
+    apply le_antisymm
+    · refine Finset.sup_le fun j hj => ?_
+      have hj' := Finset.mem_range.1 hj
+      rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl <;> omega
+    · refine max_le ?_ ?_
+      · have hle := Finset.le_sup (f := normDigFn (big * a + c)) (Finset.mem_range.2 (by decide : 1 < 2))
+        omega
+      · have hle := Finset.le_sup (f := normDigFn (big * a + c)) (Finset.mem_range.2 (by decide : 0 < 2))
+        omega
+  rw [oT0_pair_eq r c, norm_collapse hroom htop hm, hsup]
+  omega
+
+private theorem oT0_sq_eq (r : ℕ) :
+    oT 0 [0, 0, levelAt r] = collapse (big ^ 2 * levelAt r) := by
+  rw [oT]
+  simp only [List.reverse_cons, List.reverse_nil, List.nil_append, List.cons_append, pack,
+    List.length_nil, List.length_cons, pow_zero, mul_zero, add_zero, pow_one,
+    Nat.cast_zero, zero_add]
+  have ha_eps := collapse_level_eps r
+  have hsq : big ^ 2 * levelAt r = big * (big * levelAt r) := by rw [sq, mul_assoc]
+  have hω : (ω : Ordinal.{0}) ≤ big * levelAt r :=
+    omega0_lt_omegaOne.le.trans (Ordinal.le_mul_left big (eps_pos ha_eps))
+  have h1 : big + big * (big * levelAt r) = big * (big * levelAt r) := by
+    have h := congrArg (fun z : Ordinal.{0} => big * z) (Ordinal.one_add_of_omega0_le hω)
+    simpa only [mul_add, mul_one] using h
+  exact congrArg collapse (by rw [hsq, h1])
+
+private theorem norm_oT0_sq (r : ℕ) : norm (oT 0 [0, 0, levelAt r]) = 3 := by
+  let a := levelAt r
+  have ha_top : a < limitOrdinal := collapse_level_lt_top (r + 1)
+  have ha : a < big := ha_top.trans top_lt_big
+  have he : ω ^ a = a := collapse_level_eps r
+  have hnorm_a : norm a = 2 := norm_collapse_level (r + 1)
+  have hthree : big ^ 2 * a < big ^ 3 := by
+    simpa [pow_succ] using mul_lt_mul_of_pos_left ha (pow_pos' goodOmega_omegaOne 2)
+  have hw := hthree.trans (pow_lt_W goodOmega_omegaOne 3)
+  have hroom : big ^ 2 * a < endpoint := hw.trans_le (le_mul_left weight omega0_pos)
+  have htop : collapse (big ^ 2 * a) < limitOrdinal := by
+    rw [← oT0_sq_eq r]
+    refine oT_lt_top 0 fun x hx => ?_
+    rcases (by simpa using hx : x = 0 ∨ x = a) with rfl | rfl
+    · exact eps_pos top_epsilon
+    · exact ha_top
+  have hm : (big ^ 2 * a) % weight < big ^ 3 := by rw [mod_eq_of_lt hw]; exact hthree
+  have hd0 : dig big 0 (big ^ 2 * a) = 0 := dig_dvd_zero (dvd_mul_of_dvd_left (dvd_refl _) _) (by decide)
+  have hd1 : dig big 1 (big ^ 2 * a) = 0 := dig_dvd_zero (dvd_mul_of_dvd_left (dvd_refl _) _) (by decide)
+  have hd2 : dig big 2 (big ^ 2 * a) = a := by
+    simpa using dig_top goodOmega_omegaOne (k := 2) ha (pow_pos' goodOmega_omegaOne 2)
+  have h0 : normDigFn (big ^ 2 * a) 0 = 0 := by simp only [normDigFn, hd0, ite_true]
+  have h1 : normDigFn (big ^ 2 * a) 1 = 0 := by simp only [normDigFn, hd1, ite_true]
+  have h2 : normDigFn (big ^ 2 * a) 2 = 2 := by
+    simp only [normDigFn, hd2, (eps_pos he).ne', (eps_one_lt he).ne', and_false, ite_false, hnorm_a]
+    decide
+  have hsup : (Finset.range 3).sup (normDigFn (big ^ 2 * a)) = 2 := by
+    apply le_antisymm
+    · refine Finset.sup_le fun j hj => ?_
+      have hj' := Finset.mem_range.1 hj
+      rcases (by omega : j = 0 ∨ j = 1 ∨ j = 2) with rfl | rfl | rfl <;> omega
+    · have hle := Finset.le_sup (f := normDigFn (big ^ 2 * a)) (Finset.mem_range.2 (by decide : 2 < 3))
+      omega
+  rw [oT0_sq_eq r, norm_collapse hroom htop hm, hsup]; decide
+
+private theorem norm_oT_one (r : ℕ) : norm (oT (r + 1) [1]) = 2 := by
+  let q := r + 1
+  have h1_big : (1 : Ordinal.{0}) < big := one_lt_Omega goodOmega_omegaOne
+  have hw : (1 : Ordinal.{0}) < weight := h1_big.trans_le big_le_weight
+  have hroom : weight * (q : Ordinal.{0}) + 1 < endpoint := W_mul_add_lt_omega hw
+  have htop : collapse (weight * (q : Ordinal.{0}) + 1) < limitOrdinal := by
+    rw [← singleton_oT r 1]
+    exact oT_lt_top q fun x hx => by
+      obtain rfl := List.mem_singleton.1 hx
+      exact eps_one_lt top_epsilon
+  have hm : (weight * (q : Ordinal.{0}) + 1) % weight < big ^ 1 := by
+    rw [mul_add_mod_self, mod_eq_of_lt hw, pow_one]; exact h1_big
+  have hd0 : dig big 0 (weight * (q : Ordinal.{0}) + 1) = 1 := by
+    rw [dig_W_mul_add, dig_zero, mod_eq_of_lt h1_big]
+  have hdiv : (weight * (q : Ordinal.{0}) + 1) / weight = (q : Ordinal.{0}) := by
+    rw [mul_add_div _ (W_ne_zero goodOmega_omegaOne), div_eq_zero_of_lt hw, add_zero]
+  have hq1 : (1 : Ordinal.{0}) ≤ (weight * (q : Ordinal.{0}) + 1) / weight := by
+    rw [hdiv]; exact_mod_cast (Nat.succ_pos r)
+  rw [singleton_oT r 1, norm_collapse hroom htop hm]
+  simp only [Finset.range_one, Finset.sup_singleton, normDigFn, hd0, hq1, one_ne_zero,
+    ite_false, ite_true, and_true, Nat.zero_max]
+
 private theorem first_residual_ranks (r : ℕ) :
     let q := r + 1
     let b := thirdMarker q
@@ -375,15 +530,38 @@ theorem first_residual_least_marker_index {q : ℕ} (hq : 1 ≤ q) :
   have hj2 : j ≤ 2 := by omega
   exact (hrow.monotone hj2).not_gt (hsecond.trans hj.2)
 
+/-- Both possible first residuals are epsilon numbers of norm at most four,
+bounded above by `twoVertexRank (r + 1)`. -/
+private theorem first_step_le_twoVertexRank (r : ℕ) (t₀ : T (Fin ((r + 1) + 1))) (ht₀ : t₀.size ≤ 2) :
+    ∃ z : Residual (.tree ((r + 1) + 1) []) (encT t₀),
+      ω ^ ord z.target = ord z.target ∧
+      ord z.target ≤ twoVertexRank (r + 1) ∧ norm (ord z.target) ≤ 4 := by
+  let q := r + 1
+  obtain ⟨_, _, ⟨hsecond, _⟩, nleaf, nnode⟩ := first_residual_ranks r
+  have hleaf_lt : ord (.tree q []) < twoVertexRank q := by
+    rw [ord_leaf_level]
+    have ha : levelAt r < semSteps.bracket (markerB q) 2 := by
+      rw [secondMarker_eq r]
+      exact lt_oT (by simpa using (collapse_level_lt_top q).trans top_lt_big) (by simp)
+    exact ha.trans hsecond
+  have htwo_eps : ω ^ twoVertexRank q = twoVertexRank q := by
+    unfold twoVertexRank
+    have htree : ord (trimTree q [.word (.tree q [])]) = oT q [ord (.word (.tree q []))] := by
+      rw [ord_trimTree]; simp [ord]
+    rw [htree]
+    exact oT_eps q (by simpa using (ord_lt_top (.word (.tree q []))).trans top_lt_big)
+  obtain ⟨z, h | h⟩ := first_residual_shapes t₀ ht₀
+  · exact ⟨z, h ▸ ord_leaf_level r ▸ collapse_level_eps r, h ▸ hleaf_lt.le,
+      h ▸ nleaf.le.trans (by decide)⟩
+  · exact ⟨z, h ▸ htwo_eps, h ▸ le_rfl, h ▸ nnode.le⟩
+
 /-- Both possible first residuals lie below the canonical third marker entry and
 have norm at most four. -/
 theorem first_step_below_thirdMarker (r : ℕ) (t₀ : T (Fin ((r + 1) + 1))) (ht₀ : t₀.size ≤ 2) :
     ∃ z : Residual (.tree ((r + 1) + 1) []) (encT t₀),
       ord z.target < thirdMarker (r + 1) ∧ norm (ord z.target) ≤ 4 := by
-  obtain ⟨_, hleaf, ⟨_, hnode⟩, nleaf, nnode⟩ := first_residual_ranks r
-  obtain ⟨z, h | h⟩ := first_residual_shapes t₀ ht₀
-  · exact ⟨z, h ▸ hleaf, h ▸ nleaf.le.trans (by decide)⟩
-  · exact ⟨z, h ▸ hnode, h ▸ nnode.le⟩
+  obtain ⟨z, _, hle, hn⟩ := first_step_le_twoVertexRank r t₀ ht₀
+  exact ⟨z, hle.trans_lt (first_residual_ranks r).2.2.1.2, hn⟩
 
 /-- The former first-residual estimate follows from the refined rank. -/
 theorem first_step_below_marker {q : ℕ} (hq : 1 ≤ q) (t₀ : T (Fin (q + 1))) (ht₀ : t₀.size ≤ 2) :
@@ -393,20 +571,199 @@ theorem first_step_below_marker {q : ℕ} (hq : 1 ≤ q) (t₀ : T (Fin (q + 1))
   obtain ⟨z, hz, hn⟩ := first_step_below_thirdMarker r t₀ ht₀
   exact ⟨z, hz.trans (thirdMarker_lt_marker _), by omega⟩
 
+/-- Five-step epsilon-number ladder between `twoVertexRank q` and `thirdMarker q`
+with norms `(4, 6, 5, 4, 3)` (ascending along the descent `thirdMarker → ε₁ → ηΩ → ηω → η₂ → ρ`),
+used to drop the `thirdMarker` input threshold from `55` to `3`. -/
+private theorem residual_ladder (r : ℕ) :
+    let q := r + 1
+    let ρ := residualCollapse q
+    ∃ η₂ ηω ηΩ ε₁ : Ordinal.{0},
+      ω ^ ρ = ρ ∧ ω ^ η₂ = η₂ ∧ ω ^ ηω = ηω ∧ ω ^ ηΩ = ηΩ ∧ ω ^ ε₁ = ε₁ ∧
+      twoVertexRank q < ρ ∧ ρ < η₂ ∧ η₂ < ηω ∧ ηω < ηΩ ∧ ηΩ < ε₁ ∧ ε₁ < thirdMarker q ∧
+      ρ < limitOrdinal ∧ η₂ < limitOrdinal ∧ ηω < limitOrdinal ∧ ηΩ < limitOrdinal ∧ ε₁ < limitOrdinal ∧
+      norm ρ = 4 ∧ norm η₂ = 6 ∧ norm ηω = 5 ∧ norm ηΩ = 4 ∧ norm ε₁ = 3 := by
+  dsimp only
+  let q := r + 1
+  let a := levelAt r
+  have ha_top : a < limitOrdinal := collapse_level_lt_top q
+  have ha_big : a < big := ha_top.trans top_lt_big
+  have ha_eps : ω ^ a = a := collapse_level_eps r
+  have h1_top : (1 : Ordinal.{0}) < limitOrdinal := eps_one_lt top_epsilon
+  have h2_top : (2 : Ordinal.{0}) < limitOrdinal :=
+    (natCast_lt_omega0 2).trans omega_lt_top
+  have hω_top : (ω : Ordinal.{0}) < limitOrdinal := omega_lt_top
+  let u := oT 0 [0, a]
+  let δ₁ := oT 0 [1, a]
+  let δ₂ := oT 0 [2, a]
+  let δω := oT 0 [ω, a]
+  let δΩ := oT 0 [0, 0, a]
+  let α₁ := oT q [1]
+  let t := oT q [a]
+  have hu_eq : ord (.word (.tree q [])) = u := by
+    rw [ord, ord_leaf_level]
+  have hδ₁_top : δ₁ < limitOrdinal := oT_lt_top 0 fun x hx => by
+    rcases (by simpa using hx : x = 1 ∨ x = a) with rfl | rfl <;> assumption
+  have hδ₂_top : δ₂ < limitOrdinal := oT_lt_top 0 fun x hx => by
+    rcases (by simpa using hx : x = 2 ∨ x = a) with rfl | rfl <;> assumption
+  have hδω_top : δω < limitOrdinal := oT_lt_top 0 fun x hx => by
+    rcases (by simpa using hx : x = ω ∨ x = a) with rfl | rfl <;> assumption
+  have hδΩ_top : δΩ < limitOrdinal := oT_lt_top 0 fun x hx => by
+    rcases (by simpa using hx : x = 0 ∨ x = a) with rfl | rfl
+    · exact eps_pos top_epsilon
+    · exact ha_top
+  have hα₁_top : α₁ < limitOrdinal := oT_lt_top q fun x hx => by
+    obtain rfl := List.mem_singleton.1 hx; exact h1_top
+  have ht_top : t < limitOrdinal := oT_lt_top q fun x hx => by
+    obtain rfl := List.mem_singleton.1 hx; exact ha_top
+  have hδ₁_eps : ω ^ δ₁ = δ₁ := oT_eps 0 fun x hx => by
+    rcases (by simpa using hx : x = 1 ∨ x = a) with rfl | rfl
+    · exact h1_top.trans top_lt_big
+    · exact ha_big
+  have hδ₂_eps : ω ^ δ₂ = δ₂ := oT_eps 0 fun x hx => by
+    rcases (by simpa using hx : x = 2 ∨ x = a) with rfl | rfl
+    · exact h2_top.trans top_lt_big
+    · exact ha_big
+  have hδω_eps : ω ^ δω = δω := oT_eps 0 fun x hx => by
+    rcases (by simpa using hx : x = ω ∨ x = a) with rfl | rfl
+    · exact omega0_lt_omegaOne
+    · exact ha_big
+  have hδΩ_eps : ω ^ δΩ = δΩ := oT_eps 0 fun x hx => by
+    rcases (by simpa using hx : x = 0 ∨ x = a) with rfl | rfl
+    · exact Omega_pos goodOmega_omegaOne
+    · exact ha_big
+  have hα₁_eps : ω ^ α₁ = α₁ := oT_eps q fun x hx => by
+    obtain rfl := List.mem_singleton.1 hx; exact h1_top.trans top_lt_big
+  have ht_eps : ω ^ t = t := oT_eps q fun x hx => by
+    obtain rfl := List.mem_singleton.1 hx; exact ha_big
+  have hδ₁_n : norm δ₁ = 3 := by
+    simpa [δ₁, a, norm_one] using norm_oT0_pair r zero_lt_one h1_top
+  have hδ₂_n : norm δ₂ = 5 := by
+    have h2n : norm (2 : Ordinal.{0}) = 4 := by simpa using norm_nat (k := 2) (by decide)
+    simpa [δ₂, a, h2n] using norm_oT0_pair r (by norm_cast : (0 : Ordinal.{0}) < 2) h2_top
+  have hδω_n : norm δω = 4 := by
+    have hωn : norm (ω : Ordinal.{0}) = 3 := by simpa using norm_omega_pow 1
+    simpa [δω, a, hωn] using norm_oT0_pair r omega0_pos hω_top
+  have hδΩ_n : norm δΩ = 3 := norm_oT0_sq r
+  have hα₁_n : norm α₁ = 2 := norm_oT_one r
+  have hu_lt_δ₁ : u < δ₁ :=
+    oT_lt_mid 0 (A := []) (A' := []) (B := [a]) rfl
+      (fun x hx => by rcases (by simpa using hx : x = 1 ∨ x = a) with rfl | rfl; exact h1_top.trans top_lt_big; exact ha_big)
+      zero_lt_one
+      (fun x hx => by
+        rcases (by simpa using hx : x = 0 ∨ x = a) with rfl | rfl
+        · exact eps_pos hδ₁_eps
+        · exact lt_oT (fun y hy => by rcases (by simpa using hy : y = 1 ∨ y = a) with rfl | rfl; exact h1_top.trans top_lt_big; exact ha_big) (by simp [a]))
+  have hδ₁_lt_δ₂ : δ₁ < δ₂ :=
+    oT_lt_mid 0 (A := []) (A' := []) (B := [a]) rfl
+      (fun x hx => by rcases (by simpa using hx : x = 2 ∨ x = a) with rfl | rfl; exact h2_top.trans top_lt_big; exact ha_big)
+      (by norm_cast : (1 : Ordinal.{0}) < 2)
+      (fun x hx => by
+        rcases (by simpa using hx : x = 1 ∨ x = a) with rfl | rfl
+        · exact eps_one_lt hδ₂_eps
+        · exact lt_oT (fun y hy => by rcases (by simpa using hy : y = 2 ∨ y = a) with rfl | rfl; exact h2_top.trans top_lt_big; exact ha_big) (by simp [a]))
+  have hδ₂_lt_δω : δ₂ < δω :=
+    oT_lt_mid 0 (A := []) (A' := []) (B := [a]) rfl
+      (fun x hx => by rcases (by simpa using hx : x = ω ∨ x = a) with rfl | rfl; exact omega0_lt_omegaOne; exact ha_big)
+      (natCast_lt_omega0 2)
+      (fun x hx => by
+        rcases (by simpa using hx : x = 2 ∨ x = a) with rfl | rfl
+        · exact (natCast_lt_omega0 2).trans (omega0_lt_of_omega0_opow_eq_self hδω_eps)
+        · exact lt_oT (fun y hy => by rcases (by simpa using hy : y = ω ∨ y = a) with rfl | rfl; exact omega0_lt_omegaOne; exact ha_big) (by simp [a]))
+  have hδω_lt_δΩ : δω < δΩ := by
+    have hpad : δω = oT 0 [ω, a, 0] := by
+      simp [δω, oT, pack]
+    have ha_lt_δΩ : a < δΩ :=
+      lt_oT (fun x hx => by rcases (by simpa using hx : x = 0 ∨ x = a) with rfl | rfl; exact Omega_pos goodOmega_omegaOne; exact ha_big)
+        (by simp [a])
+    rw [hpad]
+    exact oT_lt_mid 0 (A := [0, 0]) (A' := [ω, a]) (B := []) rfl
+      (fun x hx => by rcases (by simpa using hx : x = 0 ∨ x = a) with rfl | rfl; exact Omega_pos goodOmega_omegaOne; exact ha_big)
+      (eps_pos ha_eps)
+      (fun x hx => by
+        rcases (by simpa using hx : x = ω ∨ x = a ∨ x = 0) with rfl | rfl | rfl
+        · exact omega0_lt_of_omega0_opow_eq_self hδΩ_eps
+        · exact ha_lt_δΩ
+        · exact eps_pos hδΩ_eps)
+  have hδΩ_lt_α₁ : δΩ < α₁ := by
+    have ha_lt_α₁ : a < α₁ := by
+      have h0 : weight * (q : Ordinal.{0}) < weight * (q : Ordinal.{0}) + 1 :=
+        lt_add_of_pos_right _ zero_lt_one
+      have hq1_ep : weight * (q : Ordinal.{0}) + 1 < endpoint :=
+        W_mul_add_lt_omega ((one_lt_Omega goodOmega_omegaOne).trans_le big_le_weight)
+      rw [show α₁ = collapse (weight * (q : Ordinal.{0}) + 1) from singleton_oT r 1]
+      refine (collapse_lt_iff h0 hq1_ep.le).2
+        ((affordable_epsilon (h0.le.trans hq1_ep.le) (singleton_oT r 1 ▸ hα₁_eps)).2 fun j => ?_)
+      have hdig0 : dig big j (weight * (q : Ordinal.{0})) = 0 := by
+        simpa [weight] using dig_W_mul_add (Ω := big) (i := q) (m := j) (η := 0)
+      rw [hdig0]; exact eps_pos (singleton_oT r 1 ▸ hα₁_eps)
+    exact oT_lt_cross (Nat.succ_pos r)
+      (fun x hx => by obtain rfl := List.mem_singleton.1 hx; exact h1_top.trans top_lt_big)
+      (fun x hx => by
+        rcases (by simpa using hx : x = 0 ∨ x = a) with rfl | rfl
+        · exact eps_pos hα₁_eps
+        · exact ha_lt_α₁)
+  have hα₁_lt_t : α₁ < t :=
+    oT_lt_mid q (A := []) (A' := []) (B := []) rfl
+      (fun x hx => by obtain rfl := List.mem_singleton.1 hx; exact ha_big)
+      (eps_one_lt ha_eps)
+      (fun x hx => by obtain rfl := List.mem_singleton.1 hx; exact eps_one_lt ht_eps)
+  have lift_lt : ∀ {x y : Ordinal.{0}}, y < limitOrdinal → x < y → oT q [x] < oT q [y] :=
+    fun hy hxy =>
+      oT_lt_mid q (A := []) (A' := []) (B := []) rfl (by simpa using hy.trans top_lt_big) hxy
+        (by simpa using hxy.trans (lt_oT (by simpa using hy.trans top_lt_big) (by simp)))
+  have hρ_eq : residualCollapse q = oT q [δ₁] := by
+    dsimp only [residualCollapse, δ₁]
+    rw [singleton_oT r, oT0_pair_eq r 1]
+  have hR_eq : twoVertexRank q = oT q [u] := by
+    unfold twoVertexRank; rw [ord_trimTree]; simp [ord, hu_eq]
+  refine ⟨oT q [δ₂], oT q [δω], oT q [δΩ], oT q [α₁], ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact hρ_eq ▸ oT_eps q (by simpa using hδ₁_top.trans top_lt_big)
+  · exact oT_eps q (by simpa using hδ₂_top.trans top_lt_big)
+  · exact oT_eps q (by simpa using hδω_top.trans top_lt_big)
+  · exact oT_eps q (by simpa using hδΩ_top.trans top_lt_big)
+  · exact oT_eps q (by simpa using hα₁_top.trans top_lt_big)
+  · rw [hR_eq, hρ_eq]; exact lift_lt hδ₁_top hu_lt_δ₁
+  · rw [hρ_eq]; exact lift_lt hδ₂_top hδ₁_lt_δ₂
+  · exact lift_lt hδω_top hδ₂_lt_δω
+  · exact lift_lt hδΩ_top hδω_lt_δΩ
+  · exact lift_lt hα₁_top hδΩ_lt_α₁
+  · rw [thirdMarker_eq r]; exact lift_lt ht_top hα₁_lt_t
+  · exact hρ_eq ▸ oT_lt_top q (by simpa using hδ₁_top)
+  · exact oT_lt_top q (by simpa using hδ₂_top)
+  · exact oT_lt_top q (by simpa using hδω_top)
+  · exact oT_lt_top q (by simpa using hδΩ_top)
+  · exact oT_lt_top q (by simpa using hα₁_top)
+  · rw [hρ_eq, norm_singleton_oT r (hδ₁_top.trans top_lt_big) (eps_one_lt hδ₁_eps) hδ₁_top, hδ₁_n]
+  · rw [norm_singleton_oT r (hδ₂_top.trans top_lt_big) (eps_one_lt hδ₂_eps) hδ₂_top, hδ₂_n]
+  · rw [norm_singleton_oT r (hδω_top.trans top_lt_big) (eps_one_lt hδω_eps) hδω_top, hδω_n]
+  · rw [norm_singleton_oT r (hδΩ_top.trans top_lt_big) (eps_one_lt hδΩ_eps) hδΩ_top, hδΩ_n]
+  · rw [norm_singleton_oT r (hα₁_top.trans top_lt_big) (eps_one_lt hα₁_eps) hα₁_top, hα₁_n]
+
+/-- The direct residual-collapse ordinal `ρ_q` sits strictly between the two-vertex
+residual rank `R_q` and the canonical third marker entry `b_q{3}`. -/
+theorem residualCollapse_between {q : ℕ} (hq : 1 ≤ q) :
+    twoVertexRank q < residualCollapse q ∧ residualCollapse q < thirdMarker q := by
+  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
+  obtain ⟨_, _, _, _, _, _, _, _, _, h1, h2, h3, h4, h5, h6, _⟩ := residual_ladder r
+  exact ⟨h1, h2.trans (h3.trans (h4.trans (h5.trans h6)))⟩
+
 /-! ## 3. Marker-iteration upper bound (generic over `GoodFS` + Ackermann gap) -/
 
-private theorem bad_length_lt_above_residuals {fs : LimitSteps}
+/-- Any epsilon number strictly above `twoVertexRank (r + 1)` bounds `TREE(r + 3)` at
+every input `w ≥ 16`, using only `(G3)` and `(G4)`. -/
+private theorem bad_length_lt_above_residuals_ge16 {fs : LimitSteps}
     (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
       ∃ w > x, hardy fs α x = hardy fs β w)
     (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
       hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
         hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
     {r m₂ : ℕ} {checkpoint : Ordinal.{0}} (ep : ω ^ checkpoint = checkpoint)
-    (htop : checkpoint < limitOrdinal) (hthird : thirdMarker (r + 1) ≤ checkpoint)
-    (hm₂ : 55 ≤ m₂) (xs : List (T (Fin (r + 3)))) (h : Bad xs) :
+    (htop : checkpoint < limitOrdinal) (hrank : twoVertexRank (r + 1) < checkpoint)
+    (hm₂ : 16 ≤ m₂) (xs : List (T (Fin (r + 3)))) (h : Bad xs) :
     xs.length < hardy fs checkpoint m₂ := by
   let q := r + 1
-  let m₃ := hardy fs (checkpoint) m₂
+  let m₃ := hardy fs checkpoint m₂
   have hm₃_ge : m₂ ≤ m₃ := le_hardy _ _ m₂
   change xs.length < m₃
   cases hlen : xs.length with
@@ -417,20 +774,57 @@ private theorem bad_length_lt_above_residuals {fs : LimitSteps}
     | nil => simp only [List.length_nil] at hys_len; omega
     | cons t₀ tail =>
       have ht₀ : t₀.size ≤ 2 := by have := hys.size_le 0 (by simp); simpa using this
-      obtain ⟨r₀, hbelow, hnorm₀⟩ := first_step_below_thirdMarker r t₀ ht₀
-      have hord₀ := hbelow.trans_le hthird
-      have hω3_lt : ω ^ (3 : Ordinal.{0}) < checkpoint :=
-        eps_opow_lt ep ((natCast_lt_omega0 3).trans (omega0_lt_of_omega0_opow_eq_self ep))
-      have hmul_lt : ω ^ (3 : Ordinal.{0}) * ord r₀.target < checkpoint := by
-        have hm := isPrincipal_mul_omega0_opow_opow (checkpoint)
-        rw [ep, ep] at hm; exact hm hω3_lt hord₀
-      have hpad_lt : ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0}) < checkpoint :=
-        eps_principal ep hmul_lt hω3_lt
-      have hnorm_pad : norm (ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0})) ≤ m₂ := by
-        have hn := norm_omega_pow_mul_add 3 (ord r₀.target)
+      obtain ⟨r₀, hr₀_eps, hr₀_le, hnorm₀⟩ := first_step_le_twoVertexRank r t₀ ht₀
+      let a := ord r₀.target
+      have ha_lt : a < checkpoint := hr₀_le.trans_lt hrank
+      have hω3_lt_a : ω ^ (3 : Ordinal.{0}) < a :=
+        eps_opow_lt hr₀_eps ((natCast_lt_omega0 3).trans (omega0_lt_of_omega0_opow_eq_self hr₀_eps))
+      have hω2_lt_ω3 : ω ^ (2 : Ordinal.{0}) < ω ^ (3 : Ordinal.{0}) :=
+        (isNormal_opow one_lt_omega0).strictMono (by norm_cast)
+      have hω32_lt_a : ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0}) < a :=
+        eps_principal hr₀_eps hω3_lt_a (hω2_lt_ω3.trans hω3_lt_a)
+      have hpad_lt : a + ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0}) < checkpoint := by
+        rw [add_assoc]
+        exact eps_principal ep ha_lt (hω32_lt_a.trans ha_lt)
+      have hnorm_ω32 : norm (ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0})) = 12 := by
+        have hne : ω ^ (2 : Ordinal.{0}) ≠ 0 := (opow_pos _ omega0_pos).ne'
+        have hp : ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0}) < ω ^ (3 : Ordinal.{0}) * ω := by
+          rw [← opow_add_one]
+          exact isPrincipal_add_omega0_opow (3 + 1)
+            ((isNormal_opow one_lt_omega0).strictMono (by norm_cast))
+            ((isNormal_opow one_lt_omega0).strictMono (by norm_cast))
+        rw [norm_sum_cnf hne hp]
         have h7 : norm (ω ^ (3 : Ordinal.{0})) = 7 := by simpa using norm_omega_pow 3
-        simp only [Nat.cast_ofNat] at hn; rw [h7] at hn; omega
-      obtain ⟨w₀, hw₀, enter⟩ := hhit (x := m₂) htop hpad_lt hnorm_pad
+        have h5 : norm (ω ^ (2 : Ordinal.{0})) = 5 := by simpa using norm_omega_pow 2
+        omega
+      have hnorm_pad : norm (a + ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0})) ≤ m₂ := by
+        rw [add_assoc, norm_eps_add hr₀_eps
+          (pos_iff_ne_zero.1 ((opow_pos _ omega0_pos).trans_le le_self_add)) hω32_lt_a, hnorm_ω32]
+        omega
+      obtain ⟨w₁, hw₁, enter₁⟩ := hhit (x := m₂) htop hpad_lt hnorm_pad
+      have ha_mul2_a : ω ^ (2 : Ordinal.{0}) * a = a := by
+        simpa using omega_pow_mul_eps (d := 2) hr₀_eps
+      have ha_mul2 : ω ^ (2 : Ordinal.{0}) * (a + ω) = a + ω ^ (3 : Ordinal.{0}) := by
+        rw [mul_add, ha_mul2_a, ← opow_add_one]
+        norm_cast
+      have ha_mul3 : ω ^ (3 : Ordinal.{0}) * a = a := by
+        simpa using omega_pow_mul_eps (d := 3) hr₀_eps
+      have ha3_top : ω ^ ((2 : ℕ) : Ordinal.{0}) * (a + ω) < limitOrdinal := by
+        simpa [ha_mul2] using (eps_principal ep ha_lt (hω3_lt_a.trans ha_lt)).trans htop
+      have hstep2 : hardy fs (a + ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0})) w₁ =
+          hardy fs (a + ω ^ (3 : Ordinal.{0})) (fgh 2 w₁) := by
+        have h2 := hadd (d := 2) (α := a + ω) ha3_top w₁
+        simpa [ha_mul2] using h2
+      have enter : hardy fs checkpoint m₂ =
+          hardy fs (ω ^ (3 : Ordinal.{0}) * a + ω ^ (3 : Ordinal.{0})) (fgh 2 w₁) := by
+        rw [enter₁, hstep2, ha_mul3]
+      let w₀ := fgh 2 w₁
+      have hw₀ : 4 * norm a + 40 ≤ w₀ := by
+        change 4 * norm a + 40 ≤ fgh 2 w₁
+        rw [fgh_two]
+        have hpow : 16 ≤ 2 ^ w₁ :=
+          (by decide : 16 ≤ 2 ^ 4).trans (Nat.pow_le_pow_right (by decide) (by omega))
+        nlinarith
       have hbad_all : BadR (le (.tree (q + 1) [])) ((t₀ :: tail).map encT) :=
         badR_encT fun i j hij hj => hys.no_emb i j hj hij
       have hnot₀ : ∀ j (hj : j < tail.length), ¬ le (.tree (q + 1) []) (encT t₀) (encT tail[j]) :=
@@ -458,24 +852,73 @@ private theorem bad_length_lt_above_residuals {fs : LimitSteps}
         have := hbad_all (a + 1) (b + 1) (Nat.add_lt_add_right hab 1) (by simpa using hb')
         simp only [List.getElem_map, List.getElem_cons_succ] at this
         exact this h0
-      have hrec := nqo_bad_length_le_of_step hhit hadd (ord r₀.target) r₀.target r₀.wf rfl tail' w₀
-        (by omega) hmem' hwt' hbad'
-      have hm3_eq : m₃ = hardy fs (ω ^ (3 : Ordinal.{0}) * ord r₀.target + ω ^ (3 : Ordinal.{0})) w₀ :=
-        enter
+      have hrec := nqo_bad_length_le_of_step hhit hadd a r₀.target r₀.wf rfl tail' w₀
+        hw₀ hmem' hwt' hbad'
+      have hm3_eq : m₃ = hardy fs (ω ^ (3 : Ordinal.{0}) * a + ω ^ (3 : Ordinal.{0})) w₀ := enter
       simp only [List.length_map, tail'] at hrec
       simp only [List.length_cons] at hys_len
       omega
 
-/-- The original marker is also above both first residuals. -/
+/-- Five-step norm ladder: starting at `w ≥ 3` from any ordinal `≥ thirdMarker (r + 1)`
+below `Λ`, the Hardy computation passes through `residualCollapse (r + 1)` with clock `≥ 16`. -/
+private theorem thirdMarker_reaches_residualCollapse {fs : LimitSteps}
+    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+      ∃ w > x, hardy fs α x = hardy fs β w)
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
+    {r w : ℕ} {checkpoint : Ordinal.{0}}
+    (htop : checkpoint < limitOrdinal) (hthird : thirdMarker (r + 1) ≤ checkpoint)
+    (hw : 3 ≤ w) :
+    ∃ w' ≥ 16, hardy fs checkpoint w = hardy fs (residualCollapse (r + 1)) w' := by
+  let q := r + 1
+  let ρ := residualCollapse q
+  obtain ⟨η₂, ηω, ηΩ, ε₁, hρ_eps, hη₂_eps, hηω_eps, hηΩ_eps, hε₁_eps, _, hρ_lt_η₂, hη₂_lt_ηω,
+    hηω_lt_ηΩ, hηΩ_lt_ε₁, hε₁_lt_third, hρ_top, hη₂_top, hηω_top, hηΩ_top, hε₁_top, hρ_n, hη₂_n,
+    hηω_n, hηΩ_n, hε₁_n⟩ := residual_ladder r
+  obtain ⟨w₁, hw₁, e₁⟩ := hhit (x := w) htop (hε₁_lt_third.trans_le hthird) (by omega)
+  obtain ⟨w₂, hw₂, e₂⟩ := hhit (x := w₁) hε₁_top hηΩ_lt_ε₁ (by omega)
+  obtain ⟨w₃, hw₃, e₃⟩ := hhit (x := w₂) hηΩ_top hηω_lt_ηΩ (by omega)
+  obtain ⟨w₄, hw₄, e₄⟩ := hhit (x := w₃) hηω_top hη₂_lt_ηω (by omega)
+  have hρω_lt : ρ + ω < η₂ :=
+    eps_principal hη₂_eps hρ_lt_η₂ (omega0_lt_of_omega0_opow_eq_self hη₂_eps)
+  have hρω_n : norm (ρ + ω) = 7 := by
+    have hω3 : norm (ω : Ordinal.{0}) = 3 := by simpa using norm_omega_pow 1
+    rw [norm_eps_add hρ_eps omega0_ne_zero (omega0_lt_of_omega0_opow_eq_self hρ_eps), hρ_n, hω3]
+  obtain ⟨w₅, hw₅, e₅⟩ := hhit (x := w₄) hη₂_top hρω_lt (by omega)
+  have hmul1 : ω ^ ((1 : ℕ) : Ordinal.{0}) * ρ = ρ := omega_pow_mul_eps (d := 1) hρ_eps
+  have hmul1_top : ω ^ ((1 : ℕ) : Ordinal.{0}) * ρ < limitOrdinal := hmul1.symm ▸ hρ_top
+  have e₆ : hardy fs (ρ + ω) w₅ = hardy fs ρ (2 * w₅) := by
+    have h := hadd (d := 1) (α := ρ) hmul1_top w₅
+    rw [hmul1] at h
+    simpa [fgh_one] using h
+  exact ⟨2 * w₅, by omega, e₁.trans (e₂.trans (e₃.trans (e₄.trans (e₅.trans e₆))))⟩
+
+private theorem bad_length_lt_above_residuals {fs : LimitSteps}
+    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+      ∃ w > x, hardy fs α x = hardy fs β w)
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
+    {r m₂ : ℕ} {checkpoint : Ordinal.{0}}
+    (htop : checkpoint < limitOrdinal) (hthird : thirdMarker (r + 1) ≤ checkpoint)
+    (hm₂ : 3 ≤ m₂) (xs : List (T (Fin (r + 3)))) (h : Bad xs) :
+    xs.length < hardy fs checkpoint m₂ := by
+  obtain ⟨w', hw', heq⟩ := thirdMarker_reaches_residualCollapse hhit hadd htop hthird hm₂
+  rw [heq]
+  obtain ⟨_, _, _, _, hρ_eps, _, _, _, _, hR_lt_ρ, _, _, _, _, _, hρ_top, _⟩ := residual_ladder r
+  exact bad_length_lt_above_residuals_ge16 hhit hadd hρ_eps hρ_top hR_lt_ρ hw' xs h
+
+/-- The original marker is also above both first residuals, from input `3` onward. -/
 private theorem marker_bad_length_lt {fs : LimitSteps}
     (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
       ∃ w > x, hardy fs α x = hardy fs β w)
     (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
       hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
         hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
-    {r m₂ : ℕ} (hm₂ : 55 ≤ m₂) (xs : List (T (Fin (r + 3)))) (h : Bad xs) :
+    {r m₂ : ℕ} (hm₂ : 3 ≤ m₂) (xs : List (T (Fin (r + 3)))) (h : Bad xs) :
     xs.length < hardy fs (markerB (r + 1)) m₂ := by
-  exact bad_length_lt_above_residuals hhit hadd (marker_bounds _).1 (markerB_lt_limit _)
+  exact bad_length_lt_above_residuals hhit hadd (markerB_lt_limit _)
     (thirdMarker_lt_marker _).le hm₂ xs h
 
 /-- Three marker iterations already strictly exceed `xs.length` for any fundamental-sequence
@@ -564,18 +1007,18 @@ theorem bad_length_lt_hardy_level_of_goodFS {fs : LimitSteps} (hfs : GoodFS fs)
 
 /-- **Marker window, upper side.** For any fundamental-sequence system with global regularity
 and additive `ω^d`-padding, one evaluation of `H_{b_{n-2}}`, `b_{n-2} = ϑ(Ω^ω · (n-2) + Ω)`,
-at any input `w ≥ 83` exceeds the length of every bad sequence on `n ≥ 3` labels. -/
+at any input `w ≥ 3` exceeds the length of every bad sequence on `n ≥ 3` labels. -/
 theorem bad_length_lt_hardy_marker {fs : LimitSteps}
     (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
       ∃ w > x, hardy fs α x = hardy fs β w)
     (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
       hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
         hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
-    {n w : ℕ} (hn : 3 ≤ n) (hw : 83 ≤ w) (xs : List (T (Fin n))) (h : Bad xs) :
+    {n w : ℕ} (hn : 3 ≤ n) (hw : 3 ≤ w) (xs : List (T (Fin n))) (h : Bad xs) :
     xs.length < hardy fs (collapse (weight * ((n - 2 : ℕ) : Ordinal.{0}) + big)) w := by
   obtain ⟨r, rfl⟩ : ∃ r, n = r + 3 := ⟨n - 3, by omega⟩
   rw [show r + 3 - 2 = r + 1 by omega]
-  exact marker_bad_length_lt hhit hadd (by omega) xs h
+  exact marker_bad_length_lt hhit hadd hw xs h
 
 /-- Four marker iterations suffice at any input `x ≥ 2`: three bound `xs.length`, and the fourth
 pays the Ackermann diagonal `H_{ω^ω}(xs.length)`. -/
@@ -746,7 +1189,61 @@ theorem treeNumber_lt_hardy_pred {n : ℕ} (hn : 3 ≤ n) :
   rw [← hlen]
   exact bad_length_lt_hardy_pred hn xs hxs
 
-/-- The third canonical marker entry bounds `TREE(k+2)` for all inputs at least 55.
+/-- `maxLength k N` is the exact maximum length of an `N`-controlled bad sequence in `T (Fin k)`
+for every label count `k` and every vertex offset `N`. -/
+theorem maxLength_spec (k N : ℕ) :
+    IsGreatest {m : ℕ | ∃ xs : List (T (Fin k)), BadWL N xs ∧ xs.length = m} (maxLength k N) := by
+  let S : Set ℕ := {m : ℕ | ∃ xs : List (T (Fin k)), BadWL N xs ∧ xs.length = m}
+  have hne : S.Nonempty := ⟨0, [], ⟨by simp, by simp⟩, rfl⟩
+  have hup : BddAbove S := by
+    cases k with
+    | zero =>
+      refine ⟨0, ?_⟩
+      rintro m ⟨xs, _, rfl⟩
+      cases xs with
+      | nil => simp
+      | cons t _ => cases t with | node a _ => exact a.elim0
+    | succ r =>
+      let w₀ := max (3 * N + 2) 48
+      refine ⟨hardy semSteps (ω ^ (3 : Ordinal.{0}) * ord (.tree (r + 1) []) + ω ^ (3 : Ordinal.{0})) w₀, ?_⟩
+      rintro m ⟨xs, hxs, rfl⟩
+      have hbad : BadR (le (.tree (r + 1) [])) (xs.map encT) :=
+        badR_encT fun i j hij hj => hxs.no_emb i j hj hij
+      have hmem : ∀ u ∈ xs.map encT, Mem (.tree (r + 1) []) u := fun u hu => by
+        obtain ⟨t, _, rfl⟩ := List.mem_map.1 hu
+        exact Mem_encT t
+      have hwt : ∀ i (hi : i < (xs.map encT).length), (xs.map encT)[i].wt ≤ w₀ + 3 * i := fun i hi => by
+        have hi' : i < xs.length := by simpa using hi
+        simp only [List.getElem_map]
+        have h1 := wt_encT xs[i]
+        have h2 := hxs.size_le i hi'
+        omega
+      have hnorm : norm (ord (.tree (r + 1) [])) = 2 := by
+        rw [ord_leaf_level]; exact norm_collapse_level (r + 1)
+      have hrec := nqo_bad_length_le_of_step sem_hit_hardy sem_add_block
+        (ord (.tree (r + 1) [])) (.tree (r + 1) []) (by simp [WF]) rfl (xs.map encT) w₀
+        (by omega) hmem hwt hbad
+      simp only [List.length_map] at hrec
+      omega
+  exact ⟨Nat.sSup_mem hne hup, fun m hm => le_csSup hup hm⟩
+
+/-- The direct residual-collapse ordinal `ρ_k = ϑ(Ω^ω · k + ϑ(Ω · Θ_k + 1))` bounds `TREE(k+2)`
+for all inputs `w ≥ 16`, using only `(G3)` and `(G4)`. -/
+theorem treeNumber_lt_hardy_residualCollapse {fs : LimitSteps}
+    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
+      ∃ w > x, hardy fs α x = hardy fs β w)
+    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
+      hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
+        hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
+    {k w : ℕ} (hk : 1 ≤ k) (hw : 16 ≤ w) :
+    treeNumber (k + 2) < hardy fs (residualCollapse k) w := by
+  obtain ⟨r, rfl⟩ : ∃ r, k = r + 1 := ⟨k - 1, by omega⟩
+  obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec (r + 3)).1
+  rw [← hlen]
+  obtain ⟨_, _, _, _, hρ_eps, _, _, _, _, hR_lt_ρ, _, _, _, _, _, hρ_top, _⟩ := residual_ladder r
+  exact bad_length_lt_above_residuals_ge16 hhit hadd hρ_eps hρ_top hR_lt_ρ hw xs hxs
+
+/-- The third canonical marker entry bounds `TREE(k+2)` for all inputs at least `3`.
 Only Hardy-hit regularity (G3) and additive padding (G4) are required of `fs`. -/
 theorem treeNumber_lt_hardy_thirdMarker {fs : LimitSteps}
     (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
@@ -754,22 +1251,21 @@ theorem treeNumber_lt_hardy_thirdMarker {fs : LimitSteps}
     (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
       hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
         hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
-    {k w : ℕ} (hk : 1 ≤ k) (hw : 55 ≤ w) :
+    {k w : ℕ} (hk : 1 ≤ k) (hw : 3 ≤ w) :
     treeNumber (k + 2) < hardy fs (thirdMarker k) w := by
   obtain ⟨r, rfl⟩ : ∃ r, k = r + 1 := ⟨k - 1, by omega⟩
   obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec (r + 3)).1
   rw [← hlen]
-  exact bad_length_lt_above_residuals hhit hadd (first_residual_ranks r).1
-    (thirdMarker_lt_limit _) le_rfl hw xs hxs
+  exact bad_length_lt_above_residuals hhit hadd (thirdMarker_lt_limit _) le_rfl hw xs hxs
 
-/-- The original marker also suffices at input 55 under (G3) and (G4). -/
+/-- The original marker also suffices at input `3` under (G3) and (G4). -/
 theorem treeNumber_lt_hardy_marker_of_step {fs : LimitSteps}
     (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
       ∃ w > x, hardy fs α x = hardy fs β w)
     (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
       hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
         hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
-    {k w : ℕ} (hk : 1 ≤ k) (hw : 55 ≤ w) :
+    {k w : ℕ} (hk : 1 ≤ k) (hw : 3 ≤ w) :
     treeNumber (k + 2) < hardy fs (markerB k) w := by
   obtain ⟨r, rfl⟩ : ∃ r, k = r + 1 := ⟨k - 1, by omega⟩
   obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec (r + 3)).1
@@ -777,17 +1273,17 @@ theorem treeNumber_lt_hardy_marker_of_step {fs : LimitSteps}
   exact marker_bad_length_lt hhit hadd hw xs hxs
 
 /-- `TREE(n)` lies below one evaluation of the marker level `b_{n-2} = ϑ(Ω^ω · (n-2) + Ω)` at
-any input `w ≥ 83`, for any `GoodFS` fundamental-sequence system. -/
+any input `w ≥ 3`, for any `GoodFS` fundamental-sequence system. -/
 theorem treeNumber_lt_hardy_marker_of_goodFS {fs : LimitSteps} (hfs : GoodFS fs)
-    {n w : ℕ} (hn : 3 ≤ n) (hw : 83 ≤ w) :
+    {n w : ℕ} (hn : 3 ≤ n) (hw : 3 ≤ w) :
     treeNumber n < hardy fs (collapse (weight * ((n - 2 : ℕ) : Ordinal.{0}) + big)) w := by
   obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec n).1
   rw [← hlen]
   exact bad_length_lt_hardy_marker hfs.hit_norm hfs.add_block hn hw xs hxs
 
 /-- `TREE(n)` lies below one evaluation of the marker level `b_{n-2} = ϑ(Ω^ω · (n-2) + Ω)` at
-any input `w ≥ 83`. -/
-theorem treeNumber_lt_hardy_marker {n w : ℕ} (hn : 3 ≤ n) (hw : 83 ≤ w) :
+any input `w ≥ 3`. -/
+theorem treeNumber_lt_hardy_marker {n w : ℕ} (hn : 3 ≤ n) (hw : 3 ≤ w) :
     treeNumber n < hardy semSteps (collapse (weight * ((n - 2 : ℕ) : Ordinal.{0}) + big)) w := by
   obtain ⟨xs, hxs, hlen⟩ := (treeNumber_spec n).1
   rw [← hlen]

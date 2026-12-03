@@ -4,6 +4,7 @@ import TreeHardy
 depends; the expected output is `[propext, Classical.choice, Quot.sound]` for every line. -/
 
 #print axioms TreeHardy.TREE_spec
+#print axioms TreeHardy.maxLength_spec
 #print axioms TreeHardy.Lambda_eq_sup
 #print axioms TreeHardy.theta_nat
 #print axioms TreeHardy.fs_strictMono
@@ -16,6 +17,8 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.level_upper
 #print axioms TreeHardy.level_lower
 #print axioms TreeHardy.level_lower_of_le_TREE
+#print axioms TreeHardy.level_lower_three
+#print axioms TreeHardy.level_lower_full
 #print axioms TreeHardy.least_labels_at_level
 #print axioms TreeHardy.ordinal_minimality_uniform
 #print axioms TreeHardy.finite_composition_below
@@ -38,12 +41,16 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.main_of_goodFS
 #print axioms TreeHardy.level_upper_of_goodFS
 #print axioms TreeHardy.ordinal_minimality_of_goodFS
+#print axioms TreeHardy.level_lower_three_of_goodFS
 #print axioms TreeHardy.marker_window
 #print axioms TreeHardy.marker_upper_of_goodFS
 #print axioms TreeHardy.level_window
 #print axioms TreeHardy.tree_step
 #print axioms TreeHardy.tree_step_of_goodFS
 #print axioms TreeHardy.refined_marker_between
+#print axioms TreeHardy.residual_collapse_between
+#print axioms TreeHardy.residual_upper_of_components
+#print axioms TreeHardy.residual_upper
 #print axioms TreeHardy.refined_level_window
 #print axioms TreeHardy.refined_tree_step_of_components
 #print axioms TreeHardy.refined_tree_step_of_goodFS
@@ -70,9 +77,11 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 
 #print axioms TreeLean.Semantic.two_vertex_rank_between
 #print axioms TreeLean.Semantic.first_residual_least_marker_index
+#print axioms TreeLean.Semantic.residualCollapse_between
 
 #print axioms TreeLean.Semantic.regular_descent_pad_of_step
 #print axioms TreeLean.Semantic.NQO.nqo_bad_length_le_of_step
+#print axioms TreeLean.Semantic.treeNumber_lt_hardy_residualCollapse
 #print axioms TreeLean.Semantic.treeNumber_lt_hardy_thirdMarker
 #print axioms TreeLean.Semantic.treeNumber_lt_hardy_marker_of_step
 #print axioms TreeLean.Semantic.treeNumber_lt_hardy_level_of_step
@@ -80,5 +89,7 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeLean.Semantic.level_bracket_states
 #print axioms TreeLean.Semantic.clocked_lower_below
 #print axioms TreeLean.Semantic.clocked_lower_below_amp
+#print axioms TreeLean.Semantic.clocked_lower_three
+#print axioms TreeLean.Semantic.prepend_amplified_opening
 #print axioms TreeLean.Semantic.clocked_endpoint
 #print axioms TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ_of_norm_step

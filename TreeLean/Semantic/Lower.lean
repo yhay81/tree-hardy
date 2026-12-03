@@ -2047,7 +2047,7 @@ private theorem prepend_mixed_opening {r b : ℕ} (hr : 2 ≤ r)
 /-- **Amplified opening.** After the mixed opening of length `TREE(r + 1) + 1`, a block of
 amplifier trees paced by a `(TREE(r + 1) - 1)`-controlled one-label bad sequence raises the size
 budget available to the clocked Hardy codes to `TREE(r + 1) + 2 + fgh 3 (TREE(r + 1) + 8)`. -/
-private theorem prepend_amplified_opening {r b : ℕ} (hr : 2 ≤ r)
+theorem prepend_amplified_opening {r b : ℕ} (hr : 2 ≤ r)
     {ys : List (T (Option (Fin r)))} (legal : BadWL b ys)
     (shape : ∀ y ∈ ys, ∃ t c, y = timed ⟨0, by omega⟩ t c)
     (hroom : b ≤ treeNumber (r + 1) + 2 + fgh 3 (treeNumber (r + 1) + 8)) :
@@ -2083,6 +2083,551 @@ private theorem prepend_amplified_opening {r b : ℕ} (hr : 2 ≤ r)
     · exact hav s h u c he
     · obtain ⟨c', _, rfl⟩ := List.mem_map.1 h
       exact amp_avoids_timed _ z1 c' u c he
+  omega
+
+/-! ### Two-label opening for `TREE(3)` (`r = 1`, level `Θ₁ = SVO`) -/
+
+private abbrev T1 := T (Option (Fin 1))
+private abbrev d0 : Option (Fin 1) := some 0
+private def ckLf : T1 := T.leaf none
+private def ckStar (k : ℕ) : T1 := T.node none (List.replicate k ckLf)
+private def ckPath3 : T1 := T.node none [T.node none [ckLf]]
+private def r0 (cs : List T1) : T1 := T.node d0 cs
+
+private def wrap2 (c : T Unit) : T1 :=
+  r0 [ckLf, T.node none [T.map clockMap c]]
+
+private def openTail12 : List T1 :=
+  [r0 [ckLf, ckLf, ckPath3],
+   r0 [ckLf, ckLf, ckStar 3],
+   r0 (List.replicate 4 ckLf ++ [ckStar 2]),
+   r0 (List.replicate 3 ckLf ++ [ckStar 2]),
+   r0 (List.replicate 2 ckLf ++ [ckStar 2]),
+   r0 (List.replicate 8 ckLf ++ [ckStar 1]),
+   r0 (List.replicate 7 ckLf ++ [ckStar 1]),
+   r0 (List.replicate 6 ckLf ++ [ckStar 1]),
+   r0 (List.replicate 5 ckLf ++ [ckStar 1]),
+   r0 (List.replicate 4 ckLf ++ [ckStar 1]),
+   r0 (List.replicate 3 ckLf ++ [ckStar 1]),
+   r0 (List.replicate 2 ckLf ++ [ckStar 1])]
+
+private def open16 : List T1 :=
+  [T.node none [T.leaf d0],
+   r0 [r0 [ckLf]],
+   r0 [T.leaf d0, ckLf, ckLf],
+   r0 [ckStar 1, ckStar 1]] ++ openTail12
+
+private theorem open16_get_tail {i : ℕ} (hi : i < open16.length) (hi4 : 4 ≤ i) :
+    open16[i] = openTail12[i - 4]'(by
+      have hi16 : i < 16 := hi
+      change i - 4 < 12; omega) := by
+  have hi16 : i < 16 := hi
+  interval_cases i <;> rfl
+
+private theorem cnt_d0_replicate_ckLf (k : ℕ) : cntL d0 (List.replicate k ckLf) = 0 := by
+  induction k with
+  | zero => simp [cntL]
+  | succ k ih => rw [List.replicate_succ, cntL, ih]; simp [ckLf, T.leaf, cnt, cntL]
+
+private theorem cnt_d0_ckStar (k : ℕ) : cnt d0 (ckStar k) = 0 := by
+  simp [ckStar, cnt, cnt_d0_replicate_ckLf]
+
+private theorem cnt_d0_ckPath3 : cnt d0 ckPath3 = 0 := by
+  simp [ckPath3, ckLf, T.leaf, cnt, cntL]
+
+private theorem ck_d0_avoids_r0_pure {cs : List T1} (hp : ∀ c ∈ cs, cnt d0 c = 0) :
+    ¬ T.Emb (T.node none [T.leaf d0]) (r0 cs) := by
+  intro he
+  cases he with
+  | sub hm h =>
+    have hc := cnt_mono d0 h
+    rw [hp _ hm] at hc
+    simp [cnt, cntL] at hc
+
+private theorem two_clock_children_avoids_timed {cs : List T1}
+    (h2 : ∃ i j : Fin cs.length, i ≠ j ∧ 0 < cnt none (cs.get i) ∧ 0 < cnt none (cs.get j))
+    (u : T (Fin 1)) (c : T Unit) :
+    ¬ T.Emb (r0 cs) (timed (0 : Fin 1) u c) := by
+  obtain ⟨i, j, hij, hi, hj⟩ := h2
+  intro he
+  cases he with
+  | sub hm h =>
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl
+    · have hci := cnt_mono none (child_emb h _ _ rfl (cs.get i) (List.get_mem cs i))
+      rw [cnt_map_avoid some none (by simp)] at hci
+      omega
+    · have hc0 := cnt_mono d0 h
+      have hz : cnt d0 (T.map clockMap c) = 0 :=
+        cnt_map_avoid clockMap d0 (by simp [clockMap]) c
+      rw [hz] at hc0
+      simp only [r0, cnt, ite_true] at hc0
+      omega
+  | root _ _ _ f inj hh =>
+    have hfi : (f i).val = 1 := by
+      have hi' := cnt_mono none (hh i)
+      by_contra hne
+      have hlt : (f i).val < 2 := (f i).isLt
+      have h0 : f i = ⟨0, by simp⟩ := Fin.ext (by change (f i).val = 0; omega)
+      rw [h0] at hi'
+      change cnt none (cs.get i) ≤ cnt none (T.map some u) at hi'
+      rw [cnt_map_avoid some none (by simp)] at hi'
+      omega
+    have hfj : (f j).val = 1 := by
+      have hj' := cnt_mono none (hh j)
+      by_contra hne
+      have hlt : (f j).val < 2 := (f j).isLt
+      have h0 : f j = ⟨0, by simp⟩ := Fin.ext (by change (f j).val = 0; omega)
+      rw [h0] at hj'
+      change cnt none (cs.get j) ≤ cnt none (T.map some u) at hj'
+      rw [cnt_map_avoid some none (by simp)] at hj'
+      omega
+    exact hij (inj (Fin.ext (hfi.trans hfj.symm)))
+
+private theorem p2_avoids_timed (u : T (Fin 1)) (c : T Unit) :
+    ¬ T.Emb (r0 [r0 [ckLf]]) (timed (0 : Fin 1) u c) := by
+  intro he
+  cases he with
+  | sub hm h =>
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl
+    · have hc := cnt_mono none h
+      rw [cnt_map_avoid some none (by simp)] at hc
+      simp [r0, ckLf, T.leaf, cnt, cntL] at hc
+    · have hc := cnt_mono d0 h
+      rw [cnt_map_avoid clockMap d0 (by simp [clockMap])] at hc
+      simp [r0, cnt] at hc
+  | root _ _ _ f _ hh =>
+    have h0 := hh 0
+    have hlt : (f 0).val < 2 := (f 0).isLt
+    rcases (by omega : (f 0).val = 0 ∨ (f 0).val = 1) with hv | hv
+    · have hf0 : f 0 = 0 := Fin.ext hv; rw [hf0] at h0
+      change T.Emb (r0 [ckLf]) (T.map some u) at h0
+      have hc := cnt_mono none h0
+      rw [cnt_map_avoid some none (by simp)] at hc
+      simp [r0, ckLf, T.leaf, cnt, cntL] at hc
+    · have hf0 : f 0 = 1 := Fin.ext hv; rw [hf0] at h0
+      change T.Emb (r0 [ckLf]) (T.map clockMap c) at h0
+      have hc := cnt_mono d0 h0
+      rw [cnt_map_avoid clockMap d0 (by simp [clockMap])] at hc
+      simp [r0, cnt] at hc
+
+private theorem p5_avoids_one_big {cs : List T1} (hp : ∀ c ∈ cs, cnt d0 c = 0)
+    (hbig : ∀ i j : Fin cs.length, 2 ≤ (cs.get i).size → 2 ≤ (cs.get j).size → i = j) :
+    ¬ T.Emb (r0 [ckStar 1, ckStar 1]) (r0 cs) := by
+  intro he
+  cases he with
+  | sub hm h =>
+    have hc := cnt_mono d0 h
+    rw [hp _ hm] at hc
+    simp [r0, cnt] at hc
+  | root _ _ _ f inj hh =>
+    have h0 := emb_size_le (hh 0)
+    have h1 := emb_size_le (hh 1)
+    change 2 ≤ (cs.get (f 0)).size at h0
+    change 2 ≤ (cs.get (f 1)).size at h1
+    exact (by decide : (0 : Fin 2) ≠ 1) (inj (hbig (f 0) (f 1) h0 h1))
+
+private theorem many_children_avoids_wrap2 {cs : List T1} (h3 : 3 ≤ cs.length) (c : T Unit) :
+    ¬ T.Emb (r0 cs) (wrap2 c) := by
+  intro he
+  cases he with
+  | sub hm h =>
+    have hc := cnt_mono d0 h
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl
+    · simp [ckLf, T.leaf, r0, cnt, cntL] at hc
+    · have hz := cnt_map_avoid clockMap d0 (by simp [clockMap]) c
+      simp [r0, cnt, cntL, hz] at hc
+  | root _ _ _ f inj _ =>
+    have hcard := Fintype.card_le_of_injective f inj
+    simp only [Fintype.card_fin, List.length_cons, List.length_nil] at hcard
+    omega
+
+private theorem wrap2_reflect {c d : T Unit} (he : T.Emb (wrap2 c) (wrap2 d)) : T.Emb c d := by
+  cases he with
+  | sub hm h =>
+    have hc := cnt_mono d0 h
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl
+    · simp [ckLf, T.leaf, wrap2, r0, cnt, cntL] at hc
+    · have hz := cnt_map_avoid clockMap d0 (by simp [clockMap]) d
+      simp [wrap2, r0, cnt, cntL, hz] at hc
+  | root _ _ _ f _ hh =>
+    have h1 := hh 1
+    have hf1 : f 1 = ⟨1, by simp⟩ := by
+      by_contra hne
+      have hlt : (f 1).val < 2 := (f 1).isLt
+      have hf1_ne : (f 1).val ≠ 1 := fun hv => hne (Fin.ext hv)
+      have hf10 : f 1 = ⟨0, by simp⟩ := Fin.ext (by change (f 1).val = 0; omega)
+      rw [hf10] at h1
+      have hs := emb_size_le h1
+      have hpos := size_pos c
+      simp [ckLf, T.leaf, T.size, T.sizeL, size_map] at hs
+      omega
+    rw [hf1] at h1
+    change T.Emb (wrap none (T.map clockMap c)) (wrap none (T.map clockMap d)) at h1
+    exact of_not_not fun hno =>
+      not_emb_map clockMap (fun _ => ()) (fun _ => rfl) hno (wrap_reflect none h1)
+
+private theorem ov_ckLf : ov ckLf = 0 := by simp [ckLf, T.leaf, ov_node]
+
+private theorem sumW_replicate_zero_T1 : ∀ k : ℕ, sumW (List.replicate k (0 : Ordinal.{0})) = (k : Ordinal.{0})
+  | 0 => by simp [sumW]
+  | k + 1 => by
+    rw [List.replicate_succ, sumW_cons, sumW_replicate_zero_T1 k, opow_zero]
+    have h : (1 : Ordinal.{0}) + (k : Ordinal.{0}) = ((1 + k : ℕ) : Ordinal.{0}) := by norm_cast
+    rw [h, Nat.add_comm]
+
+private theorem ov_ckStar (k : ℕ) : ov (ckStar k) = (k : Ordinal.{0}) := by
+  rw [ckStar, ov_node, List.map_replicate, ov_ckLf, S]
+  have hp : (List.replicate k (0 : Ordinal.{0})).Pairwise (· ≥ ·) :=
+    List.pairwise_replicate.2 (Or.inr le_rfl)
+  rw [sortDesc_eq_of_pairwise hp, sumW_replicate_zero_T1]
+
+private theorem ov_ckPath3 : ov ckPath3 = ω := by
+  have h1 : ov (T.node none [ckLf]) = 1 := by
+    rw [ov_node, List.map_singleton, ov_ckLf, S, sortDesc_eq_of_pairwise (List.pairwise_singleton _ _)]
+    simp [sumW]
+  rw [ckPath3, ov_node, List.map_singleton, h1, S, sortDesc_eq_of_pairwise (List.pairwise_singleton _ _)]
+  simp [sumW]
+
+private theorem ov_r0_leaves_star (m : ℕ) {t : T1} (ht : 0 < ov t) :
+    ov (r0 (List.replicate m ckLf ++ [t])) = ω ^ ov t + (m : Ordinal.{0}) := by
+  have hp : (ov t :: List.replicate m (0 : Ordinal.{0})).Pairwise (· ≥ ·) := by
+    rw [List.pairwise_cons]
+    exact ⟨fun y hy => by rw [List.eq_of_mem_replicate hy]; exact ht.le,
+      List.pairwise_replicate.2 (Or.inr le_rfl)⟩
+  have hperm : (List.replicate m (0 : Ordinal.{0}) ++ [ov t]).Perm
+      (ov t :: List.replicate m (0 : Ordinal.{0})) := List.perm_append_singleton (ov t) _
+  rw [r0, ov_node, List.map_append, List.map_replicate, ov_ckLf, List.map_singleton,
+    S_congr hperm, S, sortDesc_eq_of_pairwise hp, sumW_cons, sumW_replicate_zero_T1]
+
+private def openTail12Ov : ℕ → Ordinal.{0}
+  | 0 => ω ^ (ω : Ordinal.{0}) + 2
+  | 1 => ω ^ (3 : Ordinal.{0}) + 2
+  | 2 => ω ^ (2 : Ordinal.{0}) + 4
+  | 3 => ω ^ (2 : Ordinal.{0}) + 3
+  | 4 => ω ^ (2 : Ordinal.{0}) + 2
+  | 5 => ω + 8 | 6 => ω + 7 | 7 => ω + 6
+  | 8 => ω + 5 | 9 => ω + 4 | 10 => ω + 3 | _ => ω + 2
+
+private theorem openTail12_ov (i : ℕ) (hi : i < openTail12.length) :
+    ov openTail12[i] = openTail12Ov i := by
+  have hi12 : i < 12 := by simpa [openTail12] using hi
+  have h2 : List.replicate 2 ckLf ++ [ckPath3] = [ckLf, ckLf, ckPath3] := rfl
+  have h2s : List.replicate 2 ckLf ++ [ckStar 3] = [ckLf, ckLf, ckStar 3] := rfl
+  interval_cases i
+  · change ov (r0 [ckLf, ckLf, ckPath3]) = _
+    rw [← h2, ov_r0_leaves_star 2 (ov_ckPath3 ▸ omega0_pos), ov_ckPath3]; simp [openTail12Ov]
+  · change ov (r0 [ckLf, ckLf, ckStar 3]) = _
+    rw [← h2s, ov_r0_leaves_star 2 (ov_ckStar 3 ▸ (by norm_cast)), ov_ckStar 3]; simp [openTail12Ov]
+  · change ov (r0 (List.replicate 4 ckLf ++ [ckStar 2])) = _
+    rw [ov_r0_leaves_star 4 (ov_ckStar 2 ▸ (by norm_cast)), ov_ckStar 2]; simp [openTail12Ov]
+  · change ov (r0 (List.replicate 3 ckLf ++ [ckStar 2])) = _
+    rw [ov_r0_leaves_star 3 (ov_ckStar 2 ▸ (by norm_cast)), ov_ckStar 2]; simp [openTail12Ov]
+  · change ov (r0 (List.replicate 2 ckLf ++ [ckStar 2])) = _
+    rw [ov_r0_leaves_star 2 (ov_ckStar 2 ▸ (by norm_cast)), ov_ckStar 2]; simp [openTail12Ov]
+  · change ov (r0 (List.replicate 8 ckLf ++ [ckStar 1])) = _
+    rw [ov_r0_leaves_star 8 (ov_ckStar 1 ▸ (by norm_cast)), ov_ckStar 1, Nat.cast_one, opow_one]; simp [openTail12Ov]
+  · change ov (r0 (List.replicate 7 ckLf ++ [ckStar 1])) = _
+    rw [ov_r0_leaves_star 7 (ov_ckStar 1 ▸ (by norm_cast)), ov_ckStar 1, Nat.cast_one, opow_one]; simp [openTail12Ov]
+  · change ov (r0 (List.replicate 6 ckLf ++ [ckStar 1])) = _
+    rw [ov_r0_leaves_star 6 (ov_ckStar 1 ▸ (by norm_cast)), ov_ckStar 1, Nat.cast_one, opow_one]; simp [openTail12Ov]
+  · change ov (r0 (List.replicate 5 ckLf ++ [ckStar 1])) = _
+    rw [ov_r0_leaves_star 5 (ov_ckStar 1 ▸ (by norm_cast)), ov_ckStar 1, Nat.cast_one, opow_one]; simp [openTail12Ov]
+  · change ov (r0 (List.replicate 4 ckLf ++ [ckStar 1])) = _
+    rw [ov_r0_leaves_star 4 (ov_ckStar 1 ▸ (by norm_cast)), ov_ckStar 1, Nat.cast_one, opow_one]; simp [openTail12Ov]
+  · change ov (r0 (List.replicate 3 ckLf ++ [ckStar 1])) = _
+    rw [ov_r0_leaves_star 3 (ov_ckStar 1 ▸ (by norm_cast)), ov_ckStar 1, Nat.cast_one, opow_one]; simp [openTail12Ov]
+  · change ov (r0 (List.replicate 2 ckLf ++ [ckStar 1])) = _
+    rw [ov_r0_leaves_star 2 (ov_ckStar 1 ▸ (by norm_cast)), ov_ckStar 1, Nat.cast_one, opow_one]; simp [openTail12Ov]
+
+private theorem openTail12_ov_strictAnti {i j : ℕ} (hi : i < openTail12.length)
+    (hj : j < openTail12.length) (hij : i < j) :
+    ov openTail12[j] < ov openTail12[i] := by
+  have hj12 : j < 12 := by simpa [openTail12] using hj
+  rw [openTail12_ov i hi, openTail12_ov j hj]
+  have h12 : (ω : Ordinal.{0}) + 8 < ω ^ (2 : Ordinal.{0}) + 2 := by
+    have hω2 : (ω : Ordinal.{0}) < ω ^ (2 : Ordinal.{0}) := by
+      simpa only [opow_one] using (isNormal_opow one_lt_omega0).strictMono (by norm_cast : (1 : Ordinal.{0}) < 2)
+    have hlt : (ω : Ordinal.{0}) + 8 < ω ^ (2 : Ordinal.{0}) :=
+      isPrincipal_add_omega0_opow 2 hω2 ((natCast_lt_omega0 8).trans hω2)
+    exact hlt.trans (lt_add_of_pos_right _ (by norm_cast))
+  have h23 : ω ^ (2 : Ordinal.{0}) + 4 < ω ^ (3 : Ordinal.{0}) + 2 := by
+    have hω3 : (ω : Ordinal.{0}) < ω ^ (3 : Ordinal.{0}) := by
+      simpa only [opow_one] using (isNormal_opow one_lt_omega0).strictMono (by norm_cast : (1 : Ordinal.{0}) < 3)
+    have hlt : ω ^ (2 : Ordinal.{0}) + 4 < ω ^ (3 : Ordinal.{0}) :=
+      isPrincipal_add_omega0_opow 3
+        ((isNormal_opow one_lt_omega0).strictMono (by norm_cast : (2 : Ordinal.{0}) < 3))
+        ((natCast_lt_omega0 4).trans hω3)
+    exact hlt.trans (lt_add_of_pos_right _ (by norm_cast))
+  have h3ω : ω ^ (3 : Ordinal.{0}) + 2 < ω ^ (ω : Ordinal.{0}) + 2 := by
+    have hωω : (ω : Ordinal.{0}) < ω ^ (ω : Ordinal.{0}) := by
+      simpa only [opow_one] using (isNormal_opow one_lt_omega0).strictMono one_lt_omega0
+    have hlt : ω ^ (3 : Ordinal.{0}) + 2 < ω ^ (ω : Ordinal.{0}) :=
+      isPrincipal_add_omega0_opow ω
+        ((isNormal_opow one_lt_omega0).strictMono (natCast_lt_omega0 3))
+        ((natCast_lt_omega0 2).trans hωω)
+    exact hlt.trans (lt_add_of_pos_right _ (by norm_cast))
+  have hstep : ∀ k < 11, openTail12Ov (k + 1) < openTail12Ov k := by
+    intro k hk
+    interval_cases k
+    · exact h3ω
+    · exact h23
+    · exact (add_lt_add_iff_left _).2 (by norm_cast)
+    · exact (add_lt_add_iff_left _).2 (by norm_cast)
+    · exact h12
+    · exact (add_lt_add_iff_left _).2 (by norm_cast)
+    · exact (add_lt_add_iff_left _).2 (by norm_cast)
+    · exact (add_lt_add_iff_left _).2 (by norm_cast)
+    · exact (add_lt_add_iff_left _).2 (by norm_cast)
+    · exact (add_lt_add_iff_left _).2 (by norm_cast)
+    · exact (add_lt_add_iff_left _).2 (by norm_cast)
+  have hchain : ∀ {a b : ℕ}, a < b → b < 12 → openTail12Ov b < openTail12Ov a := by
+    intro a b hab
+    induction hab with
+    | refl => intro hb; exact hstep a (by omega)
+    | @step m _ ih => intro hb; exact (hstep m (by omega)).trans (ih (by omega))
+  exact hchain hij hj12
+
+private theorem cntL_zero_of_all {cs : List T1} (hp : ∀ c ∈ cs, cnt d0 c = 0) :
+    cntL d0 cs = 0 := by
+  induction cs with
+  | nil => rfl
+  | cons a as ih =>
+    simp only [cntL, hp a (by simp), zero_add]
+    exact ih fun b hb => hp b (List.mem_cons_of_mem _ hb)
+
+private theorem openTail12_shape (t : T1) (ht : t ∈ openTail12) :
+    ∃ cs : List T1, t = r0 cs ∧ 3 ≤ cs.length ∧
+      (∀ c ∈ cs, cnt d0 c = 0) ∧
+      (∀ i j : Fin cs.length, 2 ≤ (cs.get i).size → 2 ≤ (cs.get j).size → i = j) ∧
+      (∃ i j : Fin cs.length, i ≠ j ∧ 0 < cnt none (cs.get i) ∧ 0 < cnt none (cs.get j)) := by
+  have hrep : ∀ (m : ℕ) (b : T1), 2 ≤ m → cnt d0 b = 0 → 0 < cnt none b →
+      ∃ cs : List T1, r0 (List.replicate m ckLf ++ [b]) = r0 cs ∧ 3 ≤ cs.length ∧
+        (∀ c ∈ cs, cnt d0 c = 0) ∧
+        (∀ i j : Fin cs.length, 2 ≤ (cs.get i).size → 2 ≤ (cs.get j).size → i = j) ∧
+        (∃ i j : Fin cs.length, i ≠ j ∧ 0 < cnt none (cs.get i) ∧ 0 < cnt none (cs.get j)) := by
+    intro m b hm hbd0 hbck
+    refine ⟨List.replicate m ckLf ++ [b], rfl, by simp; omega, ?_, ?_, ?_⟩
+    · intro c hc
+      rcases List.mem_append.1 hc with h1 | h2
+      · rw [List.eq_of_mem_replicate h1]; simp [ckLf, T.leaf, cnt, cntL]
+      · obtain rfl := List.mem_singleton.1 h2; exact hbd0
+    · intro i j hi hj
+      have hne : ∀ x : Fin (List.replicate m ckLf ++ [b]).length,
+          2 ≤ ((List.replicate m ckLf ++ [b]).get x).size → x.val = m := by
+        intro x hx
+        by_cases hxm : x.val < m
+        · have heq : (List.replicate m ckLf ++ [b]).get x = ckLf := by
+            simp [List.getElem_append_left, hxm]
+          rw [heq] at hx
+          simp [ckLf, T.leaf, T.size, T.sizeL] at hx
+        · have hlen : (List.replicate m ckLf ++ [b]).length = m + 1 := by simp
+          omega
+      exact Fin.ext ((hne i hi).trans (hne j hj).symm)
+    · refine ⟨⟨0, by simp⟩, ⟨1, by simp; omega⟩, by simp,
+        by simp [List.getElem_append_left, show 0 < m by omega, ckLf, T.leaf, cnt, cntL],
+        by simp [List.getElem_append_left, show 1 < m by omega, ckLf, T.leaf, cnt, cntL]⟩
+  have h2p : r0 [ckLf, ckLf, ckPath3] = r0 (List.replicate 2 ckLf ++ [ckPath3]) := rfl
+  have h2s : r0 [ckLf, ckLf, ckStar 3] = r0 (List.replicate 2 ckLf ++ [ckStar 3]) := rfl
+  simp only [openTail12, List.mem_cons, List.not_mem_nil, or_false] at ht
+  rcases ht with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact h2p ▸ hrep 2 ckPath3 le_rfl cnt_d0_ckPath3 (by simp [ckPath3, cnt])
+  · exact h2s ▸ hrep 2 (ckStar 3) le_rfl (cnt_d0_ckStar 3) (by simp [ckStar, cnt])
+  · exact hrep 4 (ckStar 2) (by decide) (cnt_d0_ckStar 2) (by simp [ckStar, cnt])
+  · exact hrep 3 (ckStar 2) (by decide) (cnt_d0_ckStar 2) (by simp [ckStar, cnt])
+  · exact hrep 2 (ckStar 2) le_rfl (cnt_d0_ckStar 2) (by simp [ckStar, cnt])
+  · exact hrep 8 (ckStar 1) (by decide) (cnt_d0_ckStar 1) (by simp [ckStar, cnt])
+  · exact hrep 7 (ckStar 1) (by decide) (cnt_d0_ckStar 1) (by simp [ckStar, cnt])
+  · exact hrep 6 (ckStar 1) (by decide) (cnt_d0_ckStar 1) (by simp [ckStar, cnt])
+  · exact hrep 5 (ckStar 1) (by decide) (cnt_d0_ckStar 1) (by simp [ckStar, cnt])
+  · exact hrep 4 (ckStar 1) (by decide) (cnt_d0_ckStar 1) (by simp [ckStar, cnt])
+  · exact hrep 3 (ckStar 1) (by decide) (cnt_d0_ckStar 1) (by simp [ckStar, cnt])
+  · exact hrep 2 (ckStar 1) le_rfl (cnt_d0_ckStar 1) (by simp [ckStar, cnt])
+
+/-- **Two-label opening for `TREE(3)`** (`r = 1`): 16 explicit trees plus a `14`-controlled
+one-label clock block `wrap2 c` give a `1`-controlled bad sequence in `Option (Fin 1)` of length
+at least `16 + fgh 3 23`, none of whose trees embeds into any clocked code `timed 0 u c`. -/
+private theorem one_label_opening :
+    ∃ pre : List T1, BadWL 1 pre ∧ 16 + fgh 3 23 ≤ pre.length ∧
+      ∀ s ∈ pre, ∀ (u : T (Fin 1)) (c : T Unit), ¬ T.Emb s (timed (0 : Fin 1) u c) := by
+  obtain ⟨cs, hcs, hcslen⟩ := clock_uniform 14 (by decide)
+  have h16_len : open16.length = 16 := rfl
+  have h16_bad : BadWL 1 open16 := by
+    constructor
+    · intro i hi
+      have hi16 : i < 16 := h16_len ▸ hi
+      interval_cases i <;>
+        simp [open16, openTail12, r0, ckPath3, ckStar, ckLf, T.leaf, T.size, T.sizeL,
+          List.replicate]
+    · intro i j hj hij he
+      have hj16 : j < 16 := h16_len ▸ hj
+      have hi16 : i < 16 := hij.trans hj16
+      have hcnt1 : ∀ t ∈ openTail12, cnt d0 t = 1 := fun t ht => by
+        obtain ⟨cs', rfl, _, hp, _, _⟩ := openTail12_shape t ht
+        simp [r0, cnt, cntL_zero_of_all hp]
+      have hj_tail : ∀ (hj4 : 4 ≤ j), open16[j]'hj ∈ openTail12 := fun hj4 => by
+        rw [open16_get_tail hj hj4]; exact List.getElem_mem _
+      rcases (show i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ 4 ≤ i by omega) with
+        rfl | rfl | rfl | rfl | hi4
+      · rcases (show j = 1 ∨ j = 2 ∨ j = 3 ∨ 4 ≤ j by omega) with rfl | rfl | rfl | hj4
+        · change T.Emb (T.node none [T.leaf d0]) (r0 [r0 [ckLf]]) at he
+          cases he with
+          | sub hm h =>
+            obtain rfl := List.mem_singleton.1 hm
+            exact ck_d0_avoids_r0_pure (fun c hc => by
+              obtain rfl := List.mem_singleton.1 hc; simp [ckLf, T.leaf, cnt, cntL]) h
+        · change T.Emb (T.node none [T.leaf d0]) (r0 [T.leaf d0, ckLf, ckLf]) at he
+          cases he with
+          | sub hm h =>
+            simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+            rcases hm with rfl | rfl | rfl
+            · have hs := emb_size_le h; simp [T.size, T.sizeL] at hs
+            · have hc := cnt_mono d0 h; simp [ckLf, T.leaf, cnt, cntL] at hc
+            · have hc := cnt_mono d0 h; simp [ckLf, T.leaf, cnt, cntL] at hc
+        · change T.Emb (T.node none [T.leaf d0]) (r0 [ckStar 1, ckStar 1]) at he
+          exact ck_d0_avoids_r0_pure (fun c hc => by
+            simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+            rcases hc with rfl | rfl <;> exact cnt_d0_ckStar 1) he
+        · obtain ⟨cs', hcs', _, hp, _, _⟩ := openTail12_shape _ (hj_tail hj4)
+          change T.Emb (T.node none [T.leaf d0]) (open16[j]'hj) at he
+          rw [hcs'] at he
+          exact ck_d0_avoids_r0_pure hp he
+      · rcases (show j = 2 ∨ j = 3 ∨ 4 ≤ j by omega) with rfl | rfl | hj4
+        · change T.Emb (r0 [r0 [ckLf]]) (r0 [T.leaf d0, ckLf, ckLf]) at he
+          cases he with
+          | sub hm h =>
+            simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+            rcases hm with rfl | rfl | rfl
+            · have hs := emb_size_le h; simp [r0, ckLf, T.leaf, T.size, T.sizeL] at hs
+            · have hc := cnt_mono d0 h; simp [r0, ckLf, T.leaf, cnt, cntL] at hc
+            · have hc := cnt_mono d0 h; simp [r0, ckLf, T.leaf, cnt, cntL] at hc
+          | root _ _ _ f _ hh =>
+            have h0 := hh 0
+            have hlt : (f 0).val < 3 := (f 0).isLt
+            rcases (by omega : (f 0).val = 0 ∨ (f 0).val = 1 ∨ (f 0).val = 2) with hv | hv | hv
+            · have hf : f 0 = 0 := Fin.ext hv; rw [hf] at h0
+              have hs := emb_size_le h0; simp [r0, ckLf, T.leaf, T.size, T.sizeL] at hs
+            · have hf : f 0 = 1 := Fin.ext hv; rw [hf] at h0
+              have hc := cnt_mono d0 h0; simp [r0, ckLf, T.leaf, cnt, cntL] at hc
+            · have hf : f 0 = 2 := Fin.ext hv; rw [hf] at h0
+              have hc := cnt_mono d0 h0; simp [r0, ckLf, T.leaf, cnt, cntL] at hc
+        · have hc := cnt_mono d0 he
+          change cnt d0 (r0 [r0 [ckLf]]) ≤ cnt d0 (r0 [ckStar 1, ckStar 1]) at hc
+          simp [r0, ckLf, ckStar, T.leaf, cnt, cntL, List.replicate] at hc
+        · have hc := cnt_mono d0 he
+          have h1 := hcnt1 _ (hj_tail hj4)
+          change cnt d0 (r0 [r0 [ckLf]]) ≤ cnt d0 (open16[j]'hj) at hc
+          rw [h1] at hc
+          simp [r0, ckLf, T.leaf, cnt, cntL] at hc
+      · rcases (show j = 3 ∨ 4 ≤ j by omega) with rfl | hj4
+        · have hc := cnt_mono d0 he
+          change cnt d0 (r0 [T.leaf d0, ckLf, ckLf]) ≤ cnt d0 (r0 [ckStar 1, ckStar 1]) at hc
+          simp [r0, ckLf, ckStar, T.leaf, cnt, cntL, List.replicate] at hc
+        · have hc := cnt_mono d0 he
+          have h1 := hcnt1 _ (hj_tail hj4)
+          change cnt d0 (r0 [T.leaf d0, ckLf, ckLf]) ≤ cnt d0 (open16[j]'hj) at hc
+          rw [h1] at hc
+          simp [r0, ckLf, T.leaf, cnt, cntL] at hc
+      · obtain ⟨cs', hcs', _, hp, hbig, _⟩ := openTail12_shape _ (hj_tail (by omega))
+        change T.Emb (r0 [ckStar 1, ckStar 1]) (open16[j]'hj) at he
+        rw [hcs'] at he
+        exact p5_avoids_one_big hp hbig he
+      · have hi' := open16_get_tail (hij.trans hj) hi4
+        have hj' := open16_get_tail hj (by omega : 4 ≤ j)
+        rw [hi', hj'] at he
+        exact (ov_mono he).not_gt
+          (openTail12_ov_strictAnti (by change i - 4 < 12; omega) (by change j - 4 < 12; omega) (by omega))
+  let blk := cs.map wrap2
+  have hblk_bad : BadWL (1 + open16.length) blk := by
+    constructor
+    · intro i hi
+      have hi' : i < cs.length := by simpa [blk] using hi
+      have h := hcs.size_le i hi'
+      simp only [blk, List.getElem_map, wrap2, r0, ckLf, T.leaf, T.size, T.sizeL, size_map, h16_len]
+      omega
+    · intro i j hj hij e
+      simp only [blk, List.getElem_map] at e
+      exact hcs.no_emb i j (by simpa [blk] using hj) hij (wrap2_reflect e)
+  have hwrap2_pure : ∀ c : T Unit, ∀ t ∈ [ckLf, T.node none [T.map clockMap c]], cnt d0 t = 0 := by
+    intro c t ht
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ht
+    rcases ht with rfl | rfl
+    · simp [ckLf, T.leaf, cnt, cntL]
+    · have hz := cnt_map_avoid clockMap d0 (by simp [clockMap]) c
+      simp [cnt, cntL, hz]
+  have hcross : ∀ s ∈ open16, ∀ t ∈ blk, ¬ T.Emb s t := by
+    intro s hs t ht he
+    obtain ⟨c, _, rfl⟩ := List.mem_map.1 ht
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hs
+    have hi16 : i < 16 := h16_len ▸ hi
+    have hcnt_w : cnt d0 (wrap2 c) = 1 := by
+      have hz := cnt_map_avoid clockMap d0 (by simp [clockMap]) c
+      simp [wrap2, r0, ckLf, T.leaf, cnt, cntL, hz]
+    rcases (show i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ 4 ≤ i by omega) with
+      rfl | rfl | rfl | rfl | hi4
+    · exact ck_d0_avoids_r0_pure (hwrap2_pure c) he
+    · have hc := cnt_mono d0 he; rw [hcnt_w] at hc
+      change cnt d0 (r0 [r0 [ckLf]]) ≤ 1 at hc
+      simp [r0, ckLf, T.leaf, cnt, cntL] at hc
+    · have hc := cnt_mono d0 he; rw [hcnt_w] at hc
+      change cnt d0 (r0 [T.leaf d0, ckLf, ckLf]) ≤ 1 at hc
+      simp [r0, ckLf, T.leaf, cnt, cntL] at hc
+    · refine p5_avoids_one_big (hwrap2_pure c) (fun a b ha hb => ?_) he
+      have hne0 : ∀ x : Fin [ckLf, T.node none [T.map clockMap c]].length,
+          2 ≤ ([ckLf, T.node none [T.map clockMap c]].get x).size → x.val = 1 := by
+        intro x hx
+        have hlt : x.val < 2 := x.isLt
+        by_cases hx0 : x.val = 0
+        · have hx' : x = 0 := Fin.ext hx0; rw [hx'] at hx
+          simp [ckLf, T.leaf, T.size, T.sizeL] at hx
+        · omega
+      exact Fin.ext ((hne0 a ha).trans (hne0 b hb).symm)
+    · have hmem : open16[i]'hi ∈ openTail12 := by
+        rw [open16_get_tail hi hi4]; exact List.getElem_mem _
+      obtain ⟨cs', hcs', hlen3, _, _, _⟩ := openTail12_shape _ hmem
+      rw [hcs'] at he
+      exact many_children_avoids_wrap2 hlen3 c he
+  refine ⟨open16 ++ blk, append_badWL h16_bad hblk_bad hcross, ?_, ?_⟩
+  · simp only [List.length_append, h16_len, blk, List.length_map]
+    change fgh 3 23 ≤ cs.length at hcslen
+    omega
+  · intro s hs u c he
+    rcases List.mem_append.1 hs with h1 | h2
+    · obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem h1
+      have hi16 : i < 16 := h16_len ▸ hi
+      rcases (show i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ 4 ≤ i by omega) with
+        rfl | rfl | rfl | rfl | hi4
+      · exact mixed_avoids (0 : Fin 1) (0 : Fin 1) (t := T.leaf d0) (by simp [cnt, cntL]) u c he
+      · exact p2_avoids_timed u c he
+      · exact two_clock_children_avoids_timed (cs := [T.leaf d0, ckLf, ckLf])
+          ⟨⟨1, by decide⟩, ⟨2, by decide⟩, by decide,
+            by simp [ckLf, T.leaf, cnt, cntL], by simp [ckLf, T.leaf, cnt, cntL]⟩ u c he
+      · exact two_clock_children_avoids_timed (cs := [ckStar 1, ckStar 1])
+          ⟨⟨0, by decide⟩, ⟨1, by decide⟩, by decide,
+            by simp [ckStar, cnt], by simp [ckStar, cnt]⟩ u c he
+      · have hmem : open16[i]'hi ∈ openTail12 := by
+          rw [open16_get_tail hi hi4]; exact List.getElem_mem _
+        obtain ⟨cs', hcs', _, _, _, h2ck⟩ := openTail12_shape _ hmem
+        rw [hcs'] at he
+        exact two_clock_children_avoids_timed h2ck u c he
+    · obtain ⟨c', _, rfl⟩ := List.mem_map.1 h2
+      exact two_clock_children_avoids_timed (cs := [ckLf, T.node none [T.map clockMap c']])
+        ⟨⟨0, by simp⟩, ⟨1, by simp⟩, by simp,
+          by simp [ckLf, T.leaf, cnt, cntL], by simp [cnt]⟩ u c he
+
+private theorem prepend_one_label_opening {b : ℕ}
+    {ys : List (T (Option (Fin 1)))} (legal : BadWL b ys)
+    (shape : ∀ y ∈ ys, ∃ t c, y = timed (0 : Fin 1) t c)
+    (hroom : b ≤ 17 + fgh 3 23) :
+    ys.length < treeNumber 3 := by
+  obtain ⟨pre, hp, hlen, hav⟩ := one_label_opening
+  have htotal := prepend_disjoint_opening hp legal (by omega) fun s hs y hy he => by
+    obtain ⟨u, c, rfl⟩ := shape y hy
+    exact hav s hs u c he
+  change pre.length + ys.length + 1 ≤ treeNumber 3 at htotal
   omega
 
 /-! ## 7. Fast-growing dominance (`fgh 3`), main lower bound, and ordinal minimality -/
@@ -2212,7 +2757,7 @@ private theorem fgh_room (k : ℕ) : 4 * (g_fgh k + k + 10) ≤ A_fgh k := by
 under (G2), given an opening that accepts the clocked codes
 at size budget `A_fgh k`. -/
 private theorem clocked_lower_core {s : LimitSteps} (hstep : NormStep s)
-    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
+    {r k x : ℕ} (hr : 1 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))
     (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
     (opening : ∀ ys : List (T (Option (Fin r))), BadWL (A_fgh k) ys →
@@ -2262,7 +2807,7 @@ theorem clocked_lower_below {s : LimitSteps} (hstep : NormStep s)
     (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
     (hopen : fgh 3 (k + 8) ≤ treeNumber (r + 1) + 2) :
     fgh 3 (hardy s a x + 8) < treeNumber (r + 2) :=
-  clocked_lower_core hstep hr hk ha hnorm hx fun _ legal shape => by
+  clocked_lower_core hstep (by omega) hk ha hnorm hx fun _ legal shape => by
     have := prepend_mixed_opening hr legal shape hopen
     omega
 
@@ -2272,7 +2817,7 @@ theorem clocked_lower_below_amp {s : LimitSteps} (hstep : NormStep s)
     (ha : a < collapse (weight * (r : Ordinal.{0})))
     (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k) (hkT : k ≤ treeNumber (r + 1)) :
     fgh 3 (hardy s a x + 8) < treeNumber (r + 2) :=
-  clocked_lower_core hstep hr hk ha hnorm hx fun _ legal shape =>
+  clocked_lower_core hstep (by omega) hk ha hnorm hx fun _ legal shape =>
     prepend_amplified_opening hr legal shape (by
       have := fgh_mono 3 (show k + 8 ≤ treeNumber (r + 1) + 8 by omega)
       unfold A_fgh
@@ -2317,25 +2862,51 @@ private theorem clocked_level_below_amp {s : LimitSteps} (hstep : NormStep s)
   rw [hardy_limit _ hlim]
   exact clocked_lower_below_amp hstep hr hk (s.lt _ hlim x) hnorm hx hkT
 
-/-- **One Hardy step below the next value of `TREE`.** For `r ≥ 2`, every input up to
-`TREE(r + 1)` keeps the Hardy function at `Θ_r` below `TREE(r + 2)` under (G2).
-The amplified opening (`prepend_amplified_opening`) supplies the
-size budget for clocked codes at inputs as large as `TREE(r + 1)`. -/
-theorem level_lt_TREE_of_le_TREE_succ_of_norm_step {s : LimitSteps} (hstep : NormStep s)
-    {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
-    hardy s (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) := by
-  have hT := treeNumber_ge_fgh3 (n := r + 1) (by omega)
-  have h := clocked_level_below_amp hstep hr (k := treeNumber (r + 1)) (by omega) hx le_rfl
-  have hroom := fgh_room (hardy s (collapse (weight * (r : Ordinal.{0}))) x)
+/-- **Small Veblen Ordinal (`Θ₁`) lower bound for `TREE(3)` under `(G2)`.**
+Using the 16-tree two-label opening plus the `14`-controlled one-label clock block,
+`f₃(H^s_{Θ₁}(x) + 8) < TREE(3)` holds for every input `x ≤ 15` (and in particular at
+`x = TREE(2) = 3`). -/
+theorem clocked_lower_three {s : LimitSteps} (hstep : NormStep s)
+    {x : ℕ} (hx : x ≤ 15) :
+    fgh 3 (hardy s (collapse (weight * (1 : Ordinal.{0}))) x + 8) < treeNumber 3 := by
+  obtain ⟨hlim, hnorm⟩ := positive_level_bracket hstep (i := 1) (k := 15) (x := x)
+    le_rfl (by omega)
+  rw [← Nat.cast_one, hardy_limit _ hlim]
+  exact clocked_lower_core hstep (r := 1) (k := 15) le_rfl (by decide)
+    (s.lt _ hlim x) hnorm hx fun _ legal shape =>
+      prepend_one_label_opening legal shape (by change fgh 3 23 ≤ 17 + fgh 3 23; omega)
+
+/-- Direct `Θ₁ = SVO` lower bound for `TREE(3)` at every input `x ≤ 15` under `(G2)`. -/
+theorem level_lt_TREE_three_of_norm_step {s : LimitSteps} (hstep : NormStep s)
+    {x : ℕ} (hx : x ≤ 15) :
+    hardy s (collapse (weight * (1 : Ordinal.{0}))) x < treeNumber 3 := by
+  have h := clocked_lower_three hstep hx
+  have hroom := fgh_room (hardy s (collapse (weight * (1 : Ordinal.{0}))) x)
+  change A_fgh _ < _ at h
   omega
 
+/-- **One Hardy step below the next value of `TREE`.** For every `r ≥ 1` (including `r = 1`,
+`TREE(3)` at `Θ₁ = SVO`), every input up to `TREE(r + 1)` keeps the Hardy function at `Θ_r`
+below `TREE(r + 2)` under `(G2)`. -/
+theorem level_lt_TREE_of_le_TREE_succ_of_norm_step {s : LimitSteps} (hstep : NormStep s)
+    {r x : ℕ} (hr : 1 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
+    hardy s (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) := by
+  rcases hr.eq_or_lt with rfl | hr2
+  · rw [treeNumber_two] at hx
+    simpa only [Nat.cast_one] using level_lt_TREE_three_of_norm_step hstep (by omega)
+  · have hT := treeNumber_ge_fgh3 (n := r + 1) (by omega)
+    have h := clocked_level_below_amp hstep hr2 (k := treeNumber (r + 1)) (by omega) hx le_rfl
+    have hroom := fgh_room (hardy s (collapse (weight * (r : Ordinal.{0}))) x)
+    omega
+
 theorem level_lt_TREE_of_le_TREE_succ_of_goodFS {s : LimitSteps} (hs : GoodFS s)
-    {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
+    {r x : ℕ} (hr : 1 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
     hardy s (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) :=
   level_lt_TREE_of_le_TREE_succ_of_norm_step hs.norm_step hr hx
 
-/-- **One Hardy step below the next value of `TREE`** for the canonical fundamental sequences. -/
-theorem level_lt_TREE_of_le_TREE_succ {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
+/-- **One Hardy step below the next value of `TREE`** for the canonical fundamental sequences
+(for every `r ≥ 1`, including `r = 1`, `TREE(3)`). -/
+theorem level_lt_TREE_of_le_TREE_succ {r x : ℕ} (hr : 1 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
     hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) :=
   level_lt_TREE_of_le_TREE_succ_of_goodFS semSteps_goodFS hr hx
 

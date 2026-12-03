@@ -1099,65 +1099,78 @@ theorem shiftOmega_monomial (q d n : ℕ) :
   simpa only [U, principalStepShiftOmega, dite_eq_right hnot0, ite_true, Multiple.stepShiftOmega,
     dite_eq_left hc1, hc1_choose, mul_zero, add_zero] using h
 
+private theorem monomial_lt_collapse_mul_level_succ (q' d : ℕ) :
+    collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}) + big ^ (d + 1)) <
+      collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}) +
+        big ^ (d + 1) * collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}))) := by
+  have hq_lt : weight * ((q' + 1 : ℕ) : Ordinal.{0}) < endpoint :=
+    mul_lt_mul_of_pos_left (natCast_lt_omega0 _) (opow_pos ω (Omega_pos goodOmega_omegaOne))
+  have hθ_big : collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0})) < big :=
+    collapse_countable _ hq_lt.le
+  have h1_lt : (1 : Ordinal.{0}) < collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0})) :=
+    eps_one_lt (collapse_level_eps q')
+  have harg_hi : weight * ((q' + 1 : ℕ) : Ordinal.{0}) +
+      big ^ (d + 1) * collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0})) < endpoint :=
+    W_mul_add_lt_omega (power_digit_lt_weight (d + 1) hθ_big)
+  have harg_lt : weight * ((q' + 1 : ℕ) : Ordinal.{0}) + big ^ (d + 1) <
+      weight * ((q' + 1 : ℕ) : Ordinal.{0}) +
+        big ^ (d + 1) * collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0})) := by
+    refine (add_lt_add_iff_left _).2 ?_
+    simpa only [mul_one] using (mul_lt_mul_iff_right₀ (pow_pos' goodOmega_omegaOne (d + 1))).2 h1_lt
+  have heps : ω ^ collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}) +
+        big ^ (d + 1) * collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}))) =
+      collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}) +
+        big ^ (d + 1) * collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}))) :=
+    high_candidate_epsilon
+      ((big_le_weight_mul_succ q').trans le_self_add)
+      (collapse_isLeast harg_hi.le).1
+  refine (collapse_lt_iff harg_lt harg_hi.le).2
+    ((affordable_epsilon (harg_lt.le.trans harg_hi.le) heps).2 fun j => ?_)
+  rw [dig_W_mul_add]
+  by_cases hjd : j = d + 1
+  · subst hjd
+    have hd1 : dig big (d + 1) (big ^ (d + 1)) = 1 := by
+      simpa using dig_top goodOmega_omegaOne (k := d + 1) (one_lt_Omega goodOmega_omegaOne)
+        (pow_pos' goodOmega_omegaOne (d + 1))
+    rw [hd1]; exact eps_one_lt heps
+  · rcases lt_or_gt_of_ne hjd with hlt' | hgt'
+    · rw [dig_dvd_zero (dvd_refl _) hlt']; exact eps_pos heps
+    · rw [dig_eq_zero_of_lt goodOmega_omegaOne (pow_lt_pow' goodOmega_omegaOne hgt')]
+      exact eps_pos heps
+
 private theorem monomial_le_collapse_mul_level (q d : ℕ) :
     collapse (weight * q + big ^ (d + 1)) ≤
       collapse (weight * q + big ^ (d + 1) * collapse (weight * q)) := by
   cases q with
-  | zero =>
-    simp [collapse_zero]
-  | succ q' =>
-    have hq_lt : weight * ((q' + 1 : ℕ) : Ordinal.{0}) < endpoint :=
-      mul_lt_mul_of_pos_left (natCast_lt_omega0 _) (opow_pos ω (Omega_pos goodOmega_omegaOne))
-    have hθ_big : collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0})) < big :=
-      collapse_countable _ hq_lt.le
-    have h1_lt : (1 : Ordinal.{0}) < collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0})) :=
-      eps_one_lt (collapse_level_eps q')
-    have harg_hi : weight * ((q' + 1 : ℕ) : Ordinal.{0}) +
-        big ^ (d + 1) * collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0})) < endpoint :=
-      W_mul_add_lt_omega (power_digit_lt_weight (d + 1) hθ_big)
-    have harg_lt : weight * ((q' + 1 : ℕ) : Ordinal.{0}) + big ^ (d + 1) <
-        weight * ((q' + 1 : ℕ) : Ordinal.{0}) +
-          big ^ (d + 1) * collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0})) := by
-      refine (add_lt_add_iff_left _).2 ?_
-      simpa only [mul_one] using (mul_lt_mul_iff_right₀ (pow_pos' goodOmega_omegaOne (d + 1))).2 h1_lt
-    have heps : ω ^ collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}) +
-          big ^ (d + 1) * collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}))) =
-        collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}) +
-          big ^ (d + 1) * collapse (weight * ((q' + 1 : ℕ) : Ordinal.{0}))) :=
-      high_candidate_epsilon
-        ((big_le_weight_mul_succ q').trans le_self_add)
-        (collapse_isLeast harg_hi.le).1
-    refine ((collapse_lt_iff harg_lt harg_hi.le).2
-      ((affordable_epsilon (harg_lt.le.trans harg_hi.le) heps).2 fun j => ?_)).le
-    rw [dig_W_mul_add]
-    by_cases hjd : j = d + 1
-    · subst hjd
-      have hd1 : dig big (d + 1) (big ^ (d + 1)) = 1 := by
-        simpa using dig_top goodOmega_omegaOne (k := d + 1) (one_lt_Omega goodOmega_omegaOne)
-          (pow_pos' goodOmega_omegaOne (d + 1))
-      rw [hd1]; exact eps_one_lt heps
-    · rcases lt_or_gt_of_ne hjd with hlt' | hgt'
-      · rw [dig_dvd_zero (dvd_refl _) hlt']; exact eps_pos heps
-      · rw [dig_eq_zero_of_lt goodOmega_omegaOne (pow_lt_pow' goodOmega_omegaOne hgt')]
-        exact eps_pos heps
+  | zero => simp [collapse_zero]
+  | succ q' => exact (monomial_lt_collapse_mul_level_succ q' d).le
 
 /-- In `semSteps`, the Proposition 2.12 overshoot at index `1` already reverses at index `2`:
 for `α = Θ_{q+1}`, `x = i + 1`, and `γ = α{i+2}`, we have
-`γ{2} = ϑ(Ω^ω q + Ω^{i+1} Θ_q) ≥ α{x}` (equality at `q = 0`, strict for `q ≥ 1`). -/
+`γ{2} = ϑ(Ω^ω q + Ω^{i+1} Θ_q) ≥ α{x}`, with exact equality at `q = 0` and strict inequality
+for `q ≥ 1`. -/
 theorem sem_second_step_ge (q i : ℕ) :
     let p := collapse (weight * ((q + 1 : ℕ) : Ordinal.{0}))
     let u := semSteps.bracket p (i + 1)
     let v := semSteps.bracket p (i + 2)
     semSteps.bracket v 2 = collapse (weight * q + big ^ (i + 1) * collapse (weight * q)) ∧
-      u ≤ semSteps.bracket v 2 := by
+      u ≤ semSteps.bracket v 2 ∧
+      (q = 0 → u = semSteps.bracket v 2) ∧
+      (1 ≤ q → u < semSteps.bracket v 2) := by
   dsimp only
   have hv : semSteps.bracket (semSteps.bracket (collapse (weight * ((q + 1 : ℕ) : Ordinal.{0}))) (i + 2)) 2 =
       collapse (weight * q + big ^ (i + 1) * collapse (weight * q)) := by
     rw [sem_level q (i + 2), sem_monomial q (i + 1) 2]
     simp only [Function.iterate_succ_apply', Function.iterate_zero, id_eq, mul_zero, add_zero]
-  refine ⟨hv, ?_⟩
-  rw [sem_level q (i + 1), hv]
-  exact monomial_le_collapse_mul_level q i
+  refine ⟨hv, ?_, ?_, ?_⟩
+  · rw [sem_level q (i + 1), hv]; exact monomial_le_collapse_mul_level q i
+  · rintro rfl
+    rw [sem_level 0 (i + 1), hv]
+    simp [collapse_zero]
+  · intro hq
+    obtain ⟨q', rfl⟩ : ∃ q', q = q' + 1 := ⟨q - 1, by omega⟩
+    rw [sem_level (q' + 1) (i + 1), hv]
+    exact monomial_lt_collapse_mul_level_succ q' i
 
 /-- In `semStepsShiftOmega`, the index-1 Bachmann inequality holds at every finite level
 counterexample of Proposition 2.12: `α{i+1} ≤ γ{1} = ϑ(Ω^ω q + Ω^{i+1} Θ_q)`. -/

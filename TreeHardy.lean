@@ -53,6 +53,13 @@ noncomputable abbrev TREE (n : ℕ) : ℕ := TreeLean.Semantic.treeNumber n
 theorem TREE_spec (n : ℕ) : TreeLean.IsTREE n (TREE n) :=
   TreeLean.Semantic.treeNumber_spec n
 
+/-- `maxLength k N` is the exact maximum length of an `N`-controlled bad sequence over `k` labels
+for every `k` and every offset `N` (Definition 2.3). -/
+theorem maxLength_spec (k N : ℕ) :
+    IsGreatest {m : ℕ | ∃ xs : List (Tree (Fin k)), TreeLean.BadWL N xs ∧ xs.length = m}
+      (TreeLean.Semantic.maxLength k N) :=
+  TreeLean.Semantic.maxLength_spec k N
+
 /-- The first uncountable ordinal `Ω`. -/
 noncomputable abbrev Omega : Ordinal.{0} := TreeLean.FDW.big
 
@@ -128,9 +135,22 @@ theorem level_lower_of_le_TREE {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ TREE (n - 
     H (Theta (n - 2)) x < TREE n :=
   TreeLean.Semantic.level_lt_TREE_of_le_two_labels_back hn hx
 
+/-- Small Veblen Ordinal (`Θ₁`) lower bound for `TREE(3)` at every input `x ≤ 15`. -/
+theorem level_lower_three {x : ℕ} (hx : x ≤ 15) : H (Theta 1) x < TREE 3 := by
+  simpa only [Theta, Nat.cast_one] using
+    TreeLean.Semantic.level_lt_TREE_three_of_norm_step TreeLean.Semantic.semSteps_goodFS.norm_step hx
+
+/-- Corollary 2.9(1), full lower bound: `H_{Θ_{n-2}}(x) < TREE(n)` for every `n ≥ 3`
+and every `x ≤ TREE(n - 1)` (including `x = 0, 1` and the `n = 3` case `Θ₁ = SVO`). -/
+theorem level_lower_full {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ TREE (n - 1)) :
+    H (Theta (n - 2)) x < TREE n := by
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
+  simpa only [Nat.add_sub_cancel, show k + 2 - 1 = k + 1 by omega] using
+    TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ (by omega : 1 ≤ k) (by simpa using hx)
+
 /-- The least label count reaching a fixed level throughout the range `2 ≤ x ≤ TREE(k+1)`
-in Theorem 2.8(2) and Corollary 2.9(1). -/
-theorem least_labels_at_level {k x : ℕ} (hk : 2 ≤ k) (hx : 2 ≤ x) (hcap : x ≤ TREE (k + 1)) :
+in Theorem 2.8(2) and Corollary 2.9(1), for every `k ≥ 1` (including `k = 1`, `TREE(3)`). -/
+theorem least_labels_at_level {k x : ℕ} (hk : 1 ≤ k) (hx : 2 ≤ x) (hcap : x ≤ TREE (k + 1)) :
     IsLeast {m : ℕ | H (Theta k) x ≤ TREE m} (k + 2) := by
   have lower := TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ hk hcap
   have upper := level_upper (n := k + 1) (by omega) hx
@@ -323,6 +343,14 @@ theorem ordinal_minimality_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS 
   rw [Lambda_eq] at hα ⊢
   exact TreeLean.Semantic.below_limitOrdinal_lt_TREE_window_of_goodFS hs hα
 
+/-- Small Veblen Ordinal (`Θ₁`) lower bound for `TREE(3)` at every input `x ≤ 15`,
+for any fundamental-sequence system satisfying `GoodFS`. -/
+theorem level_lower_three_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
+    {x : ℕ} (hx : x ≤ 15) :
+    TreeLean.FDW.hardy s (Theta 1) x < TREE 3 := by
+  simpa only [Theta, Nat.cast_one] using
+    TreeLean.Semantic.level_lt_TREE_three_of_norm_step hs.norm_step hx
+
 /-! ## The marker window (for `x ≤ H_Λ(n-3)` and `n ≥ 3`) -/
 
 /-- The marker `b_k = ϑ(Ω^ω·k + Ω)` just above the finite level `Θ_k = ϑ(Ω^ω·k)` (Section 5). -/
@@ -330,35 +358,30 @@ noncomputable abbrev marker (k : ℕ) : Ordinal.{0} := theta (Omega ^ ω * k + O
 
 /-- **The marker window.** `TREE(n)` exceeds the finite level `Θ_{n-2}` at every
 input up to `H_Λ(n-3)` and stays below the marker `b_{n-2} = ϑ(Ω^ω·(n-2) + Ω)` at every input
-`w ≥ 83`; the two collapse arguments share `Ω^ω·(n-2)` and differ only by `+Ω` (below `Ω^2`). -/
-theorem marker_window {n x w : ℕ} (hn : 3 ≤ n) (hx : x ≤ H Lambda (n - 3)) (hw : 83 ≤ w) :
+`w ≥ 3`; the two collapse arguments share `Ω^ω·(n-2)` and differ only by `+Ω` (below `Ω^2`). -/
+theorem marker_window {n x w : ℕ} (hn : 3 ≤ n) (hx : x ≤ H Lambda (n - 3)) (hw : 3 ≤ w) :
     H (Theta (n - 2)) x < TREE n ∧ TREE n < H (marker (n - 2)) w :=
   ⟨level_lower hn hx, TreeLean.Semantic.treeNumber_lt_hardy_marker hn hw⟩
 
-/-- Single-evaluation marker upper bound (the single-evaluation marker bound) for *any* fundamental-sequence system
-satisfying `GoodFS` (only global regularity and additive `ω^d`-padding are used). -/
+/-- Single-evaluation marker upper bound for *any* fundamental-sequence system
+satisfying `GoodFS` (only global regularity and additive `ω^d`-padding are used),
+at every input `w ≥ 3`. -/
 theorem marker_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
-    {n w : ℕ} (hn : 3 ≤ n) (hw : 83 ≤ w) :
+    {n w : ℕ} (hn : 3 ≤ n) (hw : 3 ≤ w) :
     TREE n < TreeLean.FDW.hardy s (marker (n - 2)) w :=
   TreeLean.Semantic.treeNumber_lt_hardy_marker_of_goodFS hs hn hw
 
 /-! ## Comparison using the unexpanded marker -/
 
-private theorem TREE_succ_ge_83 {k : ℕ} (hk : 2 ≤ k) : 83 ≤ TREE (k + 1) := by
-  have hT := TreeLean.Semantic.treeNumber_ge_fgh3 (n := k + 1) (by omega)
-  have h2 := TreeLean.FDW.fgh_mono_level (i := 2) (j := 3) (z := k + 1 + 18) (by omega)
-    (by omega)
-  rw [TreeLean.FDW.fgh_two] at h2
-  have hpow : 64 ≤ 2 ^ (k + 1 + 18) :=
-    (by decide : 64 ≤ 2 ^ 6).trans (Nat.pow_le_pow_right (by decide) (by omega))
-  change 83 ≤ TreeLean.Semantic.treeNumber (k + 1)
-  nlinarith
+private theorem TREE_succ_ge_three {k : ℕ} (hk : 1 ≤ k) : 3 ≤ TREE (k + 1) := by
+  rw [← TREE_two]
+  exact TreeLean.Semantic.treeNumber_strictMono.monotone (by omega)
 
-/-- **Bounds using the unexpanded marker.** For `k ≥ 2`, the Hardy function at `Θ_k` lies strictly
-between `TREE(k + 1)` and `TREE(k + 2)` at every input `2 ≤ x ≤ TREE(k + 1)`, and one evaluation
-at the marker `b_k` with any input `w ≥ 83` exceeds `TREE(k + 2)`. -/
-theorem level_window {k x w : ℕ} (hk : 2 ≤ k) (hx2 : 2 ≤ x) (hx : x ≤ TREE (k + 1))
-    (hw : 83 ≤ w) :
+/-- **Bounds using the unexpanded marker.** For every `k ≥ 1`, the Hardy function at `Θ_k` lies
+strictly between `TREE(k + 1)` and `TREE(k + 2)` at every input `2 ≤ x ≤ TREE(k + 1)`, and one
+evaluation at the marker `b_k` with any input `w ≥ 3` exceeds `TREE(k + 2)`. -/
+theorem level_window {k x w : ℕ} (hk : 1 ≤ k) (hx2 : 2 ≤ x) (hx : x ≤ TREE (k + 1))
+    (hw : 3 ≤ w) :
     TREE (k + 1) < H (Theta k) x ∧ H (Theta k) x < TREE (k + 2) ∧
       TREE (k + 2) < H (marker k) w := by
   refine ⟨?_, TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ hk hx, ?_⟩
@@ -367,64 +390,87 @@ theorem level_window {k x w : ℕ} (hk : 2 ≤ k) (hx2 : 2 ≤ x) (hx : x ≤ TR
     rw [show k + 2 - 2 = k by omega] at h
     exact h
 
-/-- **Specialization at the preceding TREE value.** For `k ≥ 2`, `TREE(k + 2)` lies strictly between one
-evaluation of the Hardy function at `Θ_k = ϑ(Ω^ω·k)` and one evaluation at the marker
+/-- **Specialization at the preceding TREE value.** For every `k ≥ 1`, `TREE(k + 2)` lies strictly
+between one evaluation of the Hardy function at `Θ_k = ϑ(Ω^ω·k)` and one evaluation at the marker
 `b_k = ϑ(Ω^ω·k + Ω)`, both at the input `TREE(k + 1)`. -/
-theorem tree_step {k : ℕ} (hk : 2 ≤ k) :
+theorem tree_step {k : ℕ} (hk : 1 ≤ k) :
     H (Theta k) (TREE (k + 1)) < TREE (k + 2) ∧ TREE (k + 2) < H (marker k) (TREE (k + 1)) := by
-  have h83 := TREE_succ_ge_83 hk
-  obtain ⟨-, hlo, hhi⟩ := level_window hk (by omega) le_rfl h83
+  have h3 := TREE_succ_ge_three hk
+  obtain ⟨-, hlo, hhi⟩ := level_window hk (by omega) le_rfl h3
   exact ⟨hlo, hhi⟩
 
 /-- The bounds at the unexpanded marker for *any* fundamental-sequence system satisfying `GoodFS`. -/
 theorem tree_step_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s) {k : ℕ}
-    (hk : 2 ≤ k) :
+    (hk : 1 ≤ k) :
     TreeLean.FDW.hardy s (Theta k) (TREE (k + 1)) < TREE (k + 2) ∧
       TREE (k + 2) < TreeLean.FDW.hardy s (marker k) (TREE (k + 1)) := by
   refine ⟨TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ_of_goodFS hs hk le_rfl, ?_⟩
   have h := marker_upper_of_goodFS hs (n := k + 2) (w := TREE (k + 1)) (by omega)
-    (TREE_succ_ge_83 hk)
+    (TREE_succ_ge_three hk)
   rw [show k + 2 - 2 = k by omega] at h
   exact h
 
-/-! ## Theorem 2.8 at the third entry of the canonical marker row -/
+/-! ## Theorem 2.8 at the third canonical marker entry and the tighter residual collapse -/
 
 /-- The third entry of the canonical row, fixed even when the Hardy system varies. -/
 noncomputable abbrev refinedMarker (k : ℕ) : Ordinal.{0} := fs.bracket (marker k) 3
+
+/-- Immediate collapse above the two-vertex residual rank:
+`ρ_k = ϑ(Ω^ω·k + ϑ(Ω·Θ_k + 1))`, strictly below `refinedMarker k`. -/
+noncomputable abbrev residualCollapse (k : ℕ) : Ordinal.{0} :=
+  TreeLean.Semantic.residualCollapse k
 
 theorem refined_marker_between {k : ℕ} (hk : 1 ≤ k) :
     Theta k < refinedMarker k ∧ refinedMarker k < marker k :=
   ⟨TreeLean.Semantic.level_lt_thirdMarker hk, TreeLean.Semantic.thirdMarker_lt_marker k⟩
 
-/-- The bounds at independent inputs in Theorem 2.8(2). -/
-theorem refined_level_window {k x w : ℕ} (hk : 2 ≤ k) (hx2 : 2 ≤ x)
-    (hx : x ≤ TREE (k + 1)) (hw : 55 ≤ w) :
+theorem residual_collapse_between {k : ℕ} (hk : 1 ≤ k) :
+    TreeLean.Semantic.twoVertexRank k < residualCollapse k ∧
+      residualCollapse k < refinedMarker k :=
+  TreeLean.Semantic.residualCollapse_between hk
+
+/-- Tighter direct residual-collapse upper bound under `(G3)` and `(G4)`:
+`TREE(k + 2) < H^s_{ρ_k}(w)` for every `k ≥ 1` and every `w ≥ 16`. -/
+theorem residual_upper_of_components {s : TreeLean.FDW.LimitSteps}
+    (hhit : TreeLean.Semantic.HitNorm s) (hadd : TreeLean.Semantic.AddBlock s)
+    {k w : ℕ} (hk : 1 ≤ k) (hw : 16 ≤ w) :
+    TREE (k + 2) < TreeLean.FDW.hardy s (residualCollapse k) w :=
+  TreeLean.Semantic.treeNumber_lt_hardy_residualCollapse hhit hadd hk hw
+
+theorem residual_upper {k w : ℕ} (hk : 1 ≤ k) (hw : 16 ≤ w) :
+    TREE (k + 2) < H (residualCollapse k) w :=
+  residual_upper_of_components fs_goodFS.hit_norm fs_goodFS.add_block hk hw
+
+/-- The bounds at independent inputs in Theorem 2.8(2), for every `k ≥ 1`,
+`2 ≤ x ≤ TREE(k + 1)`, and `w ≥ 3`. -/
+theorem refined_level_window {k x w : ℕ} (hk : 1 ≤ k) (hx2 : 2 ≤ x)
+    (hx : x ≤ TREE (k + 1)) (hw : 3 ≤ w) :
     TREE (k + 1) < H (Theta k) x ∧ H (Theta k) x < TREE (k + 2) ∧
       TREE (k + 2) < H (refinedMarker k) w := by
   exact ⟨by simpa using level_upper (n := k + 1) (by omega) hx2,
     TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ hk hx,
     TreeLean.Semantic.treeNumber_lt_hardy_thirdMarker fs_goodFS.hit_norm fs_goodFS.add_block
-      (by omega) hw⟩
+      hk hw⟩
 
-/-- At the preceding TREE value the two bounds require only (G2), (G3) and (G4). -/
+/-- At the preceding TREE value the two bounds hold for every `k ≥ 1` (including `k = 1`, `TREE(3)`)
+and require only `(G2)`, `(G3)`, and `(G4)`. -/
 theorem refined_tree_step_of_components {s : TreeLean.FDW.LimitSteps}
     (hstep : TreeLean.Semantic.NormStep s) (hhit : TreeLean.Semantic.HitNorm s)
-    (hadd : TreeLean.Semantic.AddBlock s) {k : ℕ} (hk : 2 ≤ k) :
+    (hadd : TreeLean.Semantic.AddBlock s) {k : ℕ} (hk : 1 ≤ k) :
     TreeLean.FDW.hardy s (Theta k) (TREE (k + 1)) < TREE (k + 2) ∧
       TREE (k + 2) < TreeLean.FDW.hardy s (refinedMarker k) (TREE (k + 1)) :=
   ⟨TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ_of_norm_step hstep hk le_rfl,
-   TreeLean.Semantic.treeNumber_lt_hardy_thirdMarker hhit hadd
-     (by omega) ((by decide : 55 ≤ 83).trans (TREE_succ_ge_83 hk))⟩
+   TreeLean.Semantic.treeNumber_lt_hardy_thirdMarker hhit hadd hk (TREE_succ_ge_three hk)⟩
 
-/-- The comparison at the preceding TREE value for any system satisfying the five axioms. -/
+/-- The comparison at the preceding TREE value for any system satisfying the five axioms (`k ≥ 1`). -/
 theorem refined_tree_step_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
-    {k : ℕ} (hk : 2 ≤ k) :
+    {k : ℕ} (hk : 1 ≤ k) :
     TreeLean.FDW.hardy s (Theta k) (TREE (k + 1)) < TREE (k + 2) ∧
       TREE (k + 2) < TreeLean.FDW.hardy s (refinedMarker k) (TREE (k + 1)) :=
   refined_tree_step_of_components hs.norm_step hs.hit_norm hs.add_block hk
 
-/-- Theorem 2.8(1). -/
-theorem refined_tree_step {k : ℕ} (hk : 2 ≤ k) :
+/-- Theorem 2.8(1), for every `k ≥ 1` (including `k = 1`: `H_{Θ₁}(3) < TREE(3) < H_{b̂₁}(3)`). -/
+theorem refined_tree_step {k : ℕ} (hk : 1 ≤ k) :
     H (Theta k) (TREE (k + 1)) < TREE (k + 2) ∧
       TREE (k + 2) < H (refinedMarker k) (TREE (k + 1)) :=
   refined_tree_step_of_goodFS fs_goodFS hk
@@ -446,11 +492,11 @@ theorem interval_output {k x : ℕ} (hk : 1 ≤ k) (hx : 5 ≤ x)
   simpa [TreeLean.FDW.fgh_two] using TreeLean.Semantic.hardy_omega_pow_of_add_block fs_goodFS.add_block 2 t
 
 /-- At each fixed level a sufficiently large common shift reverses the canonical lower bound. -/
-theorem shifted_level_counterexample {k : ℕ} (hk : 2 ≤ k) :
+theorem shifted_level_counterexample {k : ℕ} (hk : 1 ≤ k) :
     TREE (k + 2) < TreeLean.FDW.hardy (fs.shift (TREE (k + 2))) (Theta k) (TREE (k + 1)) := by
   let T := TREE (k + 1)
   let Y := TREE (k + 2)
-  have hT : 83 ≤ T := TREE_succ_ge_83 hk
+  have hT : 3 ≤ T := TREE_succ_ge_three hk
   obtain ⟨q, hq⟩ : ∃ q, k = q + 1 := ⟨k - 1, by omega⟩
   have hω : ω < Theta k := by
     rw [hq]
@@ -550,12 +596,17 @@ noncomputable abbrev fsShiftOmega : TreeLean.FDW.LimitSteps :=
 
 /-- In `fs`, the Proposition 2.12 overshoot at index `1` already reverses at index `2`:
 for `α = Θ_{q+1}`, `x = i + 1`, and `γ = α{i+2}`,
-`γ{2} = ϑ(Ω^ω · q + Ω^{i+1} · Θ_q) ≥ α{x}`. -/
+`γ{2} = ϑ(Ω^ω · q + Ω^{i+1} · Θ_q) ≥ α{x}`, with equality at `q = 0` and strict inequality
+for `q ≥ 1`. -/
 theorem second_step_no_overshoot (q i : ℕ) :
     fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2 =
       theta (Omega ^ ω * q + Omega ^ (i + 1) * Theta q) ∧
     fs.bracket (Theta (q + 1)) (i + 1) ≤
-      fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2 := by
+      fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2 ∧
+    (q = 0 → fs.bracket (Theta (q + 1)) (i + 1) =
+      fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2) ∧
+    (1 ≤ q → fs.bracket (Theta (q + 1)) (i + 1) <
+      fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 2) := by
   simpa only [Theta, Nat.cast_add, Nat.cast_one] using TreeLean.Semantic.sem_second_step_ge q i
 
 theorem fsShiftOmega_strictMono {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Order.IsSuccLimit α) :
