@@ -83,7 +83,7 @@ representation
 \]
 up to leading zero coefficients, with $c_0=\dots=c_m=0$ when $q=\omega$. The \emph{maximal
 coefficient} $\mc{\xi}$ is the largest of the following countable ordinals: $0$; the coefficients
-$c_j$; the exponents $j$ with $c_j\ne0$; and, if $q\ne0$, the ordinals $q$ and $\omega$. An
+$c_j$; the exponents $j$ with $c_j\ne0$; and, if $q\ne0$, the ordinal $\omega$. An
 ordinal is \emph{additively principal} if it has the form $\omega^{\eta}$.
 
 \begin{definition}\label{def:collapse}
@@ -228,9 +228,9 @@ $\varepsilon_0$, so \ref{v:eps} and \ref{H4b} give $(\varepsilon_0\cdot\omega)\{
 
 \begin{proposition}\label{prop:unique}
 There is a unique assignment $(\alpha,n)\mapsto\alpha\{n\}$ ($\alpha\le\Lam$) satisfying
-\ref{H1}--\ref{H4} and $\alpha\{n\}<\alpha$ for limits $\alpha$. For every limit $\alpha\le\Lam$,
-$(\alpha\{n\})_{n\in\N}$ is strictly increasing with supremum $\alpha$. Consequently
-\eqref{eq:hardy} determines $\Hh{\alpha}$ uniquely for all $\alpha\le\Lam$.
+\ref{H1}--\ref{H4}. For every limit $\alpha\le\Lam$, $(\alpha\{n\})_{n\in\N}$ is strictly
+increasing below $\alpha$ with supremum $\alpha$. Consequently \eqref{eq:hardy} determines
+$\Hh{\alpha}$ uniquely for all $\alpha\le\Lam$.
 \end{proposition}
 
 \begin{proof}
@@ -463,7 +463,10 @@ is a limit (\cref{lem:values}\ref{v:eps}) satisfying $\alpha\{x\}<\gamma<\alpha$
 (\cref{prop:unique}). Clause \ref{H4e} at $\gamma$ starts from seed $0$ and iterates
 $F(u)=\vt(\OmW q+\Omega^{i+1}u)$, so one step gives
 $\gamma\{1\}=\vt(\OmW q+\Omega^{i+1}\cdot0)=\Th{q}<\alpha\{x\}$
-(\texttt{TreeHardy.first\_step\_overshoot}).
+(\texttt{TreeHardy.first\_step\_overshoot}). One further step gives
+$\gamma\{2\}=\vt(\OmW q+\Omega^{i+1}\Th{q})\ge\alpha\{x\}$ (equality at $q=0$, strict for
+$q\ge1$; \texttt{TreeHardy.second\_step\_no\_overshoot}), showing that the failure is a
+one-step offset at index~$1$.
 \end{proof}
 
 Let us trace this counterexample directly in the notation and proof of \cite{FDW24} for
@@ -516,46 +519,33 @@ the induction call $\Omega=\check\xi[\tau_1]\le\check\zeta\{1\}=0$ fails in Case
 even though $\chi=2$ is a successor and hence $\tau(\gamma')=\Omega$ gives $\gamma'\{1\}=0$.
 \end{itemize}
 
-Shifting the $\tau=\Omega$ iteration by one step to $\gamma\{n\}=u_{n+1}$
-(cf.\ Buchholz's Definition~III \cite[p.~4]{Buchholz03}, where every limit row is shifted by
-one) yields $\gamma\{1\}=\vt(\Omega)$ and removes this counterexample, but changes
-$\vt(\Omega)\{1\}$ from the printed value $1$ to $\omega$ and would require a revised proof
-of Theorem~8.1. Wilken's localization system over the base ordinal $1$ applies the collapse
-already at index $0$ in the corresponding iteration and satisfies the Bachmann property
-\cite{Wilken26}. For our sequences, \cref{prop:stability}\ref{stab:interior} shows that a
-uniform $1$-step shift below $\Lam$ preserves the exact threshold $n-1$ for every $n\ge3$,
-while the regularity estimate in \cref{sec:hardy} bypasses the Bachmann property altogether.
+Shifting only \ref{H4e} from $F^{n}(z)$ to $F^{n+1}(z)$ (cf.\ \cite[p.~4]{Buchholz03}) gives
+a strictly increasing cofinal system \texttt{TreeHardy.fsShiftOmega} with
+$\gamma\{1\}=\vt(\OmW q+\Omega^{i+1}\Th{q})\ge\alpha\{x\}$, removing the counterexample of
+\cref{prop:overshoot} (\nolinkurl{fsShiftOmega_no_first_overshoot}). It differs from
+\cref{def:seq} ($\vt(\Omega)\{1\}=\omega\ne1$ and $\Hh{\vt(\Omega)}(2)=8\ne4$;
+\nolinkurl{hardy_fsShiftOmega_theta_Omega_two}). Verifying the full Bachmann property across
+\cite{FDW24} would require revising their proof of Theorem~8.1 (Wilken's localization system
+over base~$1$ collapses at index~$0$ and satisfies it \cite{Wilken26}). Every row of
+\texttt{fsShiftOmega} dominates the canonical row entrywise while keeping the linear norm
+step of \cref{lower:names}(2) and \ref{H2}, \ref{H3}, \ref{H4b}, so it satisfies
+\cref{def:goodfs} (\texttt{TreeHardy.fsShiftOmega\_goodFS}); hence
+\cref{thm:main}\ref{main:step}, \cref{thm:main}\ref{main:diag} ($n\ge4$),
+\cref{hardy:goodfs-upper}, and \cref{cor:minimality}\ref{win:minimality} all hold verbatim
+for it. Meanwhile, \cref{prop:stability}\ref{stab:interior} preserves the threshold $n-1$
+under a uniform $1$-step interior shift, and \cref{sec:hardy} bypasses the Bachmann property
+via regularity.
 
 \begin{remark}[Specification role of \cref{conv:reading}]\label{rem:indet}
-For formal verification it is essential to state \cref{conv:reading} explicitly rather than
-relying on the literal quantifier of \cite[Definition~6.2]{FDW24}. Because the variable $\xi$
-is restricted there to $\tau(\xi)<\Omega$, the diagonal ordinals
-$\alpha_n\defeq\vt(\OmW(n-1)+\Omega^{n})$ ($n\ge1$), whose arguments have terminal part
-$\Omega$, are left unconstrained by the printed quantifier. In fact, a function
-$h\colon\N\to\N$ is realized as $\Hh{\Lam}$ by a strictly increasing cofinal system on
-$[0,\Lam]$ satisfying every clause of \cref{def:seq} except possibly \ref{H4e} at the
-$\alpha_n$ if and only if $h(0)=1$ and $h(n)\ge2n$ for all $n>0$
-(\texttt{TreeHardy.literal\_realizes\_iff}). Necessity follows from \ref{H3} at $n=0$ and
-strict increase ($\beta\{n\}\ge n$ at every limit $\beta$, giving $\Hh{\beta}(n)\ge n+j$ for
-$j\le\min(n,\beta)$ by induction on $\beta$).
-
-For sufficiency, let $n\ge1$. Prescribe the new row at $\alpha_n$ by setting its $j$-th
-entry to $j$ for $j<n$, to $j+h(n)-2n$ for $n\le j<n+2$, and to the original entry
-for $j\ge n+2$. These finite entries increase strictly, and the first retained entry
-exceeds $\omega$ by \cref{hardy:regular}\ref{hardy:reg-strict}, since
-$\onorm{\omega}=3\le n+2$ and $\omega<\alpha_n$. Rebuild all other rows by transfinite
-recursion using \ref{H1}--\ref{H4} on the new smaller rows. The strict-increase and
-descent induction in \cref{prop:unique} applies, using the prescribed row at each $\alpha_n$.
-
-For cofinality, fix $K\ge1$. All rows below $\Th{K}$ agree with their original values
-at indices $j\ge K+3$. Indeed, $\Th{n-1}<\alpha_n<\Th{n}$ implies $n\le K$ for
-each diagonal row below $\Th{K}$. At every other row the claim follows by transfinite
-induction, since each recursive call in \ref{H2}, \ref{H4a}, or \ref{H4d} uses the
-same index $j$. Every $\beta<\Lam$ lies below some $\Th{K}$, so each limit row below
-$\Lam$ has a cofinal tail. The top row is still given by \ref{H3}. Finally,
-at every $n\ge1$ the run from $\Lam$ goes through $\Th{n}$ to $\alpha_n$, whose new
-$n$-th entry is $h(n)-n$. The remaining successor steps give $H'_{\Lam}(n)=h(n)$.
-At $n=0$ the computation gives $H'_{\Lam}(0)=1$.
+Stating \cref{conv:reading} is essential for formalization: the literal quantifier
+$\tau(\xi)<\Omega$ in \cite[Definition~6.2]{FDW24} leaves
+$\alpha_n\defeq\vt(\OmW(n-1)+\Omega^{n})$ ($n\ge1$, $\tau=\Omega$) unconstrained. Without
+\ref{H4e} at the $\alpha_n$, $h\colon\N\to\N$ equals $\Hh{\Lam}$ for a strictly increasing
+cofinal system satisfying all other clauses of \cref{def:seq} iff $h(0)=1$ and $h(n)\ge2n$
+for $n>0$ (\texttt{TreeHardy.literal\_realizes\_iff}). Necessity follows from \ref{H3} at $0$
+and $\beta\{n\}\ge n$; sufficiency sets $\alpha_n\{j\}=j$ ($j<n$), $j+h(n)-2n$
+($n\le j<n+2$), keeps the canonical tail ($j\ge n+2$, where $\alpha_n\{n+2\}>\omega$ by
+\cref{hardy:regular}\ref{hardy:reg-strict}), and rebuilds all other rows by \ref{H1}--\ref{H4}.
 \end{remark}
 
 Finally, truncating the domain of $\vt$ at $\OmE$ does not affect the fundamental sequences or

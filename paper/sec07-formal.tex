@@ -9,42 +9,39 @@ From the source root run \texttt{lake exe cache get}, \texttt{lake build}, and
 
 \subsection{Reading the specification}
 
-Start with \texttt{TreeLean/Spec.lean}. The inductive embedding permits an arbitrary
-injection between immediate children. The theorem \texttt{TreeHardy.embeds\_iff}
-identifies it with a label- and infimum-preserving injection of vertices.
-\texttt{IsTREE} specifies the greatest attainable length at offset zero;
-\texttt{TREE\_spec} proves this characterization. The offset-one maximum is
-characterized by \texttt{first\_leaf}. For larger offsets the lower proof constructs
-bad sequences directly. The identification of the finite-label ordinal with the
-maximal order type also uses the literature on ordered trees cited in \cref{sec:intro}.
+Start with \texttt{TreeLean/Spec.lean}. The inductive embedding allows any injection between
+immediate children, and \texttt{TreeHardy.embeds\_iff} identifies it with a label- and
+infimum-preserving vertex injection. \texttt{IsTREE} and \texttt{TREE\_spec} characterize
+the offset-zero maximum, \texttt{first\_leaf} characterizes offset one, and larger offsets
+are constructed directly in the lower proof. The maximal order type $\Th{k}$ of unordered
+$k$-label trees is bounded above by \cref{upper:bounding} and \eqref{upper:eq-exact} and
+below by \cref{lower:code}\ref{lower:code-order} (cf.\ \cref{sec:intro}).
 
-\texttt{CollapseOn}, \texttt{BracketsOn}, and \texttt{HardyOn} specify the three
-recursive objects. Existence is witnessed by \texttt{theta\_clauses},
-\texttt{fs\_clauses}, and \texttt{H\_clauses}. The theorem \texttt{extension\_agrees}
-identifies any witnesses satisfying those clauses through $\Lam$. The comparison of
-the chosen clauses with the printed definitions in \cite{FDW24} is the textual
-argument in \cref{ss:fdw}.
+\texttt{CollapseOn}, \texttt{BracketsOn}, and \texttt{HardyOn} specify the recursive objects;
+\texttt{theta\_clauses}, \texttt{fs\_clauses}, and \texttt{H\_clauses} witness existence,
+and \texttt{extension\_agrees} identifies any witnesses through $\Lam$. Comparison with
+\cite{FDW24} is the textual argument in \cref{ss:fdw}.
 
 In \texttt{TreeHardy.lean}, \texttt{refinedMarker k} is the third entry of the
-\emph{canonical} row of $b_k$, including when a theorem varies the Hardy system $s$.
-The declarations \nolinkurl{refined_tree_step}, \nolinkurl{refined_level_window}, and
-\texttt{main} are the three parts of \cref{thm:main}. The label threshold is
-\nolinkurl{least_labels_at_level}. The output restriction and shift example in
-\cref{ss:main} are \nolinkurl{interval_output} and \nolinkurl{shifted_level_counterexample}.
-The least row index clearing both residual ranks is
-\nolinkurl{Semantic.first_residual_least_marker_index} in \texttt{Semantic/Upper.lean}.
-The declarations \nolinkurl{first_step_overshoot} and \nolinkurl{literal_realizes_iff}
-correspond to \cref{prop:overshoot,rem:indet}.
-The theorem \nolinkurl{refined_tree_step_of_components} gives \cref{thm:main}\ref{main:step}
-under G2--G4 alone. Its two inequalities use G2 and G3--G4 respectively.
+\emph{canonical} row of $b_k$, even when $s$ varies. The three parts of \cref{thm:main} are
+\nolinkurl{refined_tree_step}, \nolinkurl{refined_level_window}, and \texttt{main};
+the label threshold is \nolinkurl{least_labels_at_level}. The output restriction, shift
+example, and least marker index are \nolinkurl{interval_output},
+\nolinkurl{shifted_level_counterexample}, and
+\nolinkurl{Semantic.first_residual_least_marker_index} (\texttt{Semantic/Upper.lean}).
+\Cref{prop:stability} is exposed by six theorems (\nolinkurl{endpoint_sampling_*},
+\nolinkurl{uniform_shift_*}, \nolinkurl{interior_shift_*}); \cref{prop:overshoot,rem:indet}
+correspond to \nolinkurl{first_step_overshoot}, \nolinkurl{second_step_no_overshoot}, and
+\nolinkurl{literal_realizes_iff}. Under G2--G4 alone,
+\nolinkurl{refined_tree_step_of_components} gives \cref{thm:main}\ref{main:step}.
 
 \subsection{Which hypotheses enter the proofs}
 
-\Cref{tab:lean-proofs} identifies declarations in the namespace
-\texttt{TreeLean.Semantic}. Each can be checked with the indicated subset of
-\cref{def:goodfs}. The canonical system satisfies the full record by
-\texttt{TreeHardy.fs\_goodFS}. \texttt{Audit.lean} checks these declarations and
-every public theorem in \texttt{TreeHardy.lean}; the continuous-integration job
+\Cref{tab:lean-proofs} lists \texttt{TreeLean.Semantic} declarations and their subsets of
+\cref{def:goodfs}. Both \texttt{fs} (\nolinkurl{fs_goodFS}) and the distinct $1$-step
+$\tau=\Omega$-shifted variant \texttt{fsShiftOmega} (\nolinkurl{fsShiftOmega_goodFS},
+\nolinkurl{fsShiftOmega_ne_fs}) satisfy the full record. \texttt{Audit.lean} checks these
+declarations and every public theorem in \texttt{TreeHardy.lean}; the continuous-integration job
 compares the names with its output and checks the reported axioms against
 \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 

@@ -23,12 +23,12 @@ $\Hh{\omega}(3)=\Hh{3}(3)=\Hh{2}(4)=\Hh{1}(5)=\Hh{0}(6)=6$.
 For trees on $k\ge1$ labels, identify trees that embed into one another. The largest
 order type of a well-order extending the resulting embedding order is its \emph{maximal
 order type}, denoted by $\Th{k}$. In collapse notation, $\Th{k}=\vt(\OmW k)$ for $k\ge1$
-and $\Lam=\sup_{k\ge1}\Th{k}=\vt(\OmE)$. To see why this level applies to unordered
-children, choose an ordering of the children at each vertex: an ordered embedding induces
-an unordered embedding, so Schmidt's calculation for ordered trees bounds the maximal order
-type above \cite[Theorem~1.79 and the discussion following it]{VanDerMeeren15}. Conversely,
-\cref{lower:code}\ref{lower:code-order} maps the ordinals below $\vt(\OmW k)$ into unordered
-$k$-label trees and reflects their order. See also \cite{Schmidt79,SvdMW20}.
+and $\Lam=\sup_{k\ge1}\Th{k}=\vt(\OmE)$. \Cref{upper:bounding} (with $\ot{\nT{k}}=\Th{k}$
+from \eqref{upper:eq-exact}) already bounds the maximal order type of unordered $k$-label
+trees above by $\Th{k}$ directly, as does Schmidt's calculation for ordered trees upon
+fixing a child ordering \cite[Theorem~1.79 and the discussion following it]{VanDerMeeren15}.
+Conversely, \cref{lower:code}\ref{lower:code-order} maps the ordinals below $\vt(\OmW k)$
+into unordered $k$-label trees and reflects their order. See also \cite{Schmidt79,SvdMW20}.
 
 Fix the fundamental sequences of \cref{def:seq,conv:reading}, and put
 $b_k=\vt(\OmW k+\Omega)$. We use two entries of its canonical row:
@@ -100,10 +100,11 @@ argument to ordinals of countable terminal part. For arguments of terminal part 
 we adopt the zero-based iteration (\cref{conv:reading}) stated explicitly in
 \cite[Definition~6.5(iii)(c)]{FMW26}. Under this convention the index-$1$ Bachmann
 inequality of \cite[Theorem~8.1]{FDW24} fails at every $\Th{q+1}$ (\cref{prop:overshoot}).
-The example at $q=i=0$ in \cref{prop:overshoot} also contradicts part~(1) of their Lemma~6.4. Our bounds use the
-strict regularity estimate of \cref{hardy:regular}. \Cref{cor:extension} treats larger
-collapse domains, \cref{prop:stability} treats changes of indices in the chosen system,
-and \cref{def:goodfs} gives sufficient hypotheses for the level comparisons.
+The example at $q=i=0$ also contradicts Lemma~6.4(1) of \cite{FDW24}; shifting only the
+$\tau=\Omega$ iteration by one step removes it while keeping \cref{def:goodfs}. Our bounds
+use the strict regularity estimate of \cref{hardy:regular}. \Cref{cor:extension} treats
+larger collapse domains, \cref{prop:stability} treats index changes in the chosen system, and
+\cref{def:goodfs} isolates sufficient hypotheses for the level comparisons.
 
 \Cref{sec:theorem} states the definitions, main theorems, stability results, and relation to
 \cite{FDW24} with complete proofs of the basic ordinal and fundamental-sequence properties.

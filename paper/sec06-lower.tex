@@ -63,9 +63,11 @@ summands of $\alpha$ whose exponents are smaller than the leading exponent of $\
 then appends all summands of $\beta$. This proves subadditivity. Appending $1$ drops no
 summands and adds $\onorm{1}=2$. The zero cases use $\onorm{0}=1$.
 
-(2) Proceed by transfinite induction on $\alpha<\Lam$. For \ref{H2}, apply induction to
-the tail and use $\onorm{\mathrm{head}}+P(\onorm{\mathrm{tail}},x)\le P(\onorm{\alpha},x)$
-by CNF additivity. For an additively principal limit $\alpha=\vt(\xi)<\Lam$ ($\xi=U+g$) of
+(2) Proceed by transfinite induction on $\alpha<\Lam$. For \ref{H2}, part~(1) and induction
+on the tail give
+$\onorm{\mathrm{head}+\mathrm{tail}\{x\}}\le\onorm{\mathrm{head}}+\onorm{\mathrm{tail}\{x\}}
+\le\onorm{\mathrm{head}}+P(\onorm{\mathrm{tail}},x)\le P(\onorm{\alpha},x)$
+(including $\mathrm{tail}\{x\}=0$). For an additively principal limit $\alpha=\vt(\xi)<\Lam$ ($\xi=U+g$) of
 norm $k\defeq\onorm{\alpha}\ge2$, every digit $c_j$ of $\xi$ satisfies $\onorm{c_j}\le k$
 (with strict inequality $\onorm{c_j}\le k-1$ whenever $c_j$ is a limit, since $c_j\ne1$).
 By~(1), when $g=v+1$ we have $\onorm{v}<\onorm{g}\le k$, so the seed $z$ in \ref{H4} always
@@ -321,25 +323,24 @@ $M\ge12$:
 \item \emph{Blocks~1 and~2}: single leaf countdowns with fixed children $T_3,T_2,T_1$
 ($c=9\le12\le M$) and $T_3,T_2$ ($c=7<t_1$), giving $t_1=2M-8\ge16$ and
 $t_2=2t_1-6=4M-22\ge26$.
-\item \emph{Iterated countdown lemma}: given fixed root children of total size $c$ and
-starting offset $t=c+r$ with $r\ge2$, put $\ell\defeq\floor{(r-2)/2}$. Run $\ell$ leaf
-countdowns holding $\ell-1,\ell-2,\dots,0$ extra copies of $T_1$ fixed in turn (each $T_1$
-uses $2$ vertices and contributes $\omega$ to $v_1$). Write $r_j$ for the free offset
-above $c$ after $j$ countdowns ($r_0=r$) and set $u_j\defeq r_j-2\ell$; then $u_0\ge2$. At
-step $j<\ell$, the fixed $T_1$'s use at most $2\ell$ vertices, so at least $u_j$ leaves fit
-and $u_{j+1}\ge 2u_j+1$. By induction $u_j\ge 3\cdot2^{j}-1\ge 2^{j+1}$, so after $\ell$
-countdowns the free offset is $r_\ell\ge 2^{\ell+1}=2^{\floor{r/2}}$ (for $\ell=0$,
-$r\in\{2,3\}$ already satisfies $r\ge2=2^{\floor{r/2}}$). Hence one such descent raises
-free offset $r\ge2$ to at least $F(r)\defeq\max\{r,2^{\floor{r/2}}\}$.
-\item \emph{Block~3}: apply the iterated countdown lemma with $T_3$ fixed ($c=4$,
+\item \emph{Iterated countdown lemma}: given fixed root children of total size $c'\le c$ and
+offset $t=c+r$ ($r\ge2$), put $\ell\defeq\floor{(r-2)/2}$ and run $\ell$ leaf countdowns
+fixing $\ell-1,\dots,0$ extra copies of $T_1$ (each using $2$ vertices and adding $\omega$ to
+$v_1$). Write $r_j$ for the offset above $c$ after $j$ countdowns ($r_0=r$) and
+$u_j\defeq r_j-2\ell$; then $u_0\ge2$. At step $j<\ell$, the fixed children and $T_1$'s use
+at most $c+2\ell$ vertices, so at least $u_j$ leaves fit and $u_{j+1}\ge 2u_j+1$. Induction
+gives $u_j\ge 3\cdot2^{j}-1\ge 2^{j+1}$, hence $r_\ell\ge 2^{\ell+1}=2^{\floor{r/2}}$ (and
+for $\ell=0$, $r\in\{2,3\}$ already gives $r\ge2=2^{\floor{r/2}}$). Thus the offset above $c$
+grows from $r\ge2$ to at least $F(r)\defeq\max\{r,2^{\floor{r/2}}\}$.
+\item \emph{Block~3}: apply the iterated countdown lemma with $T_3$ fixed ($c'=c=4$,
 $r=t_2-4=4M-26\ge22$). This yields $t_3\ge 4+2^{2M-13}>2^{2M-13}$. For $M=12$,
 $2^{11}=2048\ge 264=12(12+10)$; incrementing $M$ quadruples the left side while adding $12$
 to the right, so $t_3\ge12(M+10)$ for all $M\ge12$.
 \item \emph{Block~4}: put $k\defeq\floor{t_3/6}$ and $m\defeq M+10\ge22$, so $k\ge2m$ and
-$t_3-3k\ge t_3/2\ge 6m>m$. Run $k$ iterated countdowns with $k-1,k-2,\dots,0$ copies of
-$T_2$ fixed in turn (each $T_2$ uses $3$ vertices and contributes $\omega^2$ to $v_1$).
-Reserving $3k$ vertices for the fixed $T_2$'s leaves free offset at least $t_3-3k\ge m$ at
-the start and applies $F$ at each step, giving $t_4\ge F^{k}(t_3-3k)\ge F^{2m}(m)$. For
+$t_3-3k\ge t_3/2\ge 6m>m$. Run $k$ iterated countdowns fixing $k-1,\dots,0$ copies of $T_2$
+(size $3$, contributing $\omega^2$ to $v_1$). Taking $c=3k$ (the fixed $T_2$'s use at most
+$3(k-1)<3k$ vertices) starts at $r_0=t_3-3k\ge m$ and applies $F$ at each step, giving
+$t_4\ge 3k+F^{k}(t_3-3k)\ge F^{2m}(m)$. For
 $x\ge12$, $2^{\floor{x/2}}\ge 4x$ by induction (base $x=12,13$: $64\ge48,52$; increasing $x$
 by $2$ doubles the left side and adds $8$ to the right), hence
 $F(F(x))\ge 2^{\floor{4x/2}}=2^{2x}\ge 2^{x}x=f_2(x)$. Therefore

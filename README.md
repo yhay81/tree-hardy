@@ -68,9 +68,10 @@ sequence length. The proof modules construct witnesses satisfying these conditio
 | Canonical index and output restrictions | refined_marker_between, interval_output |
 | Exact label count and uniform minimality | least_labels_at_level, ordinal_minimality_uniform, finite_composition_below |
 | Ackermann gap | ackermann_gap, ackermann_interleaving |
-| Index-1 counterexamples and allowable diagonal profiles | first_step_overshoot, literal_realizes_iff |
-| Effect of an interior shift at a fixed level | shifted_level_counterexample |
+| Index-1 counterexamples and allowable diagonal profiles | first_step_overshoot, second_step_no_overshoot, literal_realizes_iff |
+| Resampling, shifts, and fixed-level reversal | endpoint_sampling_reaches_iff, uniform_shift_isLeast, interior_shift_one_isLeast, shifted_level_counterexample |
 | Form with an arbitrary five-axiom system | refined_tree_step_of_goodFS, main_of_goodFS, ordinal_minimality_of_goodFS |
+| Second distinct five-axiom system (shifted τ = Ω) | fsShiftOmega_goodFS, fsShiftOmega_ne_fs, fsShiftOmega_no_first_overshoot |
 | Original bounds at b_k and w ≥ 83 | level_window, tree_step, marker_upper_of_goodFS |
 
 The upper marker uses G3 and G4 alone. The comparison at T uses G2–G4 (refined_tree_step_of_components). The level upper estimate uses G3, G4 and

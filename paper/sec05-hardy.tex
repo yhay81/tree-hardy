@@ -233,10 +233,12 @@ $\Hh{e\cdot\omega}^{s}(n)=(\Hh{e}^{s})^{n}(n)$ for all $n\in\N$.
 \end{enumerate}
 \end{definition}
 
-Specializing \ref{G4} to $\alpha=0$ immediately yields $\Hh{\omega^{d}}^{s}(x)=f_d(x)$ for
-every \texttt{GoodFS} system. As verified above, the canonical system of \cref{def:seq}
-satisfies \ref{G1}, \ref{G3}, \ref{G4}, \ref{G5}; axiom \ref{G2} is verified in
-\cref{lower:names}(2) independently of the results below (\texttt{TreeHardy.fs\_goodFS}).
+Specializing \ref{G4} to $\alpha=0$ gives $\Hh{\omega^{d}}^{s}(x)=f_d(x)$ for every
+\texttt{GoodFS} system. Both \texttt{fs} (\texttt{TreeHardy.fs\_goodFS}, with \ref{G2} proved
+in \cref{lower:names}(2)) and the distinct $1$-step $\tau=\Omega$-shifted variant
+\texttt{fsShiftOmega} of \cref{ss:fdw} (\texttt{TreeHardy.fsShiftOmega\_goodFS}, using
+entrywise dominance for \ref{G3} and $\onorm{F^{x+1}(z)}\le k+x+2\le P(k,x)$ for \ref{G2})
+satisfy \cref{def:goodfs}.
 
 To turn ordinal descent into a Hardy bound without invoking the collapsing function $\vt$
 inside the checkpoints, we pad each ordinal $\alpha$ with $\omega^{d}\cdot\alpha+\omega^{d}$.
@@ -365,9 +367,10 @@ $\onorm{\ot{Q}}>\onorm{\ot{A}\nsum\ot{B}}=\onorm{\ot{A}}+\onorm{\ot{B}}$.
 For $Q=\nTree{v}{Y_0,\dots,Y_{m-1}}$, consider
 $\xi=\Omega+\OmW v+\sum_{r<m}\Omega^{r}\ot{Y_r}$. Whenever $Y_j\ne\nEmpty$, well-formedness
 gives $\ot{Y_j}\ge\omega$. Hence $\ot{Y_j}$ is the exact $j$-th base-$\Omega$ digit of
-$\xi$: if $v>0$ then $\Omega+\OmW v=\OmW v$; if $v=0$, then $\Omega$ is either absorbed
-into a nonzero digit at some $r\ge2$ or shifts the $1$-digit $\ot{Y_1}$ to
-$1+\ot{Y_1}=\ot{Y_1}$ since $\ot{Y_1}\ge\omega$. Moreover $\ot{Y_j}\ge\omega>1$, so the
+$\xi$: if $v>0$ then $\Omega+\OmW v=\OmW v$; if $v=0$, then $\Omega$ is absorbed into a
+nonzero digit at some $r\ge2$, or shifts the $1$-digit $\ot{Y_1}$ to $1+\ot{Y_1}=\ot{Y_1}$
+when $Y_1\ne\nEmpty$ (since $\ot{Y_1}\ge\omega$), or leaves the $0$-digit $\ot{Y_0}<\Omega$
+untouched when $m=1$ and $j=0$. Moreover $\ot{Y_j}\ge\omega>1$, so the
 unit-digit exemption in \cref{hardy:norm} never applies to $c_j=\ot{Y_j}$, giving
 $\onorm{\ot{Y_j}}<\onorm{\ot{Q}}$; when $Y_j=\nEmpty$, $\onorm{0}=1<2\le\onorm{\ot{Q}}$.
 For $m\le\onorm{\ot{Q}}$, if $m>0$ then well-formedness gives $Y_{m-1}\ne\nEmpty$, so the
@@ -611,7 +614,7 @@ $H\defeq\Hh{b_q}^{s}$, $m_1\defeq H(y)$, $m_2\defeq H(m_1)$, and $m_3\defeq H(m_
 $3\le4\le y$, \ref{G3} gives $v>y\ge4$ ($v\ge5$) with
 $m_1=\Hh{\omega}^{s}(v)=f_1(v)=2v\ge10$ (using \ref{G4} at $\alpha=0$). Since
 $\omega^2<b_q$ has norm $5\le10\le m_1$, \ref{G3} gives $w>m_1\ge10$ ($w\ge11$) with
-$m_2=\Hh{\omega^2}^{s}(w)=f_2(w)=2^{w}w\ge 2^{6}\cdot11>200$.
+$m_2=\Hh{\omega^2}^{s}(w)=f_2(w)=2^{w}w\ge 2^{11}\cdot11>200$.
 
 \emph{Iteration~3 applies the marker bound.} Since $m_2\ge200\ge83$, \cref{hardy:marker}
 immediately gives $\TREE(n)<H(m_2)=m_3$. Because $y\ge4\ge3$ and $H(t)\ge t$, we obtain
