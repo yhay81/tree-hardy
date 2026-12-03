@@ -2,7 +2,7 @@ import TreeLean.Check.ShiftStability
 import TreeLean.Check.InfEmb
 
 /-!
-# TREE between two consecutive values of the Hardy function at `ϑ(Ω^ω ω)`
+# From `TREE(k+1)` to `TREE(k+2)` in one Hardy step
 
 This file states the results of the paper in the paper's order and with the paper's names.
 All definitions referenced in the theorem statements live in a single zero-proof-import
