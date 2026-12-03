@@ -45,15 +45,14 @@ For every $k\ge2$,
 \]
 \end{theorem*}
 
-The two indices have collapse arguments $\OmW k$ and $\OmW k+\Omega$. They agree in the
-coefficient of $\OmW$ and differ only in the countable part of the argument, and neither
-depends on the top row $\Lam\{\cdot\}$. The theorem is the case $x=w=\TREE(k+1)$ of the level
-comparison
+The two indices have collapse arguments $\OmW k$ and $\OmW k+\Omega$: they agree in the
+$\OmW$-place and differ only by the $+\Omega$ term below $\Omega^{2}$, and neither depends on
+the top row $\Lam\{\cdot\}$. The theorem is the case $x=w=\TREE(k+1)$ of the level comparison:
+for every $k\ge2$, all $2\le x\le\TREE(k+1)$, and all $w\ge83$,
 \begin{equation}\label{eq:intro-sep}
   \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\ <\ \Hh{b_k}(w)
-  \qquad\bigl(2\le x\le\TREE(k+1),\ w\ge83\bigr)
 \end{equation}
-of \cref{thm:main}\ref{main:window}, while $\Hh{\Th{k}}(1)=2$ for every $k\in\N$. Thus exactly
+(\cref{thm:main}\ref{main:window}), while $\Hh{\Th{k}}(1)=2$ for every $k\in\N$. Thus exactly
 $k+2$ labels are needed for $\TREE$ to exceed $\Hh{\Th{k}}(x)$, for every input from $2$ up
 to $\TREE(k+1)$. Taking $x=k$ and using $\Lam\{k\}=\Th{k}$, together with
 $\Hh{\Lam}(1)=2$, gives the comparison at consecutive inputs of the diagonal function
@@ -73,8 +72,9 @@ opening segment of about $\TREE(k+1)$ trees, followed by an amplifying one-label
 pays for starting the computation at any input up to $\TREE(k+1)$ (\cref{lower:amp}).
 
 It is important to be explicit about what the theorem does and does not say. Spending a
-label on the clock costs only the countable part of the index, and that part is what the
-Hardy step leaves open. The consecutive-input form is much coarser: its window contains
+label on the clock leaves the $\OmW$-place unchanged and costs only the $+\Omega$ step from
+$\Th{k}$ to $b_k=\vt(\OmW k+\Omega)$; the resulting interval $(\Th{k},b_k)$ is what the Hardy
+step leaves open. The consecutive-input form is much coarser: its window contains
 $\Hh{\omega^\omega}(\TREE(n))$ (\cref{cor:minimality}\ref{win:gap}), and at $n=3$ its lower
 bound is only $\Hh{\Lam}(1)=2<\TREE(3)$. Moreover, its exact input threshold $n-1$ depends on
 the top-level assignment $\Lam\{x\}=\Th{x}$: replacing it by $\Lam\{x\}=\Th{f(x)}$ moves the
@@ -130,43 +130,45 @@ For one label the maximal order type $\Th{1}$ is the small Veblen ordinal
 \cite{Veblen08,Schuette77}. Over $\mathsf{ACA}_0$, Kruskal's theorem for unlabeled
 trees is equivalent to the well-foundedness of a recursive notation system for
 $\Th{1}$ \cite{RathjenWeiermann93}. See \cite{Simpson85,Gallier91} for the
-independence results for finite trees. For $\TREE(3)$ itself, Friedman
-\cite{Friedman-FOM} gave a lower bound in terms of running times of machines with
-short termination proofs.
+independence results for finite trees. For the same label-count function considered here,
+Friedman \cite{Friedman-FOM} stated that $\TREE$ eventually dominates every provably
+recursive function of $\mathsf{ACA}_0+\Pi^1_2\text{-}\mathsf{BI}$. He also gave a lower
+bound for the single value $\TREE(3)$ in terms of running times of machines with short
+termination proofs. Our comparison specifies Hardy indices and inputs for each label count.
 
 Length bounds for controlled bad sequences are known for Dickson's and Higman's lemmas
 \cite{FigueiraFSS11,SchmitzSchnoebelen11,Schmitz16}. For terms over a finite signature of
 fixed arities, Weiermann \cite{Weiermann94} obtained Hardy bounds in terms of the maximal
 order type, observing \cite[p.~482]{Weiermann94} that an unbounded-arity bounding lemma
-could be extracted from \cite{RathjenWeiermann93}. Here we build a self-contained
-weight-nonincreasing residual calculus for mixed variadic and fixed-arity trees directly
-with $\vt$-ordinals, and pair it with a matching lower bound under Friedman's original
-size rule. In an informal note on $\TREE(3)$ on Mathematics Stack Exchange, Weiermann
-\cite{Weiermann17} outlined assigning descending ordinals to bad sequences and applying a
-Hardy bound from \cite{BCW94}. In another informal Mathematics Stack Exchange post, Deedlit
-\cite{Deedlit16} identified $\Lam$ as the fast-growing level of $\TREE$ and sketched a lower
-bound using tree-size fundamental sequences. For the upper side it allowed a linear input
-rescaling or a higher ordinal index, and it reported that, according to Weiermann, upper
-bounds could be extracted from the maximal order type but had not been published. Wainer
-\cite[\S5]{Wainer10} used bad computation sequences for the miniaturized Kruskal theorem with a gap condition and a variable size
-allowance, and Friedman and Weiermann \cite[Theorem~6]{FW23} established finiteness and
-unprovability results for bounded-value term sequences including unordered homeomorphic
-embedding.
+could be extracted from \cite{RathjenWeiermann93}. Van der Meeren
+\cite[Lemma~5.4]{VanDerMeeren15} reflects a tree residual into a mixed-arity space by
+moving unmatched children into labels. For the converse direction, his Lemma~2.5 and
+Theorem~2.6 encode cumulative sums of base-$\Omega$ digits in unordered trees of fixed
+arity. Here the residual map carries the original weight bound through each step with
+factor~$1$. The ordinal-to-tree map uses binary trees for the digit prefixes and gives
+a size bound in the same ordinal norm, which the clock construction converts into
+Friedman's vertex bound.
 
-A central proof-theoretic subtlety arises in the fundamental sequences of
-Fern\'andez-Duque and Weiermann \cite{FDW24}. In their Definition~6.2, the outer quantifier
-restricts the variable to ordinals of countable terminal part, even though their Lemma~4.8,
-Lemma~6.4(2), worked example after Lemma~6.9, and the later presentation in
-\cite[Definition~6.5(iii)(c)]{FMW26} apply the zero-based iteration rule uniformly to
-collapse arguments of terminal part $\Omega$. We adopt that zero-based convention explicitly
-(\cref{conv:reading}). Under this convention, we exhibit counterexamples at every positive
-finite level $\Th{q+1}$ to the Bachmann property stated in \cite[Theorem~8.1]{FDW24}
-(\cref{prop:overshoot}) and pinpoint the exact failure in both the published and arXiv
-versions of \cite{FDW24}. Our upper bound therefore avoids the Bachmann property entirely,
-relying instead on global strict regularity (\cref{hardy:regular}). \Cref{cor:extension}
-verifies invariance under extensions of $\vt$ to larger domains, and
-\cref{prop:stability,def:goodfs} establish stability under resampling, uniform shifts, and
-abstract fundamental-sequence axioms.
+In an informal note, Weiermann \cite{Weiermann17} outlined assigning descending ordinals
+to bad tree sequences and applying a Hardy bound from \cite{BCW94}. Deedlit
+\cite{Deedlit16} proposed $\Lam$ as the fast-growing level of $\TREE$, sketched a lower
+bound using tree-size fundamental sequences, and allowed a linear input rescaling or a
+higher ordinal index on the upper side. The level window in \cref{thm:main} specifies
+both bounds at the same input $\TREE(k+1)$. Wainer \cite[\S5]{Wainer10} used bad
+computation sequences for the miniaturized Kruskal theorem with a gap condition and a
+variable size allowance. Friedman and Weiermann \cite[Theorem~6]{FW23} established
+finiteness and unprovability results for bounded-value term sequences including
+unordered homeomorphic embedding.
+
+Definition~6.2 of Fern\'andez-Duque and Weiermann \cite{FDW24} restricts its collapse
+argument to ordinals of countable terminal part. For arguments of terminal part $\Omega$
+we adopt the zero-based iteration (\cref{conv:reading}) stated explicitly in
+\cite[Definition~6.5(iii)(c)]{FMW26}. Under this convention the index-$1$ Bachmann
+inequality of \cite[Theorem~8.1]{FDW24} fails at every $\Th{q+1}$ (\cref{prop:overshoot}).
+The least example also contradicts part~(1) of their Lemma~6.4. Our bounds use the
+strict regularity estimate of \cref{hardy:regular}. \Cref{cor:extension} treats larger
+collapse domains, \cref{prop:stability} treats changes of indices in the chosen system,
+and \cref{def:goodfs} gives sufficient hypotheses for the level comparisons.
 
 \Cref{sec:theorem} states the definitions, main theorems, stability results, and relation to
 \cite{FDW24} with complete proofs of the basic ordinal and fundamental-sequence properties.

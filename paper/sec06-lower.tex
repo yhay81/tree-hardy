@@ -264,7 +264,7 @@ entries, so $\floor{b_{j+1}/2}\ge\floor{b_j/2}+1$. For $m>0$ the last block alon
 therefore has at least $A(\floor{b/2}+m)$ entries.
 \end{proof}
 
-\subsection{Uniform clock, opening, and proofs of \texorpdfstring{\cref{lower:main,cor:minimality,prop:stability}}{Theorem 6.1, Corollary 2.9, and Proposition 2.10}}\label{lower:ss-opening}
+\subsection{Uniform clock, opening, amplifier, and proofs of \texorpdfstring{\cref{thm:main,cor:minimality,prop:stability,lower:main}}{Theorems 2.8 and 6.1, Corollary 2.9, and Proposition 2.10}}\label{lower:ss-opening}
 
 Set $A(y)\defeq f_3(y+8)$.
 
@@ -490,17 +490,13 @@ were already checked directly at the start of \cref{sec:lower}, completing the p
 \end{proof}
 
 \begin{proof}[Lower estimates in \cref{cor:minimality} and their \texttt{GoodFS} extension]
-For \ref{win:level} (under the canonical system), let $n\ge5$, $r=n-2$, and
-$k=\max\{12,\Hh{\Lam}(n-3)\}$. By \eqref{lower:eq-amplified} at $i=n-3$ and
-\cref{lower:opening}\ref{lower:opening-tree}, $A(k)\le\TREE(n-1)+1$. Given
-$x\le\Hh{\Lam}(n-3)$, put $a=\Th{r}\{x\}$. Then $a<\Th{r}$ and
-$\onorm{a}\le P(2,x)\le U(k+1)$, so \cref{lower:sim} gives
-$\Hh{\Th{r}}(x)=\Hh{a}(x)<\TREE(n)$. For $n=4$ the same argument with $r=2$, $k=12$ works
-for every $x\le12$ (in particular $x\le3=\TREE(2)$), since $A(12)\le\TREE(3)+1$. For $n=3$
-only $x=0,1$ occur: $\Th{1}\{0\}=\omega$, so $\Hh{\Th{1}}(0)=0$, and
+For \ref{win:level} (under the canonical system), when $n\ge4$ \cref{lower:amp} at $r=n-2\ge2$
+directly gives $\Hh{\Th{n-2}}(x)<\TREE(n)$ for every $x\le\TREE(n-1)$ (which contains both
+$x\le\Hh{\Lam}(n-3)$ by \cref{lower:main} and $x\le\TREE(n-2)$ by monotonicity of $\TREE$).
+For $n=3$ only $x=0,1$ occur: $\Th{1}\{0\}=\omega$, so $\Hh{\Th{1}}(0)=0$, and
 $\Hh{\Th{1}}(1)=2<\TREE(3)$. Combining the two level bounds at $n=k+1$ and $n=k+2$ gives
-$\TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)$ throughout the stated range, and strict increase
-of $\TREE$ gives the least number of labels.
+$\TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)$ throughout $2\le x\le\TREE(k+1)$, and strict
+increase of $\TREE$ gives the least label count $k+2$ (\texttt{TreeHardy.least\_labels\_at\_level}).
 
 For \ref{win:minimality}, let $s$ be any \texttt{GoodFS} system (in particular, the
 canonical system). Notice first that for every $m\in\N$ and every $n\ge2m+2$,
@@ -532,8 +528,8 @@ $\Hh{\alpha}^{(c)}(x)+c=\Hh{\alpha\{x+c\}}^{(c)}(x)+c=\Hh{\alpha\{x+c\}}(x+c)=\H
 
 \ref{stab:sample} Because the sequences strictly below $\Lam$ are unchanged,
 $\Hh{\Lam}^{f}(x)=\Hh{\Th{f(x)}}(x)$. For $x\ge2$, strict monotonicity of $f$ and $\TREE$
-gives $x\le f(x)\le\TREE(f(x))$, so \cref{cor:minimality}\ref{win:level} (together with
-the remark after it covering $x\le\TREE(n-2)$) yields
+gives $x\le f(x)\le\TREE(f(x))\le\TREE(f(x)+1)$, so \cref{cor:minimality}\ref{win:level}
+yields
 \[
   \TREE\bigl(f(x)+1\bigr)\ <\ \Hh{\Lam}^{f}(x)\ <\ \TREE\bigl(f(x)+2\bigr).
 \]

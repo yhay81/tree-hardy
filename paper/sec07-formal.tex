@@ -1,9 +1,9 @@
 \section{The formalization}\label{sec:formal}
 
 The Lean~4 formalization \cite{Lean4,mathlib20} is available in the
-\href{https://github.com/yhay81/tree-hardy/tree/e8f32aaf07c71995b1373ca2086c27ae23462a26}{\texttt{tree-hardy} repository at commit \texttt{\leancommit}}.
+\href{https://github.com/yhay81/tree-hardy/tree/2d8d9a9c4c0a04223ee83434f4556339ff3a20dc}{\texttt{tree-hardy} repository at commit \texttt{\leancommit}}.
 It uses Lean and Mathlib \texttt{v4.36.0} and consists of $23$ source files plus
-\texttt{Audit.lean} ($13{,}983$ lines total). The references to files and declarations
+\texttt{Audit.lean} ($13{,}984$ lines total). The references to files and declarations
 below use this revision. To reproduce the check in a clone, run
 \texttt{git checkout \leancommit}, then \texttt{lake exe cache get},
 \texttt{lake build}, and \texttt{lake env lean Audit.lean}.
@@ -108,6 +108,9 @@ Statement & Lean declarations and files \\
 \Cref{hardy:nqo-norm,hardy:quant,hardy:nqo-bound} & \texttt{NQO.norm\_nadd\_eq}, \texttt{norm\_ord\_lt\_tree\_getD},
   \texttt{length\_le\_norm\_ord\_tree}, \texttt{norm\_ord\_trimTree\_le}, \texttt{resBound},
   \texttt{resBound\_le\_pow}, \texttt{exists\_residual}, \texttt{nqo\_bad\_length\_le\_of\_goodFS} (\texttt{Semantic/NQO}) \\
+\Cref{hardy:marker} & \texttt{TreeHardy.marker\_upper\_of\_goodFS};
+  \texttt{Semantic.bad\_length\_lt\_hardy\_marker}, \texttt{treeNumber\_lt\_hardy\_marker}
+  (\texttt{Semantic/Upper}) \\
 \Cref{lower:main} & \texttt{Semantic.hardy\_lt\_TREE\_add\_two}, \texttt{Semantic.lower\_ge\_two}
   (\texttt{Semantic/Lower}) \\
 \eqref{lower:eq-states}, \Cref{lower:names} & \texttt{Semantic.norm\_sem\_bracket\_le},
@@ -193,7 +196,7 @@ Clauses \ref{H1}--\ref{H4}, \texttt{HardyOn}, and diagonal guard & \texttt{TreeL
 \addlinespace[1.5pt]
 Five-axiom interface (\cref{def:goodfs}) & \texttt{TreeLean/Spec.lean} (292--302) & \texttt{GoodFS} \\
 \addlinespace[1.5pt]
-Public statements and witnesses & \texttt{TreeHardy.lean} (35--380) &
+Public statements and witnesses & \texttt{TreeHardy.lean} (35--381) &
   The $40$ public theorems in \cref{tab:lean,tab:lean-proofs}, including the witnesses for \cref{prop:unique} and \texttt{GoodFS} \\
 \addlinespace[1.5pt]
 Axiom audit ($40$ theorems) & \texttt{Audit.lean} (1--45) & \texttt{\#print axioms} for every public theorem \\

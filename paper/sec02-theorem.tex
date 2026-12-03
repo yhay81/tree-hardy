@@ -322,11 +322,13 @@ and all $w\ge83$,
 
 Part \ref{main:step} says that one evaluation of the Hardy hierarchy carries $\TREE(k+1)$ to
 $\TREE(k+2)$, at an index between $\Th{k}$ and $b_k$. These indices have collapse arguments
-$\OmW k$ and $\OmW k+\Omega$: they share the coefficient of $\OmW$ and differ only below
-$\Omega^{2}$. What \ref{main:step} leaves open is this countable part: it does not decide for
-which $\eta<\Omega$ the index $\vt(\OmW k+\eta)$ is the right one. Neither \ref{main:step}
-nor \ref{main:window} refers to the top row $\Lam\{\cdot\}$, so both are unaffected by the
-resampling in \cref{prop:stability}\ref{stab:sample}.
+$\OmW k$ and $\OmW k+\Omega$: they share the coefficient of $\OmW$ and differ only by the
+$+\Omega$ term below $\Omega^{2}$. By \ref{H4e},
+$b_k=\sup_n F^{n}(0)=\sup_{\eta<b_k}\vt(\OmW k+\eta)$ where $F(u)=\vt(\OmW k+u)$ (by
+\cref{lem:values}\ref{v:order}, $\vt(\OmW k+\eta)<b_k$ holds precisely for $\eta<b_k$). What
+\ref{main:step} leaves open is the exact threshold inside the interval $(\Th{k},b_k)$. Neither
+\ref{main:step} nor \ref{main:window} refers to the top row $\Lam\{\cdot\}$, so both are
+unaffected by the resampling in \cref{prop:stability}\ref{stab:sample}.
 
 Part \ref{main:step} is the case $x=w=\TREE(k+1)$ of \ref{main:window}, because
 $\TREE(k+1)\ge\TREE(3)\ge83$ (\cref{lower:opening}\ref{lower:opening-tree}). Part
@@ -334,8 +336,8 @@ $\TREE(k+1)\ge\TREE(3)\ge83$ (\cref{lower:opening}\ref{lower:opening-tree}). Par
 \ref{H3}. For its upper half take $k=n-1$ and $x=n-1$. For its lower half with $n\ge4$ take
 $k=n-2$ and $x=n-2\le\TREE(n-1)$; for $n=3$ it reads $\Hh{\Lam}(1)=2<\TREE(3)$. In
 \ref{main:window}, the bound $\TREE(k+1)<\Hh{\Th{k}}(x)$ is \cref{hardy:upper}, the bound
-$\TREE(k+2)<\Hh{b_k}(w)$ is proved after \cref{hardy:goodfs-upper}, and
-$\Hh{\Th{k}}(x)<\TREE(k+2)$ is \cref{lower:amp}.
+$\TREE(k+2)<\Hh{b_k}(w)$ is \cref{hardy:marker}, and $\Hh{\Th{k}}(x)<\TREE(k+2)$ is
+\cref{lower:amp}.
 
 The case $n=2$ of \ref{main:diag} fails because $\TREE(2)=3>2=\Hh{\Lam}(1)$. Together with
 $\TREE(1)=\Hh{\Lam}(0)=1$ (\cref{sec:outline}), \ref{main:diag} gives the full interleaving
@@ -354,11 +356,13 @@ and is $1$ and $2$ for $i=0$ and $i=1$, respectively.
 \item\label{win:level} For every $n\ge3$,
 \[
   \Hh{\Th{n-2}}(x)<\TREE(n)<\Hh{\Th{n-1}}(y)
-  \qquad (x\le\Hh{\Lam}(n-3),\quad y\ge2).
+  \qquad (y\ge2),
 \]
-The upper bound also holds for $n=2$ (where $\TREE(2)=3<4=\Hh{\Th{1}}(2)$), and
-$\Hh{\Th{k}}(1)=2$ for every $k\in\N$. Consequently, for $k\ge2$ and
-$2\le x\le\Hh{\Lam}(k-1)$, the least $m$ with $\Hh{\Th{k}}(x)\le\TREE(m)$ is $k+2$.
+for every $x\le\TREE(n-1)$ when $n\ge4$ (in particular, for every $x\le\Hh{\Lam}(n-3)$ and
+every $x\le\TREE(n-2)$), and for $x\le1$ when $n=3$. The upper bound also holds for $n=2$
+(where $\TREE(2)=3<4=\Hh{\Th{1}}(2)$), and $\Hh{\Th{k}}(1)=2$ for every $k\in\N$.
+Consequently, for $k\ge2$ and $2\le x\le\TREE(k+1)$, the least $m$ with
+$\Hh{\Th{k}}(x)\le\TREE(m)$ is $k+2$.
 \item\label{win:minimality} For every $\alpha<\Lam$ there exists $N$ such that, for every
 $n\ge N$ and every $x\le\Hh{\Lam}(n-3)$, we have $\Hh{\alpha}(x)<\TREE(n)$.
 \item\label{win:gap} For $n\ge3$ and $y\ge2$,
@@ -369,15 +373,11 @@ $\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(y)$. In particular,
 \end{enumerate}
 \end{corollary}
 
-The lower inequality in \ref{win:level} also holds for $x\le\TREE(n-2)$: for $n=3$ both
-bounds equal $1$, and for $n\ge4$ \cref{lower:amp} with $r=n-2$ gives it even for all
-$x\le\TREE(n-1)$, a range containing $x\le\Hh{\Lam}(n-3)$ by \cref{lower:main}. With
-\cref{thm:main}\ref{main:window}, the least label count in \ref{win:level} is therefore $k+2$
-for all $2\le x\le\TREE(k+1)$. The input bound in \ref{win:minimality} eventually exceeds every
-primitive recursive function of $n$ (by \cite{Schmitz16}) and every fixed finite composition
-of Hardy functions with indices below $\Lam$ (\cref{sec:lower}). In particular, taking $x=n$
-gives $\Hh{\alpha}(n)<\TREE(n)$ eventually for each $\alpha<\Lam$, so $\Lam$ is the least
-index whose Hardy function eventually dominates $\TREE$ at the same input.
+The input bound in \ref{win:minimality} eventually exceeds every primitive recursive function
+of $n$ (by \cite{Schmitz16}) and every fixed finite composition of Hardy functions with indices
+below $\Lam$ (\cref{sec:lower}). In particular, taking $x=n$ gives $\Hh{\alpha}(n)<\TREE(n)$
+eventually for each $\alpha<\Lam$, so $\Lam$ is the least index whose Hardy function eventually
+dominates $\TREE$ at the same input.
 
 The next proposition separates the dependence on the top-level row $\Lam\{\cdot\}$ from
 uniform index shifts on the fundamental sequences below $\Lam$. Given any system

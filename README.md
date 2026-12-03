@@ -10,7 +10,7 @@ The manuscript can be built from this checkout alone using
 `./paper/build.sh` (pdfLaTeX and latexmk). This produces the preprint
 `paper/main.pdf`, the TeX submission archive, and the journal review copy.
 Sections 4–7 and the Lean sources are synchronized at commit
-[`e8f32aa`](https://github.com/yhay81/tree-hardy/tree/e8f32aaf07c71995b1373ca2086c27ae23462a26),
+[`2d8d9a9`](https://github.com/yhay81/tree-hardy/tree/2d8d9a9c4c0a04223ee83434f4556339ff3a20dc),
 using the weight-nonincreasing normed quasi-order calculus (`TreeLean/Semantic/NQO.lean`),
 the five-axiom `GoodFS` interface, and the `ϑ`-free regular descent-to-Hardy theorem.
 
@@ -28,8 +28,8 @@ and for every `n ≥ 3`:
 (3) consecutive inputs: H_Λ(n−2) < TREE(n) < H_Λ(n−1),
 ```
 
-where `Θ_k = ϑ(Ω^ω·k)`, `b_k = ϑ(Ω^ω·k + Ω)`, and `Λ = ϑ(Ω^ω ω)`. The two indices in (1)
-differ only in the countable part of their collapse arguments, and neither (1) nor (2)
+where `Θ_k = ϑ(Ω^ω·k)`, `b_k = ϑ(Ω^ω·k + Ω)`, and `Λ = ϑ(Ω^ω ω)`. The two collapse
+arguments in (1) share `Ω^ω·k` and differ only by `+Ω` (below `Ω^2`), and neither (1) nor (2)
 refers to the top row `Λ{x} = Θ_x`. The bound `H_{Θ_k}(x) < TREE(k+2)` for inputs up to
 `TREE(k+1)` comes from an amplified opening: a one-label clock block inserted after a
 `TREE(k+1)`-long opening raises the size budget of the trees that encode the Hardy
@@ -100,7 +100,7 @@ sequence length. The proof modules construct witnesses satisfying these conditio
 | Corollary 2.14 (invariance under extensions of `ϑ`) | `extension_agrees`, `main_of_clauses` |
 | Lemma 3.2 (first leaf) | `first_leaf` |
 | Section 5 (intrinsic ordinal norm & Regular Descent-to-Hardy Theorem) | `norm`, `regular_descent_pad` (Theorem 5.6, `ϑ`-free), `regular_descent_hardy` (Remark 5.7) |
-| Axiomatic 5-property fundamental-sequence interface (`GoodFS`, Definition 5.4) | `GoodFS`, `fs_goodFS`, `tree_step_of_goodFS`, `main_of_goodFS`, `level_upper_of_goodFS` (Theorem 5.11), `marker_upper_of_goodFS`, `ordinal_minimality_of_goodFS` |
+| Axiomatic 5-property fundamental-sequence interface (`GoodFS`, Definition 5.4) | `GoodFS`, `fs_goodFS`, `tree_step_of_goodFS`, `main_of_goodFS`, `marker_upper_of_goodFS` (Proposition 5.11), `level_upper_of_goodFS` (Theorem 5.12), `ordinal_minimality_of_goodFS` |
 | remark after Definition 2.2 | `embeds_iff` |
 
 Tables 2 and 3 in Section 7 of the paper relate the statements of Sections 2–6 to the files
@@ -120,7 +120,7 @@ their proofs use.
 | Intrinsic ordinal norm `N(α)` (Def. 5.2) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L180-L201) | `norm` |
 | Defining clauses (H1)–(H4), `HardyOn`, and diagonal guard (Def. 2.6, Rem. 2.13) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L204-L280) | `Multiple`, `Fixed`, `Multiple.step`, `principalStep`, `CollapseOn`, `BracketsOn`, `HardyOn`, `diagonal`, `BracketsAway` |
 | Minimal 5-axiom fundamental-sequence interface (Def. 5.4) | [`TreeLean/Spec.lean`](TreeLean/Spec.lean#L292-L302) | `GoodFS` |
-| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L35-L380) | All 40 public theorems in `TreeHardy.lean` |
+| Public theorem statements & non-vacuity witnesses | [`TreeHardy.lean`](TreeHardy.lean#L35-L381) | All 40 public theorems in `TreeHardy.lean` |
 | Axiom check on all public theorems | [`Audit.lean`](Audit.lean#L1-L45) | `#print axioms` for every theorem in `TreeHardy.lean` |
 
 `TREE_spec` proves that `TREE n` is the maximum length for the stated size rule.
