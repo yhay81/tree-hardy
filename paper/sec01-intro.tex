@@ -47,12 +47,18 @@ for every $k\ge1$, and the least number of labels $m$ with $\TREE(m)\ge\Hh{\Th{k
 exactly $k+2$ throughout $2\le x\le T$.
 
 The upper bound uses the first two trees. The first must be a leaf, and its label
-cannot recur. The next tree has at most two vertices. In the two-vertex case, the true
-maximal order type of the remaining trees is $\vt(\OmW k+\Th{k}^{\omega})$ (reflecting finite
-multisets of $k$-label children; \cref{upper:rem-mot}). Our direct $\vt$-calculus uses
-Higman words of rank $\vt(\Omega\cdot\Th{k})$ as a norm-friendly upper proxy, yielding the
-two residual ranks $\Th{k}$ (norm~$2$) and $R_k=\vt(\OmW k+\vt(\Omega\cdot\Th{k}))$ (norm~$4$)
-and the strict chain
+cannot recur. The next tree has at most two vertices. For a two-vertex second tree, we obtain
+two order-type bounds according to whether the labels coincide (\cref{upper:rem-mot}).
+If the root label $a$ and child label $b$ are distinct, no $a$-vertex
+can have a $b$-descendant, so every maximal $a$-rooted subtree avoids $b$ and lies in the
+$k$-label tree space; collapsing each such subtree to a leaf bounds the maximal order type
+of the remaining trees above by $b_k\{2\}=\vt(\OmW k+\Th{k})$. If $a=b$, no $a$-vertex can
+have an $a$-descendant, so every $a$-vertex acts as a leaf labeled by a finite multiset of
+$k$-label children, giving the upper bound $\vt(\OmW k+\Th{k}^{\omega})$. Our Lean-verified
+proof uses the uniform residual bound of \cref{upper:first}, assigning Higman words the
+rank $\vt(\Omega\cdot\Th{k})$ for the norm estimates. This gives the two residual ranks
+$\Th{k}$ (norm~$2$) and
+$R_k=\vt(\OmW k+\vt(\Omega\cdot\Th{k}))$ (norm~$4$) and the strict chain
 \[
   b_k\{2\}\ <\ \vt(\OmW k+\Th{k}^{\omega})\ <\ R_k\ <\ \rho_k\ <\ \hat{b}_k=b_k\{3\}\ <\ b_k.
 \]
@@ -60,8 +66,17 @@ Doubly padding the residual rank gives $Y<\Hh{\rho_k}(w)$ for every $w\ge16$, an
 five-step norm ladder from $\hat{b}_k$ down to $\rho_k$ lowers the threshold to
 $w\ge3=\TREE(2)$ (\cref{upper:first,hardy:refined}). Here $\hat{b}_k$ is the least
 \emph{canonical} row entry of $b_k$ above $R_k$ (in the shifted system of \cref{ss:fdw},
-the same ordinal $\hat{b}_k$ sits at index~$2$). Our estimates leave open whether
-$b_k\{2\}$ or $\vt(\OmW k+\Th{k}^{\omega})$ already bounds $Y$ at $T$.
+the same ordinal $\hat{b}_k$ sits at index~$2$).
+For $k\ge2$, we further resolve the gap between $b_k\{2\}$ and $R_k$ completely
+(\cref{thm:true-residual}): writing $\tau_k=\vt(\OmW k+\Th{k}^{\omega})$, an extended
+coding of ordinals below $b_k\{2\}$ gives $f_3(\Hh{b_k\{2\}}(x)+8)<Y$ for all $x\le T$
+(so $b_k\{2\}$ strictly underestimates $Y$, confirming that index~$3$ is the exact least
+canonical row index of $b_k$ bounding $Y$ at $T$), while an exact-order-type normed
+quasi-order calculus bypasses the Higman proxy $R_k$ and proves $Y<\Hh{\tau_k}(w)$ for
+every $k\ge1$ and $w\ge7$ (and $Y<\Hh{\tau_k'}(w)$ at $\tau_k'=\vt(\OmW k+\Th{k}^{\omega}+1)$
+for every $w\ge17$ under \ref{G3}--\ref{G4} alone). In particular,
+$\Hh{b_k\{2\}}(T)<Y<\Hh{\tau_k}(T)$ holds for every $k\ge2$ and every $\mathsf{GoodFS}$
+system.
 
 On the lower side, an order-reflecting code uses $k$ data labels, one more label serves as a
 clock, and a fresh initial leaf brings the total to $k+2$. For $k=1$, an explicit

@@ -725,6 +725,40 @@ $\omega\cdot\rho_q=\rho_q<\Lam$, so axiom \ref{G4} at $d=1$ gives
 Because $2w_5\ge16$, part \ref{ref:rho} gives $\TREE(q+2)<\Hh{\rho_q}^{s}(2w_5)=\Hh{B}^{s}(w)$.
 \end{proof}
 
+\begin{theorem}[True two-vertex residual upper bound]\label{hardy:true-residual}
+Fix $q\ge1$, and set $\tau_q\defeq\vt(\OmW q+\Th{q}^{\omega})$ and
+$\tau_q'\defeq\vt(\OmW q+\Th{q}^{\omega}+1)$. Then $b_q\{2\}<\tau_q<\tau_q'<R_q$ and:
+\begin{enumerate}
+\item\label{tr:exact-goodfs} For every fundamental-sequence system $s$ satisfying
+\ref{G3}--\ref{G5} (in particular, every $\mathsf{GoodFS}$ system) and every $w\ge7$,
+$\TREE(q+2)<\Hh{\tau_q}^{s}(w)$.
+\item\label{tr:exact-succ} For every system $s$ satisfying \ref{G3} and \ref{G4} alone and
+every $w\ge17$, $\TREE(q+2)<\Hh{\tau_q'}^{s}(w)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline (formalized in \texttt{ExactNQO.lean} and \texttt{TrueResidualUpper.lean})]
+In the exact-order-type normed quasi-order calculus (\cref{upper:rem-mot}), assign
+$\mathrm{ord}_{\mathrm{E}}(\nWord{A})\defeq\omega^{\omega^{\mathrm{ord}_{\mathrm{E}}(A)+1}}$,
+use Hessenberg natural products $\otimes_{\mathrm{nat}}$ for binary products (with
+distributive simplification so well-formedness is preserved), and track structural size by a
+syntactic norm $q\text{-norm}$ satisfying $\onorm{\mathrm{ord}_{\mathrm{E}}(Q)}\le q\text{-norm}(Q)$.
+Each residual step raises $q\text{-norm}$ by at most a doubly exponential bound bounded above
+by $f_3(w)$, so the same transfinite induction as \cref{hardy:nqo-bound} gives
+$w+\lvert s\rvert\le\Hh{\omega^{3}\mathrm{ord}_{\mathrm{E}}(Q)+\omega^{3}}^{s}(w)$ under
+\ref{G3} and \ref{G4}. For the two-vertex first residual $N_0=\nTree{q}{\nWord{\nT{q}}}$,
+$\mathrm{ord}_{\mathrm{E}}(N_0)=\tau_q$ has $\onorm{\tau_q}=5$, and \ref{tr:exact-succ}
+follows directly from $w\ge17$ by doubly padding $\tau_q$ inside $\tau_q'$ (since
+$\onorm{\tau_q+\omega^3+\omega^2}=5+7+5=17$). For \ref{tr:exact-goodfs}, any second
+residual of $N_0$ at an element of weight at most~$9$ lies strictly below
+$\tau_q\{2\}\defeq\vt(\OmW q+\Th{q}^{2})<\tau_q$ with $q$-independent $q\text{-norm}$ bound.
+Since $\onorm{\tau_q\{2\}\cdot\omega}=7\le w$, axioms \ref{G3} and \ref{G5} yield $y>w\ge7$
+with $\Hh{\tau_q}^{s}(w)=\Hh{\tau_q\{2\}\cdot\omega}^{s}(y)=(\Hh{\tau_q\{2\}}^{s})^{y}(y)$.
+The first iterate $m_1=\Hh{\tau_q\{2\}}^{s}(y)$ already exceeds $f_3(10)$ (absorbing the
+$q\text{-norm}$ bound of the second residual), and the second iterate
+$\Hh{\tau_q\{2\}}^{s}(m_1)$ bounds the remaining bad sequence via the exact NQO induction.
+\end{proof}
+
 \begin{theorem}[Axiomatic level upper bound]\label{hardy:goodfs-upper}
 Let $s$ be any fundamental-sequence system satisfying \ref{G3}, \ref{G4}, and \ref{G5} (in
 particular, any $\mathsf{GoodFS}$ system). Then for every $n\ge2$ and every $x\ge2$,

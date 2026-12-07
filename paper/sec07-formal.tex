@@ -50,6 +50,11 @@ Paper statement & Public declaration(s) in \texttt{TreeHardy.lean} \\
   \nolinkurl{level_lower_three}, \nolinkurl{level_lower_three_of_goodFS}\\
 \Cref{thm:main}\ref{main:diag} ($n\ge3$) &
   \nolinkurl{main}, \nolinkurl{main_lower}, \nolinkurl{main_of_goodFS} ($n\ge4$)\\
+\Cref{thm:true-residual} ($b_k\{2\}$, $\tau_k$, $\tau_k'$) &
+  \nolinkurl{true_residual_between}, \nolinkurl{secondMarker_lower_of_norm_step},
+  \nolinkurl{secondMarker_lower_of_goodFS}, \nolinkurl{true_residual_upper_of_goodFS},
+  \nolinkurl{true_residual_succ_upper_of_components}, \nolinkurl{true_residual_tree_step_of_goodFS},
+  \nolinkurl{true_residual_tree_step}\\
 \Cref{cor:minimality} &
   \nolinkurl{level_lower_full} ($n\ge3$), \nolinkurl{level_upper},
   \nolinkurl{least_labels_at_level} ($k\ge1$), \nolinkurl{ordinal_minimality_uniform},
@@ -82,8 +87,8 @@ Paper statement & Public declaration(s) in \texttt{TreeHardy.lean} \\
 the subsets of \cref{def:goodfs} they require. Both \texttt{fs} (\texttt{fs\_goodFS}) and
 the distinct shifted variant \texttt{fsShiftOmega} (\texttt{fsShiftOmega\_goodFS},
 \texttt{fsShiftOmega\_ne\_fs}) satisfy the full record. \texttt{Audit.lean} verifies all
-$69$ public theorems in \texttt{TreeHardy.lean} together with $17$ additional internal
-theorems ($86$ audited declarations in total); the continuous-integration job checks exact
+$76$ public theorems in \texttt{TreeHardy.lean} together with $18$ additional internal
+theorems ($94$ audited declarations in total); the continuous-integration job checks exact
 order agreement against \texttt{TreeHardy.lean}, bans \texttt{sorry}, custom \texttt{axiom},
 \texttt{unsafe}, and \texttt{native\_decide}, and verifies that every declaration depends
 only on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
@@ -103,6 +108,10 @@ Result & On $s$ & Declaration(s) in \texttt{TreeLean.Semantic} \\
   \nolinkurl{treeNumber_lt_hardy_thirdMarker}, \nolinkurl{treeNumber_lt_hardy_marker_of_step}\\
  & canonical & \nolinkurl{first_residual_least_marker_index}, \nolinkurl{two_vertex_rank_between}\\
 \Cref{hardy:goodfs-upper} (finite level) & G3--G5 & \nolinkurl{treeNumber_lt_hardy_level_of_step}\\
+\Cref{hardy:true-residual} ($\tau_q$, $\tau_q'$) & G3--G5 / G3, G4 &
+  \nolinkurl{ordE_two_vertex_residual}, \nolinkurl{treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS},
+  \nolinkurl{treeNumber_lt_hardy_trueTwoVertexRankSucc_of_step}\\
+\Cref{lower:b2} ($b_r\{2\}$, $r\ge2$) & G2 & \nolinkurl{secondMarker_lt_TREE_of_norm_step}\\
 \Cref{lower:names} (state bounds) & G2 & \nolinkurl{full_states_norm_le}, \nolinkurl{level_bracket_states}\\
 \Cref{lower:sim,lower:amp} ($r\ge2$) & G2 &
   \nolinkurl{clocked_lower_below}, \nolinkurl{clocked_lower_below_amp},

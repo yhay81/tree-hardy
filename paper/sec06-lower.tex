@@ -661,6 +661,26 @@ Combining \cref{lower:three} ($r=1$, since $\TREE(2)=3\le15$) with \cref{lower:a
 establishes $\Hh{\Th{r}}^{s}(x)<\TREE(r+2)$ for \emph{every} $r\ge1$ and every
 $x\le\TREE(r+1)$ under \ref{G2}.
 
+\begin{theorem}[Sharp lower bound at $b_r\{2\}$]\label{lower:b2}
+Let $s$ satisfy \ref{G2}. Then for every $r\ge2$ and every $x\le\TREE(r+1)$,
+\[
+  f_3\bigl(\Hh{b_r\{2\}}^{s}(x)+8\bigr)\ <\ \TREE(r+2).
+\]
+\end{theorem}
+
+\begin{proof}[Proof outline (formalized in \texttt{LowerB2.lean})]
+Every ordinal $\alpha<b_r\{2\}=\vt(\OmW r+\Th{r})$ decomposes in base~$\Omega$ with
+highest-tier digit strictly below $\Th{r}$ (namely a single $\Th{r}$-level ordinal at the
+$\OmW r$ tier, together with lower-tier digits below $\Th{r}$). Extending the
+order-reflecting code of \cref{lower:code} to encode this extra top-tier digit in the
+$r$-label data space while keeping the same $(r+1)$-st clock label and fresh initial leaf
+preserves both order reflection and the polynomial vertex bound in $\onorm{\alpha}$. Since
+$r\ge2$, the amplifier of \cref{lower:amp} supplies enough initial vertices to absorb
+$x\le\TREE(r+1)$ and $\onorm{b_r\{2\}\{x\}_s}$, yielding
+$f_3(\Hh{b_r\{2\}}^{s}(x)+8)<\TREE(r+2)$. Together with \cref{hardy:true-residual}, this
+proves \cref{thm:true-residual}.
+\end{proof}
+
 \begin{proof}[Proof of \cref{lower:main} and the $\mathsf{GoodFS}$ two-sided sandwich]
 Let $s$ satisfy \ref{G1} and \ref{G2}. For any $i\ge2$, put $a\defeq\Th{i}\{i\}_s<\Th{i}$
 and $k\defeq i+10\ge12$. Then $\Hh{\Lam}^{s}(i)=\Hh{\Th{i}}^{s}(i)=\Hh{a}^{s}(i)$,

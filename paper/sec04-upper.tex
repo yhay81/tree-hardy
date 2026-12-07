@@ -465,21 +465,47 @@ $\ot{\nWord{\nT{q}}}<b_q$. Applying \cref{lem:values}\ref{v:order} once more yie
 \]
 \end{proof}
 
-\begin{remark}[True residual maximal order type versus the proxy rank $R_q$]\label{upper:rem-mot}
+\begin{remark}[Case-specific residual upper bounds versus the uniform proxy rank $R_q$]\label{upper:rem-mot}
 In the two-vertex case $t_0=\nd{a}{\lf{b}}$ in $\Tr{q+1}$ ($q\ge1$), a tree avoiding $t_0$
-can carry label $a$ only at vertices none of whose children contain label $b$; when $a=b$,
-every $a$-vertex acts as a leaf labeled by a finite \emph{multiset} of trees from $\Tr{q}$.
-Because $\Th{q}$ is an epsilon number, both the multiset space $\mathcal{M}(\Tr{q})$ and
-Higman's ordered word space $\Tr{q}^{*}$ have maximal order type
-$\omega^{\omega^{\Th{q}+1}}=\Th{q}^{\omega}$ (cf.\ \cite{Schmidt79,Weiermann94}).
-Thus the true maximal order type of the residual is $\vt(\OmW q+\Th{q}^{\omega})$ (exact
-for $a=b$). In \cref{upper:names}, assigning $\ot{\nWord{A}}=\vt(\Omega+\Omega\cdot\ot{A})$
-rather than $\ot{A}^{\omega}$ keeps every word-space ordinal an epsilon number closed under
-$\nsum$ and $\alpha\mapsto\vt(\Omega+\alpha)$, yielding the larger but norm-simple proxy
+can carry label $a$ only at vertices none of whose proper descendants carry label $b$. The
+resulting residual upper bound depends on whether $a=b$ or $a\ne b$.
+\begin{itemize}
+\item When $a\ne b$, every maximal $a$-rooted subtree avoids label $b$ altogether (neither
+its root nor any proper descendant carries label $b$) and hence belongs to the $q$-label
+tree space on the labels other than $b$. Mapping each maximal $a$-rooted subtree to a fixed
+arity-$0$ leaf labeled by its encoding in $\nT{q}$, and keeping all vertices outside those
+subtrees as variadic nodes on the $q$ labels other than $a$, defines an order-reflecting map
+from the residual into $\nTree{q}{\nT{q}}$. An embedding of the image trees gives
+embeddings of the matched leaf labels. Inserting these embeddings in the distinct
+target subtrees recovers an embedding of the original trees. By \cref{upper:bounding},
+the maximal order type of the residual is at most
+$\ot{\nTree{q}{\nT{q}}}=\vt(\OmW q+\Th{q})=b_q\{2\}$.
+\item When $a=b$, no $a$-vertex can have an $a$-descendant, so all children of an $a$-vertex
+belong to $\Tr{q}$ (on the labels other than $a$) and every $a$-vertex acts as a leaf labeled
+by its multiset of child subtrees. These leaf labels are ordered by multiset embedding,
+which matches each child to a distinct child of the target. Fix child orders on the
+remaining variadic nodes. An embedding of the resulting ordered mixed trees lifts to an
+embedding of the original trees by expanding each matched leaf with these child embeddings.
+The multiset labels have maximal order type $\omega^{\omega^{\Th{q}+1}}=\Th{q}^{\omega}$
+since $\Th{q}$ is an epsilon number \cite[Theorem~1.69]{VanDerMeeren15}.
+Schmidt's upper bound for ordered mixed-arity trees, with arity~$0$ for the multiset labels
+and arbitrary finite arity for the other $q$ labels, therefore bounds the residual's maximal
+order type by $\vt(\OmW q+\Th{q}^{\omega})$ \cite[Theorem~1.79]{VanDerMeeren15}.
+Whether the residual attains this bound remains open here.
+\end{itemize}
+The Lean-verified proof of \cref{upper:first,hardy:refined} uses a
+uniform ordinal for both cases. Assigning $\ot{\nWord{A}}=\vt(\Omega+\Omega\cdot\ot{A})$ in
+\cref{upper:names} keeps every word-space ordinal an epsilon number closed under $\nsum$ and
+$\alpha\mapsto\vt(\Omega+\alpha)$, yielding the larger but uniform and norm-simple proxy
 $R_q\defeq\ot{\nTree{q}{\nWord{\nT{q}}}}=\vt(\OmW q+\vt(\Omega\cdot\Th{q}))$ of norm~$4$
-(\cref{hardy:refined}). Since $\Th{q}<\Th{q}^{\omega}<\vt(\Omega\cdot\Th{q})$, this produces
-the strict hierarchy
+(\cref{hardy:refined}). Replacing $\ot{\nWord{A}}$ by the exact Higman order type
+$\mathrm{ord}_{\mathrm{E}}(\nWord{A})\defeq\omega^{\omega^{\mathrm{ord}_{\mathrm{E}}(A)+1}}$
+and using Hessenberg natural products $\otimes_{\mathrm{nat}}$ for binary products yields an
+exact-order-type normed quasi-order calculus (\texttt{TreeLean/Semantic/ExactNQO.lean}) in
+which $\mathrm{ord}_{\mathrm{E}}(\nTree{q}{\nWord{\nT{q}}})=\tau_q\defeq\vt(\OmW q+\Th{q}^{\omega})$
+directly, eliminating the proxy $R_q$ (\cref{hardy:true-residual}). Since
+$\Th{q}<\Th{q}^{\omega}<\vt(\Omega\cdot\Th{q})$, this produces the strict hierarchy
 \[
-  b_q\{2\}=\vt(\OmW q+\Th{q})\ <\ \vt(\OmW q+\Th{q}^{\omega})\ <\ R_q\ <\ \rho_q\ <\ \hat{b}_q=b_q\{3\}\ <\ b_q.
+  b_q\{2\}=\vt(\OmW q+\Th{q})\ <\ \tau_q=\vt(\OmW q+\Th{q}^{\omega})\ <\ R_q\ <\ \rho_q\ <\ \hat{b}_q=b_q\{3\}\ <\ b_q.
 \]
 \end{remark}

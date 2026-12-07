@@ -325,6 +325,36 @@ $\Hh{\Th{1}}(x)<\TREE(3)$ for every $x\le15$.
 \end{enumerate}
 \end{theorem}
 
+For $k\ge1$, let $\tau_k\defeq\vt(\OmW k+\Th{k}^{\omega})$ be the true two-vertex residual
+maximal order type and $\tau_k'\defeq\vt(\OmW k+\Th{k}^{\omega}+1)$, so that
+\[
+  b_k\{2\}\ <\ \tau_k\ <\ \tau_k'\ <\ R_k\ <\ \rho_k\ <\ \hat{b}_k.
+\]
+The next theorem sharpens the upper and lower sides of \cref{thm:main} to the exact
+two-vertex residual window for all $k\ge2$.
+
+\begin{theorem}[Sharp two-vertex residual bounds]\label{thm:true-residual}
+\begin{enumerate}
+\item\label{tr:lower} For every $k\ge2$, every fundamental-sequence system $s$ satisfying
+\ref{G2}, and every $x\le\TREE(k+1)$,
+\[
+  f_3\bigl(\Hh{b_k\{2\}}^{s}(x)+8\bigr)\ <\ \TREE(k+2).
+\]
+\item\label{tr:upper} For every $k\ge1$, every $\mathsf{GoodFS}$ system $s$, and every
+$w\ge7$,
+\[
+  \TREE(k+2)\ <\ \Hh{\tau_k}^{s}(w).
+\]
+Moreover, under \ref{G3} and \ref{G4} alone, $\TREE(k+2)<\Hh{\tau_k'}^{s}(w)$ for every
+$k\ge1$ and every $w\ge17$.
+\item\label{tr:step} In particular, for every $\mathsf{GoodFS}$ system $s$ and every $k\ge2$,
+\[
+  \Hh{b_k\{2\}}^{s}\bigl(\TREE(k+1)\bigr)\ <\ \TREE(k+2)
+  \ <\ \Hh{\tau_k}^{s}\bigl(\TREE(k+1)\bigr).
+\]
+\end{enumerate}
+\end{theorem}
+
 Write $T=\TREE(k+1)$ and $Y=\TREE(k+2)$. Equality $\Hh{\alpha}(x)=Y$ within the
 displayed ordinal interval would impose an additional arithmetic condition.
 Whenever $x\ge5$ (in particular at $x=T$ for $k\ge2$, since $\TREE(3)>5$) and
