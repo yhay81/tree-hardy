@@ -93,3 +93,14 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeLean.Semantic.prepend_amplified_opening
 #print axioms TreeLean.Semantic.clocked_endpoint
 #print axioms TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ_of_norm_step
+
+/-! Sharp two-vertex residual results (`b_k{2}` lower bound and true residual `τ_k` upper bound). -/
+
+#print axioms TreeHardy.true_residual_between
+#print axioms TreeHardy.secondMarker_lower_of_norm_step
+#print axioms TreeHardy.secondMarker_lower_of_goodFS
+#print axioms TreeHardy.true_residual_upper_of_goodFS
+#print axioms TreeHardy.true_residual_succ_upper_of_components
+#print axioms TreeHardy.true_residual_tree_step_of_goodFS
+#print axioms TreeHardy.true_residual_tree_step
+#print axioms TreeLean.Semantic.ordE_two_vertex_residual

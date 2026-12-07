@@ -1,6 +1,8 @@
 import TreeLean.Check.ShiftStability
 import TreeLean.Check.InfEmb
 import TreeLean.Semantic.ShiftOmega
+import TreeLean.Semantic.LowerB2
+import TreeLean.Semantic.TrueResidualUpper
 
 /-!
 # Hardy bounds for consecutive values of Friedman's TREE function
@@ -646,5 +648,69 @@ theorem fsShiftOmega_no_first_overshoot (q i : ℕ) :
       fsShiftOmega.bracket (fsShiftOmega.bracket (Theta (q + 1)) (i + 2)) 1 := by
   simpa only [Theta, Nat.cast_add, Nat.cast_one] using
     TreeLean.Semantic.shiftOmega_no_first_overshoot q i
+
+/-! ## Sharp two-vertex residual window `b_k{2} < τ_k < R_k < b_k{3}` -/
+
+/-- The canonical second marker entry `b_k{2} = ϑ(Ω^ω · k + Θ_k)`. -/
+noncomputable abbrev secondMarker (k : ℕ) : Ordinal.{0} :=
+  TreeLean.Semantic.secondMarker k
+
+/-- The true two-vertex residual maximal order type `τ_k = ϑ(Ω^ω · k + Θ_k^ω)`. -/
+noncomputable abbrev trueResidual (k : ℕ) : Ordinal.{0} :=
+  TreeLean.Semantic.trueTwoVertexRank k
+
+/-- The successor-collapse above the true two-vertex residual `τ_k' = ϑ(Ω^ω · k + Θ_k^ω + 1)`. -/
+noncomputable abbrev trueResidualSucc (k : ℕ) : Ordinal.{0} :=
+  TreeLean.Semantic.trueTwoVertexRankSucc k
+
+/-- Strict ordering `b_k{2} < τ_k < R_k` for every `k ≥ 1`. -/
+theorem true_residual_between {k : ℕ} (hk : 1 ≤ k) :
+    secondMarker k < trueResidual k ∧ trueResidual k < TreeLean.Semantic.twoVertexRank k :=
+  ⟨TreeLean.Semantic.secondMarker_lt_trueTwoVertexRank hk,
+   TreeLean.Semantic.trueTwoVertexRank_lt_twoVertexRank hk⟩
+
+/-- Sharp lower bound at `b_k{2}` under `(G2)`: for every `k ≥ 2` and `x ≤ TREE(k + 1)`,
+`fgh 3 (H^s_{b_k{2}}(x) + 8) < TREE(k + 2)`. -/
+theorem secondMarker_lower_of_norm_step {s : TreeLean.FDW.LimitSteps}
+    (hstep : TreeLean.Semantic.NormStep s) {k x : ℕ} (hk : 2 ≤ k) (hx : x ≤ TREE (k + 1)) :
+    TreeLean.FDW.fgh 3 (TreeLean.FDW.hardy s (secondMarker k) x + 8) < TREE (k + 2) :=
+  TreeLean.Semantic.secondMarker_lt_TREE_of_norm_step hstep hk hx
+
+/-- Sharp lower bound at `b_k{2}` for every `GoodFS` (`k ≥ 2`, `x ≤ TREE(k + 1)`). -/
+theorem secondMarker_lower_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
+    {k x : ℕ} (hk : 2 ≤ k) (hx : x ≤ TREE (k + 1)) :
+    TreeLean.FDW.hardy s (secondMarker k) x < TREE (k + 2) :=
+  TreeLean.Semantic.secondMarker_lt_TREE_of_goodFS hs hk hx
+
+/-- Tight upper bound at the true two-vertex residual `τ_k = ϑ(Ω^ω · k + Θ_k^ω)` for every
+`GoodFS`: `TREE(k + 2) < H^s_{τ_k}(w)` for every `k ≥ 1` and `w ≥ 7`. -/
+theorem true_residual_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
+    {k w : ℕ} (hk : 1 ≤ k) (hw : 7 ≤ w) :
+    TREE (k + 2) < TreeLean.FDW.hardy s (trueResidual k) w :=
+  TreeLean.Semantic.treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS hs hk hw
+
+/-- Upper bound at `τ_k' = ϑ(Ω^ω · k + Θ_k^ω + 1)` under `(G3)+(G4)` alone:
+`TREE(k + 2) < H^s_{τ_k'}(w)` for every `k ≥ 1` and `w ≥ 17`. -/
+theorem true_residual_succ_upper_of_components {s : TreeLean.FDW.LimitSteps}
+    (hhit : TreeLean.Semantic.HitNorm s) (hadd : TreeLean.Semantic.AddBlock s)
+    {k w : ℕ} (hk : 1 ≤ k) (hw : 17 ≤ w) :
+    TREE (k + 2) < TreeLean.FDW.hardy s (trueResidualSucc k) w :=
+  TreeLean.Semantic.treeNumber_lt_hardy_trueTwoVertexRankSucc_of_step hhit hadd hk hw
+
+/-- Sharp two-vertex residual sandwich at `TREE(k + 1)` for every `GoodFS` and `k ≥ 2`:
+`H^s_{b_k{2}}(TREE(k + 1)) < TREE(k + 2) < H^s_{τ_k}(TREE(k + 1))`. -/
+theorem true_residual_tree_step_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
+    {k : ℕ} (hk : 2 ≤ k) :
+    TreeLean.FDW.hardy s (secondMarker k) (TREE (k + 1)) < TREE (k + 2) ∧
+      TREE (k + 2) < TreeLean.FDW.hardy s (trueResidual k) (TREE (k + 1)) :=
+  ⟨secondMarker_lower_of_goodFS hs hk le_rfl,
+   TreeLean.Semantic.treeNumber_lt_hardy_trueTwoVertexRank_at_pred hs hk⟩
+
+/-- Canonical sharp two-vertex residual sandwich at `TREE(k + 1)` for every `k ≥ 2`:
+`H_{b_k{2}}(TREE(k + 1)) < TREE(k + 2) < H_{τ_k}(TREE(k + 1))`. -/
+theorem true_residual_tree_step {k : ℕ} (hk : 2 ≤ k) :
+    H (secondMarker k) (TREE (k + 1)) < TREE (k + 2) ∧
+      TREE (k + 2) < H (trueResidual k) (TREE (k + 1)) :=
+  true_residual_tree_step_of_goodFS fs_goodFS hk
 
 end TreeHardy
