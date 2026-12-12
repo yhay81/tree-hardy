@@ -2,7 +2,7 @@ import TreeLean.Proof.Invariants
 import TreeLean.Ordinal.HardyRun
 
 /-!
-# Uniform one-label `fgh 3` clock and `TREE(3)` opening via the fast-growing hierarchy
+# Uniform one-label `fgh 3` clock via the fast-growing hierarchy
 
 This module builds a uniform one-label bad sequence of length at least `fgh 3 (M + 9)` for every
 initial budget `M ≥ 12`, directly inside the finite fast-growing hierarchy `fgh k = H_{ω^k}`
@@ -13,8 +13,6 @@ using only heights `d = 1, 2` (below `ω³ + ω² + 2ω`), with no `d = 3` or `f
   fast-growing hierarchy.
 * `clock_uniform` chains four descending blocks below `S [1, 3, 2, 1]` to obtain
   `BadWL M cs ∧ fgh 3 (M + 9) ≤ cs.length` for every `M ≥ 12`.
-* `bad_three_of_badWL_add12` prepends a fixed 12-tree opening over `Fin 3` to any `BadWL (m + 12)`
-  sequence.
 -/
 
 namespace TreeLean.FDW
@@ -408,191 +406,6 @@ theorem clock_uniform (M : ℕ) (hM : 12 ≤ M) :
   have hM_le : M ≤ fgh 3 (M + 9) :=
     (by omega : M ≤ M + 9).trans (Nat.le_of_succ_le (fgh_infl 3 (M + 9) (by omega)))
   omega
-
-/-! ## The 12-tree opening for `TREE(3)` -/
-
-private def Pc (x : U) : T (Fin 3) := T.map (fun _ => (2 : Fin 3)) x
-
-private def bRoot : U → T (Fin 3)
-  | .node _ cs => .node 1 (cs.map Pc)
-
-private def cv : T (Fin 3) := .node 2 []
-
-private def P3 : U := T.node () [finT 1]
-
-private def P1 (k : ℕ) : T (Fin 3) := bRoot (if k = 0 then P3 else finT (4 - k))
-
-private def P2 (k : ℕ) : T (Fin 3) := .node 2 (.node 1 [] :: List.replicate k cv)
-
-private theorem sizeL_mapPc (cs : List U) : T.sizeL (cs.map Pc) = T.sizeL cs := by
-  rw [show cs.map Pc = T.mapL (fun _ => (2 : Fin 3)) cs from (T.mapL_eq _ _).symm, sizeL_map]
-
-private theorem size_bRoot (x : U) : (bRoot x).size = x.size := by
-  cases x with | node _ cs => simp only [bRoot, T.size, sizeL_mapPc]
-
-private theorem ov_bRoot (x : U) : ov (bRoot x) = ov x := by
-  cases x with | node _ cs =>
-  simp only [bRoot, ov_node, List.map_map]
-  congr 1
-  apply List.map_congr_left
-  intro t _
-  simp [Pc, ov_map]
-
-private theorem ov_P3 : ov P3 = ω := by
-  have hp : ([(1 : Ordinal.{0})]).Pairwise (· ≥ ·) := List.pairwise_singleton _ _
-  simp [P3, ov_node, ov_finT, S, sortDesc_eq_of_pairwise hp, sumW]
-
-private theorem ov_P1_lt {k k' : ℕ} (h : k < k') (hk' : k' ≤ 3) : ov (P1 k') < ov (P1 k) := by
-  unfold P1
-  rw [ite_eq_right (by omega : k' ≠ 0), ov_bRoot, ov_bRoot]
-  split_ifs with hk
-  · rw [ov_P3, ov_finT]
-    exact lt_omega0.2 ⟨4 - k', rfl⟩
-  · rw [ov_finT, ov_finT]
-    exact_mod_cast (by omega : 4 - k' < 4 - k)
-
-private theorem ov_P2 (k : ℕ) : ov (P2 k) = ((k + 1 : ℕ) : Ordinal.{0}) := by
-  have hmap : (T.node (1 : Fin 3) [] :: List.replicate k cv).map ov =
-      List.replicate (k + 1) (0 : Ordinal.{0}) := by
-    simp [cv, ov_node, List.replicate_succ]
-  rw [P2, ov_node, hmap, S]
-  have hp : (List.replicate (k + 1) (0 : Ordinal.{0})).Pairwise (· ≥ ·) :=
-    List.pairwise_replicate.2 (Or.inr le_rfl)
-  rw [sortDesc_eq_of_pairwise hp, sumW_replicate_zero]
-
-private theorem cntL_map_zero (ℓ : Fin 3) (hℓ : ℓ ≠ 2) (cs : List U) :
-    cntL ℓ (cs.map Pc) = 0 := by
-  rw [cntL_eq, List.map_map]
-  apply List.sum_eq_zero
-  intro x hx
-  obtain ⟨t, _, rfl⟩ := List.mem_map.1 hx
-  exact cnt_map_ne _ 2 ℓ (fun _ => rfl) (Ne.symm hℓ) t
-
-private theorem cnt_bRoot (ℓ : Fin 3) (hℓ : ℓ ≠ 2) (x : U) :
-    cnt ℓ (bRoot x) = if (1 : Fin 3) = ℓ then 1 else 0 := by
-  cases x with | node _ cs => rw [bRoot, cnt, cntL_map_zero ℓ hℓ]; rfl
-
-private theorem cnt_cvs (ℓ : Fin 3) (hℓ : ℓ ≠ 2) (k : ℕ) :
-    cntL ℓ (List.replicate k cv) = 0 := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [List.replicate_succ, cntL, ih, cv, cnt]
-    simp [cntL, Ne.symm hℓ]
-
-private theorem cnt_P2 (ℓ : Fin 3) (hℓ : ℓ ≠ 2) (k : ℕ) :
-    cnt ℓ (P2 k) = if (1 : Fin 3) = ℓ then 1 else 0 := by
-  rw [P2, cnt, cntL, cnt_cvs ℓ hℓ, cnt]
-  simp [cntL, Ne.symm hℓ]
-
-private theorem cnt_Pc (ℓ : Fin 3) (hℓ : ℓ ≠ 2) (x : U) : cnt ℓ (Pc x) = 0 :=
-  cnt_map_ne _ 2 ℓ (fun _ => rfl) (Ne.symm hℓ) x
-
-private theorem nl_P1 (k : ℕ) (hk : k ≤ 3) : nl 1 (P1 k) := by
-  unfold P1
-  split_ifs with h0
-  · simp [P3, bRoot, nl_node]
-  · simp [finT, bRoot, nl_node, List.replicate_eq_nil_iff]; omega
-
-private theorem not_nl_P2 (k : ℕ) : ¬ nl 1 (P2 k) := by
-  rw [P2, nl_node]
-  rintro (⟨h, _⟩ | ⟨t, ht, hn⟩)
-  · exact absurd h (by decide)
-  · rcases List.mem_cons.1 ht with rfl | ht
-    · rw [nl_node] at hn; simp at hn
-    · rw [List.eq_of_mem_replicate ht, cv, nl_node] at hn
-      rcases hn with ⟨h, _⟩ | ⟨_, h, _⟩
-      · exact absurd h (by decide)
-      · simp at h
-
-private def opening12 : List (T (Fin 3)) :=
-  [T.node 0 [], T.node 1 [T.node 1 []],
-   P1 0, P1 1, P1 2, P1 3,
-   P2 5, P2 4, P2 3, P2 2, P2 1, P2 0]
-
-/-- Any one-label bad sequence at offset `m + 12` extends the fixed 12-tree opening over `Fin 3`
-to a `BadWL m` sequence over `Fin 3` of length `12 + cs.length`. -/
-theorem bad_three_of_badWL_add12 {m : ℕ} {cs : List U} (hcs : BadWL (m + 12) cs) :
-    ∃ ts : List (T (Fin 3)), BadWL m ts ∧ ts.length = 12 + cs.length := by
-  have hlen12 : opening12.length = 12 := rfl
-  have hQ : ∀ (i : ℕ) (hi : i < opening12.length),
-      (i = 0 → opening12[i] = T.node 0 []) ∧
-      (i = 1 → opening12[i] = T.node 1 [T.node 1 []]) ∧
-      (2 ≤ i → i < 6 → opening12[i] = P1 (i - 2)) ∧
-      (6 ≤ i → opening12[i] = P2 (11 - i)) := by
-    intro i hi
-    have hi12 : i < 12 := hlen12 ▸ hi
-    interval_cases i <;> simp [opening12]
-  have c0 : ∀ j (hj : j < opening12.length), 1 ≤ j → cnt (0 : Fin 3) opening12[j] = 0 := by
-    intro j hj h1
-    have hj12 : j < 12 := hlen12 ▸ hj
-    rcases (show j = 1 ∨ (2 ≤ j ∧ j < 6) ∨ 6 ≤ j by omega) with rfl | ⟨a1, a2⟩ | a1
-    · rw [(hQ 1 hj).2.1 rfl]; simp [cnt, cntL]
-    · rw [(hQ j hj).2.2.1 a1 a2, P1, cnt_bRoot 0 (by decide)]; rfl
-    · rw [(hQ j hj).2.2.2 a1, cnt_P2 0 (by decide)]; rfl
-  have c1 : ∀ j (hj : j < opening12.length), 2 ≤ j → cnt (1 : Fin 3) opening12[j] = 1 := by
-    intro j hj h2
-    have hj12 : j < 12 := hlen12 ▸ hj
-    rcases (show j < 6 ∨ 6 ≤ j by omega) with a2 | a1
-    · rw [(hQ j hj).2.2.1 h2 a2, P1, cnt_bRoot 1 (by decide)]; rfl
-    · rw [(hQ j hj).2.2.2 a1, cnt_P2 1 (by decide)]; rfl
-  have hpre : BadWL m opening12 := by
-    constructor
-    · intro i hi
-      have hi12 : i < 12 := hlen12 ▸ hi
-      refine le_trans ?_ (Nat.le_add_right (i + 1) m)
-      rcases (show i = 0 ∨ i = 1 ∨ (2 ≤ i ∧ i < 6) ∨ 6 ≤ i by omega) with
-        rfl | rfl | ⟨a1, a2⟩ | a1
-      · rw [(hQ 0 hi).1 rfl]; decide
-      · rw [(hQ 1 hi).2.1 rfl]; decide
-      · rw [(hQ i hi).2.2.1 a1 a2, P1, size_bRoot]
-        split_ifs
-        · simp [P3, T.size, T.sizeL, size_finT]; omega
-        · rw [size_finT]; omega
-      · rw [(hQ i hi).2.2.2 a1, P2]
-        simp only [T.size, T.sizeL, sizeL_replicate, cv]
-        omega
-    · intro i j hj hij he
-      have hi : i < opening12.length := hij.trans hj
-      have hj12 : j < 12 := hlen12 ▸ hj
-      have hi12 : i < 12 := hlen12 ▸ hi
-      rcases (show i = 0 ∨ i = 1 ∨ (2 ≤ i ∧ i < 6) ∨ 6 ≤ i by omega) with
-        rfl | rfl | ⟨a1, a2⟩ | a1
-      · have h1 := cnt_mono (0 : Fin 3) he
-        rw [(hQ 0 hi).1 rfl, c0 j hj (by omega)] at h1
-        simp [cnt, cntL] at h1
-      · have h1 := cnt_mono (1 : Fin 3) he
-        rw [(hQ 1 hi).2.1 rfl, c1 j hj (by omega)] at h1
-        simp [cnt, cntL] at h1
-      · rcases (show j < 6 ∨ 6 ≤ j by omega) with hj6 | hj6
-        · rw [(hQ i hi).2.2.1 a1 a2, (hQ j hj).2.2.1 (by omega) hj6] at he
-          exact (ov_mono he).not_gt (ov_P1_lt (by omega) (by omega))
-        · rw [(hQ i hi).2.2.1 a1 a2, (hQ j hj).2.2.2 hj6] at he
-          exact not_nl_P2 _ (nl_mono 1 he (nl_P1 _ (by omega)))
-      · rw [(hQ i hi).2.2.2 a1, (hQ j hj).2.2.2 (by omega)] at he
-        apply (ov_mono he).not_gt
-        rw [ov_P2, ov_P2]
-        exact_mod_cast (by omega : 11 - j + 1 < 11 - i + 1)
-  have htail : BadWL (m + opening12.length) (cs.map Pc) := by
-    rw [hlen12]
-    exact mapped_bad (fun _ : Unit => (2 : Fin 3)) (fun _ => ()) (fun _ => rfl) hcs
-  have hcross : ∀ s ∈ opening12, ∀ t ∈ cs.map Pc, ¬ T.Emb s t := by
-    intro s hs t ht he
-    obtain ⟨x, _, rfl⟩ := List.mem_map.1 ht
-    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hs
-    have hi12 : i < 12 := hlen12 ▸ hi
-    rcases (show i = 0 ∨ i = 1 ∨ 2 ≤ i by omega) with rfl | rfl | h2
-    · have h := cnt_mono (0 : Fin 3) he
-      rw [(hQ 0 hi).1 rfl, cnt_Pc 0 (by decide)] at h
-      simp [cnt, cntL] at h
-    · have h := cnt_mono (1 : Fin 3) he
-      rw [(hQ 1 hi).2.1 rfl, cnt_Pc 1 (by decide)] at h
-      simp [cnt, cntL] at h
-    · have h := cnt_mono (1 : Fin 3) he
-      rw [c1 i hi h2, cnt_Pc 1 (by decide)] at h
-      omega
-  have hall := append_badWL hpre htail hcross
-  exact ⟨opening12 ++ cs.map Pc, hall, by simp only [List.length_append, hlen12, List.length_map]⟩
 
 end
 end TreeLean.FDW

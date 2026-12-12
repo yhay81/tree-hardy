@@ -69,7 +69,6 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeLean.Semantic.secondMarker_lt_TREE_of_norm_step
 #print axioms TreeLean.Semantic.full_states_norm_le
 #print axioms TreeLean.Semantic.level_bracket_states
-#print axioms TreeLean.Semantic.clocked_lower_below
 #print axioms TreeLean.Semantic.clocked_lower_below_amp
 #print axioms TreeLean.Semantic.prepend_amplified_opening
 #print axioms TreeLean.Semantic.clocked_lower_three

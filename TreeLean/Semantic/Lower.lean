@@ -10,9 +10,10 @@ import TreeLean.Proof.OneLabelClock
 2. The direct compiler `psi k` maps ordinals below `Θ_{k+1}` to trees on `k+1` labels.
    Embedding of the outputs reflects ordinal comparison (`psi_le_of_emb`), and
    their size is bounded by `sizeBound (norm α)`.
-3. A one-label clock and a two-label opening turn the Hardy trace into a bad sequence.
-   The last clock block gives the uniform level lower bound (`level_lt_TREE_window`)
-   and ordinal minimality on the full input range (`below_limitOrdinal_lt_TREE_window`).
+3. A one-label clock and an opening (a two-label opening for `TREE(3)`, an amplified opening
+   for `r ≥ 2`) turn the Hardy trace into a bad sequence. The last clock block gives the level
+   lower bound (`level_lt_TREE_of_le_TREE_succ`) and ordinal minimality on the full input range
+   (`below_limitOrdinal_lt_TREE_window`).
 -/
 
 namespace TreeLean.Semantic
@@ -1765,60 +1766,6 @@ private theorem prepend_disjoint_opening {r b : ℕ} {ys pre : List (T (Option (
   simp only [List.length_map, List.length_append] at hz
   omega
 
-private theorem lift_badWL_succ {k m : ℕ} (hk : 1 ≤ k) {xs : List (T (Fin k))}
-    (h : BadWL (m + 1) xs) :
-    ∃ ys : List (T (Fin (k + 1))), BadWL m ys ∧ ys.length = xs.length + 1 := by
-  let a : Fin (k + 1) := 0
-  let pre : List (T (Fin (k + 1))) := [T.leaf a]
-  let tail : List (T (Fin (k + 1))) := xs.map (T.map a.succAbove)
-  have hpre : BadWL m pre := ⟨fun i hi => by
-    obtain rfl : i = 0 := by simp [pre] at hi; omega
-    simp [pre, T.leaf, T.size, T.sizeL],
-    fun i j hj hij => by simp [pre] at hj; omega⟩
-  have htail : BadWL (m + pre.length) tail := by
-    have h1 : m + pre.length = m + 1 := rfl
-    rw [h1]
-    exact FDW.mapped_bad a.succAbove (a.insertNth ⟨0, hk⟩ id) (by simp) h
-  have hcross : ∀ s ∈ pre, ∀ t ∈ tail, ¬ T.Emb s t := by
-    intro s hs t ht he
-    obtain rfl := List.mem_singleton.1 hs
-    obtain ⟨u, _, rfl⟩ := List.mem_map.1 ht
-    have hc := cnt_mono a he
-    rw [cnt_map_avoid a.succAbove a (Fin.succAbove_ne a)] at hc
-    simp [cnt, cntL] at hc
-  exact ⟨pre ++ tail, append_badWL hpre htail hcross, by simp [pre, tail, Nat.add_comm]⟩
-
-private theorem lift_badWL_add : ∀ (d : ℕ) {k m : ℕ}, 1 ≤ k →
-    ∀ {xs : List (T (Fin k))}, BadWL (m + d) xs →
-      ∃ ys : List (T (Fin (k + d))), BadWL m ys ∧ ys.length = xs.length + d
-  | 0, _, _, _, xs, h => ⟨xs, by simpa using h, by simp⟩
-  | d + 1, k, m, hk, xs, h => by
-    have h' : BadWL ((m + 1) + d) xs := by
-      refine ⟨fun i hi => ?_, h.no_emb⟩
-      have := h.size_le i hi; omega
-    obtain ⟨ys', hys', hlen'⟩ := lift_badWL_add d hk h'
-    obtain ⟨ys, hys, hlen⟩ := lift_badWL_succ (by omega : 1 ≤ k + d) hys'
-    exact ⟨ys, hys, by omega⟩
-
-/-- **Uniform `fgh 3` lower bound for `TREE(n)` (`n ≥ 3`)**: prepending `n - 3` fresh leaves to
-the shifted 12-tree `TREE(3)` + `fgh 3` clock sequence yields `n + 9 + fgh 3 (n + 18) ≤ treeNumber n`
-for all `n ≥ 3` uniformly, with zero `n ≤ 12` vs `n ≥ 13` case split. -/
-theorem treeNumber_ge_fgh3 {n : ℕ} (hn : 3 ≤ n) :
-    n + 9 + fgh 3 (n + 18) ≤ treeNumber n := by
-  obtain ⟨d, rfl⟩ : ∃ d, n = 3 + d := ⟨n - 3, by omega⟩
-  have hM : 12 ≤ 3 + d + 9 := by omega
-  obtain ⟨cs, hcs, hlen⟩ := clock_uniform (3 + d + 9) hM
-  have hcs' : BadWL (d + 12) cs :=
-    ⟨fun i hi => (hcs.size_le i hi).trans (by omega), hcs.no_emb⟩
-  obtain ⟨ts3, hts3, hlen3⟩ := bad_three_of_badWL_add12 hcs'
-  have hts3' : BadWL (0 + d) ts3 :=
-    ⟨fun i hi => (hts3.size_le i hi).trans (by omega), hts3.no_emb⟩
-  obtain ⟨ts, hts, hlents⟩ := lift_badWL_add d (by decide : 1 ≤ 3) hts3'
-  have hbad : Bad ts := ⟨fun i hi => by simpa using hts.size_le i hi, hts.no_emb⟩
-  have hcap := (treeNumber_spec (3 + d)).2 ts hbad
-  rw [show 3 + d + 9 + 9 = 3 + d + 18 by omega] at hlen
-  omega
-
 private theorem mixed_avoids {r : ℕ} (z d : Fin r) {t : T (Option (Fin r))}
     (hd : 0 < cnt (some d) t) (u : T (Fin r)) (c : T Unit) :
     ¬ T.Emb (wrap none t) (timed z u c) := by
@@ -2016,58 +1963,6 @@ private theorem mixed_opening {r : ℕ} (hr : 2 ≤ r) :
       rcases h with rfl | rfl <;> simp [mix, wrap, T.leaf, cnt, cntL, tag] at hc
     · obtain ⟨v, _, rfl⟩ := List.mem_map.1 h
       exact fill_avoids_amp z1 (T.map f v) c he
-
-private theorem prepend_mixed_opening {r b : ℕ} (hr : 2 ≤ r)
-    {ys : List (T (Option (Fin r)))} (legal : BadWL b ys)
-    (shape : ∀ y ∈ ys, ∃ t c, y = timed ⟨0, by omega⟩ t c)
-    (hroom : b ≤ treeNumber (r + 1) + 2) :
-    treeNumber (r + 1) + 1 + ys.length < treeNumber (r + 2) := by
-  obtain ⟨pre, hp, hlen, hav, -⟩ := mixed_opening hr
-  rw [← hlen]
-  refine prepend_disjoint_opening hp legal (by omega) fun s hs y hy he => ?_
-  obtain ⟨u, c, rfl⟩ := shape y hy
-  exact hav s hs u c he
-
-/-- **Amplified opening.** After the mixed opening of length `TREE(r + 1) + 1`, a block of
-amplifier trees paced by a `(TREE(r + 1) - 1)`-controlled one-label bad sequence raises the size
-budget available to the clocked Hardy codes to `TREE(r + 1) + 2 + fgh 3 (TREE(r + 1) + 8)`. -/
-theorem prepend_amplified_opening {r b : ℕ} (hr : 2 ≤ r)
-    {ys : List (T (Option (Fin r)))} (legal : BadWL b ys)
-    (shape : ∀ y ∈ ys, ∃ t c, y = timed ⟨0, by omega⟩ t c)
-    (hroom : b ≤ treeNumber (r + 1) + 2 + fgh 3 (treeNumber (r + 1) + 8)) :
-    ys.length < treeNumber (r + 2) := by
-  obtain ⟨pre, hp, hlen, hav, hamp⟩ := mixed_opening hr
-  have hT := treeNumber_ge_fgh3 (n := r + 1) (by omega)
-  have hf := fgh_infl 3 (r + 1 + 18) (by omega)
-  obtain ⟨cs, hcs, hcslen⟩ := clock_uniform (treeNumber (r + 1) - 1) (by omega)
-  let z1 : Fin r := ⟨1, by omega⟩
-  let amp := cs.map (ampTree z1)
-  have hampBad : BadWL (1 + pre.length) amp := by
-    constructor
-    · intro i hi
-      have hi' : i < cs.length := by simpa [amp] using hi
-      have h := hcs.size_le i hi'
-      simp only [amp, List.getElem_map, ampTree_size]
-      omega
-    · intro i j hj hij e
-      simp only [amp, List.getElem_map] at e
-      exact hcs.no_emb i j (by simpa [amp] using hj) hij (ampTree_reflect z1 e)
-  have hp' : BadWL 1 (pre ++ amp) := append_badWL hp hampBad fun s hs t ht => by
-    obtain ⟨c, _, rfl⟩ := List.mem_map.1 ht
-    exact hamp s hs c
-  have hlen' : (pre ++ amp).length = treeNumber (r + 1) + 1 + cs.length := by
-    simp [amp, hlen]
-  have hcs9 : fgh 3 (treeNumber (r + 1) + 8) ≤ cs.length := by
-    have e : treeNumber (r + 1) - 1 + 9 = treeNumber (r + 1) + 8 := by omega
-    rw [e] at hcslen
-    exact hcslen
-  have htotal := prepend_disjoint_opening hp' legal (by omega) fun s hs y hy he => by
-    obtain ⟨u, c, rfl⟩ := shape y hy
-    rcases List.mem_append.1 hs with h | h
-    · exact hav s h u c he
-    · obtain ⟨c', _, rfl⟩ := List.mem_map.1 h
-      exact amp_avoids_timed _ z1 c' u c he
-  omega
 
 /-! ### Two-label opening for `TREE(3)` (`r = 1`, level `Θ₁ = SVO`) -/
 
@@ -2783,69 +2678,6 @@ private theorem clocked_lower_core {s : LimitSteps} (hstep : NormStep s)
   have htotal := opening ys legal shape'
   omega
 
-/-- Lower-bound simulation under (G2) with the mixed opening. Its hypothesis
-`f_3(k + 8) ≤ TREE(r + 1) + 2` implies `k ≤ TREE(r + 1)`, so Proposition 6.8 contains it. -/
-theorem clocked_lower_below {s : LimitSteps} (hstep : NormStep s)
-    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
-    (ha : a < collapse (weight * (r : Ordinal.{0})))
-    (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
-    (hopen : fgh 3 (k + 8) ≤ treeNumber (r + 1) + 2) :
-    fgh 3 (hardy s a x + 8) < treeNumber (r + 2) :=
-  clocked_lower_core hstep (by omega) hk ha hnorm hx fun _ legal shape => by
-    have := prepend_mixed_opening hr legal shape hopen
-    omega
-
-/-- Amplified simulation under (G2) for Hardy inputs up to `TREE(r + 1)` (Proposition 6.8). -/
-theorem clocked_lower_below_amp {s : LimitSteps} (hstep : NormStep s)
-    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
-    (ha : a < collapse (weight * (r : Ordinal.{0})))
-    (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k) (hkT : k ≤ treeNumber (r + 1)) :
-    fgh 3 (hardy s a x + 8) < treeNumber (r + 2) :=
-  clocked_lower_core hstep (by omega) hk ha hnorm hx fun _ legal shape =>
-    prepend_amplified_opening hr legal shape (by
-      have := fgh_mono 3 (show k + 8 ≤ treeNumber (r + 1) + 8 by omega)
-      unfold A_fgh
-      omega)
-
-/-- Unified trace simulation below `Θ_r` for any `GoodFS` fundamental-sequence system. -/
-theorem lower_below_of_goodFS {s : LimitSteps} (hs : GoodFS s)
-    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
-    (ha : a < collapse (weight * (r : Ordinal.{0})))
-    (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k)
-    (hopen : fgh 3 (k + 8) ≤ treeNumber (r + 1) + 2) :
-    hardy s a x < treeNumber (r + 2) := by
-  have hlarge := fgh_room (hardy s a x)
-  have hclock := clocked_lower_below hs.norm_step hr hk ha hnorm hx hopen
-  change A_fgh (hardy s a x) < _ at hclock
-  omega
-
-private theorem clocked_level_below {s : LimitSteps} (hstep : NormStep s)
-    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) (hx : x ≤ k)
-    (hopen : A_fgh k ≤ treeNumber (r + 1) + 2) :
-    A_fgh (hardy s (collapse (weight * (r : Ordinal.{0}))) x) < treeNumber (r + 2) := by
-  obtain ⟨hlim, hnorm⟩ := positive_level_bracket hstep (by omega : 1 ≤ r) (by omega : x ≤ k + 2)
-  rw [hardy_limit _ hlim]
-  exact clocked_lower_below hstep hr hk (s.lt _ hlim x) hnorm hx hopen
-
-/-- The diagonal lower bound (6.3) uses only the top row (G1) and norm control (G2). -/
-theorem clocked_endpoint {s : LimitSteps}
-    (htop : ∀ n : ℕ, s.bracket limitOrdinal n = collapse (weight * n))
-    (hstep : NormStep s) {n : ℕ} (hn : 2 ≤ n) :
-    fgh 3 (hardy s limitOrdinal n + 8) < treeNumber (n + 2) := by
-  rw [hardy_limit _ (eps_limit top_epsilon), htop]
-  apply clocked_level_below hstep hn (k := n + 10) (by omega) (by omega)
-  have hf := treeNumber_ge_fgh3 (n := n + 1) (by omega)
-  have hmono : A_fgh (n + 10) ≤ fgh 3 (n + 1 + 18) := fgh_mono 3 (by omega)
-  omega
-
-/-- Level bound after the amplified opening, for any input `x ≤ k ≤ TREE(r + 1)`. -/
-private theorem clocked_level_below_amp {s : LimitSteps} (hstep : NormStep s)
-    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) (hx : x ≤ k) (hkT : k ≤ treeNumber (r + 1)) :
-    A_fgh (hardy s (collapse (weight * (r : Ordinal.{0}))) x) < treeNumber (r + 2) := by
-  obtain ⟨hlim, hnorm⟩ := positive_level_bracket hstep (by omega : 1 ≤ r) (by omega : x ≤ k + 2)
-  rw [hardy_limit _ hlim]
-  exact clocked_lower_below_amp hstep hr hk (s.lt _ hlim x) hnorm hx hkT
-
 /-- **Small Veblen Ordinal (`Θ₁`) lower bound for `TREE(3)` under `(G2)`.**
 Using the 16-tree two-label opening plus the `14`-controlled one-label clock block,
 `f₃(H^s_{Θ₁}(x) + 8) < TREE(3)` holds for every input `x ≤ 15` (and in particular at
@@ -2859,6 +2691,88 @@ theorem clocked_lower_three {s : LimitSteps} (hstep : NormStep s)
   exact clocked_lower_core hstep (r := 1) (k := 15) le_rfl (by decide)
     (s.lt _ hlim x) hnorm hx fun _ legal shape =>
       prepend_one_label_opening legal shape (by change fgh 3 23 ≤ 17 + fgh 3 23; omega)
+
+/-- `TREE(3) > f_3(8)` by `clocked_lower_three` at `x = 0` (Proposition 6.7). Since `TREE` is
+strictly increasing, `TREE(n) ≥ 13` for every `n ≥ 3`, as in the proof of Proposition 6.8. -/
+theorem thirteen_le_treeNumber {n : ℕ} (hn : 3 ≤ n) : 13 ≤ treeNumber n := by
+  have h := clocked_lower_three semSteps_goodFS.norm_step (x := 0) (by omega)
+  have hmono := fgh_mono 3 (Nat.le_add_left 8
+    (hardy semSteps (collapse (weight * (1 : Ordinal.{0}))) 0))
+  have h8 : fgh 1 8 ≤ fgh 3 8 := fgh_mono_level (by omega) (by omega)
+  rw [fgh_one] at h8
+  have h3 : treeNumber 3 ≤ treeNumber n := treeNumber_strictMono.monotone hn
+  omega
+
+/-- **Amplified opening.** After the mixed opening of length `TREE(r + 1) + 1`, a block of
+amplifier trees paced by a `(TREE(r + 1) - 1)`-controlled one-label bad sequence raises the size
+budget available to the clocked Hardy codes to `TREE(r + 1) + 2 + fgh 3 (TREE(r + 1) + 8)`. -/
+theorem prepend_amplified_opening {r b : ℕ} (hr : 2 ≤ r)
+    {ys : List (T (Option (Fin r)))} (legal : BadWL b ys)
+    (shape : ∀ y ∈ ys, ∃ t c, y = timed ⟨0, by omega⟩ t c)
+    (hroom : b ≤ treeNumber (r + 1) + 2 + fgh 3 (treeNumber (r + 1) + 8)) :
+    ys.length < treeNumber (r + 2) := by
+  obtain ⟨pre, hp, hlen, hav, hamp⟩ := mixed_opening hr
+  have hT := thirteen_le_treeNumber (n := r + 1) (by omega)
+  obtain ⟨cs, hcs, hcslen⟩ := clock_uniform (treeNumber (r + 1) - 1) (by omega)
+  let z1 : Fin r := ⟨1, by omega⟩
+  let amp := cs.map (ampTree z1)
+  have hampBad : BadWL (1 + pre.length) amp := by
+    constructor
+    · intro i hi
+      have hi' : i < cs.length := by simpa [amp] using hi
+      have h := hcs.size_le i hi'
+      simp only [amp, List.getElem_map, ampTree_size]
+      omega
+    · intro i j hj hij e
+      simp only [amp, List.getElem_map] at e
+      exact hcs.no_emb i j (by simpa [amp] using hj) hij (ampTree_reflect z1 e)
+  have hp' : BadWL 1 (pre ++ amp) := append_badWL hp hampBad fun s hs t ht => by
+    obtain ⟨c, _, rfl⟩ := List.mem_map.1 ht
+    exact hamp s hs c
+  have hlen' : (pre ++ amp).length = treeNumber (r + 1) + 1 + cs.length := by
+    simp [amp, hlen]
+  have hcs9 : fgh 3 (treeNumber (r + 1) + 8) ≤ cs.length := by
+    have e : treeNumber (r + 1) - 1 + 9 = treeNumber (r + 1) + 8 := by omega
+    rw [e] at hcslen
+    exact hcslen
+  have htotal := prepend_disjoint_opening hp' legal (by omega) fun s hs y hy he => by
+    obtain ⟨u, c, rfl⟩ := shape y hy
+    rcases List.mem_append.1 hs with h | h
+    · exact hav s h u c he
+    · obtain ⟨c', _, rfl⟩ := List.mem_map.1 h
+      exact amp_avoids_timed _ z1 c' u c he
+  omega
+
+/-- Amplified simulation under (G2) for Hardy inputs up to `TREE(r + 1)` (Proposition 6.8). -/
+theorem clocked_lower_below_amp {s : LimitSteps} (hstep : NormStep s)
+    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
+    (ha : a < collapse (weight * (r : Ordinal.{0})))
+    (hnorm : norm a ≤ runNorm (k + 1)) (hx : x ≤ k) (hkT : k ≤ treeNumber (r + 1)) :
+    fgh 3 (hardy s a x + 8) < treeNumber (r + 2) :=
+  clocked_lower_core hstep (by omega) hk ha hnorm hx fun _ legal shape =>
+    prepend_amplified_opening hr legal shape (by
+      have := fgh_mono 3 (show k + 8 ≤ treeNumber (r + 1) + 8 by omega)
+      unfold A_fgh
+      omega)
+
+/-- Level bound after the amplified opening, for any input `x ≤ k ≤ TREE(r + 1)`. -/
+private theorem clocked_level_below_amp {s : LimitSteps} (hstep : NormStep s)
+    {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) (hx : x ≤ k) (hkT : k ≤ treeNumber (r + 1)) :
+    A_fgh (hardy s (collapse (weight * (r : Ordinal.{0}))) x) < treeNumber (r + 2) := by
+  obtain ⟨hlim, hnorm⟩ := positive_level_bracket hstep (by omega : 1 ≤ r) (by omega : x ≤ k + 2)
+  rw [hardy_limit _ hlim]
+  exact clocked_lower_below_amp hstep hr hk (s.lt _ hlim x) hnorm hx hkT
+
+/-- The diagonal lower bound (6.3) uses only the top row (G1) and norm control (G2):
+Proposition 6.8 at `k = TREE(n + 1) > n` bounds `H_Λ(n) = H_{Θ_n}(n)`. -/
+theorem clocked_endpoint {s : LimitSteps}
+    (htop : ∀ n : ℕ, s.bracket limitOrdinal n = collapse (weight * n))
+    (hstep : NormStep s) {n : ℕ} (hn : 2 ≤ n) :
+    fgh 3 (hardy s limitOrdinal n + 8) < treeNumber (n + 2) := by
+  rw [hardy_limit _ (eps_limit top_epsilon), htop]
+  have hT := thirteen_le_treeNumber (n := n + 1) (by omega)
+  have hnT : n + 1 ≤ treeNumber (n + 1) := treeNumber_strictMono.id_le (n + 1)
+  exact clocked_level_below_amp hstep hn (k := treeNumber (n + 1)) (by omega) (by omega) le_rfl
 
 /-- Direct `Θ₁ = SVO` lower bound for `TREE(3)` at every input `x ≤ 15` under `(G2)`. -/
 theorem level_lt_TREE_three_of_norm_step {s : LimitSteps} (hstep : NormStep s)
@@ -2878,7 +2792,7 @@ theorem level_lt_TREE_of_le_TREE_succ_of_norm_step {s : LimitSteps} (hstep : Nor
   rcases hr.eq_or_lt with rfl | hr2
   · rw [treeNumber_two] at hx
     simpa only [Nat.cast_one] using level_lt_TREE_three_of_norm_step hstep (by omega)
-  · have hT := treeNumber_ge_fgh3 (n := r + 1) (by omega)
+  · have hT := thirteen_le_treeNumber (n := r + 1) (by omega)
     have h := clocked_level_below_amp hstep hr2 (k := treeNumber (r + 1)) (by omega) hx le_rfl
     have hroom := fgh_room (hardy s (collapse (weight * (r : Ordinal.{0}))) x)
     omega
@@ -2956,61 +2870,6 @@ private theorem fgh_le_hardy_endpoint {s : LimitSteps} (hs : GoodFS s)
   rw [hardy_limit _ (eps_limit top_epsilon), hs.top, hgo, hardy_omega_pow_of_goodFS hs m y]
   exact fgh_mono m (by omega : n + 1 ≤ y)
 
-private theorem level_lt_TREE_small_input {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ 12) :
-    hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) := by
-  have hf := treeNumber_ge_fgh3 (n := r + 1) (by omega)
-  have hmono : A_fgh 12 ≤ fgh 3 (r + 1 + 18) := fgh_mono 3 (by omega)
-  have hclock := clocked_level_below semSteps_goodFS.norm_step hr (k := 12) (by decide) hx (by omega)
-  have hsize := fgh_room (hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x)
-  omega
-
-/-- Two fewer labels leave every input through `H_Λ(n-3)` below `TREE(n)`. -/
-theorem level_lt_TREE_window {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ hardy semSteps limitOrdinal (n - 3)) :
-    hardy semSteps (collapse (weight * ((n - 2 : ℕ) : Ordinal.{0}))) x < treeNumber n := by
-  by_cases hthree : n = 3
-  · subst n
-    have hx1 : x ≤ 1 := by simpa [sem_endpoint_zero] using hx
-    have htree := treeNumber_ge_fgh3 (n := 3) (by decide)
-    interval_cases x
-    · have hlim := eps_limit (collapse_level_eps 0)
-      rw [hardy_limit _ hlim, sem_level 0 0]
-      simp only [Nat.cast_zero, mul_zero, zero_add, pow_zero]
-      have hone : collapse 1 = ω ^ ((1 : ℕ) : Ordinal.{0}) := by
-        simpa only [Nat.cast_one] using collapse_nat 1
-      rw [hone, finite_power_eval 1, fgh_one]
-      omega
-    · rw [hardy_level_one]
-      omega
-  let r := n - 2
-  have hr : 2 ≤ r := by omega
-  suffices hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x < treeNumber (r + 2) by
-    simpa only [show r + 2 = n by omega] using this
-  by_cases hsmall : x ≤ 12
-  · exact level_lt_TREE_small_input hr hsmall
-  have hn5 : 5 ≤ n := by
-    by_contra! h
-    obtain rfl : n = 4 := by omega
-    simp [sem_endpoint_one] at hx
-    omega
-  have hopen := clocked_endpoint sem_top semSteps_goodFS.norm_step (n := n - 3) (by omega)
-  change A_fgh (hardy semSteps limitOrdinal (n - 3)) < _ at hopen
-  rw [show n - 3 + 2 = r + 1 by omega] at hopen
-  have hclock := clocked_level_below semSteps_goodFS.norm_step hr
-    (by omega : 12 ≤ hardy semSteps limitOrdinal (n - 3)) hx (by omega)
-  have hsize := fgh_room (hardy semSteps (collapse (weight * (r : Ordinal.{0}))) x)
-  omega
-
-/-- `TREE(n-2)` also works as an input bound, including the exceptional input `3` at `n = 4`. -/
-theorem level_lt_TREE_of_le_two_labels_back {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ treeNumber (n - 2)) :
-    hardy semSteps (collapse (weight * ((n - 2 : ℕ) : Ordinal.{0}))) x < treeNumber n := by
-  rcases (by omega : n = 3 ∨ n = 4 ∨ 5 ≤ n) with rfl | rfl | hn5
-  · exact level_lt_TREE_window (by decide) (by simpa [treeNumber_one, sem_endpoint_zero] using hx)
-  · have hx3 : x ≤ 3 := by simpa [treeNumber_two] using hx
-    exact level_lt_TREE_small_input (r := 2) (by decide) (by omega)
-  · apply level_lt_TREE_window hn
-    have h := treeNumber_lt_hardy_pred (n := n - 2) (by omega)
-    simpa only [show n - 2 - 1 = n - 3 by omega] using hx.trans h.le
-
 /-- Ordinal minimality at inputs up to the endpoint value three arguments earlier,
 for any `GoodFS` fundamental-sequence system. -/
 theorem below_limitOrdinal_lt_TREE_window_of_goodFS {s : LimitSteps} (hs : GoodFS s)
@@ -3028,13 +2887,14 @@ theorem below_limitOrdinal_lt_TREE_window_of_goodFS {s : LimitSteps} (hs : GoodF
   have hk := fgh_le_hardy_endpoint hs 0 (n - 3) (by omega)
   change n - 3 + 1 + 1 ≤ k at hk
   have hnorm := base_le_runNorm (k + 1)
-  have hopen := clocked_endpoint hs.top hs.norm_step (n := n - 3) (by omega)
-  change A_fgh k < _ at hopen
-  rw [show n - 3 + 2 = r + 1 by omega] at hopen
-  have res := lower_below_of_goodFS hs hr (k := k) (by omega) (hr₀.trans ht) (by omega) hx (by
-    change A_fgh k ≤ _
-    omega)
-  simpa only [show r + 2 = n by omega] using res
+  have hkT := lower_ge_two_of_goodFS hs (n := n - 3) (by omega)
+  rw [show n - 3 + 2 = r + 1 by omega] at hkT
+  have res := clocked_lower_below_amp hs.norm_step hr (k := k) (by omega) (hr₀.trans ht)
+    (by omega) hx hkT.le
+  have hroom := fgh_room (hardy s α x)
+  change A_fgh _ < treeNumber (r + 2) at res
+  rw [show r + 2 = n by omega] at res
+  omega
 
 /-- Ordinal minimality at inputs up to the endpoint value three arguments earlier. -/
 theorem below_limitOrdinal_lt_TREE_window {α : Ordinal.{0}} (hα : α < limitOrdinal) :

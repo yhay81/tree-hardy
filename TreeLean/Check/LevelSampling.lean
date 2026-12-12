@@ -29,8 +29,8 @@ theorem between {f : ℕ → ℕ} (hf : StrictMono f) {x : ℕ} (hx : 2 ≤ x) :
   have htx : x ≤ treeNumber (f x) := hxf.trans (treeNumber_strictMono.id_le _)
   constructor
   · simpa using treeNumber_lt_hardy_level (n := f x + 1) (by omega) hx
-  · simpa using level_lt_TREE_of_le_two_labels_back (n := f x + 2) (x := x)
-      (by omega) (by simpa using htx)
+  · simpa using level_lt_TREE_of_le_TREE_succ (r := f x) (by omega)
+      (htx.trans (treeNumber_le_succ _))
 
 /-- For n ≥ 3, the covering inputs are exactly the x ≥ 2 with f(x) ≥ n−1. -/
 theorem reaches_iff {f : ℕ → ℕ} (hf : StrictMono f) (hzero : f 0 = 0) {n x : ℕ} (hn : 3 ≤ n) :

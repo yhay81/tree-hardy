@@ -1260,8 +1260,7 @@ theorem treeNumber_lt_hardy_trueTwoVertexRank_at_pred {fs : LimitSteps} (hfs : G
     {q : ℕ} (hq : 2 ≤ q) :
     treeNumber (q + 2) < hardy fs (trueTwoVertexRank q) (treeNumber (q + 1)) := by
   have hT_ge : 7 ≤ treeNumber (q + 1) := by
-    have h1 := treeNumber_ge_fgh3 (n := q + 1) (by omega)
-    have h2 := fgh_infl 3 (q + 1 + 18) (by omega)
+    have h1 := thirteen_le_treeNumber (n := q + 1) (by omega)
     omega
   exact treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS hfs (by omega) hT_ge
 

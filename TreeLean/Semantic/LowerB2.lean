@@ -2015,8 +2015,7 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
   have hne' : some z1 ≠ some z0 := fun h => hne (Option.some.inj h).symm
   obtain ⟨ss, hss, hss_len⟩ := (maxLength_spec r 1).1
   have hT_eq : treeNumber (r + 1) = 1 + maxLength r 1 := treeNumber_succ r
-  have hT_ge := treeNumber_ge_fgh3 (n := r + 1) (by omega)
-  have hf_ge := fgh_infl 3 (r + 1 + 18) (by omega)
+  have hT_ge := thirteen_le_treeNumber (n := r + 1) (by omega)
   have hL12 : 12 ≤ maxLength r 1 := by omega
   obtain ⟨cs, hcs, hcs_len⟩ := clock_uniform (maxLength r 1) hL12
   let t1 : T (Option (Fin r)) := T.node none [T.leaf none]
@@ -2497,8 +2496,7 @@ theorem secondMarker_lt_TREE_of_norm_step {s : LimitSteps} (hstep : NormStep s)
   obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
   have hlim : IsSuccLimit (secondMarker (r' + 1)) := eps_limit (secondMarker_eps r')
   have hT12 : 12 ≤ treeNumber (r' + 2) := by
-    have h1 := treeNumber_ge_fgh3 (n := r' + 2) (by omega)
-    have h2 := fgh_infl 3 (r' + 2 + 18) (by omega)
+    have h1 := thirteen_le_treeNumber (n := r' + 2) (by omega)
     omega
   rw [hardy_limit _ hlim]
   have hbr_lt := s.lt _ hlim x

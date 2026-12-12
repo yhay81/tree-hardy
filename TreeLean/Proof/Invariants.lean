@@ -5,10 +5,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Invariants that separate the blocks of the `TREE(3)` sequence
+# Relabelling, label counts and bad-sequence combinators
 
-Relabelling preserves size and ordinal; label counts and "some `ℓ`-vertex has a child" are
-monotone under embedding.
+Relabelling preserves size and embeddings, and label counts are monotone under embedding.
 -/
 
 open Ordinal
@@ -19,7 +18,7 @@ noncomputable section
 
 variable {L : Type}
 
-/-! ## Relabelling, label counts and a structural invariant -/
+/-! ## Relabelling and label counts -/
 
 mutual
   def T.map {L' : Type} (g : L → L') : T L → T L'
@@ -33,18 +32,6 @@ theorem T.mapL_eq {L' : Type} (g : L → L') (ts : List (T L)) : T.mapL g ts = t
   induction ts with
   | nil => rfl
   | cons t ts ih => simp [T.mapL, ih]
-
-mutual
-  theorem ov_map {L' : Type} (g : L → L') : ∀ t : T L, ov (T.map g t) = ov t
-    | .node a ts => by
-      rw [T.map, ov_node, ov_node, T.mapL_eq, List.map_map]
-      congr 1
-      exact ovL_map_aux g ts
-  theorem ovL_map_aux {L' : Type} (g : L → L') :
-      ∀ ts : List (T L), List.map (ov ∘ T.map g) ts = ts.map ov
-    | [] => rfl
-    | t :: ts => by simp only [List.map_cons, Function.comp, ov_map g t, ovL_map_aux g ts]
-end
 
 mutual
   theorem size_map {L' : Type} (g : L → L') : ∀ t : T L, (T.map g t).size = t.size
@@ -100,49 +87,6 @@ theorem cnt_mono (ℓ : L) {s t : T L} (e : T.Emb s t) : cnt ℓ s ≤ cnt ℓ t
       apply sum_le_of_forall₂
       exact List.forall₂_iff_get.2 ⟨by simp, fun i h1 h2 => by simpa using ih ⟨i, by simpa using h1⟩⟩
     omega
-
-omit [DecidableEq L] in
-theorem cnt_map_ne {L' : Type} [DecidableEq L'] (g : L → L') (c ℓ : L') (hc : ∀ x, g x = c)
-    (hne : c ≠ ℓ) : ∀ t : T L, cnt ℓ (T.map g t) = 0 := by
-  intro t
-  induction t using T.rec (motive_2 := fun ts => cntL ℓ (T.mapL g ts) = 0) with
-  | node a ts ih => rw [T.map, cnt, ih, hc]; simp [hne]
-  | nil => rfl
-  | cons t ts ih1 ih2 => rw [T.mapL, cntL, ih1, ih2]
-
-mutual
-  /-- `ℓ` labels some vertex that has a child. -/
-  def nl (ℓ : L) : T L → Prop
-    | .node a ts => (a = ℓ ∧ ts ≠ []) ∨ nlL ℓ ts
-  def nlL (ℓ : L) : List (T L) → Prop
-    | [] => False
-    | t :: ts => nl ℓ t ∨ nlL ℓ ts
-end
-
-omit [DecidableEq L] in
-theorem nlL_iff (ℓ : L) : ∀ ts : List (T L), nlL ℓ ts ↔ ∃ t ∈ ts, nl ℓ t
-  | [] => by simp [nlL]
-  | t :: ts => by rw [nlL, nlL_iff ℓ ts]; simp
-
-omit [DecidableEq L] in
-theorem nl_node (ℓ a : L) (ts : List (T L)) :
-    nl ℓ (.node a ts) ↔ (a = ℓ ∧ ts ≠ []) ∨ ∃ t ∈ ts, nl ℓ t := by
-  rw [nl, nlL_iff]
-
-omit [DecidableEq L] in
-theorem nl_mono (ℓ : L) {s t : T L} (e : T.Emb s t) : nl ℓ s → nl ℓ t := by
-  induction e with
-  | @sub s b ts t hm _ ih => intro h; rw [nl_node]; exact Or.inr ⟨t, hm, ih h⟩
-  | root a ss ts f hf _ ih =>
-    intro h
-    rw [nl_node] at h ⊢
-    rcases h with ⟨ha, hss⟩ | ⟨s', hs', hn⟩
-    · refine Or.inl ⟨ha, fun hts => ?_⟩
-      have : 0 < ss.length := List.length_pos_of_ne_nil hss
-      have := (f ⟨0, this⟩).isLt
-      simp [hts] at this
-    · obtain ⟨i, rfl⟩ := List.get_of_mem hs'
-      exact Or.inr ⟨ts.get (f i), List.get_mem _ _, ih i hn⟩
 
 omit [DecidableEq L] in
 theorem T.map_node {L' : Type} (g : L → L') (a : L) (ts : List (T L)) :
