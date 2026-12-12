@@ -21,9 +21,6 @@ Main results:
    for every `GoodFS fs`, every `q ≥ 1`, and every `w ≥ 7`,
    `treeNumber (q + 2) < hardy fs (trueTwoVertexRank q) w`.
    In particular, for every `q ≥ 2`, `treeNumber (q + 2) < hardy fs (trueTwoVertexRank q) (treeNumber (q + 1))`.
-3. **Successor-collapse upper bound under `(G3)+(G4)` alone**
-   (`treeNumber_lt_hardy_trueTwoVertexRankSucc_of_step`):
-   for every `q ≥ 1` and `w ≥ 17`, `treeNumber (q + 2) < hardy fs (trueTwoVertexRankSucc q) w`.
 -/
 
 namespace TreeLean.Semantic
@@ -39,10 +36,6 @@ noncomputable section
 /-- Exact two-vertex residual maximal order type `τ_q = ϑ(Ω^ω · q + Θ_q^ω)`. -/
 abbrev trueTwoVertexRank (q : ℕ) : Ordinal.{0} :=
   collapse (weight * (q : Ordinal.{0}) + collapse (weight * (q : Ordinal.{0})) ^ ω)
-
-/-- Immediate successor collapse `τ_q' = ϑ(Ω^ω · q + Θ_q^ω + 1)`. -/
-abbrev trueTwoVertexRankSucc (q : ℕ) : Ordinal.{0} :=
-  collapse (weight * (q : Ordinal.{0}) + collapse (weight * (q : Ordinal.{0})) ^ ω + 1)
 
 /-- Second canonical entry `τ_q{2} = ϑ(Ω^ω · q + Θ_q^2)` below `τ_q`. -/
 abbrev tauTwo (q : ℕ) : Ordinal.{0} :=
@@ -143,50 +136,6 @@ theorem tauTwo_lt_trueTwoVertexRank {q : ℕ} (hq : 1 ≤ q) :
     intro a ha; simp only [List.nil_append, List.mem_singleton] at ha; subst ha
     exact hlt.trans (lt_oT hbig (by simp)))
 
-private theorem trueTwoVertexRankSucc_eq_oT {q : ℕ} (hq : 1 ≤ q) :
-    trueTwoVertexRankSucc q = oT q [collapse (weight * (q : Ordinal.{0})) ^ ω + 1] := by
-  rw [singleton_oT' hq, trueTwoVertexRankSucc, add_assoc]
-
-theorem trueTwoVertexRank_lt_succ {q : ℕ} (hq : 1 ≤ q) :
-    trueTwoVertexRank q < trueTwoVertexRankSucc q := by
-  have h1 : collapse (weight * (q : Ordinal.{0})) ^ ω + 1 < big :=
-    add_one_lt_of_limit (Omega_limit goodOmega_omegaOne) ((theta_opow_omega_lt_top hq).trans top_lt_big)
-  have h2 : collapse (weight * (q : Ordinal.{0})) ^ ω + 1 < weight := h1.trans_le big_le_weight
-  have hroom : weight * (q : Ordinal.{0}) + collapse (weight * (q : Ordinal.{0})) ^ ω + 1 < endpoint := by
-    rw [add_assoc]; exact W_mul_add_lt_omega h2
-  have heps : ω ^ trueTwoVertexRankSucc q = trueTwoVertexRankSucc q := by
-    rw [trueTwoVertexRankSucc_eq_oT hq]; exact oT_eps q (by simpa using h1)
-  have hlt_arg : weight * (q : Ordinal.{0}) + collapse (weight * (q : Ordinal.{0})) ^ ω <
-      weight * (q : Ordinal.{0}) + collapse (weight * (q : Ordinal.{0})) ^ ω + 1 :=
-    lt_add_one _
-  refine (collapse_lt_iff hlt_arg hroom.le).2 ?_
-  have hlt_dig : collapse (weight * (q : Ordinal.{0})) ^ ω < trueTwoVertexRankSucc q := by
-    rw [trueTwoVertexRankSucc_eq_oT hq]
-    exact (lt_add_one _).trans (lt_oT (by simpa using h1) (by simp))
-  exact (affordable_epsilon (hlt_arg.trans hroom).le heps).2 (fun j => by
-    rw [dig_W_mul_add]
-    cases j with
-    | zero =>
-      rw [dig_zero, mod_eq_of_lt ((theta_opow_omega_lt_top hq).trans top_lt_big)]
-      exact hlt_dig
-    | succ j =>
-      rw [dig_eq_zero_of_lt goodOmega_omegaOne
-        (((theta_opow_omega_lt_top hq).trans top_lt_big).trans_le
-          (by simpa [pow_one] using pow_le_pow' goodOmega_omegaOne (Nat.succ_pos j)))]
-      exact eps_pos heps)
-
-theorem trueTwoVertexRankSucc_lt_top {q : ℕ} (hq : 1 ≤ q) :
-    trueTwoVertexRankSucc q < limitOrdinal := by
-  rw [trueTwoVertexRankSucc_eq_oT hq]
-  exact oT_lt_top q (by simpa using add_one_lt_of_limit (eps_limit top_epsilon) (theta_opow_omega_lt_top hq))
-
-theorem trueTwoVertexRankSucc_eps {q : ℕ} (hq : 1 ≤ q) :
-    ω ^ trueTwoVertexRankSucc q = trueTwoVertexRankSucc q := by
-  rw [trueTwoVertexRankSucc_eq_oT hq]
-  have h1 : collapse (weight * (q : Ordinal.{0})) ^ ω + 1 < big :=
-    add_one_lt_of_limit (Omega_limit goodOmega_omegaOne) ((theta_opow_omega_lt_top hq).trans top_lt_big)
-  exact oT_eps q (by simpa using h1)
-
 /-- Strict ordering `b_q{2} < τ_q` for all `q ≥ 1`. -/
 theorem secondMarker_lt_trueTwoVertexRank {q : ℕ} (hq : 1 ≤ q) :
     semSteps.bracket (collapse (weight * (q : Ordinal.{0}) + big)) 2 < trueTwoVertexRank q := by
@@ -271,54 +220,6 @@ private theorem norm_singleton_oT' {q : ℕ} (hq : 1 ≤ q) {u : Ordinal.{0}}
     (zero_lt_one.trans hu1).ne', and_false, ite_false, Nat.zero_max]
   have := norm_pos u
   omega
-
-/-- Exact intrinsic norm `norm (τ_q) = 5` for all `q ≥ 1`. -/
-theorem norm_trueTwoVertexRank {q : ℕ} (hq : 1 ≤ q) : norm (trueTwoVertexRank q) = 5 := by
-  set θ := collapse (weight * (q : Ordinal.{0}))
-  have hθ_eps : ω ^ θ = θ := theta_level_eps hq
-  have hθ_top : θ < limitOrdinal := collapse_level_lt_top q
-  have hθ_big : θ < big := hθ_top.trans top_lt_big
-  have hθw_eq : collapse θ = θ * ω := by
-    rcases collapse_small_eq_opow_or_succ hθ_big with h | h
-    · exfalso
-      have hlt := (affordable_small hθ_big).1 (small_spec hθ_big).1.2.2.1
-      rw [h, hθ_eps] at hlt; exact hlt.false
-    · rw [h, opow_add_one, hθ_eps]
-  have hθw_norm : norm (θ * ω) = 3 := by
-    rw [← hθw_eq, norm_collapse_small hθ_top, norm_collapse_level q]
-  have hθw_top : θ * ω < limitOrdinal := by
-    have hm := isPrincipal_mul_omega0_opow_opow limitOrdinal
-    rw [top_epsilon, top_epsilon] at hm; exact hm hθ_top omega_lt_top
-  have hθw_big : θ * ω < big := hθw_top.trans top_lt_big
-  have hθpow_eq : collapse (θ * ω) = θ ^ ω := by
-    have hnot_eps : ω ^ (θ * ω) ≠ θ * ω := by
-      intro heq
-      have h1 : θ * ω < ω ^ (θ * ω) := by
-        calc θ * ω = ω ^ θ * ω := by rw [hθ_eps]
-          _ = ω ^ (θ + 1) := (opow_add_one ω θ).symm
-          _ < ω ^ (θ * ω) := (opow_lt_opow_iff_right one_lt_omega0).2
-              (by
-                calc θ + 1 < θ + θ := (add_lt_add_iff_left θ).2 (eps_one_lt hθ_eps)
-                  _ = θ * (2 : Ordinal.{0}) := by rw [← one_add_one_eq_two, mul_add, mul_one]
-                  _ < θ * ω := mul_lt_mul_of_pos_left (natCast_lt_omega0 2) (eps_pos hθ_eps))
-      exact h1.ne' heq
-    have hlim : IsSuccLimit (θ * ω) := isSuccLimit_mul_right (eps_pos hθ_eps) isSuccLimit_omega0
-    have hle : collapse (θ * ω) ≤ ω ^ (θ * ω) := by
-      have hlt_v : θ * ω < ω ^ (θ * ω) :=
-        lt_of_le_of_ne (right_le_opow _ one_lt_omega0) (Ne.symm hnot_eps)
-      refine (small_spec hθw_big).2 ⟨pres_opow _ hθw_big, ⟨θ * ω, rfl⟩, (affordable_small hθw_big).2 hlt_v, ?_⟩
-      intro u hu _
-      rcases collapse_small_eq_opow_or_succ (hu.trans hθw_big) with h | h
-      · rw [h]; exact (opow_lt_opow_iff_right one_lt_omega0).2 hu
-      · rw [h]; exact (opow_lt_opow_iff_right one_lt_omega0).2 (hlim.succ_lt hu)
-    have heq : collapse (θ * ω) = ω ^ (θ * ω) := le_antisymm hle (opow_le_collapse_small hθw_big)
-    rw [heq, opow_mul, hθ_eps]
-  have hθpow_norm : norm (θ ^ ω) = 4 := by
-    rw [← hθpow_eq, norm_collapse_small hθw_top, hθw_norm]
-  have hu1 : 1 < θ ^ ω := (eps_one_lt hθ_eps).trans
-    (by simpa only [opow_one] using (opow_lt_opow_iff_right (eps_one_lt hθ_eps)).2 one_lt_omega0)
-  dsimp only [trueTwoVertexRank]
-  rw [← singleton_oT' hq, norm_singleton_oT' hq hu1 (theta_opow_omega_lt_top hq), hθpow_norm]
 
 /-- Exact intrinsic norm `norm (τ_q{2}) = 6` for all `q ≥ 1`. -/
 theorem norm_tauTwo {q : ℕ} (hq : 1 ≤ q) : norm (tauTwo q) = 6 := by
@@ -862,25 +763,7 @@ private theorem second_residualE_lt_tauTwo {q : ℕ} (hq : 1 ≤ q) :
           omega
     | _ => simp [Mem] at hu
 
-/-! ## 3. Main upper bounds at `τ_q` and `τ_q'` -/
-
-private theorem omega_pow_mul_eps' {d : ℕ} {a : Ordinal.{0}} (he : ω ^ a = a) :
-    ω ^ (d : Ordinal.{0}) * a = a := by
-  have hω : (ω : Ordinal.{0}) ≤ a := (omega0_lt_of_omega0_opow_eq_self he).le
-  have hadd : (d : Ordinal.{0}) + a = a :=
-    isPrincipal_add_omega0.add_eq_right_of_le (natCast_lt_omega0 d) hω
-  calc ω ^ (d : Ordinal.{0}) * a = ω ^ (d : Ordinal.{0}) * ω ^ a := by rw [he]
-    _ = ω ^ ((d : Ordinal.{0}) + a) := (opow_add _ _ _).symm
-    _ = ω ^ a := by rw [hadd]
-    _ = a := he
-
-private theorem norm_eps_add' {a b : Ordinal.{0}} (he : ω ^ a = a) (hb0 : b ≠ 0) (hba : b < a) :
-    norm (a + b) = norm a + norm b := by
-  have hp' : a + b < a * ω := by
-    have h1 : a + b < a + a := (add_lt_add_iff_left a).2 hba
-    have h2 : a + a = a * (2 : Ordinal.{0}) := by rw [← one_add_one_eq_two, mul_add, mul_one]
-    exact h1.trans_le (h2.symm ▸ mul_le_mul_right (natCast_lt_omega0 2).le a)
-  simpa only [he] using norm_sum_cnf (e := a) (r := b) hb0 (by simpa only [he] using hp')
+/-! ## 3. Main upper bound at `τ_q` -/
 
 private theorem enter_exact_nqo_of_step {fs : LimitSteps}
     (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
@@ -1263,148 +1146,6 @@ theorem treeNumber_lt_hardy_trueTwoVertexRank_at_pred {fs : LimitSteps} (hfs : G
     have h1 := thirteen_le_treeNumber (n := q + 1) (by omega)
     omega
   exact treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS hfs (by omega) hT_ge
-
-/-- **Upper bound at `τ_q' = ϑ(Ω^ω · q + Θ_q^ω + 1)` under `(G3)+(G4)` alone** (without `(G5)`):
-for every `q ≥ 1` and every `w ≥ 17`, `TREE(q + 2) < H_{τ_q'}(w)`. -/
-theorem treeNumber_lt_hardy_trueTwoVertexRankSucc_of_step {fs : LimitSteps}
-    (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
-      ∃ w > x, hardy fs α x = hardy fs β w)
-    (hadd : ∀ {d : ℕ} {α : Ordinal.{0}}, ω ^ (d : Ordinal.{0}) * α < limitOrdinal → ∀ x,
-      hardy fs (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
-        hardy fs (ω ^ (d : Ordinal.{0}) * α) (fgh d x))
-    {q w : ℕ} (hq : 1 ≤ q) (hw : 17 ≤ w) :
-    treeNumber (q + 2) < hardy fs (trueTwoVertexRankSucc q) w := by
-  obtain ⟨ts, hts, hlen⟩ := (treeNumber_spec (q + 2)).1
-  rw [← hlen]
-  by_cases hshort : ts.length ≤ 3
-  · have := le_hardy fs (trueTwoVertexRankSucc q) w; omega
-  · obtain ⟨ys, hys, hys_len⟩ := (treege_succ_iff (q + 1) (ts.length - 1)).1 ⟨ts, hts, by omega⟩
-    cases ys with
-    | nil => simp at hys_len; omega
-    | cons t₀ tail0 =>
-      have ht₀ : t₀.size ≤ 2 := by simpa using hys.size_le 0 (Nat.succ_pos _)
-      obtain ⟨r₀, hr₀⟩ := first_residualE_shapes t₀ ht₀
-      have hbad_all : BadR (le (.tree (q + 1) [])) ((t₀ :: tail0).map encT) :=
-        badR_encT fun i j hij hj => hys.no_emb i j hj hij
-      have hnot₀ : ∀ j (hj : j < tail0.length), ¬ le (.tree (q + 1) []) (encT t₀) (encT tail0[j]) :=
-        fun j hj => by simpa using (badR_cons.1 hbad_all).1 (encT tail0[j]) (List.mem_map_of_mem (List.getElem_mem hj))
-      let tail' : List Val := tail0.map (r₀.map ∘ encT)
-      have hmem' : ∀ u ∈ tail', Mem r₀.target u := fun u hu => by
-        obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hu
-        obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ht
-        exact r₀.mem _ (Mem_encT _) (hnot₀ j hj)
-      have hbad' : BadR (le r₀.target) tail' := fun a b hab hb => by
-        have hb' : b < tail0.length := by simpa [tail'] using hb
-        have ha' : a < tail0.length := hab.trans hb'
-        simp only [tail', List.getElem_map, Function.comp_apply]
-        intro hle
-        have h0 := r₀.reflect _ _ (Mem_encT _) (hnot₀ a ha') (Mem_encT _) (hnot₀ b hb') hle
-        have := hbad_all (a + 1) (b + 1) (Nat.add_lt_add_right hab 1) (by simpa using hb')
-        simp only [List.getElem_map, List.getElem_cons_succ] at this
-        exact this h0
-      have hwt' : ∀ i (hi : i < tail'.length), tail'[i].wt ≤ fgh 2 w + 3 * i := fun i hi => by
-        have hi' : i < tail0.length := by simpa [tail'] using hi
-        simp only [tail', List.getElem_map, Function.comp_apply]
-        have h1 := r₀.wt_le _ (Mem_encT _) (hnot₀ i hi')
-        have h2 := wt_encT tail0[i]
-        have h3 : tail0[i].size ≤ i + 3 := by
-          have := hys.size_le (i + 1) (by simpa using hi')
-          simpa [List.getElem_cons_succ] using this
-        have hf2 : 9 ≤ fgh 2 w := by
-          have : fgh 2 17 ≤ fgh 2 w := fgh_mono 2 hw
-          have : 9 ≤ fgh 2 17 := by
-            rw [fgh_two]
-            have : 1 ≤ 2 ^ 17 := Nat.one_le_pow _ _ (by decide)
-            nlinarith
-          omega
-        omega
-      have ha_eps : ω ^ ordE r₀.target = ordE r₀.target := by
-        rcases hr₀ with h | h
-        · rw [h, ordE_tree_nil hq]; exact theta_level_eps hq
-        · rw [h, ordE_two_vertex_residual hq]; exact trueTwoVertexRank_eps hq
-      have ha_lt : ordE r₀.target < trueTwoVertexRankSucc q := by
-        rcases hr₀ with h | h
-        · rw [h, ordE_tree_nil hq]
-          have h1 : collapse (weight * (q : Ordinal.{0})) < tauTwo q := by
-            rw [tauTwo_eq_oT hq]
-            have h2 : collapse (weight * (q : Ordinal.{0})) <
-                collapse (weight * (q : Ordinal.{0})) ^ (2 : Ordinal.{0}) := by
-              simpa only [opow_one] using (opow_lt_opow_iff_right (eps_one_lt (theta_level_eps hq))).2
-                (by norm_cast : (1 : Ordinal.{0}) < 2)
-            exact h2.trans (lt_oT (by simpa using (theta_opow_two_lt_top hq).trans top_lt_big) (by simp))
-          exact h1.trans ((tauTwo_lt_trueTwoVertexRank hq).trans (trueTwoVertexRank_lt_succ hq))
-        · rw [h, ordE_two_vertex_residual hq]; exact trueTwoVertexRank_lt_succ hq
-      have hnorm_a : norm (ordE r₀.target) ≤ 5 := by
-        rcases hr₀ with h | h
-        · rw [h, ordE_tree_nil hq, norm_collapse_level q]; omega
-        · rw [h, ordE_two_vertex_residual hq, norm_trueTwoVertexRank hq]
-      have hq_a : qnorm r₀.target ≤ 11 := by
-        rcases hr₀ with h | h
-        · rw [h, qnorm]; simp
-        · rw [h]
-          have hqW : qnorm (.word (.tree q [])) = 7 := by rw [qnorm, qnorm]; simp
-          exact (qnorm_trimTree_le (M := 7) (by intro Y hY; simp at hY; subst hY; omega)).trans (by simp)
-      have hpad_norm : norm (ordE r₀.target + ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0})) ≤ w := by
-        have hω3_lt : ω ^ (3 : Ordinal.{0}) < ordE r₀.target :=
-          eps_opow_lt ha_eps ((natCast_lt_omega0 3).trans (omega0_lt_of_omega0_opow_eq_self ha_eps))
-        have hω2_lt : ω ^ (2 : Ordinal.{0}) < ω ^ (3 : Ordinal.{0}) :=
-          (isNormal_opow one_lt_omega0).strictMono (by norm_cast)
-        have hω32_lt : ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0}) < ordE r₀.target :=
-          eps_principal ha_eps hω3_lt (hω2_lt.trans hω3_lt)
-        have hnorm_ω32 : norm (ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0})) = 12 := by
-          have hp : ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0}) < ω ^ (3 : Ordinal.{0}) * ω := by
-            rw [← opow_add_one]
-            exact isPrincipal_add_omega0_opow (3 + 1)
-              ((isNormal_opow one_lt_omega0).strictMono (by norm_cast))
-              ((isNormal_opow one_lt_omega0).strictMono (by norm_cast))
-          rw [norm_sum_cnf (opow_pos _ omega0_pos).ne' hp]
-          have h7 : norm (ω ^ (3 : Ordinal.{0})) = 7 := by simpa using norm_omega_pow 3
-          have h5 : norm (ω ^ (2 : Ordinal.{0})) = 5 := by simpa using norm_omega_pow 2
-          omega
-        rw [add_assoc, norm_eps_add' ha_eps
-          (pos_iff_ne_zero.1 ((opow_pos _ omega0_pos).trans_le le_self_add)) hω32_lt, hnorm_ω32]
-        omega
-      have hpad_lt : ordE r₀.target + ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0}) < trueTwoVertexRankSucc q := by
-        have hω3_lt : ω ^ (3 : Ordinal.{0}) < trueTwoVertexRankSucc q :=
-          eps_opow_lt (trueTwoVertexRankSucc_eps hq)
-            ((natCast_lt_omega0 3).trans (omega0_lt_of_omega0_opow_eq_self (trueTwoVertexRankSucc_eps hq)))
-        have hω2_lt : ω ^ (2 : Ordinal.{0}) < ω ^ (3 : Ordinal.{0}) :=
-          (isNormal_opow one_lt_omega0).strictMono (by norm_cast)
-        rw [add_assoc]
-        exact eps_principal (trueTwoVertexRankSucc_eps hq) ha_lt
-          (eps_principal (trueTwoVertexRankSucc_eps hq) hω3_lt (hω2_lt.trans hω3_lt))
-      obtain ⟨w₁, hw₁, enter₁⟩ := hhit (x := w) (trueTwoVertexRankSucc_lt_top hq) hpad_lt hpad_norm
-      have ha_mul2 : ω ^ (2 : Ordinal.{0}) * (ordE r₀.target + ω) = ordE r₀.target + ω ^ (3 : Ordinal.{0}) := by
-        have h2 := omega_pow_mul_eps' (d := 2) ha_eps
-        simp only [Nat.cast_ofNat] at h2
-        rw [mul_add, h2, ← opow_add_one]; norm_cast
-      have ha_mul3 : ω ^ (3 : Ordinal.{0}) * ordE r₀.target = ordE r₀.target := by
-        have h3 := omega_pow_mul_eps' (d := 3) ha_eps
-        simpa only [Nat.cast_ofNat] using h3
-      have ha3_top : ω ^ ((2 : ℕ) : Ordinal.{0}) * (ordE r₀.target + ω) < limitOrdinal := by
-        have h1 : ordE r₀.target + ω ^ (3 : Ordinal.{0}) < trueTwoVertexRankSucc q :=
-          eps_principal (trueTwoVertexRankSucc_eps hq) ha_lt
-            (eps_opow_lt (trueTwoVertexRankSucc_eps hq)
-              ((natCast_lt_omega0 3).trans (omega0_lt_of_omega0_opow_eq_self (trueTwoVertexRankSucc_eps hq))))
-        simpa [ha_mul2] using h1.trans (trueTwoVertexRankSucc_lt_top hq)
-      have hstep2 : hardy fs (ordE r₀.target + ω ^ (3 : Ordinal.{0}) + ω ^ (2 : Ordinal.{0})) w₁ =
-          hardy fs (ω ^ (3 : Ordinal.{0}) * ordE r₀.target + ω ^ (3 : Ordinal.{0})) (fgh 2 w₁) := by
-        have h2 := hadd (d := 2) (α := ordE r₀.target + ω) ha3_top w₁
-        simpa [ha_mul2, ha_mul3] using h2
-      have hf2_ge : 84 ≤ fgh 2 w₁ := by
-        have : fgh 2 17 ≤ fgh 2 w₁ := fgh_mono 2 (by omega)
-        have : 84 ≤ fgh 2 17 := by
-          rw [fgh_two]
-          have : 16 ≤ 2 ^ 17 := (by decide : 16 ≤ 2 ^ 4).trans (Nat.pow_le_pow_right (by decide) (by decide))
-          nlinarith
-        omega
-      have hrec := exact_nqo_bad_length_le_of_step hhit hadd (ordE r₀.target) r₀.target r₀.wfe rfl
-        tail' (fgh 2 w₁) (by omega) hmem'
-        (fun i hi => (hwt' i hi).trans (by have := fgh_mono 2 hw₁.le; omega)) hbad'
-      rw [enter₁, hstep2]
-      simp only [List.length_map, tail'] at hrec
-      simp only [List.length_cons] at hys_len
-      omega
 
 end
 end TreeLean.Semantic

@@ -28,19 +28,15 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.secondMarker_lower_of_norm_step
 #print axioms TreeHardy.secondMarker_lower_of_goodFS
 #print axioms TreeHardy.true_residual_upper_of_goodFS
-#print axioms TreeHardy.true_residual_succ_upper_of_components
 #print axioms TreeHardy.true_residual_tree_step_of_goodFS
 #print axioms TreeHardy.true_residual_tree_step
-#print axioms TreeHardy.interval_output
 #print axioms TreeHardy.level_at_one
 #print axioms TreeHardy.least_labels_at_level
 #print axioms TreeHardy.ordinal_minimality_uniform
 #print axioms TreeHardy.ordinal_minimality_of_goodFS
-#print axioms TreeHardy.finite_composition_below
 #print axioms TreeHardy.ordinal_minimality
 #print axioms TreeHardy.endpoint_sampling_reaches_iff
 #print axioms TreeHardy.endpoint_sampling_even_isLeast
-#print axioms TreeHardy.shifted_level_counterexample
 #print axioms TreeHardy.literal_realizes
 #print axioms TreeHardy.first_step_overshoot
 #print axioms TreeHardy.second_step_no_overshoot
@@ -65,7 +61,6 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeLean.Semantic.treeNumber_lt_hardy_level_of_step
 #print axioms TreeLean.Semantic.ordE_two_vertex_residual
 #print axioms TreeLean.Semantic.treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS
-#print axioms TreeLean.Semantic.treeNumber_lt_hardy_trueTwoVertexRankSucc_of_step
 #print axioms TreeLean.Semantic.secondMarker_lt_TREE_of_norm_step
 #print axioms TreeLean.Semantic.full_states_norm_le
 #print axioms TreeLean.Semantic.level_bracket_states

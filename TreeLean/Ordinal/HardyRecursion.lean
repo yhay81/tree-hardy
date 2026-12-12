@@ -8,7 +8,7 @@ The recursion is equation (2.1) of the paper.
 * `H_λ(n) = H_{λ{n}}(n)` at limits `λ`.
 
 The limit rows through an ordinal determine its Hardy values. This gives an evaluation
-rule for replacing one row. A uniform shift of every row translates the clock.
+rule for replacing one row.
 -/
 
 namespace TreeLean.FDW
@@ -102,26 +102,5 @@ theorem hardy_replaceRow (ha : IsSuccLimit a) (n : ℕ) :
   exact s.hardy_replaceRow_of_lt row hrow (hrow n) n
 
 end LimitSteps
-
-/-! ## Uniform shifts of every fundamental sequence -/
-
-/-- Shift the index of each fundamental sequence by the same constant. -/
-def LimitSteps.shift (s : LimitSteps) (c : ℕ) : LimitSteps where
-  bracket a n := s.bracket a (n + c)
-  lt a ha n := s.lt a ha (n + c)
-
-/-- Translating the initial input translates every input along the Hardy computation. -/
-theorem hardy_shift (s : LimitSteps) (c : ℕ) (a : Ordinal.{0}) (x : ℕ) :
-    hardy (s.shift c) a x + c = hardy s a (x + c) := by
-  induction a using Ordinal.limitRecOn generalizing x with
-  | zero => simp
-  | add_one a ih =>
-    rw [hardy_succ, hardy_succ, ih]
-    congr 1
-    omega
-  | limit a ha ih =>
-    rw [hardy_limit _ ha, hardy_limit s ha]
-    exact ih _ (s.lt a ha (x + c)) x
-
 
 end TreeLean.FDW

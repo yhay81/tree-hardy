@@ -19,13 +19,10 @@ specification file (`TreeLean/Spec.lean`). Everything else in the repository is 
   (Theorem 6.1) and `TREE_one`, `TREE_two` witnessing the sharpness of `n ≥ 3`.
 * Theorem 2.9 is `secondMarker_lower_of_norm_step` (part (1)), `true_residual_upper_of_goodFS`
   (part (2)), and `true_residual_tree_step_of_goodFS` with its canonical case
-  `true_residual_tree_step` (part (3)); `true_residual_between` orders the indices, and
-  `interval_output` is the paragraph after the theorem.
+  `true_residual_tree_step` (part (3)); and `true_residual_between` orders the indices.
 * Corollary 2.10 is `least_labels_at_level` and `level_at_one` (part (1)) and
-  `ordinal_minimality_uniform` (part (2)); `finite_composition_below` and `ordinal_minimality`
-  belong to the paragraph after it.
-* Remark 2.11 is `endpoint_sampling_reaches_iff`, `endpoint_sampling_even_isLeast`, and
-  `shifted_level_counterexample`.
+  `ordinal_minimality_uniform` (part (2)); `ordinal_minimality` belongs to the paragraph after it.
+* Remark 2.11 is `endpoint_sampling_reaches_iff` and `endpoint_sampling_even_isLeast`.
 * In Section 2.5, `literal_realizes` is the realization statement after Convention 2.12,
   `first_step_overshoot` is Proposition 2.13 (with the index-2 recovery
   `second_step_no_overshoot`), and `extension_agrees` and `main_of_clauses` (Corollary 2.14)
@@ -33,7 +30,7 @@ specification file (`TreeLean/Spec.lean`). Everything else in the repository is 
   fundamental sequences (Definition 2.6, clauses (H1)–(H4)) and the Hardy functions
   (equation (2.1)) on any larger domain `D`.
 * `first_leaf` is Lemma 3.2. In Section 5, `marker_upper_of_goodFS` is Proposition 5.10,
-  `true_residual_succ_upper_of_components` is Theorem 5.11(2), `level_upper_of_goodFS` is
+  `level_upper_of_goodFS` is
   Theorem 5.12, and `fsShiftOmega` is the second `GoodFS` system of Proposition 5.5.
 -/
 
@@ -185,10 +182,6 @@ theorem TREE_one : TREE 1 = 1 := TreeLean.Semantic.treeNumber_one
 
 theorem TREE_two : TREE 2 = 3 := TreeLean.Semantic.treeNumber_two
 
-private theorem TREE_succ_ge_three {k : ℕ} (hk : 1 ≤ k) : 3 ≤ TREE (k + 1) := by
-  rw [← TREE_two]
-  exact TreeLean.Semantic.treeNumber_strictMono.monotone (by omega)
-
 /-! ## Theorem 2.9: the two-vertex residual window -/
 
 /-- The canonical second marker entry `σ_k = b_k{2} = ϑ(Ω^ω · k + Θ_k)` (Section 2.4). -/
@@ -199,11 +192,6 @@ noncomputable abbrev secondMarker (k : ℕ) : Ordinal.{0} :=
 maximal order type (Remark 4.4). -/
 noncomputable abbrev trueResidual (k : ℕ) : Ordinal.{0} :=
   TreeLean.Semantic.trueTwoVertexRank k
-
-/-- The successor-collapse above the true two-vertex residual `τ_k' = ϑ(Ω^ω · k + Θ_k^ω + 1)`
-(Theorem 5.11). -/
-noncomputable abbrev trueResidualSucc (k : ℕ) : Ordinal.{0} :=
-  TreeLean.Semantic.trueTwoVertexRankSucc k
 
 /-- Strict ordering `σ_k < τ_k < R_k` for every `k ≥ 1`, with the proxy rank `R_k` of Remark 4.4. -/
 theorem true_residual_between {k : ℕ} (hk : 1 ≤ k) :
@@ -231,14 +219,6 @@ theorem true_residual_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS
     TREE (k + 2) < TreeLean.FDW.hardy s (trueResidual k) w :=
   TreeLean.Semantic.treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS hs hk hw
 
-/-- Theorem 5.11(2): upper bound at `τ_k' = ϑ(Ω^ω · k + Θ_k^ω + 1)` under `(G3)+(G4)` alone:
-`TREE(k + 2) < H^s_{τ_k'}(w)` for every `k ≥ 1` and `w ≥ 17`. -/
-theorem true_residual_succ_upper_of_components {s : TreeLean.FDW.LimitSteps}
-    (hhit : TreeLean.Semantic.HitNorm s) (hadd : TreeLean.Semantic.AddBlock s)
-    {k w : ℕ} (hk : 1 ≤ k) (hw : 17 ≤ w) :
-    TREE (k + 2) < TreeLean.FDW.hardy s (trueResidualSucc k) w :=
-  TreeLean.Semantic.treeNumber_lt_hardy_trueTwoVertexRankSucc_of_step hhit hadd hk hw
-
 /-- Theorem 2.9(3): two-vertex residual sandwich at `TREE(k + 1)` for every `GoodFS` and `k ≥ 2`:
 `H^s_{σ_k}(TREE(k + 1)) < TREE(k + 2) < H^s_{τ_k}(TREE(k + 1))`. -/
 theorem true_residual_tree_step_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
@@ -254,23 +234,6 @@ theorem true_residual_tree_step {k : ℕ} (hk : 2 ≤ k) :
     H (secondMarker k) (TREE (k + 1)) < TREE (k + 2) ∧
       TREE (k + 2) < H (trueResidual k) (TREE (k + 1)) :=
   true_residual_tree_step_of_goodFS fs_goodFS hk
-
-/-- At an input `x ≥ 5`, every index in `[Θ_k, τ_k]` takes a value of the form `2^t * t`
-(paragraph after Theorem 2.9). -/
-theorem interval_output {k x : ℕ} (hk : 1 ≤ k) (hx : 5 ≤ x)
-    {α : Ordinal.{0}} (hl : Theta k ≤ α) (hu : α ≤ trueResidual k) :
-    ∃ t > x, H α x = 2 ^ t * t := by
-  have htop := hu.trans_lt (TreeLean.Semantic.trueTwoVertexRank_lt_top hk)
-  obtain ⟨q, rfl⟩ : ∃ q, k = q + 1 := ⟨k - 1, by omega⟩
-  have ep := TreeLean.FDW.collapse_level_eps q
-  have hω := omega0_lt_of_omega0_opow_eq_self ep
-  have hsmall : ω ^ (2 : Ordinal.{0}) < Theta (q + 1) :=
-    TreeLean.Theta.eps_opow_lt ep ((natCast_lt_omega0 2).trans hω)
-  have hn : norm (ω ^ (2 : Ordinal.{0})) = 5 := by
-    simpa using TreeLean.Semantic.norm_omega_pow 2
-  obtain ⟨t, ht, he⟩ := fs_goodFS.hit_norm htop (hsmall.trans_le hl) (hn ▸ hx)
-  refine ⟨t, ht, he.trans ?_⟩
-  simpa [TreeLean.FDW.fgh_two] using TreeLean.Semantic.hardy_omega_pow_of_add_block fs_goodFS.add_block 2 t
 
 /-! ## Corollary 2.10: least label count and ordinal minimality -/
 
@@ -304,11 +267,6 @@ theorem ordinal_minimality_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS 
       TreeLean.FDW.hardy s α x < TREE n := by
   rw [Lambda_eq] at hα ⊢
   exact TreeLean.Semantic.below_limitOrdinal_lt_TREE_window_of_goodFS hs hα
-
-/-- The input range in Corollary 2.10(2) eventually contains every fixed finite composition. -/
-theorem finite_composition_below (indices : List Ordinal.{0}) (h : ∀ α ∈ indices, α < Lambda) (c : ℕ) :
-    ∃ N : ℕ, ∀ n ≥ N, indices.foldr H n < H Lambda (n - c) :=
-  TreeLean.Semantic.finite_composition_lt_endpoint indices h c
 
 /-- Finite-power specialization of Corollary 2.10(2). -/
 theorem ordinal_minimality {α : Ordinal.{0}} (hα : α < Lambda) (d : ℕ) :
@@ -349,28 +307,6 @@ theorem endpoint_sampling_even_isLeast {s : TreeLean.FDW.LimitSteps}
     IsLeast {x : ℕ | TREE n ≤ TreeLean.FDW.hardy s Lambda x} (max 2 (n / 2)) := by
   simpa only [hardy_eq_steps (below := fs) (fun i => 2 * i) hbelow htop] using
     TreeLean.Semantic.LevelSampling.even_levels_isLeast hn
-
-/-- At each fixed level a sufficiently large common shift reverses the canonical lower bound
-(Remark 2.11). -/
-theorem shifted_level_counterexample {k : ℕ} (hk : 1 ≤ k) :
-    TREE (k + 2) < TreeLean.FDW.hardy (fs.shift (TREE (k + 2))) (Theta k) (TREE (k + 1)) := by
-  let T := TREE (k + 1)
-  let Y := TREE (k + 2)
-  have hT : 3 ≤ T := TREE_succ_ge_three hk
-  obtain ⟨q, hq⟩ : ∃ q, k = q + 1 := ⟨k - 1, by omega⟩
-  have hω : ω < Theta k := by
-    rw [hq]
-    exact omega0_lt_of_omega0_opow_eq_self (TreeLean.FDW.collapse_level_eps q)
-  have hn : norm (ω : Ordinal.{0}) = 3 := by simpa using TreeLean.Semantic.norm_omega_pow 1
-  obtain ⟨v, hv, he⟩ := fs_goodFS.hit_norm (x := T + Y) (TreeLean.FDW.collapse_level_lt_top k)
-    hω (by rw [show TreeLean.Semantic.norm (ω : Ordinal.{0}) = 3 from hn]; omega)
-  have hdouble : H ω v = 2 * v := by
-    simpa [TreeLean.FDW.fgh_one] using TreeLean.Semantic.hardy_omega_pow_of_add_block fs_goodFS.add_block 1 v
-  have hs := TreeLean.FDW.hardy_shift fs Y (Theta k) T
-  change Y < TreeLean.FDW.hardy (fs.shift Y) (Theta k) T
-  change H (Theta k) (T + Y) = H ω v at he
-  change TreeLean.FDW.hardy (fs.shift Y) (Theta k) T + Y = H (Theta k) (T + Y) at hs
-  omega
 
 /-! ## Section 2.5: Convention 2.12, Proposition 2.13, and Corollary 2.14 -/
 
