@@ -8,4 +8,4 @@ cp main.pdf tree-hardy.pdf
 export COPYFILE_DISABLE=1
 tar -czf arxiv-submission.tar.gz main.tex preamble.tex macros.tex abstract.tex \
     sec01-intro.tex sec02-theorem.tex sec03-outline.tex sec04-upper.tex \
-    sec05-hardy.tex sec06-lower.tex sec07-formal.tex refs.tex
+    sec05-hardy.tex sec06-lower.tex sec07-formal.tex app-fdw.tex refs.tex

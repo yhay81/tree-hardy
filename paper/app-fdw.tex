@@ -1,0 +1,50 @@
+\section{The counterexample in the notation of Fern\'andez-Duque and Weiermann}\label{app:fdw}
+
+We trace the counterexample of \cref{prop:overshoot} directly in the notation and proof of
+\cite{FDW24} for $q=i=0$. Put $\xi=\OmW$ and $\alpha=\vt(\xi)$. Definition~2.2 and the terminal-part rules of
+\cite{FDW24} give $\xi[t]=\Omega^{t}$ and $\tau(\xi)=\omega$. The correction $\vt^{*}(\xi)$
+in Definition~4.4 is $0$: a witness to $\xi\in\mathrm{FIX}$ would require $\vt(\eta)=\omega$
+for some $\eta>\xi$, contradicting $\vt(1)=\omega$ and injectivity of $\vt$ (Lemma~3.3).
+Thus $\check\xi=\xi$, and using $\omega\{m\}=m$ (Lemma~6.9(2)), clauses 6.2(3)--(4) give
+\[
+  \alpha\{1\}=\vt(\xi[1])=\vt(\Omega),\qquad
+  \gamma=\alpha\{2\}=\vt(\xi[2])=\vt(\Omega^2).
+\]
+Now put $\zeta=\Omega^2$. Here $\zeta[t]=\Omega\cdot t$ and
+$\mc{\zeta}=2\ne\tau(\zeta)=\Omega$, so $\vt^{*}(\zeta)=0$ and $\check\zeta=\zeta$.
+It is at this argument $\zeta$ that \cref{conv:reading} supplies a row outside the
+printed quantifier of Definition~6.2. It gives $\gamma\{0\}=0$ and
+$\gamma\{1\}=\vt(\zeta[0])=\vt(0)=1$. Since $\alpha$ is a countable limit we have
+$\tau(\alpha)=\alpha<\Omega$, and $1<\vt(\Omega)<\gamma<\alpha$, so $x=1$ satisfies the
+hypotheses of Theorem~8.1 of \cite{FDW24} while its conclusion would require
+$\vt(\Omega)\le1$.
+
+The same calculation also tests Lemma~6.4(1) of \cite{FDW24}. Take
+$\xi'=\Omega^2$ and $n=1$. Its collapse $\gamma$ is an epsilon number, hence a limit
+of additively principal ordinals as the lemma requires. Any witness
+$\tilde\xi$ with $\vt(\tilde\xi)=\gamma\{1\}=1$ must be $0$ by injectivity.
+Thus $\tilde\xi^{*}=0$, whereas $(\xi')^{*}=2$ and $(\xi')^{*}\{1\}=1$.
+The lower bounds on $\tilde\xi^{*}$ in (1a) and (1b) both fail.
+In Case~3.2 of the printed proof, $\xi'[1]=\Omega$ has maximal coefficient $1$.
+The asserted inequality $\tilde\xi^{*}\ge(\xi'[1])^{*}$ there reads $0\ge1$.
+Part~(2), cited in \cref{conv:reading}, concerns the entry at index $0$.
+
+The exact step at which the proof of Theorem~8.1 breaks depends slightly on the version of
+\cite{FDW24}. In Case~1.3.3.2 of the proof, $\tau_1=\omega\{1\}=1$,
+$\check\xi[\tau_1]=\Omega<\check\zeta=\Omega^2$, and $\gamma\{1\}=\vt(\check\zeta[\rho]+\delta)$
+has $\rho=\delta=0$.
+\begin{itemize}
+\item In the published journal version (\emph{Ann.\ Pure Appl.\ Logic} \textbf{175} (2024),
+Paper No.~103455), the auxiliary rule at the start of Section~8 (p.~22; cf.\ p.~24,
+footnote~2) sets $\zeta'\{n\}=\zeta'[n]$ when $\tau(\zeta')=\Omega$, giving
+$\check\zeta\{1\}=\check\zeta[1]=\Omega$. The induction step
+$\check\xi[\tau_1]\le\check\zeta\{1\}$ then holds ($\Omega\le\Omega$), whereas the next
+step on p.~23, $\check\zeta\{1\}\le\check\zeta[\rho]$, reads $\Omega\le0$ (the justifying
+sentence on p.~23 recalls the auxiliary rule as $\check\zeta\{n\}=\check\zeta[0]$).
+\item In the final arXiv preprint (\texttt{arXiv:2203.07758v5}), Section~8 (p.~26),
+Case~1.3.3.2 (p.~28), and footnote~2 (p.~29) consistently set $\zeta'\{n\}=\zeta'[0]$ for
+$\tau(\zeta')=\Omega$. Then $\check\zeta\{1\}\le\check\zeta[\rho]$ holds ($0\le0$), whereas
+the induction call $\Omega=\check\xi[\tau_1]\le\check\zeta\{1\}=0$ fails in Case~2.2.1.3
+(p.~29), which writes $\gamma'\{1\}=\Omega^{\eta}\xi+\Omega^{\chi\{1\}}$ at $\gamma'=\Omega^2$
+even though $\chi=2$ is a successor and hence $\tau(\gamma')=\Omega$ gives $\gamma'\{1\}=0$.
+\end{itemize}

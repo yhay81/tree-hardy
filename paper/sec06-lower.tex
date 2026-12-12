@@ -5,10 +5,10 @@
 This section proves the lower bound $\Hh{\Th{k}}(x)<\TREE(k+2)$ of
 \cref{thm:main}\ref{main:window} for all $k\ge1$ and $x\le\TREE(k+1)$ (\cref{lower:three}
 for $k=1$ and \cref{lower:amp} for $k\ge2$), the lower half of
-\cref{thm:main}\ref{main:diag} for all $i\in\N$ (\cref{lower:main}), \cref{cor:minimality},
-the axiomatic $\mathsf{GoodFS}$ lower bounds and uniform minimality,
-and \cref{prop:stability}, using the same intrinsic ordinal norm $\onorm{\alpha}$ from
-\cref{sec:hardy}.
+\cref{thm:main}\ref{main:diag} for all $i\in\N$ (\cref{lower:main}), and
+\cref{cor:minimality}, together with their extensions to $\mathsf{GoodFS}$ systems, using
+the same intrinsic ordinal norm $\onorm{\alpha}$ from \cref{sec:hardy}. \Cref{lower:b2}
+states the sharper lower bound at $\sigma_k$.
 
 \begin{theorem}\label{lower:main}
 $\Hh{\Lam}(i)<\TREE(i+2)$ for all $i\in\N$.
@@ -355,20 +355,16 @@ children).}
 \fi
 \end{figure}
 
-\subsection{Uniform clock, opening, amplifier, and proofs of \texorpdfstring{\cref{thm:main,cor:minimality,prop:stability,lower:main}}{Theorems 2.8 and 6.1, Corollary 2.9, and Proposition 2.10}}\label{lower:ss-opening}
+\subsection{Clock, openings, amplifier, and proofs of the lower bounds}\label{lower:ss-opening}
 
 Set $A(y)\defeq f_3(y+8)$.
 
-\begin{lemma}\label{lower:opening}
-\begin{enumerate}
-\item\label{lower:opening-one} $\LL{1}{M}\ge f_3(M+9)=A(M+1)$ uniformly for all $M\ge12$.
-\item\label{lower:opening-tree} $\TREE(n)\ge n+9+f_3(n+18)>A(n+10)$ uniformly for all
-$n\ge3$.
-\end{enumerate}
+\begin{lemma}[One-label clock]\label{lower:opening}
+$\LL{1}{M}\ge f_3(M+9)=A(M+1)$ for all $M\ge12$.
 \end{lemma}
 
 \begin{proof}
-For \ref{lower:opening-one}, define $v_1\colon\Tr{1}\to\varepsilon_0$ recursively by
+Define $v_1\colon\Tr{1}\to\varepsilon_0$ recursively by
 $v_1(\nd{0}{t_1,\dots,t_n})\defeq\omega^{v_1(t_1)}\nsum\dots\nsum\omega^{v_1(t_n)}$
 (so $v_1(\lf{0})=0$). Since every value lies below $\varepsilon_0$, we have
 $v_1(t)<\omega^{v_1(t)}$ for all $t\in\Tr{1}$; structural induction on \cref{def:emb}
@@ -435,36 +431,17 @@ The $v_1$-values in \cref{tab:clock-blocks} decrease lexicographically both with
 across all four blocks, so the concatenated sequence is bad. Finally,
 $f_3(M+10)=f_2^{\,M+10}(M+10)\ge f_2(f_3(M+9))\ge 2f_3(M+9)$ and $f_3(M+9)\ge M$, so
 subtracting the starting offset $M$ leaves at least $t_4-M\ge f_3(M+9)$ trees.
-
-For \ref{lower:opening-tree}, begin with $\lf{0}$ and $\nd{1}{\lf{1}}$. Next take a
-three-vertex path rooted at an endpoint, then three stars with $3,2,1$ leaves; in these
-four trees the root has label $1$ and every other vertex has label $2$. Finish with six
-stars with $6,5,\dots,1$ leaves whose roots have label $2$, with exactly one leaf of label
-$1$ and the remaining leaves of label $2$. The twelve sizes are $1,2,3,4,3,2,7,6,5,4,3,2$,
-so they fit even at offset zero.
-
-Only the first tree contains label $0$, and only the second contains two vertices of label
-$1$. In the four-tree group, forgetting labels gives strictly decreasing $v_1$-values
-$\omega,3,2,1$; in the six-tree group the values decrease from $6$ to $1$. An embedding
-from the four-tree group into the six-tree group would send a label-$1$ vertex with a
-child to the unique label-$1$ vertex, which is a leaf. Every tree in the opening contains
-label $0$ or $1$, so it cannot embed into an all-$2$ tail. Thus the opening can precede
-any $(m+12)$-controlled one-label bad sequence relabelled with $2$, giving an
-$m$-controlled bad sequence in $\Tr{3}$. Given $n\ge3$, take $m=n-3$. By
-\ref{lower:opening-one} at $M=m+12=n+9\ge12$, take the first $f_3(n+18)$ trees of an
-$(n+9)$-controlled bad sequence in $\Tr{1}$. The twelve opening trees give an
-$(n-3)$-controlled bad sequence in $\Tr{3}$ of length $12+f_3(n+18)$. Prepending $n-3$
-fresh leaves $\lf{3},\dots,\lf{(n-1)}$ (\cref{lem:leaf}) produces a $0$-controlled bad
-sequence in $\Tr{n}$ of length $(n-3)+12+f_3(n+18)=n+9+f_3(n+18)$.
 \end{proof}
 
-\begin{proposition}[Unified lower-bound simulation]\label{lower:sim}
-Let $s$ be any fundamental-sequence system satisfying \ref{G2} (in particular, the
-canonical system of \cref{def:seq} or any $\mathsf{GoodFS}$ system). Let $r\ge2$, $k\ge12$,
-$\alpha<\Th{r}$ with $\onorm{\alpha}\le U(k+1)$, and $x\le k$. If
-$A(k)\le\TREE(r+1)+2$, then $A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$, hence
-$\Hh{\alpha}^{s}(x)<\TREE(r+2)$.
-\end{proposition}
+\begin{lemma}[Clocked codes]\label{lower:sim}
+Let $s$ be any fundamental-sequence system satisfying \ref{G2} (in particular, the canonical
+system of \cref{def:seq} or any $\mathsf{GoodFS}$ system). Let $r\ge1$, $k\ge12$,
+$\alpha<\Th{r}$ with $\onorm{\alpha}\le U(k+1)$, $x\le k$, and $b\ge A(k)$. Then there is a
+$b$-controlled bad sequence $Y$ in $\Tr{r+1}$ of length at least $A(\Hh{\alpha}^{s}(x))$,
+every member of which has the clocked form $\psi_r(\beta)\ast c=\nd{0}{\psi_r(\beta),\bar c}$
+for some $\beta<\Th{r}$ and $c\in\Tr{1}$. In particular, no clock vertex (label $r$) of a
+member of $Y$ has a data vertex (label $<r$) below it.
+\end{lemma}
 
 \begin{proof}
 List all $m$ states of $\Hh{\alpha}^{s}(x)$, including the terminal $0$. Then $m\ge1$ even
@@ -473,100 +450,23 @@ when $\alpha=0$, and $\Hh{\alpha}^{s}(x)<x+m$. By \cref{lower:names}(3) and
 $\size{\psi_r(\alpha_j)}\le g(k+j)$. To check that $g(y)=S(U(y+1))+1$ fits the clock, set
 $t=y+4$. The exponential bounds on $U$ and $S$ give $U(y+1)\le f_2^{\,2}(t)$ and
 $S(U(y+1))\le f_2^{\,4}(t)$. One more iteration yields
-$4(g(y)+y+10)\le f_2^{\,5}(t)\le f_3(y+8)=A(y)$. Set $b=A(k)$, so $x\le k\le\floor{b/2}$.
-Using \cref{lower:opening}\ref{lower:opening-one} for the one-label clock, apply
+$4(g(y)+y+10)\le f_2^{\,5}(t)\le f_3(y+8)=A(y)$. Since $b\ge A(k)$, we have
+$x\le k\le\floor{b/2}$. Using \cref{lower:opening} for the one-label clock, apply
 \cref{lower:clock} with $M_0=12$. There is a last clock block because the terminal state
 was included. Thus the resulting $b$-controlled bad sequence $Y$ in $\Tr{r+1}$ satisfies
 \[
    |Y|\ \ge\ A(\floor{b/2}+m)\ \ge\ A(\Hh{\alpha}^{s}(x)),
 \]
-and every tree in $Y$ has the clocked form $\psi_r(\alpha_j)\ast c=\nd{0}{\psi_r(\alpha_j),\bar c}$,
-so no clock vertex (label $r$) has a data vertex (label $<r$) below it. Notice that this
-clocked-code construction requires only $r\ge1$ (we reuse it for $r=1$ in \cref{lower:three}).
-
-Now assume $r\ge2$. To remove the initial allowance $b$, we prepend a long prefix whose
-trees each contain a clock vertex \emph{above} a data vertex, preventing any embedding into
-$Y$. Use \cref{lem:leaf} to take a $1$-controlled bad sequence $s_0,\dots,s_{p-3}$ in
-$\Tr{r}$ of length $p-2=\TREE(r+1)-1$, let $s'_j\in\Tr{r+1}$ replace label $0$ by $r$ in
-$s_j$ (an injection on $\{0,\dots,r-1\}$ whose image avoids $0$), and define the sequence $Q$
-of length $p=\TREE(r+1)+1$ in $\Tr{r+1}$ using the distinct data labels $0,1<r$:
-\[
-  \nd{r}{\lf{0}},\qquad \nd{0}{\nd{r}{\lf{1}}},\qquad
-  \nd{r}{\nd{1}{s'_0}},\ \dots,\ \nd{r}{\nd{1}{s'_{p-3}}}.
-\]
-In $\nd{0}{\nd{r}{\lf{1}}}$, label $0$ occurs only at the root and never strictly below
-label $r$, so $\nd{r}{\lf{0}}\nemb\nd{0}{\nd{r}{\lf{1}}}$. Only the first two trees
-contain label $0$, so neither embeds into any later tree. If
-$\nd{r}{\nd{1}{s'_j}}\emb\nd{r}{\nd{1}{s'_{j'}}}$, then either rule \ref{emb:sub} embeds
-the left tree into $\nd{1}{s'_{j'}}$—where label $r\ne1$ forbids a root match, forcing
-rule \ref{emb:sub} again to give $\nd{r}{\nd{1}{s'_j}}\emb s'_{j'}$ and hence by
-transitivity $s'_j\emb\nd{1}{s'_j}\emb\nd{r}{\nd{1}{s'_j}}\emb s'_{j'}$—or rule
-\ref{emb:root} matches the two roots of label $r$, yielding $\nd{1}{s'_j}\emb\nd{1}{s'_{j'}}$
-and again $s'_j\emb s'_{j'}$ (whether by \ref{emb:sub} or \ref{emb:root}). Since
-relabeling $0\mapsto r$ is injective on $\{0,\dots,r-1\}$, this yields $s_j\emb s_{j'}$,
-contradicting badness of $(s_j)$ for $j<j'$. Moreover
-$\size{\nd{r}{\nd{1}{s'_j}}}=2+\size{s_j}\le(j+2)+2$, so $Q$ is a $1$-controlled bad
-sequence. Every tree of $Q$ contains a clock vertex above a data vertex ($0$ or $1$), so
-no tree of $Q$ embeds into any tree of $Y$. Since $b\le p+1$, prepending $Q$ and a fresh
-leaf $\lf{(r+1)}$ gives a $0$-controlled bad sequence in $\Tr{r+2}$ of length
-$1+p+|Y|>A(\Hh{\alpha}^{s}(x))$.
+and every tree in $Y$ has the clocked form $\psi_r(\alpha_j)\ast c$.
 \end{proof}
 
-The opening $Q$ has about $\TREE(r+1)$ trees, so \cref{lower:sim} reaches inputs only up to
-roughly $f_3^{-1}(\TREE(r+1))$. A one-label clock block inserted after $Q$ removes this loss.
-
-\begin{proposition}[Amplified simulation for $r\ge2$]\label{lower:amp}
-Let $s$, $r\ge2$, $k$, $\alpha$, and $x$ be as in \cref{lower:sim}, but replace the
-hypothesis $A(k)\le\TREE(r+1)+2$ by $k\le\TREE(r+1)$. Then $A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$.
-In particular, for every $r\ge2$ and every $x\le\TREE(r+1)$,
-\[
-  \Hh{\Th{r}}^{s}(x)\ <\ \TREE(r+2).
-\]
-\end{proposition}
-
-\begin{proof}
-Put $L\defeq\TREE(r+1)-1$; by \cref{lower:opening}\ref{lower:opening-tree}, $L\ge12$. We keep
-the fresh leaf, the opening $Q$ of length $L+2$, and the clocked codes $Y$ from the proof of
-\cref{lower:sim}, and insert an \emph{amplifier} between $Q$ and $Y$. By
-\cref{lower:opening}\ref{lower:opening-one} there is an $L$-controlled bad sequence
-$c_0,\dots,c_{L'-1}$ in $\Tr{1}$ of length $L'\ge f_3(L+9)$. Let $\bar c_i$ carry the clock
-label $r$ at every vertex, and put
-\[
-  D_i\defeq\nd{1}{\nd{r}{\lf{1}},\,\bar c_i}\qquad(i<L').
-\]
-The tree $D_i$ stands at position $L+3+i$ and has $3+\size{c_i}\le L+4+i$ vertices, as
-allowed.
-
-The amplifier is bad. Suppose $D_i\emb D_{i'}$ with $i<i'$. Rule \ref{emb:sub} cannot apply,
-because $\nd{r}{\lf{1}}$ has only two vertices and $\bar c_{i'}$ contains no label $1$. So rule
-\ref{emb:root} matches the roots. The child $\nd{r}{\lf{1}}$ contains label $1$, so it must go
-to $\nd{r}{\lf{1}}$; hence $\bar c_i\emb\bar c_{i'}$ and $c_i\emb c_{i'}$, a contradiction.
-
-No tree of $Q$ embeds into an amplifier tree. The first two trees of $Q$ contain label $0$,
-which no $D_i$ contains. A tree $\nd{r}{\nd{1}{s'_j}}$ would need a clock vertex of $D_i$ with
-a descendant of label $1$ that itself has a descendant; but the only clock vertex of $D_i$
-with a data descendant is the root of $\nd{r}{\lf{1}}$, and its descendant $1$ is a leaf. No
-amplifier tree embeds into a tree of $Y$, because $\nd{r}{\lf{1}}$ puts a clock vertex above a
-data vertex.
-
-The codes $Y$ start at position $b\defeq L+3+L'$. Since $k\le L+1$, we have
-$A(k)=f_3(k+8)\le f_3(L+9)\le L'\le b$ and $x\le k\le\floor{b/2}$, so \cref{lower:clock}
-provides a $b$-controlled $Y$ with $\size{Y}\ge A(\floor{b/2}+m)\ge A(\Hh{\alpha}^{s}(x))$
-exactly as before. The fresh leaf, $Q$, the amplifier, and $Y$ form a $0$-controlled bad
-sequence in $\Tr{r+2}$ longer than $A(\Hh{\alpha}^{s}(x))$.
-
-For the last assertion put $k\defeq\TREE(r+1)\ge12$ and $\alpha\defeq\Th{r}\{x\}_s<\Th{r}$.
-Then $\onorm{\alpha}\le P(2,x)\le U(k+1)$ by \cref{lower:names}, and
-$\Hh{\Th{r}}^{s}(x)=\Hh{\alpha}^{s}(x)<A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$.
-\end{proof}
-
-When $r=1$ (the case of $\TREE(3)$ and the small Veblen ordinal $\Th{1}$), only one data
-label $0$ and one clock label $1$ remain after the initial leaf $\lf{2}$, so the two-data-label
-opening $Q$ and amplifier $D_i$ of \cref{lower:sim,lower:amp} are unavailable. Instead, an
-explicit $16$-tree opening in $\Tr{2}$ reaches offset $14\ge12$ while ensuring that every tree
-either places label $1$ above label $0$, places a mixed subtree below label $0$, or gives its
-$0$-root two distinct children carrying label $1$; none of these shapes can embed into a
-clocked code $u\ast c=\nd{0}{u,\bar c}$.
+The allowance $b$ in \cref{lower:sim} must be supplied by a prefix of trees none of which
+embeds into a clocked code. When $r=1$ (the case of $\TREE(3)$ and the small Veblen ordinal
+$\Th{1}$), only one data label $0$ and one clock label $1$ remain after the initial leaf
+$\lf{2}$. An explicit $16$-tree opening in $\Tr{2}$ reaches offset $14\ge12$ while ensuring
+that every tree either places label $1$ above label $0$, places a mixed subtree below label
+$0$, or gives its $0$-root two distinct children carrying label $1$; none of these shapes can
+embed into a clocked code $u\ast c=\nd{0}{u,\bar c}$.
 
 \begin{proposition}[Small Veblen ordinal lower bound for $\TREE(3)$]\label{lower:three}
 Let $s$ be any fundamental-sequence system satisfying \ref{G2} (in particular, the canonical
@@ -579,9 +479,8 @@ and in particular $\Hh{\Th{1}}^{s}(x)<\TREE(3)$ (including $x=\TREE(2)=3$).
 
 \begin{proof}
 Fix $x\le15$ and put $k\defeq15\ge12$ and $\alpha\defeq\Th{1}\{x\}_s<\Th{1}$. By
-\cref{lower:names}(2)--(3), $\onorm{\alpha}\le P(2,x)\le U(16)=U(k+1)$. As noted in the proof
-of \cref{lower:sim}, the clocked-code construction with $r=1$ (data label $0$, clock label $1$,
-allowance $b=A(15)=f_3(23)$) produces an $f_3(23)$-controlled bad sequence $Y$ in $\Tr{2}$ of
+\cref{lower:names}(2)--(3), $\onorm{\alpha}\le P(2,x)\le U(16)=U(k+1)$. \Cref{lower:sim} with $r=1$
+(data label $0$, clock label $1$) and allowance $b=A(15)=f_3(23)$ produces an $f_3(23)$-controlled bad sequence $Y$ in $\Tr{2}$ of
 length $|Y|\ge A(\Hh{\alpha}^{s}(x))=f_3(\Hh{\Th{1}}^{s}(x)+8)$ whose members all have the form
 $u\ast c=\nd{0}{u,\bar c}$ with $u$ pure-$0$ and $\bar c$ pure-$1$.
 
@@ -625,7 +524,7 @@ child of $O_j$ is pure-$1$ (ruling out \ref{emb:sub}) and at most one child has 
 so monotonicity of $v_1$ prevents $O_i\emb O_j$.
 \end{itemize}
 
-Next, apply \cref{lower:opening}\ref{lower:opening-one} at $M=14\ge12$ to obtain a
+Next, apply \cref{lower:opening} at $M=14\ge12$ to obtain a
 $14$-controlled bad sequence $c_0,\dots,c_{L'-1}$ in $\Tr{1}$ of length $L'\ge f_3(23)$, and
 put
 \[
@@ -657,36 +556,114 @@ so appending $Y$ yields a $0$-controlled bad sequence in $\Tr{3}$ of length stri
 than $|Y|\ge f_3(\Hh{\Th{1}}^{s}(x)+8)$. Thus $f_3(\Hh{\Th{1}}^{s}(x)+8)<\TREE(3)$.
 \end{proof}
 
+For $r\ge2$ a second data label is available, and the prefix can absorb every input up to
+$\TREE(r+1)$: an opening built from a longest sequence for $\TREE(r+1)$ is followed by a
+one-label clock block, the \emph{amplifier}.
+
+\begin{proposition}[Simulation for $r\ge2$]\label{lower:amp}
+Let $s$ be any fundamental-sequence system satisfying \ref{G2}, and let $r\ge2$,
+$12\le k\le\TREE(r+1)$, $\alpha<\Th{r}$ with $\onorm{\alpha}\le U(k+1)$, and $x\le k$. Then
+$A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$. In particular, for every $r\ge2$ and every
+$x\le\TREE(r+1)$,
+\[
+  \Hh{\Th{r}}^{s}(x)\ <\ \TREE(r+2).
+\]
+\end{proposition}
+
+\begin{proof}
+Put $L\defeq\TREE(r+1)-1$ and $p\defeq L+2$. \Cref{lower:three} gives $\TREE(3)>f_3(8)$, and
+$\TREE$ is strictly increasing, so $L\ge12$. We build a $0$-controlled bad sequence in
+$\Tr{r+2}$ from four parts: a fresh leaf $\lf{(r+1)}$, an \emph{opening} $Q$ of length $p$,
+an \emph{amplifier} of length $L'\ge f_3(L+9)$, and a sequence $Y$ of clocked codes from
+\cref{lower:sim}. Every tree of the opening and of the amplifier contains a clock vertex
+\emph{above} a data vertex, which prevents it from embedding into a clocked code.
+
+For the opening, use \cref{lem:leaf} to take a $1$-controlled bad sequence $s_0,\dots,s_{p-3}$ in
+$\Tr{r}$ of length $p-2=\TREE(r+1)-1$, let $s'_j\in\Tr{r+1}$ replace label $0$ by $r$ in
+$s_j$ (an injection on $\{0,\dots,r-1\}$ whose image avoids $0$), and define the sequence $Q$
+of length $p=\TREE(r+1)+1$ in $\Tr{r+1}$ using the distinct data labels $0,1<r$:
+\[
+  \nd{r}{\lf{0}},\qquad \nd{0}{\nd{r}{\lf{1}}},\qquad
+  \nd{r}{\nd{1}{s'_0}},\ \dots,\ \nd{r}{\nd{1}{s'_{p-3}}}.
+\]
+In $\nd{0}{\nd{r}{\lf{1}}}$, label $0$ occurs only at the root and never strictly below
+label $r$, so $\nd{r}{\lf{0}}\nemb\nd{0}{\nd{r}{\lf{1}}}$. Only the first two trees
+contain label $0$, so neither embeds into any later tree. If
+$\nd{r}{\nd{1}{s'_j}}\emb\nd{r}{\nd{1}{s'_{j'}}}$, then either rule \ref{emb:sub} embeds
+the left tree into $\nd{1}{s'_{j'}}$—where label $r\ne1$ forbids a root match, forcing
+rule \ref{emb:sub} again to give $\nd{r}{\nd{1}{s'_j}}\emb s'_{j'}$ and hence by
+transitivity $s'_j\emb\nd{1}{s'_j}\emb\nd{r}{\nd{1}{s'_j}}\emb s'_{j'}$—or rule
+\ref{emb:root} matches the two roots of label $r$, yielding $\nd{1}{s'_j}\emb\nd{1}{s'_{j'}}$
+and again $s'_j\emb s'_{j'}$ (whether by \ref{emb:sub} or \ref{emb:root}). Since
+relabeling $0\mapsto r$ is injective on $\{0,\dots,r-1\}$, this yields $s_j\emb s_{j'}$,
+contradicting badness of $(s_j)$ for $j<j'$. Moreover
+$\size{\nd{r}{\nd{1}{s'_j}}}=2+\size{s_j}\le(j+2)+2$, so $Q$ is a $1$-controlled bad
+sequence of length $p$, and every tree of $Q$ contains a clock vertex above a data vertex
+($0$ or $1$).
+
+For the amplifier, \cref{lower:opening} provides an $L$-controlled bad sequence
+$c_0,\dots,c_{L'-1}$ in $\Tr{1}$ of length $L'\ge f_3(L+9)$. Let $\bar c_i$ carry the clock
+label $r$ at every vertex, and put
+\[
+  D_i\defeq\nd{1}{\nd{r}{\lf{1}},\,\bar c_i}\qquad(i<L').
+\]
+The tree $D_i$ stands at position $L+3+i$ and has $3+\size{c_i}\le L+4+i$ vertices, as
+allowed.
+
+The amplifier is bad. Suppose $D_i\emb D_{i'}$ with $i<i'$. Rule \ref{emb:sub} cannot apply,
+because $\nd{r}{\lf{1}}$ has only two vertices and $\bar c_{i'}$ contains no label $1$. So rule
+\ref{emb:root} matches the roots. The child $\nd{r}{\lf{1}}$ contains label $1$, so it must go
+to $\nd{r}{\lf{1}}$; hence $\bar c_i\emb\bar c_{i'}$ and $c_i\emb c_{i'}$, a contradiction.
+
+No tree of $Q$ embeds into an amplifier tree. The first two trees of $Q$ contain label $0$,
+which no $D_i$ contains. A tree $\nd{r}{\nd{1}{s'_j}}$ would need a clock vertex of $D_i$ with
+a descendant of label $1$ that itself has a descendant; but the only clock vertex of $D_i$
+with a data descendant is the root of $\nd{r}{\lf{1}}$, and its descendant $1$ is a leaf. No
+amplifier tree embeds into a tree of $Y$, because $\nd{r}{\lf{1}}$ puts a clock vertex above a
+data vertex.
+
+The codes $Y$ start at position $b\defeq L+3+L'$. Since $k\le L+1$, we have
+$A(k)=f_3(k+8)\le f_3(L+9)\le L'\le b$, so \cref{lower:sim} provides a $b$-controlled bad
+sequence $Y$ of clocked codes with $\size{Y}\ge A(\Hh{\alpha}^{s}(x))$. No tree of $Q$ embeds
+into a tree of $Y$, because it has a clock vertex above a data vertex. The fresh leaf, $Q$,
+the amplifier, and $Y$ therefore form a $0$-controlled bad sequence in $\Tr{r+2}$ longer than
+$A(\Hh{\alpha}^{s}(x))$.
+
+For the last assertion put $k\defeq\TREE(r+1)\ge12$ and $\alpha\defeq\Th{r}\{x\}_s<\Th{r}$.
+Then $\onorm{\alpha}\le P(2,x)\le U(k+1)$ by \cref{lower:names}, and
+$\Hh{\Th{r}}^{s}(x)=\Hh{\alpha}^{s}(x)<A(\Hh{\alpha}^{s}(x))<\TREE(r+2)$.
+\end{proof}
+
 Combining \cref{lower:three} ($r=1$, since $\TREE(2)=3\le15$) with \cref{lower:amp} ($r\ge2$)
 establishes $\Hh{\Th{r}}^{s}(x)<\TREE(r+2)$ for \emph{every} $r\ge1$ and every
 $x\le\TREE(r+1)$ under \ref{G2}.
 
-\begin{theorem}[Sharp lower bound at $b_r\{2\}$]\label{lower:b2}
+\begin{theorem}[Sharp lower bound at $\sigma_r$]\label{lower:b2}
 Let $s$ satisfy \ref{G2}. Then for every $r\ge2$ and every $x\le\TREE(r+1)$,
 \[
-  f_3\bigl(\Hh{b_r\{2\}}^{s}(x)+8\bigr)\ <\ \TREE(r+2).
+  f_3\bigl(\Hh{\sigma_r}^{s}(x)+8\bigr)\ <\ \TREE(r+2).
 \]
 \end{theorem}
 
 \begin{proof}[Proof outline (formalized in \texttt{LowerB2.lean})]
-Every ordinal $\alpha<b_r\{2\}=\vt(\OmW r+\Th{r})$ decomposes in base~$\Omega$ with
+Every ordinal $\alpha<\sigma_r=\vt(\OmW r+\Th{r})$ decomposes in base~$\Omega$ with
 highest-tier digit strictly below $\Th{r}$ (namely a single $\Th{r}$-level ordinal at the
 $\OmW r$ tier, together with lower-tier digits below $\Th{r}$). Extending the
 order-reflecting code of \cref{lower:code} to encode this extra top-tier digit in the
 $r$-label data space while keeping the same $(r+1)$-st clock label and fresh initial leaf
 preserves both order reflection and the polynomial vertex bound in $\onorm{\alpha}$. Since
 $r\ge2$, the amplifier of \cref{lower:amp} supplies enough initial vertices to absorb
-$x\le\TREE(r+1)$ and $\onorm{b_r\{2\}\{x\}_s}$, yielding
-$f_3(\Hh{b_r\{2\}}^{s}(x)+8)<\TREE(r+2)$. Together with \cref{hardy:true-residual}, this
-proves \cref{thm:true-residual}.
+$x\le\TREE(r+1)$ and $\onorm{\sigma_r\{x\}_s}$, yielding
+$f_3(\Hh{\sigma_r}^{s}(x)+8)<\TREE(r+2)$. The formalized statement covers every
+$\alpha<\sigma_r$ under the hypotheses of \cref{lower:amp} and so contains that proposition.
+Together with \cref{hardy:true-residual}, this proves \cref{thm:true-residual}.
 \end{proof}
 
 \begin{proof}[Proof of \cref{lower:main} and the $\mathsf{GoodFS}$ two-sided sandwich]
-Let $s$ satisfy \ref{G1} and \ref{G2}. For any $i\ge2$, put $a\defeq\Th{i}\{i\}_s<\Th{i}$
-and $k\defeq i+10\ge12$. Then $\Hh{\Lam}^{s}(i)=\Hh{\Th{i}}^{s}(i)=\Hh{a}^{s}(i)$,
-$\onorm{a}\le U(i+1)\le U(k+1)$ (\cref{lower:names}(3)), and
-\cref{lower:opening}\ref{lower:opening-tree} at $n=i+1\ge3$ gives
-$A(k)=f_3(i+18)\le\TREE(i+1)+1$. \Cref{lower:sim} with $r=i$ and $x=i$ yields
+Let $s$ satisfy \ref{G1} and \ref{G2}, and let $i\ge2$. Then
+$\Hh{\Lam}^{s}(i)=\Hh{\Th{i}}^{s}(i)=\Hh{a}^{s}(i)$ for $a\defeq\Th{i}\{i\}_s<\Th{i}$. Put
+$k\defeq\TREE(i+1)$, so $i<k$ and $\onorm{a}\le U(i+1)\le U(k+1)$ by \cref{lower:names}(3).
+\Cref{lower:amp} with $r=i$, $\alpha=a$, and $x=i$ yields
 \begin{equation}\label{lower:eq-amplified}
   A(\Hh{\Lam}^{s}(i))<\TREE(i+2)\qquad(i\ge2),
 \end{equation}
@@ -697,14 +674,12 @@ every $n\ge4$. For the canonical system, $i=0,1$ were already checked directly a
 \cref{sec:lower}, completing the proof of \cref{lower:main} and of \cref{thm:main}\ref{main:diag}.
 \end{proof}
 
-\begin{proof}[Lower estimates in \cref{cor:minimality} and their $\mathsf{GoodFS}$ extension]
-For \ref{win:level}, under any system satisfying \ref{G2} (in particular, the canonical
-system), \cref{lower:three} ($n=3$, covering all $x\le15$ and hence $x\le3=\TREE(2)$) and
-\cref{lower:amp} ($n\ge4$) yield $\Hh{\Th{n-2}}(x)<\TREE(n)$ for every $n\ge3$ and every
-$x\le\TREE(n-1)$ (which contains both $x\le\Hh{\Lam}(n-3)$ by \cref{lower:main} and
-$x\le\TREE(n-2)$ by monotonicity of $\TREE$). Combining the two level bounds at $n=k+1$ and
-$n=k+2$ gives $\TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)$ for every $k\ge1$ throughout
-$2\le x\le\TREE(k+1)$, and strict increase of $\TREE$ gives the least label count $k+2$.
+\begin{proof}[Proof of \cref{cor:minimality} and its $\mathsf{GoodFS}$ extension]
+For \ref{win:level}, \cref{thm:main}\ref{main:window} gives
+$\TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)$ for every $k\ge1$ throughout $2\le x\le\TREE(k+1)$,
+and strict increase of $\TREE$ gives the least label count $k+2$; the value
+$\Hh{\Th{k}}(1)=2$ is part of \cref{hardy:upper}. The two inequalities hold for every
+$\mathsf{GoodFS}$ system by \cref{hardy:goodfs-upper,lower:three,lower:amp}.
 
 For \ref{win:minimality}, let $s$ be any $\mathsf{GoodFS}$ system (in particular, the
 canonical system). Notice first that for every $m\in\N$ and every $n\ge2m+2$,
@@ -714,7 +689,7 @@ Now fix $\alpha<\Lam$ and choose $r_0$ with $\alpha<\Th{r_0}$. For all
 $n\ge\max\{r_0+4,\onorm{\alpha}+20\}$, put $r=n-2\ge\max\{2,r_0+1\}$ and
 $k=\Hh{\Lam}^{s}(n-3)$. Taking $m=0$ above gives $k\ge n-1\ge\max\{12,\onorm{\alpha}\}$,
 so $\alpha<\Th{r}$, $\onorm{\alpha}\le k\le U(k+1)$, and \eqref{lower:eq-amplified} gives
-$A(k)<\TREE(r+1)$. Applying \cref{lower:sim} covers every $x\le k$.
+$k<A(k)<\TREE(r+1)$. Applying \cref{lower:amp} covers every $x\le k$.
 
 To see the assertion about finite compositions (likewise valid for any $\mathsf{GoodFS}$
 system $s$), fix a shift $c\in\N$ and induct on the length of a composition $G$ at fixed
@@ -724,65 +699,4 @@ $n<\Hh{\Lam}^{s}(n-c)$ for $n\ge2c+6$. For the induction step write
 $G=\Hh{\beta}^{s}\circ G_0$ and apply the induction hypothesis with shift $c+2$. Putting
 $m=n-c+1$ gives $G_0(n)<\Hh{\Lam}^{s}(m-3)$ eventually; uniform minimality and
 \cref{hardy:goodfs-upper} then give $G(n)<\TREE(m)<\Hh{\Lam}^{s}(m-1)=\Hh{\Lam}^{s}(n-c)$.
-\end{proof}
-
-\begin{proof}[Proof of \cref{prop:stability}]
-First, for any fundamental-sequence system $s$ and any $c\in\N$, transfinite induction on
-$\alpha\le\Lam$ yields the clock-translation identity
-$\Hh{\alpha}^{(c)}(x)+c=\Hh{\alpha}(x+c)$: the base $\alpha=0$ is $x+c=x+c$, the
-successor step adds $1$ to $x$, and at a limit $\alpha$ we have
-$\Hh{\alpha}^{(c)}(x)+c=\Hh{\alpha\{x+c\}}^{(c)}(x)+c=\Hh{\alpha\{x+c\}}(x+c)=\Hh{\alpha}(x+c)$.
-
-\ref{stab:sample} Because the sequences strictly below $\Lam$ are unchanged,
-$\Hh{\Lam}^{f}(x)=\Hh{\Th{f(x)}}(x)$. For $x\ge2$, strict monotonicity of $f$ and $\TREE$
-gives $x\le f(x)\le\TREE(f(x))\le\TREE(f(x)+1)$, so \cref{cor:minimality}\ref{win:level}
-yields
-\[
-  \TREE\bigl(f(x)+1\bigr)\ <\ \Hh{\Lam}^{f}(x)\ <\ \TREE\bigl(f(x)+2\bigr).
-\]
-By strict monotonicity of $\TREE$, for $n\ge3$ and $x\ge2$ we have
-$\TREE(n)\le\Hh{\Lam}^{f}(x)\iff n\le f(x)+1$. For $x\le1$, $f(0)=0$ gives
-$\Hh{\Lam}^{f}(0)=\Hh{1}(0)=1$ and $\Hh{\Lam}^{f}(1)=\Hh{\Th{f(1)}}(1)=2$, both strictly
-below $3=\TREE(2)<\TREE(n)$. Taking $f(x)=2x$ gives least solution
-$\max(2,\floor{n/2})$.
-
-\ref{stab:uniform} Put $m\defeq x+c$, so $\Hh{\Lam}^{(c)}(x)+c=\Hh{\Lam}(m)$. If
-$m<n-1$, then $m+2\le n$, so \cref{lower:main} yields
-$\Hh{\Lam}^{(c)}(x)\le\Hh{\Lam}(m)<\TREE(m+2)\le\TREE(n)$. Conversely, if
-$m\ge n-1\ge2$, then $c\le m<\TREE(m+1)$ and \cref{cor:minimality}\ref{win:gap} gives
-\[
-  2\,\TREE(m+1)\ =\ f_1(\TREE(m+1))\ \le\ \Hh{\omega^{\omega}}(\TREE(m+1))
-  \ <\ \Hh{\Lam}(m)\ =\ \Hh{\Lam}^{(c)}(x)+c,
-\]
-whence $\TREE(n)\le\TREE(m+1)<\Hh{\Lam}^{(c)}(x)$. Thus both
-$\TREE(n)<\Hh{\Lam}^{(c)}(x)$ and $\TREE(n)\le\Hh{\Lam}^{(c)}(x)$ are equivalent to
-$x+c\ge n-1$, with least solution $\max(0,n-1-c)$.
-
-\ref{stab:interior} Here $\Hh{\Lam}^{f,c}(x)+c=\Hh{\Th{f(x)}}(x+c)$. Suppose
-$x\ge\max\{3,c\}$. Then $f(x)\ge x\ge3$, and \cref{lower:opening}\ref{lower:opening-tree}
-gives $x+c\le 2x\le 2f(x)<\TREE(f(x))$. On the one hand, $c\le x<\TREE(f(x)+1)$ and
-\cref{cor:minimality}\ref{win:gap} give
-$2\,\TREE(f(x)+1)\le\Hh{\omega^{\omega}}(\TREE(f(x)+1))<\Hh{\Th{f(x)}}(x+c)=\Hh{\Lam}^{f,c}(x)+c$,
-hence $\TREE(f(x)+1)<\Hh{\Lam}^{f,c}(x)$. On the other hand,
-\cref{cor:minimality}\ref{win:level} at $x+c\le\TREE(f(x))$ gives
-$\Hh{\Lam}^{f,c}(x)\le\Hh{\Th{f(x)}}(x+c)<\TREE(f(x)+2)$. Setting
-$N\defeq1+\max_{x<\max\{3,c\}}\max\{f(x)+1,\,\Hh{\Lam}^{f,c}(x)\}$, we conclude that for
-all $n\ge N$ and all $x\in\N$, $\TREE(n)\le\Hh{\Lam}^{f,c}(x)\iff f(x)\ge n-1$.
-
-Finally, specialize to $f=\mathrm{id}$ and $c=1$, and let $n\ge3$. At $x=n-1\ge2$,
-\cref{hardy:upper} gives $\TREE(n)<\Hh{\Th{n-1}}(n)=\Hh{\Lam}^{\mathrm{id},1}(n-1)+1$,
-so $\TREE(n)\le\Hh{\Lam}^{\mathrm{id},1}(n-1)$. Now let $x<n-1$:
-\begin{itemize}
-\item if $x=0$, then $\Hh{\Lam}^{\mathrm{id},1}(0)=\Hh{\Th{0}}(1)-1=1<3<\TREE(n)$;
-\item if $x=1$, clauses \ref{H4c}, \ref{H4e}, and \ref{H4b} evaluate
-$\Th{1}\{2\}=\vt(\Omega^2)$, $\vt(\Omega^2)\{2\}=\vt(\Omega\cdot\vt(0))=\vt(\Omega)$,
-and $\vt(\Omega)\{2\}=\vt(\vt(0))=\vt(1)=\omega$, so
-$\Hh{\Th{1}}(2)=\Hh{\omega}(2)=4$ and
-$\Hh{\Lam}^{\mathrm{id},1}(1)=3=\TREE(2)<\TREE(n)$;
-\item if $2\le x<n-1$, induction from $3=\TREE(2)$ gives $x+1\le\TREE(x)$, so
-\cref{cor:minimality}\ref{win:level} gives
-$\Hh{\Lam}^{\mathrm{id},1}(x)<\Hh{\Th{x}}(x+1)<\TREE(x+2)\le\TREE(n)$.
-\end{itemize}
-Hence the least $x$ with $\TREE(n)\le\Hh{\Lam}^{\mathrm{id},1}(x)$ is exactly $n-1$ for
-every $n\ge3$.
 \end{proof}

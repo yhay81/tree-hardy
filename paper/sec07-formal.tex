@@ -23,10 +23,14 @@ and \texttt{extension\_agrees} together with \texttt{main\_of\_clauses} (\cref{c
 identifies any witnesses through $\Lam$. Comparison with \cite{FDW24} is the textual argument
 in \cref{ss:fdw}.
 
-In \texttt{TreeHardy.lean}, \texttt{refinedMarker k} denotes the fixed ordinal
-$\hat{b}_k=F_k^{3}(0)$ (the third entry of the \emph{canonical} row of $b_k$, and the second
-entry in $s_{\mathrm{sh}}$) even when $s$ varies, and \texttt{residualCollapse k} denotes
-$\rho_k=\vt(\OmW k+\vt(\Omega\cdot\Th{k}+1))$. The shifted system $s_{\mathrm{sh}}$ of
+In \texttt{TreeHardy.lean}, \texttt{marker k}, \texttt{secondMarker k}, and
+\texttt{trueResidual k} denote $b_k$, $\sigma_k$, and $\tau_k$. The file also contains
+statements that this paper does not prove: coarser upper bounds at
+\texttt{refinedMarker k}${}=b_k\{3\}$ (inputs $w\ge3$) and at
+\texttt{residualCollapse k}${}=\vt(\OmW k+\vt(\Omega\cdot\Th{k}+1))$ (inputs $w\ge16$), the
+thresholds at $\Lam$ under uniform index shifts, the separation
+$\Hh{\omega^{\omega}}(\TREE(n))<\Hh{\Th{n-1}}(y)$ for $n\ge3$ and $y\ge2$, and a general
+descent-to-Hardy theorem. The shifted system $s_{\mathrm{sh}}$ of
 \cref{ss:fdw,hardy:shift-omega} is \texttt{TreeHardy.fsShiftOmega}, and the five-axiom
 interface $\mathsf{GoodFS}$ of \cref{def:goodfs} is \texttt{TreeHardy.GoodFS}.
 \Cref{tab:lean-public} maps the main statements of the paper to their public declarations in
@@ -41,27 +45,21 @@ Paper statement & Public declaration(s) in \texttt{TreeHardy.lean} \\
 \midrule
 \Cref{def:emb,def:bad,lem:leaf} &
   \nolinkurl{embeds_iff}, \nolinkurl{TREE_spec}, \nolinkurl{maxLength_spec}, \nolinkurl{first_leaf}\\
-\Cref{thm:main}\ref{main:step} ($k\ge1$) &
-  \nolinkurl{refined_tree_step}, \nolinkurl{refined_tree_step_of_goodFS},
-  \nolinkurl{refined_tree_step_of_components} (G2--G4)\\
-\Cref{thm:main}\ref{main:window} ($k\ge1$, $w\ge3$, $\rho_k$) &
-  \nolinkurl{refined_level_window}, \nolinkurl{residual_upper},
-  \nolinkurl{residual_upper_of_components}, \nolinkurl{residual_collapse_between},
-  \nolinkurl{level_lower_three}, \nolinkurl{level_lower_three_of_goodFS}\\
+\Cref{thm:main}\ref{main:window} ($k\ge1$) &
+  \nolinkurl{level_upper}, \nolinkurl{level_lower_full}, \nolinkurl{level_lower_three},
+  \nolinkurl{level_upper_of_goodFS}, \nolinkurl{level_lower_three_of_goodFS}\\
 \Cref{thm:main}\ref{main:diag} ($n\ge3$) &
   \nolinkurl{main}, \nolinkurl{main_lower}, \nolinkurl{main_of_goodFS} ($n\ge4$)\\
-\Cref{thm:true-residual} ($b_k\{2\}$, $\tau_k$, $\tau_k'$) &
+\Cref{thm:true-residual,hardy:true-residual} ($\sigma_k$, $\tau_k$, $\tau_k'$) &
   \nolinkurl{true_residual_between}, \nolinkurl{secondMarker_lower_of_norm_step},
   \nolinkurl{secondMarker_lower_of_goodFS}, \nolinkurl{true_residual_upper_of_goodFS},
   \nolinkurl{true_residual_succ_upper_of_components}, \nolinkurl{true_residual_tree_step_of_goodFS},
   \nolinkurl{true_residual_tree_step}\\
 \Cref{cor:minimality} &
-  \nolinkurl{level_lower_full} ($n\ge3$), \nolinkurl{level_upper},
-  \nolinkurl{least_labels_at_level} ($k\ge1$), \nolinkurl{ordinal_minimality_uniform},
-  \nolinkurl{finite_composition_below}, \nolinkurl{ackermann_gap}\\
-\Cref{prop:stability} \& remarks &
-  \nolinkurl{endpoint_sampling_*}, \nolinkurl{uniform_shift_*},
-  \nolinkurl{interior_shift_*}, \nolinkurl{interval_output} ($x\ge5$),
+  \nolinkurl{least_labels_at_level} ($k\ge1$), \nolinkurl{level_at_one},
+  \nolinkurl{ordinal_minimality_uniform}, \nolinkurl{finite_composition_below}\\
+\Cref{rem:stability} \& remarks &
+  \nolinkurl{endpoint_sampling_*}, \nolinkurl{interval_output} ($x\ge5$),
   \nolinkurl{shifted_level_counterexample} ($k\ge1$)\\
 \Cref{conv:reading,prop:overshoot,cor:extension} &
   \nolinkurl{literal_realizes_iff}, \nolinkurl{first_step_overshoot},
@@ -72,8 +70,10 @@ Paper statement & Public declaration(s) in \texttt{TreeHardy.lean} \\
   \nolinkurl{fsShiftOmega_goodFS}, \nolinkurl{fsShiftOmega_ne_fs},
   \nolinkurl{hardy_fsShiftOmega_theta_Omega_two},
   \nolinkurl{fsShiftOmega_no_first_overshoot}\\
-\Cref{hardy:descent} \& remark &
-  \nolinkurl{regular_descent_pad}, \nolinkurl{regular_descent_hardy}\\
+Not proved in this paper &
+  \nolinkurl{refined_tree_step}, \nolinkurl{refined_level_window}, \nolinkurl{residual_upper},
+  \nolinkurl{uniform_shift_*}, \nolinkurl{interior_shift_*}, \nolinkurl{ackermann_gap},
+  \nolinkurl{regular_descent_pad}\\
 \bottomrule
 \end{tabular}
 \caption{Correspondence between the paper's main theorems and public declarations in
@@ -101,19 +101,15 @@ only on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 Result & On $s$ & Declaration(s) in \texttt{TreeLean.Semantic} \\
 \midrule
 \Cref{hardy:regular} & canonical & \nolinkurl{sem_strict_regular}\\
-\Cref{hardy:descent} & G3, G4 & \nolinkurl{regular_descent_pad_of_step}\\
 \Cref{hardy:nqo-bound} & G3, G4 & \nolinkurl{NQO.nqo_bad_length_le_of_step}\\
-\Cref{hardy:refined}\ref{ref:rho} ($\rho_q$, $w\ge16$) & G3, G4 & \nolinkurl{treeNumber_lt_hardy_residualCollapse}\\
-\Cref{hardy:refined}\ref{ref:third} ($\hat{b}_q,b_q$, $w\ge3$) & G3, G4 &
-  \nolinkurl{treeNumber_lt_hardy_thirdMarker}, \nolinkurl{treeNumber_lt_hardy_marker_of_step}\\
- & canonical & \nolinkurl{first_residual_least_marker_index}, \nolinkurl{two_vertex_rank_between}\\
+\Cref{hardy:refined} ($b_q$, $w\ge16$) & G3, G4 & \nolinkurl{treeNumber_lt_hardy_marker_of_step} ($w\ge3$)\\
 \Cref{hardy:goodfs-upper} (finite level) & G3--G5 & \nolinkurl{treeNumber_lt_hardy_level_of_step}\\
 \Cref{hardy:true-residual} ($\tau_q$, $\tau_q'$) & G3--G5 / G3, G4 &
   \nolinkurl{ordE_two_vertex_residual}, \nolinkurl{treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS},
   \nolinkurl{treeNumber_lt_hardy_trueTwoVertexRankSucc_of_step}\\
-\Cref{lower:b2} ($b_r\{2\}$, $r\ge2$) & G2 & \nolinkurl{secondMarker_lt_TREE_of_norm_step}\\
+\Cref{lower:b2} ($\sigma_r$, $r\ge2$) & G2 & \nolinkurl{secondMarker_lt_TREE_of_norm_step}\\
 \Cref{lower:names} (state bounds) & G2 & \nolinkurl{full_states_norm_le}, \nolinkurl{level_bracket_states}\\
-\Cref{lower:sim,lower:amp} ($r\ge2$) & G2 &
+\Cref{lower:sim,lower:amp} & G2 &
   \nolinkurl{clocked_lower_below}, \nolinkurl{clocked_lower_below_amp},
   \nolinkurl{prepend_amplified_opening}\\
 \Cref{lower:three} ($r=1$, $\TREE(3)$) & G2 &

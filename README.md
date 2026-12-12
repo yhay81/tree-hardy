@@ -10,27 +10,34 @@ The manuscript can be built from this checkout alone using
 `./paper/build.sh` (pdfLaTeX and latexmk). This produces the preprint
 `paper/main.pdf`, the TeX submission archive, and both journal review copies
 (`paper/jsl.pdf`, `paper/jlc.pdf`).
-For every k ≥ 1, put T = TREE(k+1), Y = TREE(k+2), Θ_k = ϑ(Ω^ω·k),
-b_k = ϑ(Ω^ω·k + Ω), b̂_k = b_k{3} (the third entry of the canonical row), and
-ρ_k = ϑ(Ω^ω·k + ϑ(Ω·Θ_k + 1)) < b̂_k. Theorem 2.8 proves
+For every k ≥ 1, put T = TREE(k+1), Y = TREE(k+2), and Θ_k = ϑ(Ω^ω·k).
+Theorem 2.8 proves
 
-    T < H_{Θ_k}(x) < Y < H_{b̂_k}(w)      (2 ≤ x ≤ T, w ≥ 3),
+    T < H_{Θ_k}(x) < Y      (2 ≤ x ≤ T),
 
-together with the tighter upper bound Y < H_{ρ_k}(w) for every w ≥ 16 and the
-small Veblen ordinal lower bound H_{Θ_1}(x) < TREE(3) for every x ≤ 15.
-Both inputs can be T for every k ≥ 1 (including k = 1, where T = TREE(2) = 3).
-Exactly k+2 labels are required to reach the fixed-level value throughout
-2 ≤ x ≤ T. Equality at some index between Θ_k and b̂_k at any input x ≥ 5 would
-require Y to have the form t·2^t for some t > x. The larger marker b_k also
-gives an upper bound at w ≥ 3. The endpoint Λ = sup_k Θ_k satisfies
-H_Λ(n−2) < TREE(n) < H_Λ(n−1) for every n ≥ 3.
+so exactly k+2 labels are required to reach the fixed-level value throughout
+2 ≤ x ≤ T. The case k = 1 is included (Θ_1 is the small Veblen ordinal and
+T = TREE(2) = 3), and H_{Θ_1}(x) < TREE(3) holds for every x ≤ 15. The endpoint
+Λ = sup_k Θ_k satisfies H_Λ(n−2) < TREE(n) < H_Λ(n−1) for every n ≥ 3.
 
-The two possible residual ranks after the first two trees have ordinal norms 2
-and 4. For the two-vertex case the residual rank R_k = ϑ(Ω^ω·k + ϑ(Ω·Θ_k)) lies
-strictly between b_k{2} and ρ_k < b̂_k = b_k{3}; index 3 is least in the canonical
-row for clearing both ranks (TreeLean.Semantic.first_residual_least_marker_index),
-while a five-step norm ladder from b̂_k down to ρ_k lowers the threshold from w ≥ 16
-to w ≥ 3. The lower construction combines an order-reflecting tree code, a one-label
+Theorem 2.9 locates Y between the levels Θ_k and Θ_{k+1}. With
+σ_k = ϑ(Ω^ω·k + Θ_k) and τ_k = ϑ(Ω^ω·k + Θ_k^ω), for every k ≥ 2,
+
+    H_{σ_k}(x) < Y < H_{τ_k}(w)      (x ≤ T, w ≥ 7),
+
+in particular at x = w = T; the upper bound also holds for k = 1. The two
+indices bound the maximal order types of the trees that avoid a two-vertex
+tree with distinct labels (σ_k) or equal labels (τ_k). Equality at some index
+between Θ_k and τ_k at any input x ≥ 5 would require Y to have the form t·2^t
+for some t > x.
+
+The formalization also contains coarser upper bounds that the paper does not
+prove. With b_k = ϑ(Ω^ω·k + Ω) and ρ_k = ϑ(Ω^ω·k + ϑ(Ω·Θ_k + 1)), it shows
+Y < H_{ρ_k}(w) for every w ≥ 16 and Y < H_{b_k{3}}(w) for every w ≥ 3; the
+latter covers the input T = 3 at k = 1.
+
+The upper bounds iterate a weight-nonincreasing residual map on mixed-arity tree
+quasi-orders. The lower construction combines an order-reflecting tree code, a one-label
 clock, an explicit 16-tree two-label opening for k = 1 (TREE(3)), and an amplified
 opening for k ≥ 2, so the codes fit the vertex bound even for input T. Section 2
 specifies the extension of the fundamental-sequence clauses at uncountable terminal
@@ -69,8 +76,9 @@ sequence length. The proof modules construct witnesses satisfying these conditio
 |---|---|
 | Tree size, unordered embedding and maximal length | TreeHardy.TREE_spec, maxLength_spec, embeds_iff, first_leaf |
 | Collapse and fundamental sequences | theta_clauses, fs_clauses, H_clauses, extension_agrees |
-| Theorem 2.8, fixed-level and endpoint bounds (k ≥ 1) | refined_tree_step, refined_level_window, main |
-| Tighter residual-collapse upper bound (ρ_k, w ≥ 16) | residual_collapse_between, residual_upper, residual_upper_of_components |
+| Theorem 2.8, fixed-level and endpoint bounds (k ≥ 1) | level_upper, level_lower_full, least_labels_at_level, main |
+| Theorem 2.9, two-vertex residual window (σ_k, τ_k) | true_residual_between, secondMarker_lower_of_goodFS, true_residual_upper_of_goodFS, true_residual_tree_step |
+| Coarser upper bounds not proved in the paper (ρ_k, w ≥ 16; b_k{3}, w ≥ 3) | residual_collapse_between, residual_upper, refined_level_window, refined_tree_step |
 | Small Veblen ordinal lower bound for TREE(3) (x ≤ 15) | level_lower_three, level_lower_three_of_goodFS, level_lower_full |
 | Canonical index and output restrictions | refined_marker_between, interval_output |
 | Exact label count and uniform minimality | least_labels_at_level, ordinal_minimality_uniform, finite_composition_below |

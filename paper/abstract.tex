@@ -2,26 +2,23 @@
 Let $\TREE(n)$ be the maximum length of a bad sequence of finite rooted unordered trees
 on $n$ labels, ordered by label- and infimum-preserving embeddings, with at most $i$
 vertices in the $i$-th tree. We compare consecutive values with a Hardy hierarchy
-at the finite-label ordinals $\Th{k}=\vt(\OmW k)$. Put $b_k=\vt(\OmW k+\Omega)$, let
-$\hat{b}_k=b_k\{3\}$ in the specified fundamental sequences, and set
-$\rho_k=\vt(\OmW k+\vt(\Omega\cdot\Th{k}+1))<\hat{b}_k$. For every $k\ge1$
+at the finite-label ordinals $\Th{k}=\vt(\OmW k)$. For every $k\ge1$
 (including $k=1$, where $\Th{1}$ is the small Veblen ordinal and $\TREE(2)=3$),
 \[
-  \TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)<\Hh{\hat{b}_k}(w)
-  \qquad(2\le x\le\TREE(k+1),\ w\ge3),
+  \TREE(k+1)<\Hh{\Th{k}}(x)<\TREE(k+2)\qquad(2\le x\le\TREE(k+1)),
 \]
-and the tighter upper bound $\TREE(k+2)<\Hh{\rho_k}(w)$ holds for all $w\ge16$,
-while $\Hh{\Th{1}}(x)<\TREE(3)$ holds for all $x\le15$.
-Moreover, setting $\tau_k=\vt(\OmW k+\Th{k}^{\omega})<\rho_k$, we sharpen the
-two-vertex residual window for every $k\ge2$ to
-$\Hh{b_k\{2\}}(\TREE(k+1))<\TREE(k+2)<\Hh{\tau_k}(w)$ for all $w\ge7$ (in particular
-$w=\TREE(k+1)$), showing that $b_k\{2\}$ strictly underestimates $\TREE(k+2)$ while the
-true two-vertex residual rank $\tau_k$ already bounds it above.
-Thus $k+2$ is the least label count reaching $\Hh{\Th{k}}(x)$ throughout $2\le x\le\TREE(k+1)$.
-The upper bound analyzes the two residual ranks after the first two trees;
-an order-reflecting tree code, a one-label clock, and openings for $k=1$ and $k\ge2$
-give the lower bound under the linear vertex constraint. At $\Lam=\sup_k\Th{k}$ we obtain
-$\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ for $n\ge3$.
+so $k+2$ is the least label count reaching $\Hh{\Th{k}}(x)$ throughout this range, and
+$\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ for $n\ge3$ at $\Lam=\sup_k\Th{k}$.
+We then locate $\TREE(k+2)$ between two consecutive levels: with
+$\sigma_k=\vt(\OmW k+\Th{k})$ and $\tau_k=\vt(\OmW k+\Th{k}^{\omega})$, for every $k\ge2$,
+\[
+  \Hh{\sigma_k}(x)<\TREE(k+2)<\Hh{\tau_k}(w)\qquad(x\le\TREE(k+1),\ w\ge7),
+\]
+in particular at $x=w=\TREE(k+1)$. The two indices bound the maximal order types of the trees
+that avoid a two-vertex tree with distinct and with equal labels, respectively.
+The upper bounds iterate a residual map on mixed-arity tree quasi-orders that does not
+increase an intrinsic weight; an order-reflecting tree code, a one-label clock, and openings
+for $k=1$ and $k\ge2$ give the lower bounds under the linear vertex constraint.
 We specify the iteration convention at uncountable terminal parts, exhibit a failure of
 the index-$1$ Bachmann inequality under that convention, and verify a shifted variant
 that removes it. A single ordinal norm gives both bounds without using this inequality.

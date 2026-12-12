@@ -33,11 +33,14 @@ to any $1$-controlled bad sequence in $\Tr{k}$.
 
 Starting with $k+2$ labels ($k\ge1$), the first tree is a leaf and the next tree has at most
 two vertices. Its residual (\cref{sec:upper}) sends the tail to a bad sequence in a mixed-arity
-quasi-order with the exact same linear weight bound, whose rank lies below
-$\rho_k<\hat{b}_k$. In \cref{sec:hardy}, a single intrinsic ordinal norm and a five-step
-norm ladder yield the upper bounds at $\rho_k$ ($w\ge16$) and $\hat{b}_k$ ($w\ge3$)
-(\cref{upper:first,hardy:nqo-bound,hardy:refined}). Conversely, \cref{sec:lower} encodes the
-Hardy states below $\Th{k}$ on $k$ data labels using binary digit-prefix chains; a one-label
-clock paces the codes, and an explicit $16$-tree opening for $k=1$ ($\TREE(3)$) together with
-an amplified opening for $k\ge2$ gives each code room under the linear vertex bound for every
-starting input $x\le\TREE(k+1)$ (\cref{lower:code,lower:clock,lower:amp,lower:three}).
+quasi-order with the exact same linear weight bound, whose rank lies below the marker $b_k$.
+In \cref{sec:hardy}, a single intrinsic ordinal norm, regularity, and transfinite induction on
+the rank bound $\TREE(k+2)$ first at the marker and then at $\Th{k+1}$
+(\cref{upper:first,hardy:nqo-bound,hardy:refined,hardy:goodfs-upper}); an exact-order-type
+variant of the same calculus lowers the index to $\tau_k$ (\cref{hardy:true-residual}).
+Conversely, \cref{sec:lower} encodes the Hardy states below $\Th{k}$ on $k$ data labels using
+binary digit-prefix chains; a one-label clock paces the codes, and an explicit $16$-tree
+opening for $k=1$ ($\TREE(3)$) together with an amplified opening for $k\ge2$ gives each code
+room under the linear vertex bound for every starting input $x\le\TREE(k+1)$
+(\cref{lower:code,lower:clock,lower:three,lower:amp}). An extended code reaches the index
+$\sigma_k$ (\cref{lower:b2}).

@@ -479,7 +479,7 @@ from the residual into $\nTree{q}{\nT{q}}$. An embedding of the image trees give
 embeddings of the matched leaf labels. Inserting these embeddings in the distinct
 target subtrees recovers an embedding of the original trees. By \cref{upper:bounding},
 the maximal order type of the residual is at most
-$\ot{\nTree{q}{\nT{q}}}=\vt(\OmW q+\Th{q})=b_q\{2\}$.
+$\ot{\nTree{q}{\nT{q}}}=\vt(\OmW q+\Th{q})=\sigma_q$.
 \item When $a=b$, no $a$-vertex can have an $a$-descendant, so all children of an $a$-vertex
 belong to $\Tr{q}$ (on the labels other than $a$) and every $a$-vertex acts as a leaf labeled
 by its multiset of child subtrees. These leaf labels are ordered by multiset embedding,
@@ -490,7 +490,7 @@ The multiset labels have maximal order type $\omega^{\omega^{\Th{q}+1}}=\Th{q}^{
 since $\Th{q}$ is an epsilon number \cite[Theorem~1.69]{VanDerMeeren15}.
 Schmidt's upper bound for ordered mixed-arity trees, with arity~$0$ for the multiset labels
 and arbitrary finite arity for the other $q$ labels, therefore bounds the residual's maximal
-order type by $\vt(\OmW q+\Th{q}^{\omega})$ \cite[Theorem~1.79]{VanDerMeeren15}.
+order type by $\tau_q=\vt(\OmW q+\Th{q}^{\omega})$ \cite[Theorem~1.79]{VanDerMeeren15}.
 Whether the residual attains this bound remains open here.
 \end{itemize}
 The Lean-verified proof of \cref{upper:first,hardy:refined} uses a
@@ -502,10 +502,10 @@ $R_q\defeq\ot{\nTree{q}{\nWord{\nT{q}}}}=\vt(\OmW q+\vt(\Omega\cdot\Th{q}))$ of 
 $\mathrm{ord}_{\mathrm{E}}(\nWord{A})\defeq\omega^{\omega^{\mathrm{ord}_{\mathrm{E}}(A)+1}}$
 and using Hessenberg natural products $\otimes_{\mathrm{nat}}$ for binary products yields an
 exact-order-type normed quasi-order calculus (\texttt{TreeLean/Semantic/ExactNQO.lean}) in
-which $\mathrm{ord}_{\mathrm{E}}(\nTree{q}{\nWord{\nT{q}}})=\tau_q\defeq\vt(\OmW q+\Th{q}^{\omega})$
+which $\mathrm{ord}_{\mathrm{E}}(\nTree{q}{\nWord{\nT{q}}})=\tau_q$
 directly, eliminating the proxy $R_q$ (\cref{hardy:true-residual}). Since
 $\Th{q}<\Th{q}^{\omega}<\vt(\Omega\cdot\Th{q})$, this produces the strict hierarchy
 \[
-  b_q\{2\}=\vt(\OmW q+\Th{q})\ <\ \tau_q=\vt(\OmW q+\Th{q}^{\omega})\ <\ R_q\ <\ \rho_q\ <\ \hat{b}_q=b_q\{3\}\ <\ b_q.
+  \sigma_q\ <\ \tau_q\ <\ R_q\ <\ b_q.
 \]
 \end{remark}

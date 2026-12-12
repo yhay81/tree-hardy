@@ -2,30 +2,26 @@
 
 \section{Intrinsic ordinal norm, regularity, and the Hardy upper bound}\label{sec:hardy}
 
-We now prove the upper bounds in \cref{cor:minimality}\ref{win:level} and \ref{win:gap},
-together with their axiomatic generalization to any fundamental-sequence system satisfying
-five abstract properties (\cref{def:goodfs}).
+We now prove the upper bound in \cref{thm:main}\ref{main:window}, together with its
+generalization to any fundamental-sequence system satisfying the abstract properties of
+\cref{def:goodfs}.
 
 \begin{theorem}\label{hardy:upper}
 For every $n\ge2$, $\Hh{\Th{n-1}}(1)=2$ and $\TREE(n)<\Hh{\Th{n-1}}(x)$ for all $x\ge2$.
-For $n\ge3$ the stronger inequality
-$\Hh{\omega^\omega}(\TREE(n))<\Hh{\Th{n-1}}(x)$ holds for every $x\ge2$.
 Taking $x=n-1$ recovers $\TREE(n)<\Hh{\Lam}(n-1)$ for $n\ge3$.
 \end{theorem}
 
 The key tool is a single intrinsic, syntax-free ordinal norm $\onorm{\alpha}\in\N$
 (\cref{hardy:norm}). Global strict regularity (\cref{hardy:regular}) forces a Hardy
 computation from $(\alpha,x)$ to visit any smaller ordinal $\beta<\alpha$ once
-$\onorm{\beta}\le x$. Combining this with the $\vt$-free fuel-pad norm bound
-(\cref{hardy:fuel-pad}) yields a $\vt$-free Regular Descent-to-Hardy Theorem
-(\cref{hardy:descent}) and a transfinite-induction bound for controlled bad sequences in
-any well-formed quasi-order (\cref{hardy:nqo-bound}). The first residual $N_0$ in
-\cref{upper:first} has one of two ordinal ranks of norms $2$ and $4$. Doubly padding the
-residual rank yields $\TREE(q+2)<\Hh{\rho_q}^{s}(w)$ for every $w\ge16$, and a five-step
-norm ladder from $\hat{b}_q=b_q\{3\}$ down to $\rho_q$ lowers the input threshold to
-$w\ge3$ (\cref{hardy:refined}). Starting from $\Th{q+1}$ at input $2$, reaching
-$b_q\cdot\omega$ at $y\ge4$ already puts $\TREE(q+2)$ below the first iterate $\Hh{b_q}(y)$,
-and a second iterate absorbs $\Hh{\omega^\omega}(\TREE(q+2))$.
+$\onorm{\beta}\le x$. Combining this with the fuel-pad norm bound (\cref{hardy:fuel-pad})
+yields a transfinite-induction bound for controlled bad sequences in any well-formed
+quasi-order (\cref{hardy:nqo-bound}). The first residual $N_0$ in \cref{upper:first} has rank
+below the marker $b_q$ and norm at most $4$, which gives $\TREE(q+2)<\Hh{b_q}^{s}(w)$ for
+every $w\ge16$ (\cref{hardy:refined}). Starting from $\Th{q+1}$ at input $2$, the computation
+reaches $b_q\cdot\omega$ at some input $y\ge4$, and three iterations of $\Hh{b_q}$ then
+exceed $\TREE(q+2)$ (\cref{hardy:goodfs-upper}). An exact-order-type variant of the same
+calculus lowers the index from the marker to $\tau_q$ (\cref{hardy:true-residual}).
 
 \subsection{The intrinsic ordinal norm and global strict regularity}
 
@@ -193,7 +189,7 @@ Notice that \cref{hardy:regular}\ref{hardy:reg-strict} requires $\alpha<\Lam$: a
 $\alpha=\Lam$, for each $x\ge2$ the marker $b_x$ has $\onorm{b_x}=2$ while
 $b_x>\Th{x}=\Lam\{x\}$.
 
-\subsection{The five-axiom interface \texorpdfstring{$\mathsf{GoodFS}$}{GoodFS}, the shifted system \texorpdfstring{$s_{\mathrm{sh}}$}{s\_sh}, and \texorpdfstring{$\vt$}{theta}-free regular descent}
+\subsection{The five-axiom interface \texorpdfstring{$\mathsf{GoodFS}$}{GoodFS}, the shifted system \texorpdfstring{$s_{\mathrm{sh}}$}{s\_sh}, and the fuel-pad norm bound}
 
 Recall the finite fast-growing hierarchy $(f_d)_{d\in\N}$ defined by $f_0(m)\defeq m+1$ and
 $f_{d+1}(m)\defeq f_d^{\,m}(m)$ (so $f_1(m)=2m$, $f_2(m)=2^{m}m$, $f_3(m)=f_2^{\,m}(m)$).
@@ -238,7 +234,7 @@ $\Hh{e\cdot\omega}^{s}(n)=(\Hh{e}^{s})^{n}(n)$ for all $n\in\N$.
 Specializing \ref{G4} to $\alpha=0$ gives $\Hh{\omega^{d}}^{s}(x)=f_d(x)$ for every
 $\mathsf{GoodFS}$ system. The interface $\mathsf{GoodFS}$ is an abstraction of our
 norm-based proofs rather than a general classification of all natural fundamental-sequence
-systems: as noted after \cref{prop:stability}, uniform index shifts fail \ref{G4}, and we
+systems: as noted in \cref{rem:stability}, uniform index shifts fail \ref{G4}, and we
 do not claim that unrelated systems (such as Wilken's localization \cite{Wilken26} or
 Buchholz's norm-based assignments \cite{Buchholz03}) satisfy \ref{G1}--\ref{G5}. Its role
 is to make transparent which properties each bound uses (summarized in \cref{tab:lean-proofs})
@@ -321,8 +317,8 @@ then gives $\gamma\{1\}_{s_{\mathrm{sh}}}=F^{2}(0)=\vt(\OmW q+\Omega^{i+1}\Th{q}
 (equality at $q=0$, strict for $q\ge1$ as in \cref{prop:overshoot}).
 \end{proof}
 
-To turn ordinal descent into a Hardy bound without invoking the collapsing function $\vt$
-inside the checkpoints, we pad each ordinal $\alpha$ with $\omega^{d}\cdot\alpha+\omega^{d}$.
+To turn ordinal descent into a Hardy bound, we pad each ordinal $\alpha$ with
+$\omega^{d}\cdot\alpha+\omega^{d}$; the next lemma bounds the norm of the padded ordinal.
 
 \begin{lemma}[$\vt$-free fuel-pad norm bound]\label{hardy:fuel-pad}
 For every $d\in\N$ and every ordinal $\alpha$,
@@ -358,46 +354,6 @@ hypothesis at $\rho<\alpha$ yields
   = (d+1)\onorm{\alpha} + \onorm{\omega^{d}}.\qedhere
 \]
 \end{proof}
-
-\begin{theorem}[$\vt$-free Regular Descent-to-Hardy Theorem]\label{hardy:descent}
-Let $s$ be any fundamental-sequence system satisfying \ref{G3} and \ref{G4} (in particular,
-any $\mathsf{GoodFS}$ system), let $d,L\in\N$, let $\alpha_0>\alpha_1>\dots>\alpha_L$ be
-ordinals below $\Lam$, and let $B_0,\dots,B_L\in\N$ satisfy:
-\begin{enumerate}
-\item $(d+1)\onorm{\alpha_i}+\onorm{\omega^{d}}\le B_i$ for each $i\le L$;
-\item $B_{i+1}\le f_d(B_i)$ for each $i<L$.
-\end{enumerate}
-Then for every ordinal $\beta$ with $\omega^{d}\cdot\alpha_0+\omega^{d}<\beta<\Lam$ and
-every $w\ge B_0$, we have $w+L<\Hh{\beta}^{s}(w)$.
-\end{theorem}
-
-\begin{proof}
-Put $\pi(\gamma)\defeq\omega^{d}\cdot\gamma+\omega^{d}$. By \cref{hardy:fuel-pad},
-$\onorm{\pi(\alpha_i)}\le B_i$ for every $i\le L$; since $\onorm{\omega^{d}}\ge2$, every
-$B_i\ge2$. At the start, $\onorm{\pi(\alpha_0)}\le B_0\le w$ and
-$\pi(\alpha_0)<\beta<\Lam$, so \ref{G3} yields $x_0>w$ (hence $x_0\ge B_0$) with
-$\Hh{\beta}^{s}(w)=\Hh{\pi(\alpha_0)}^{s}(x_0)$.
-
-Now suppose at step $i<L$ we have $x_i\ge B_i$. Since $\omega^{d}\cdot\alpha_i<\Lam$ (by
-epsilon closure of $\Lam$), \ref{G4} gives
-$\Hh{\pi(\alpha_i)}^{s}(x_i)=\Hh{\omega^{d}\cdot\alpha_i}^{s}(f_d(x_i))$. Because
-$x_i\ge2$ we have $f_d(x_i)\ge x_i+1$, and monotonicity of $f_d$ gives
-$B_{i+1}\le f_d(B_i)\le f_d(x_i)$. From $\alpha_{i+1}<\alpha_i$ we have
-$\pi(\alpha_{i+1})=\omega^{d}\cdot(\alpha_{i+1}+1)\le\omega^{d}\cdot\alpha_i$. If equality
-holds, set $x_{i+1}\defeq f_d(x_i)$; if $\pi(\alpha_{i+1})<\omega^{d}\cdot\alpha_i$, then
-$\onorm{\pi(\alpha_{i+1})}\le B_{i+1}\le f_d(x_i)$, so \ref{G3} supplies $x_{i+1}>f_d(x_i)$
-with $\Hh{\omega^{d}\cdot\alpha_i}^{s}(f_d(x_i))=\Hh{\pi(\alpha_{i+1})}^{s}(x_{i+1})$. In
-either case $x_{i+1}\ge x_i+1$, $x_{i+1}\ge B_{i+1}$, and
-$\Hh{\pi(\alpha_i)}^{s}(x_i)=\Hh{\pi(\alpha_{i+1})}^{s}(x_{i+1})$. Chaining all $L$ steps
-gives $x_L\ge x_0+L>w+L$ with $\Hh{\beta}^{s}(w)=\Hh{\pi(\alpha_L)}^{s}(x_L)\ge x_L>w+L$.
-\end{proof}
-
-\begin{remark}
-For the canonical system of \cref{def:seq}, a checkpoint variant of \cref{hardy:descent}
-using $M(\alpha)\defeq\vt(\Omega+\alpha)$ and $M(\alpha_i)\cdot2$ is also formalized
-(\cref{sec:formal}); \cref{hardy:descent} removes $\vt$ entirely from the checkpoints and
-applies uniformly to every $\mathsf{GoodFS}$ system and every $d\in\N$.
-\end{remark}
 
 \subsection{Norm control on quasi-orders and proof of \texorpdfstring{\cref{hardy:upper}}{Theorem 5.1}}
 
@@ -593,103 +549,41 @@ Since $4\onorm{\alpha'}+40\le y\le w'$, the induction hypothesis at $\alpha'<\al
 using $w'\ge y\ge w+3\ge w+1$.
 \end{proof}
 
-We now prove the tight residual-collapse upper bound at $\rho_q$ ($w\ge16$), lower the input
-threshold to $w\ge3$ at $\hat{b}_q=b_q\{3\}$ and $b_q$ via a five-step norm ladder, and deduce
-the level upper bound for any $\mathsf{GoodFS}$ system and \cref{hardy:upper}.
+We now bound $\TREE(q+2)$ at the marker $b_q$, and deduce the level upper bound for any
+$\mathsf{GoodFS}$ system and \cref{hardy:upper}.
 
-\begin{proposition}[Residual-collapse and third-marker upper bounds]\label{hardy:refined}
-For $q\ge1$, recall the two-vertex residual rank
-$R_q\defeq\ot{\nTree{q}{\nWord{\nT{q}}}}=\vt(\OmW q+\vt(\Omega\cdot\Th{q}))$, and set
-\[
-  \rho_q\defeq\vt\bigl(\OmW q+\vt(\Omega\cdot\Th{q}+1)\bigr),\qquad
-  \hat{b}_q\defeq b_q\{3\}
-\]
-(in the canonical row of \cref{def:seq}). Then
-\[
-  \Th{q}\ <\ b_q\{2\}\ <\ R_q\ <\ \rho_q\ <\ \hat{b}_q\ <\ b_q,
-\]
-and $3$ is the least index $j$ in the canonical row of $b_q$ for which $b_q\{j\}$ strictly
-exceeds both residual ranks of \cref{upper:first} (whereas $\hat{b}_q=b_q\{2\}_{s_{\mathrm{sh}}}$
-occurs at index~$2$ in the shifted system $s_{\mathrm{sh}}$). Let $s$ be any
-fundamental-sequence system satisfying \ref{G3} and \ref{G4}. Then:
-\begin{enumerate}
-\item\label{ref:rho} For every $q\ge1$ and every $w\ge16$,
-$\TREE(q+2)<\Hh{\rho_q}^{s}(w)$.
-\item\label{ref:third} For every $q\ge1$ and every $w\ge3$,
-\[
-  \TREE(q+2)<\Hh{\hat{b}_q}^{s}(w)
-  \qquad\text{and}\qquad
-  \TREE(q+2)<\Hh{b_q}^{s}(w).
-\]
-\end{enumerate}
+\begin{proposition}[Upper bound at the marker]\label{hardy:refined}
+Let $q\ge1$, and let $s$ be any fundamental-sequence system satisfying \ref{G3} and \ref{G4}.
+Then $\TREE(q+2)<\Hh{b_q}^{s}(w)$ for every $w\ge16$.
 \end{proposition}
 
 \begin{proof}
-Set $F(u)\defeq\vt(\OmW q+u)$ ($u<\Omega$); as shown in the proof of \cref{prop:unique}, $F$
-is strictly increasing on $[0,\Omega)$. Clause \ref{H4e} at $b_q$ starts with $0$ and iterates
-$F$, so $b_q\{1\}=\Th{q}$, $b_q\{2\}=F(\Th{q})$, and $\hat{b}_q=F(F(\Th{q}))<b_q$ (which equals
-$b_q\{2\}_{s_{\mathrm{sh}}}$). The two residuals in \cref{upper:first} have ranks $\Th{q}$ and
-$R_q=F(\delta_0)$, where $\delta_0\defeq\vt(\Omega+\Omega\cdot\Th{q})=\vt(\Omega\cdot\Th{q})$
-(since $\Th{q}\ge\omega$ implies $1+\Th{q}=\Th{q}$).
+We first compute the norm of the rank $a\defeq\ot{N_0}<b_q$ of a residual $N_0$ from
+\cref{upper:first}. If $N_0=\nT{q}$, then $a=\Th{q}$ and $\onorm{a}=2$. Otherwise
+$a=\vt(\OmW q+\delta_0)$ with
+$\delta_0\defeq\ot{\nWord{\nT{q}}}=\vt(\Omega+\Omega\cdot\Th{q})=\vt(\Omega\cdot\Th{q})$,
+since $\Th{q}\ge\omega$ implies $1+\Th{q}=\Th{q}$. The only nonzero digit of
+$\Omega\cdot\Th{q}$ is $\Th{q}$ at position $1$, so $\onorm{\delta_0}=1+\max\{1,2\}=3$, and
+the only nonzero digit of $\OmW q+\delta_0$ below $\OmW$ is $\delta_0\ne1$ at position $0$, so
+$\onorm{a}=1+\onorm{\delta_0}=4$. This proves \eqref{hardy:eq-first-norm}. In both cases the
+$\vt$-argument of $a$ is at least $\Omega$, so $a$ is an epsilon number
+(\cref{lem:values}\ref{v:eps}), and so is $b_q$.
 
-Define five intermediate countable ordinals above $\delta_0$ and below $F(\Th{q})$:
-\begin{align*}
-  \delta_1 &\defeq \vt(\Omega\cdot\Th{q}+1), &
-  \delta_2 &\defeq \vt(\Omega\cdot\Th{q}+2), &
-  \delta_\omega &\defeq \vt(\Omega\cdot\Th{q}+\omega), \\
-  \delta_\Omega &\defeq \vt(\Omega^{2}\cdot\Th{q}), &
-  \alpha_1 &\defeq \vt(\OmW q+1),
-\end{align*}
-so that $\rho_q=F(\delta_1)$, and set $\eta_2\defeq F(\delta_2)$,
-$\eta_\omega\defeq F(\delta_\omega)$, $\eta_\Omega\defeq F(\delta_\Omega)$, and
-$\varepsilon_1\defeq F(\alpha_1)$. Every $\delta_i$ and $\alpha_1$ has $\vt$-argument at least
-$\Omega$, hence is an epsilon number below $\Lam$ (\cref{lem:values}\ref{v:eps}). Using
-$\Th{q}<\delta_0<\delta_1<\delta_2<\delta_\omega<\delta_\Omega<\alpha_1<F(\Th{q})$—each
-inequality follows directly from \cref{lem:values}\ref{v:order} since the left-hand argument
-is strictly smaller and its nonzero digits lie below the right-hand epsilon number (for
-$\delta_\Omega<\alpha_1$, note $\Omega^{2}\cdot\Th{q}<\OmW q+1$ and $\Th{q}<\alpha_1$ by
-\cref{lem:values}\ref{v:order})—monotonicity of $F$ yields the strict chain of epsilon numbers
-below $\Lam$:
-\begin{equation}\label{hardy:eq-ladder}
-  \Th{q}\ <\ b_q\{2\}\ <\ R_q\ <\ \rho_q\ <\ \eta_2\ <\ \eta_\omega\ <\ \eta_\Omega
-  \ <\ \varepsilon_1\ <\ \hat{b}_q\ <\ b_q\ <\ \Lam.
-\end{equation}
-Because $b_q\{2\}<R_q<\hat{b}_q=b_q\{3\}$ and the canonical row of $b_q$ is strictly
-increasing, $3$ is the least canonical row index exceeding both $\Th{q}$ and $R_q$.
-
-We compute the exact norms from \cref{hardy:norm}, using $\onorm{\Th{q}}=2$, $\onorm{1}=2$,
-$\onorm{2}=4$, $\onorm{\omega}=3$, and the unit-digit exemption at $q\ge1$:
-\begin{itemize}
-\item $\delta_0=\vt(\Omega\cdot\Th{q})$ has nonzero digit $\Th{q}$ at $j=1$, so
-$\onorm{\delta_0}=1+\max\{1,2\}=3$ and $\onorm{R_q}=1+\onorm{\delta_0}=4$;
-\item $\delta_1=\vt(\Omega\cdot\Th{q}+1)$ has $q=0$ and digits $\Th{q}$ (at $j=1$) and $1$
-(at $j=0$), so $\onorm{\delta_1}=1+\max\{2,\onorm{1}\}=3$ and $\onorm{\rho_q}=4$;
-\item similarly $\onorm{\delta_2}=1+\max\{2,\onorm{2}\}=5$ and $\onorm{\eta_2}=6$,
-$\onorm{\delta_\omega}=1+\max\{2,\onorm{\omega}\}=4$ and $\onorm{\eta_\omega}=5$;
-\item $\delta_\Omega=\vt(\Omega^{2}\cdot\Th{q})$ has nonzero digit $\Th{q}$ at $j=2$, so
-$\onorm{\delta_\Omega}=1+\max\{2,2\}=3$ and $\onorm{\eta_\Omega}=4$;
-\item $\alpha_1=\vt(\OmW q+1)$ has $q\ge1$ and unit digit $1$ (exempted in \cref{hardy:norm}),
-so $\onorm{\alpha_1}=2$ and $\onorm{\varepsilon_1}=3$.
-\end{itemize}
-
-\emph{Proof of \ref{ref:rho}.} Let $B<\Lam$ be any epsilon number with $R_q<B$ (in
-particular $B=\rho_q$), and let $w\ge16$. Consider a $0$-controlled bad sequence in
-$\Tr{q+2}$; lengths at most $1$ are smaller than $w$. Otherwise remove the first leaf
-(\cref{lem:leaf}) and then the first tree $t_0$ ($\size{t_0}\le2$) of the resulting
-$1$-controlled bad sequence $t_0,\dots,t_{m-1}$ in $\Tr{q+1}$. By \cref{upper:first}, its
-residual $(N_0,e_0)$ has epsilon-number rank $a\defeq\ot{N_0}\in\{\Th{q},R_q\}$, so
-$a\le R_q<B$ and $\onorm{a}\le4$. Since $a$ and $B$ are epsilon numbers,
-$\omega^{3}+\omega^{2}<a$ and $\gamma\defeq a+\omega^{3}+\omega^{2}<B$. Cantor normal form
-additivity gives
+Let $w\ge16$ and consider a $0$-controlled bad sequence in $\Tr{q+2}$; lengths at most $1$
+are smaller than $w$. Otherwise remove the first leaf (\cref{lem:leaf}) and then the first
+tree $t_0$ ($\size{t_0}\le2$) of the resulting $1$-controlled bad sequence
+$t_0,\dots,t_{m-1}$ in $\Tr{q+1}$, and let $(N_0,e_0)$ be the residual of \cref{upper:first}
+with rank $a<b_q$. Since $a$ and $b_q$ are epsilon numbers, $\omega^{3}+\omega^{2}<a$ and
+$\gamma\defeq a+\omega^{3}+\omega^{2}<b_q$. Cantor normal form additivity gives
 \[
   \onorm{\gamma}\ =\ \onorm{a}+\onorm{\omega^{3}}+\onorm{\omega^{2}}\ =\ \onorm{a}+7+5\ \le\ 16\ \le\ w.
 \]
 Axiom \ref{G3} therefore yields $w_1>w$ (so $w_1\ge17$) with
-$\Hh{B}^{s}(w)=\Hh{\gamma}^{s}(w_1)$. Because $a$ is an epsilon number we have
+$\Hh{b_q}^{s}(w)=\Hh{\gamma}^{s}(w_1)$. Because $a$ is an epsilon number we have
 $\omega^{2}\cdot a=a=\omega^{3}\cdot a$, hence
 $\omega^{2}(a+\omega)=a+\omega^{3}<\Lam$. Applying \ref{G4} at $d=2$ yields
 \[
-  \Hh{B}^{s}(w)\ =\ \Hh{\omega^{2}(a+\omega)+\omega^{2}}^{s}(w_1)
+  \Hh{b_q}^{s}(w)\ =\ \Hh{\omega^{2}(a+\omega)+\omega^{2}}^{s}(w_1)
   \ =\ \Hh{\omega^{3}a+\omega^{3}}^{s}(w_0),\qquad
   w_0\defeq f_2(w_1)=2^{w_1}w_1.
 \]
@@ -699,35 +593,14 @@ $3\size{t_{i+1}}-1\le 3(i+3)-1=3i+8\le w_0+3i$ by \eqref{upper:eq-wt} and \ref{u
 and these $m-1$ images form a bad sequence in $N_0$ by \ref{upper:R2}--\ref{upper:R4}.
 \Cref{hardy:nqo-bound} therefore gives
 \[
-  m+1\ <\ w_0+(m-1)\ \le\ \Hh{\omega^{3}a+\omega^{3}}^{s}(w_0)\ =\ \Hh{B}^{s}(w).
+  m+1\ <\ w_0+(m-1)\ \le\ \Hh{\omega^{3}a+\omega^{3}}^{s}(w_0)\ =\ \Hh{b_q}^{s}(w).
 \]
-Taking a sequence of maximal length proves $\TREE(q+2)<\Hh{B}^{s}(w)$, and taking $B=\rho_q$
-gives \ref{ref:rho}.
-
-\emph{Proof of \ref{ref:third}.} Let $B<\Lam$ satisfy $\hat{b}_q\le B$ (in particular
-$B=\hat{b}_q$ or $B=b_q$), and let $w\ge3$. Note that $\rho_q+\omega<\eta_2$ (by epsilon
-closure of $\eta_2$) and $\onorm{\rho_q+\omega}=\onorm{\rho_q}+\onorm{\omega}=4+3=7$.
-Descending along \eqref{hardy:eq-ladder} through the five ordinals
-\[
-  B\ >\ \underbrace{\varepsilon_1}_{\onorm{\cdot}=3}
-  \ >\ \underbrace{\eta_\Omega}_{\onorm{\cdot}=4}
-  \ >\ \underbrace{\eta_\omega}_{\onorm{\cdot}=5}
-  \ >\ \underbrace{\eta_2}_{\onorm{\cdot}=6}
-  \ >\ \underbrace{\rho_q+\omega}_{\onorm{\cdot}=7},
-\]
-five successive applications of \ref{G3} starting from $w\ge3$ yield clocks
-$w<w_1<w_2<w_3<w_4<w_5$ (hence $w_5\ge8$) with
-$\Hh{B}^{s}(w)=\Hh{\rho_q+\omega}^{s}(w_5)$. Since $\rho_q$ is an epsilon number,
-$\omega\cdot\rho_q=\rho_q<\Lam$, so axiom \ref{G4} at $d=1$ gives
-\[
-  \Hh{B}^{s}(w)\ =\ \Hh{\omega\cdot\rho_q+\omega}^{s}(w_5)\ =\ \Hh{\rho_q}^{s}(2w_5).
-\]
-Because $2w_5\ge16$, part \ref{ref:rho} gives $\TREE(q+2)<\Hh{\rho_q}^{s}(2w_5)=\Hh{B}^{s}(w)$.
+Taking a sequence of maximal length proves $\TREE(q+2)<\Hh{b_q}^{s}(w)$.
 \end{proof}
 
 \begin{theorem}[True two-vertex residual upper bound]\label{hardy:true-residual}
 Fix $q\ge1$, and set $\tau_q\defeq\vt(\OmW q+\Th{q}^{\omega})$ and
-$\tau_q'\defeq\vt(\OmW q+\Th{q}^{\omega}+1)$. Then $b_q\{2\}<\tau_q<\tau_q'<R_q$ and:
+$\tau_q'\defeq\vt(\OmW q+\Th{q}^{\omega}+1)$. Then $\sigma_q<\tau_q<\tau_q'<b_q$ and:
 \begin{enumerate}
 \item\label{tr:exact-goodfs} For every fundamental-sequence system $s$ satisfying
 \ref{G3}--\ref{G5} (in particular, every $\mathsf{GoodFS}$ system) and every $w\ge7$,
@@ -775,8 +648,7 @@ $w>x\ge2$ with $\Hh{\Th{1}}^{s}(x)=\Hh{1}^{s}(w)=w+1\ge4>3=\TREE(2)$.
 Now fix $n\ge3$ and $x\ge2$, and put $q\defeq n-2\ge1$. Recall $b_q=\vt(\OmW q+\Omega)$ and
 $c_q=\vt(\OmW q+\Omega+1)$. By \cref{lem:values} and \cref{hardy:norm},
 \[
-  \underbrace{\omega^{\omega}}_{\onorm{\cdot}=4}
-  \ <\ \Th{1}\ \le\ \Th{q}
+  \omega^{2}\ <\ \Th{q}
   \ <\ \underbrace{b_q}_{\onorm{\cdot}=2}
   \ <\ \underbrace{b_q\cdot\omega}_{\onorm{\cdot}=3}
   \ <\ \underbrace{c_q}_{\onorm{\cdot}=2}
@@ -785,9 +657,14 @@ $c_q=\vt(\OmW q+\Omega+1)$. By \cref{lem:values} and \cref{hardy:norm},
 \]
 Applying \ref{G3} twice gives $u>x\ge2$ and $y>u$ (so $y\ge4$) with
 $\Hh{\Th{q+1}}^{s}(x)=\Hh{c_q}^{s}(u)=\Hh{b_q\cdot\omega}^{s}(y)$. Since $b_q<\Lam$ is an
-epsilon number, \ref{G5} gives $\Hh{\Th{q+1}}^{s}(x)=(\Hh{b_q}^{s})^{y}(y)$. Put
-$H\defeq\Hh{b_q}^{s}$. Since $y\ge4\ge3$, \cref{hardy:refined}\ref{ref:third} immediately
-gives $\TREE(n)<H(y)\le H^{y}(y)=\Hh{\Th{q+1}}^{s}(x)$. Under \ref{G1}, taking $x=n-1$
+epsilon number, \ref{G5} gives $\Hh{\Th{q+1}}^{s}(x)=(\Hh{b_q}^{s})^{y}(y)$.
+Put $H\defeq\Hh{b_q}^{s}$; a Hardy function never decreases its input, so $H(z)\ge z$ for all
+$z$. Since $\omega<\omega^{2}<b_q$ and $\onorm{\omega}=3\le y$, axioms \ref{G3} and \ref{G4}
+give $m_1\defeq H(y)=\Hh{\omega}^{s}(v)=2v$ for some $v>y$, so $m_1\ge10$. Since
+$\onorm{\omega^{2}}=5\le m_1$, the same axioms give
+$m_2\defeq H(m_1)=\Hh{\omega^{2}}^{s}(v')=f_2(v')$ for some $v'>m_1$, so $m_2\ge16$. Now
+\cref{hardy:refined} and $y\ge3$ give
+$\TREE(n)<H(m_2)=H^{3}(y)\le H^{y}(y)=\Hh{\Th{q+1}}^{s}(x)$. Under \ref{G1}, taking $x=n-1$
 yields $\TREE(n)<\Hh{\Th{n-1}}^{s}(n-1)=\Hh{\Lam}^{s}(n-1)$.
 \end{proof}
 
@@ -797,24 +674,4 @@ give $\Th{j+1}\{1\}=\vt(\OmW j+\Omega)$ and $\vt(\OmW j+\Omega)\{1\}=\Th{j}$, so
 on $j$ gives $\Hh{\Th{j}}(1)=2$ for every $j\in\N$. For $n\ge2$ and $x\ge2$,
 \cref{hardy:goodfs-upper} applied to the canonical system already gives
 $\TREE(n)<\Hh{\Th{n-1}}(x)$ and $\TREE(n)<\Hh{\Lam}(n-1)$ ($n\ge3$).
-
-For the Ackermann separation at $n\ge3$ and $x\ge2$, keep the notation $q=n-2$, $H=\Hh{b_q}$,
-and $y\ge4$ from the proof of \cref{hardy:goodfs-upper}, and put $m_1\defeq H(y)$.
-We have $\vt(\omega)=\omega^{\omega}$ by \cref{def:collapse} (since $\vt(k)=\omega^{k}$ for
-$k<\omega$), with norm $1+\onorm{\omega}=4$. The argument $\omega$ is not fixed because
-$\vt(1)=\omega$ and $\vt$ is injective. As $\omega\{z\}=z$, clause \ref{H4a} gives
-$(\omega^{\omega})\{z\}=\omega^{z}$ and hence $\Hh{\omega^{\omega}}(z)=f_z(z)$. This diagonal
-function is strictly increasing for $z\ge2$: each $f_j$ is nondecreasing and $f_j(t)>t$ for
-$t\ge2$ by induction on $j$, so $f_j(t)\le f_{j+1}(t)$, and for $2\le v<w$ we have
-$f_v(v)\le f_v(w)<f_v^{2}(w)\le f_{v+1}(w)\le f_w(w)$.
-
-By \cref{hardy:refined}\ref{ref:third} at $y\ge4\ge3$, we have
-$m_1>\TREE(n)\ge\TREE(3)>3=\TREE(2)$, so $m_1\ge4=\onorm{\omega^{\omega}}$.
-Since $\omega^{\omega}<b_q$ (as $b_q$ is an epsilon number),
-\cref{hardy:regular}\ref{hardy:reg-gain} at $(b_q,m_1)$ gives $w'>m_1>\TREE(n)\ge3$ with
-$\Hh{b_q}(m_1)=\Hh{\omega^{\omega}}(w')$. Using $y\ge4\ge2$ for the second iteration yields
-\[
-  \Hh{\omega^{\omega}}(\TREE(n))\ <\ \Hh{\omega^{\omega}}(w')\ =\ \Hh{b_q}(m_1)
-  \ =\ H^{2}(y)\ \le\ H^{y}(y)\ =\ \Hh{\Th{q+1}}(x).\qedhere
-\]
 \end{proof}
