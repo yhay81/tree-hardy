@@ -85,8 +85,8 @@ it formalizes.}
 the subsets of \cref{def:goodfs} they require. Both \texttt{fs} (\texttt{fs\_goodFS}) and
 the distinct shifted variant \texttt{fsShiftOmega} (\texttt{fsShiftOmega\_goodFS},
 \texttt{fsShiftOmega\_ne\_fs}) satisfy the full record. \texttt{Audit.lean} verifies all
-$53$ public theorems in \texttt{TreeHardy.lean} together with the $16$ internal theorems of
-\cref{tab:lean-proofs} ($69$ audited declarations in total); the continuous-integration job
+$53$ public theorems in \texttt{TreeHardy.lean} together with the $15$ internal theorems of
+\cref{tab:lean-proofs} ($68$ audited declarations in total); the continuous-integration job
 checks exact order agreement against \texttt{TreeHardy.lean}, bans \texttt{sorry}, custom
 \texttt{axiom}, \texttt{unsafe}, and \texttt{native\_decide}, and verifies that every
 declaration depends only on \texttt{propext}, \texttt{Classical.choice}, and
@@ -109,8 +109,7 @@ Result & On $s$ & Declaration(s) in \texttt{TreeLean.Semantic} \\
 \Cref{lower:b2} ($\sigma_r$, $r\ge2$) & G2 & \nolinkurl{secondMarker_lt_TREE_of_norm_step}\\
 \Cref{lower:names} (state bounds) & G2 & \nolinkurl{full_states_norm_le}, \nolinkurl{level_bracket_states}\\
 \Cref{lower:sim,lower:amp} & G2 &
-  \nolinkurl{clocked_lower_below}, \nolinkurl{clocked_lower_below_amp},
-  \nolinkurl{prepend_amplified_opening}\\
+  \nolinkurl{clocked_lower_below_amp}, \nolinkurl{prepend_amplified_opening}\\
 \Cref{lower:three} ($r=1$, $\TREE(3)$) & G2 &
   \nolinkurl{clocked_lower_three}, \nolinkurl{level_lt_TREE_of_le_TREE_succ_of_norm_step}\\
 \eqref{lower:eq-amplified} (endpoint) & G1, G2 & \nolinkurl{clocked_endpoint}\\
