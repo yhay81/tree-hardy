@@ -1,0 +1,145 @@
+\section{The two-vertex window}\label{sec:window}
+
+This section proves \cref{thm:true-residual}. Both bounds refine the arguments of
+\cref{sec:upper,sec:lower} through the second tree of a bad sequence. We give the proofs in
+outline; both are formalized in full (\cref{sec:formal}).
+
+Let $k\ge1$. Since $b_k$ is an epsilon number above $\Th{k}$, it also exceeds
+$\Th{k}^{\omega}$, and \cref{lem:values}\ref{v:order} gives
+\[
+  \Th{k}\ <\ \sigma_k\ <\ \tau_k\ <\ b_k\ <\ \Th{k+1}.
+\]
+Clause \ref{H4e} iterates $u\mapsto\vt(\OmW k+u)$ from $0$, so $b_k\{1\}=\Th{k}$ and
+$b_k\{2\}=\sigma_k$.
+
+\begin{remark}[The two residuals and the uniform proxy $R_k$]\label{upper:rem-mot}
+In the two-vertex case $t_0=\nd{a}{\lf{b}}$ in $\Tr{k+1}$ ($k\ge1$), a tree avoiding $t_0$
+can carry label $a$ only at vertices none of whose proper descendants carry label $b$. The
+resulting residual upper bound depends on whether $a=b$ or $a\ne b$.
+\begin{itemize}
+\item When $a\ne b$, every maximal $a$-rooted subtree avoids label $b$ altogether (neither
+its root nor any proper descendant carries label $b$) and hence belongs to the $k$-label
+tree space on the labels other than $b$. Mapping each maximal $a$-rooted subtree to a fixed
+arity-$0$ leaf labeled by its encoding in $\nT{k}$, and keeping all vertices outside those
+subtrees as variadic nodes on the $k$ labels other than $a$, defines an order-reflecting map
+from the residual into $\nTree{k}{\nT{k}}$. An embedding of the image trees gives
+embeddings of the matched leaf labels. Inserting these embeddings in the distinct
+target subtrees recovers an embedding of the original trees. By \cref{upper:bounding},
+the maximal order type of the residual is at most
+$\ot{\nTree{k}{\nT{k}}}=\vt(\OmW k+\Th{k})=\sigma_k$.
+\item When $a=b$, no $a$-vertex can have an $a$-descendant, so all children of an $a$-vertex
+belong to $\Tr{k}$ (on the labels other than $a$) and every $a$-vertex acts as a leaf labeled
+by its multiset of child subtrees. These leaf labels are ordered by multiset embedding,
+which matches each child to a distinct child of the target. Fix child orders on the
+remaining variadic nodes. An embedding of the resulting ordered mixed trees lifts to an
+embedding of the original trees by expanding each matched leaf with these child embeddings.
+The multiset labels have maximal order type $\omega^{\omega^{\Th{k}+1}}=\Th{k}^{\omega}$
+since $\Th{k}$ is an epsilon number \cite[Theorem~1.69]{VanDerMeeren15}.
+Schmidt's upper bound for ordered mixed-arity trees, with arity~$0$ for the multiset labels
+and arbitrary finite arity for the other $k$ labels, therefore bounds the residual's maximal
+order type by $\tau_k=\vt(\OmW k+\Th{k}^{\omega})$ \cite[Theorem~1.79]{VanDerMeeren15}.
+Whether the residual attains this bound remains open here.
+\end{itemize}
+The proofs of \cref{upper:first,hardy:refined} use a single ordinal for both cases.
+Assigning $\ot{\nWord{A}}=\vt(\Omega+\Omega\cdot\ot{A})$ in \cref{upper:names} keeps every
+word-space ordinal an epsilon number closed under $\nsum$ and $\alpha\mapsto\vt(\Omega+\alpha)$,
+which yields the larger but uniform and norm-simple proxy
+$R_k\defeq\ot{\nTree{k}{\nWord{\nT{k}}}}=\vt(\OmW k+\vt(\Omega\cdot\Th{k}))$ of norm~$4$
+(\cref{hardy:refined}). The exact order types in the proof of \cref{hardy:true-residual}
+give $\tau_k$ in place of $R_k$. Since $\Th{k}<\Th{k}^{\omega}<\vt(\Omega\cdot\Th{k})$, we
+obtain the strict hierarchy
+\[
+  \sigma_k\ <\ \tau_k\ <\ R_k\ <\ b_k.
+\]
+\end{remark}
+
+\subsection{The upper bound at \texorpdfstring{$\tau_k$}{tau\_k}}
+
+\begin{theorem}\label{hardy:true-residual}
+Let $s$ satisfy \ref{G3}, \ref{G4}, and \ref{G5}. Then $\TREE(k+2)<\Hh{\tau_k}^{s}(w)$ for
+every $k\ge1$ and every $w\ge7$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+In the calculus of \cref{sec:upper}, replace the ordinal of a word space by the exact Higman
+order type
+$\mathrm{ord}_{\mathrm{E}}(\nWord{A})\defeq\omega^{\omega^{\mathrm{ord}_{\mathrm{E}}(A)+1}}$
+and binary products by Hessenberg natural products $\otimes_{\mathrm{nat}}$ (with
+distributive simplification, so that well-formedness is preserved), and track the size of an
+expression $Q$ by a syntactic norm $\operatorname{sn}(Q)\ge\onorm{\mathrm{ord}_{\mathrm{E}}(Q)}$.
+Each residual step raises $\operatorname{sn}$ by at most a doubly exponential amount, which is
+bounded by $f_3(w)$, so the transfinite induction of \cref{hardy:nqo-bound} gives
+$w+L\le\Hh{\omega^{3}\mathrm{ord}_{\mathrm{E}}(Q)+\omega^{3}}^{s}(w)$ for every bad sequence
+of length $L$ in $Q$ obeying the weight bound there, under \ref{G3} and \ref{G4}.
+
+Put $\tau_k^{-}\defeq\vt(\OmW k+\Th{k}^{2})<\tau_k$. Remove the first leaf and the first tree
+$t_0$ as in \cref{hardy:refined}. If $t_0$ is a leaf, its residual $\nT{k}$ has order type
+$\Th{k}<\tau_k^{-}$. Otherwise the residual is $N_0=\nTree{k}{\nWord{\nT{k}}}$
+(\cref{upper:first}), with $\mathrm{ord}_{\mathrm{E}}(N_0)=\tau_k$. The image of the next tree
+has weight at most~$9$, and every element of $N_0$ of weight at most~$9$ has a residual
+strictly below $\tau_k^{-}$, with a syntactic norm bound independent of $k$. Since
+$\onorm{\tau_k^{-}\cdot\omega}=7\le w$, axioms \ref{G3} and \ref{G5} yield $y>w$ with
+$\Hh{\tau_k}^{s}(w)=\Hh{\tau_k^{-}\cdot\omega}^{s}(y)=(\Hh{\tau_k^{-}}^{s})^{y}(y)$. The first
+iterate $m_1=\Hh{\tau_k^{-}}^{s}(y)$ already exceeds $f_3(10)$, which absorbs the syntactic
+norm bound of the last residual, and the second iterate $\Hh{\tau_k^{-}}^{s}(m_1)$ bounds the
+rest of the bad sequence by the exact induction. The full proof is in
+\texttt{ExactNQO.lean} and \texttt{TrueResidualUpper.lean}.
+\end{proof}
+
+\subsection{The lower bound at \texorpdfstring{$\sigma_k$}{sigma\_k}}
+
+\begin{theorem}\label{lower:b2}
+Let $s$ satisfy \ref{G2}. Then for every $k\ge2$ and every $x\le\TREE(k+1)$,
+\[
+  f_3\bigl(\Hh{\sigma_k}^{s}(x)+8\bigr)\ <\ \TREE(k+2).
+\]
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Add a label $\ast$ to the data labels $0,\dots,k-1$, and extend the code $\psi_k$ of
+\cref{lower:code} to a code $\psi_k^{+}$ on $[0,\sigma_k)$. A collapse $\vt(\OmW k+c)$ with
+$c<\Th{k}$ is coded by $\nd{\ast}{\psi_k(c)}$, and every other ordinal is coded as by
+$\psi_k$, with its digits coded by $\psi_k^{+}$. Then every $\ast$-vertex of a code has
+exactly one child, and that child contains no $\ast$. The code $\psi_k^{+}$ reflects the
+order, and its sizes obey the bound of \cref{lower:code} in the same norm.
+
+In place of $u\ast c$, the clock of \cref{lower:clock} uses
+$\nd{0}{u,\nd{\ast}{\lf{1},\bar c}}$, where $\bar c$ carries label $1$ throughout. The
+$\ast$-vertex of this gadget has degree~$2$ and only label~$1$ below it. In place of the
+opening of \cref{lower:amp}, a fresh leaf is followed by
+\[
+  \nd{\ast}{\lf{\ast}},\qquad\nd{\ast}{\lf{0},\lf{0}},\qquad\nd{\ast}{\lf{0},\lf{1},\lf{1}},
+  \qquad\nd{\ast}{\lf{1},\nd{0}{t_j}}\quad(j<\TREE(k+1)-1),
+\]
+where $(t_j)$ is a $1$-controlled bad sequence in $\Tr{k}$ of length $\TREE(k+1)-1$, and the
+amplifier consists of the trees $\nd{\ast}{\lf{0},\bar c_i}$. Each of these trees has a
+$\ast$-vertex above another $\ast$-vertex, or a $\ast$-vertex of degree at least $2$ with
+label $0$ below it. A clocked code has neither: its code part has no $\ast$ above $\ast$ and
+only $\ast$-vertices of degree~$1$, and its gadget has no label $0$ below its $\ast$-vertex.
+An embedding maps a vertex of degree at least $2$ to a vertex of degree at least $2$, and
+preserves labels and the descendant relation, so none of the prefix trees embeds into a
+clocked code.
+
+With these changes the proof of \cref{lower:amp} gives
+$f_3(\Hh{\alpha}^{s}(x)+8)<\TREE(k+2)$ for every $\alpha<\sigma_k$ with
+$\onorm{\alpha}\le\nu(y+1)$, every $x\le y$, and every $12\le y\le\TREE(k+1)$. Now take
+$y=\TREE(k+1)$ and $\alpha=\sigma_k\{x\}_s$. Since $\onorm{\sigma_k}=3$, \ref{G2} gives
+$\onorm{\alpha}\le4x+10\le\nu(y+1)$, and $\Hh{\sigma_k}^{s}(x)=\Hh{\alpha}^{s}(x)$. The full
+proof is in \texttt{LowerB2.lean}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:true-residual}]
+Let $s$ satisfy \ref{G1}--\ref{G5}; the canonical system does by
+\cref{prop:canonical-goodfs}. Part \ref{tr:lower} follows from \cref{lower:b2}, since
+$z<f_3(z+8)$, and part \ref{tr:upper} is \cref{hardy:true-residual}. For $k\ge2$ we have
+$\TREE(k+1)\ge\TREE(3)>f_3(8)\ge7$ (\cref{lower:three}), so both parts apply at
+$x=w=\TREE(k+1)$.
+\end{proof}
+
+Regularity carries \ref{tr:upper} to every larger index. Since $\onorm{\tau_k}=5$, for
+$\tau_k<\beta<\Lam$ and $x\ge6$ the computation of $\Hh{\beta}(x)$ visits $\tau_k$ at some
+input $w\ge7$ (\cref{hardy:regular}), so $\TREE(k+2)<\Hh{\beta}(x)$. In the row of the
+marker this reads as follows for $k\ge2$: at input $\TREE(k+1)$ the entry
+$b_k\{2\}=\sigma_k$ is too small, and the entry $b_k\{3\}=\vt(\OmW k+\sigma_k)>\tau_k$
+suffices. We do not know whether \ref{tr:lower} extends from $\sigma_k$ to $\tau_k$, nor
+whether the residual of \cref{upper:rem-mot} for $a=b$ attains $\tau_k$.

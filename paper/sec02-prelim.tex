@@ -1,0 +1,317 @@
+\section{Preliminaries}\label{sec:prelim}
+
+We specify the tree embedding, the collapsing function, the fundamental sequences, and
+Hardy computations, and prove the basic properties used later.
+
+\subsection{Trees and the function \texorpdfstring{$\TREE$}{TREE}}
+
+\begin{definition}\label{def:trees}
+Let $A$ be a set of \emph{labels}. The set $\TrL{A}$ of finite trees over $A$ is the least set
+such that $\nd{a}{t_1,\dots,t_m}\in\TrL{A}$ whenever $a\in A$, $m\ge0$ and
+$t_1,\dots,t_m\in\TrL{A}$. We call $a$ the root label and $t_1,\dots,t_m$ the immediate subtrees;
+a \emph{leaf} is $\lf{a}$. The number of vertices is
+$\size{\nd{a}{t_1,\dots,t_m}}\defeq1+\size{t_1}+\dots+\size{t_m}$. For $k\in\N$ we write
+$\Tr{k}\defeq\TrL{\{0,\dots,k-1\}}$.
+\end{definition}
+
+\begin{definition}\label{def:emb}
+The relation $s\emb t$ (\emph{$s$ embeds into $t$}) on $\TrL{A}$ is the least relation closed
+under the following two rules.
+\begin{enumerate}[label=\textup{(\textsf{\alph*})}]
+\item\label{emb:sub} If $s\emb t_j$ for some $j$, then $s\emb\nd{a}{t_1,\dots,t_n}$.
+\item\label{emb:root} If $f\colon\{1,\dots,m\}\to\{1,\dots,n\}$ is injective and
+$s_i\emb t_{f(i)}$ for all $i$, then $\nd{a}{s_1,\dots,s_m}\emb\nd{a}{t_1,\dots,t_n}$.
+\end{enumerate}
+\end{definition}
+
+Although \cref{def:trees} represents the children of a node as a list, the injection in
+\ref{emb:root} may permute them freely, so bad sequences and their maximal lengths are those
+of finite rooted unordered trees. \Cref{def:emb} also agrees with Friedman's
+infimum-preserving embedding \cite{Friedman-FOM}. Address each vertex of a tree by its path
+of child indices from the root, so that the infimum of two vertices is the longest common
+prefix $\operatorname{lcp}$ of their paths. Then $s\emb t$ holds if and only if some
+injection $h$ from the vertices of $s$ to those of $t$ preserves labels and
+$\operatorname{lcp}$. For the forward implication, induct on a derivation: in
+\ref{emb:sub} prefix the child index $j$ to every image, and in \ref{emb:root} send the root
+to the root and $i\cdot p$ to $f(i)\cdot h_i(p)$, where injectivity of $f$ gives
+$\operatorname{lcp}=\varepsilon$ for paths entering distinct children. Conversely, induct
+on $\size{t}$. Since $\operatorname{lcp}(h(\varepsilon),h(p))=h(\varepsilon)$, every image
+extends $h(\varepsilon)$. If $h(\varepsilon)$ begins with $j$, stripping $j$ embeds $s$
+into the $j$-th child of $t$, and \ref{emb:sub} applies. If $h(\varepsilon)=\varepsilon$,
+the root labels agree. The images of distinct children $i\ne i'$ of the root have
+$\operatorname{lcp}=\varepsilon$, so their first indices $f(i)\ne f(i')$ define an
+injection, and the image of the subtree at $i$ extends $h(i)$. Stripping $f(i)$ and
+\ref{emb:root} complete the induction.
+
+\begin{definition}\label{def:bad}
+A finite sequence $t_0,\dots,t_{m-1}$ of trees is \emph{bad} if $t_i\nemb t_j$ for all $i<j<m$,
+and \emph{$N$-controlled} ($N\in\N$) if $\size{t_i}\le i+1+N$ for all $i<m$. We set
+\[
+  \LL{k}{N}\defeq\max\{\,m:\text{there is an $N$-controlled bad sequence of length $m$ in
+  $\Tr{k}$}\,\},
+\]
+and $\TREE(k)\defeq\LL{k}{0}$.
+\end{definition}
+
+At each position only finitely many labeled trees meet the size bound. If bad sequences
+had unbounded length, K\H{o}nig's lemma would give an infinite bad sequence, contradicting
+Kruskal's theorem. The formalization obtains the exact maximum $\LL{k}{N}$ (and in particular
+$\TREE(k)=\LL{k}{0}$) for every $k,N\in\N$ directly from the upper bound proved below.
+
+\begin{lemma}[First leaf]\label{lem:leaf}
+$\TREE(k+1)=1+\LL{k}{1}$ for all $k\in\N$.
+\end{lemma}
+
+\begin{proof}
+The first tree in a nonempty $0$-controlled bad sequence in $\Tr{k+1}$ is a leaf.
+It embeds into every tree carrying its label by \cref{def:emb}. The tail therefore uses
+at most $k$ labels and is $1$-controlled. Conversely, prepend a leaf of a fresh label
+to any $1$-controlled bad sequence in $\Tr{k}$.
+\end{proof}
+
+\subsection{The collapsing function}\label{ss:collapse}
+
+Let $\Omega$ be the first uncountable ordinal. Every ordinal $\xi\le\OmE$ has a unique
+representation
+\[
+  \xi=\OmW q+\Omega^{m}c_m+\dots+\Omega c_1+c_0,\qquad q\le\omega,\quad c_0,\dots,c_m<\Omega,
+\]
+up to leading zero coefficients, with $c_0=\dots=c_m=0$ when $q=\omega$. The \emph{maximal
+coefficient} $\mc{\xi}$ is the largest of the following countable ordinals: $0$; the coefficients
+$c_j$; the exponents $j$ with $c_j\ne0$; and, if $q\ne0$, the ordinal $\omega$. An
+ordinal is \emph{additively principal} if it has the form $\omega^{\eta}$.
+
+\begin{definition}\label{def:collapse}
+For $\xi\le\OmE$, the ordinal $\vt(\xi)$ is defined by recursion on $\xi$ as the least additively
+principal ordinal $\beta<\Omega$ such that $\mc{\xi}<\beta$ and $\vt(\zeta)<\beta$ for all
+$\zeta<\xi$ with $\mc{\zeta}<\beta$. We set
+\[
+  \Th{k}\defeq\vt(\OmW\cdot k)\quad(k\in\N)\qquad\text{and}\qquad\Lam\defeq\vt(\OmE).
+\]
+\end{definition}
+
+To see that a candidate exists at $\xi$, suppose $\vt(\zeta)$ has been defined for
+all $\zeta<\xi$. For each countable $b$, only countably many such $\zeta$ have
+$\mc{\zeta}<b$, since their base-$\Omega$ expansions are finite lists of
+coefficients below $b$ together with $q<\omega$. Start with a countable
+$b_0>\mc{\xi}$ and choose a countable power of $\omega$ for $b_{i+1}$ above both
+$b_i$ and all $\vt(\zeta)$ with $\zeta<\xi$ and $\mc{\zeta}<b_i$. Then
+$\sup_i b_i$ is a countable power of $\omega$. It is a candidate because every
+$\mc{\zeta}<\sup_i b_i$ lies below some $b_i$.
+
+This is the collapsing function of \cite[Section~3]{FDW24} for additively principal ordinals,
+restricted to $\xi\le\OmE$. Compared with the function $\vtRW$ of \cite{RathjenWeiermann93},
+whose values are epsilon numbers, it shifts by $\Omega$: $\vt(\Omega+\xi)=\vtRW(\xi)$ for all
+$\xi\le\OmE$ (cf.\ \cite[Lemma~1.9]{VanDerMeeren15}). Since $\Omega+\OmW q=\OmW q$ for $q\ge1$,
+both give the same ordinals $\Th{k}$ ($k\ge1$) and $\Lam$.
+
+\begin{lemma}\label{lem:values}
+\begin{enumerate}
+\item\label{v:small} $\vt(n)=\omega^{n}$ for all $n\in\N$ (in particular $\vt(0)=1$).
+\item\label{v:order} For $\zeta<\xi\le\OmE$, we have $\vt(\zeta)<\vt(\xi)$ if and only if
+$\mc{\zeta}<\vt(\xi)$. In particular $\vt$ is injective, $\Th{0}<\Th{1}<\cdots$, and
+$\Lam=\sup_k\Th{k}$.
+\item\label{v:eps} For every $v<\Omega$, $\vt(v+1)=\vt(v)\cdot\omega$. Moreover, if
+$\Omega\le\xi\le\OmE$ and $\beta=\vt(\xi)$, then $\omega^{\beta}=\beta$ and
+$\vt(\beta)=\beta\cdot\omega$.
+\item\label{v:onto} Every additively principal ordinal below $\Lam$ equals $\vt(\xi)$ for a
+unique $\xi<\OmE$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For \ref{v:small}, we induct on $n$. At $n=0$, $\mc{0}=0<1=\omega^0$ and the closure
+condition is vacuous, so $\vt(0)=1$. Assuming $\vt(k)=\omega^k$ for $k\le n$, we have
+$\mc{(n+1)}=n+1<\omega^{n+1}$ and $\vt(k)=\omega^k<\omega^{n+1}$ for all $k\le n$, while
+no additively principal ordinal lies strictly between $\omega^n$ and $\omega^{n+1}$;
+hence $\vt(n+1)=\omega^{n+1}$.
+
+For \ref{v:order}, the defining closure condition gives the reverse implication, and
+$\mc{\zeta}<\vt(\zeta)$ gives the forward one. Injectivity follows: if $\zeta<\xi$ and
+$\vt(\zeta)=\vt(\xi)$, then $\mc{\zeta}<\vt(\zeta)=\vt(\xi)$ would imply $\vt(\zeta)<\vt(\xi)$.
+For $k>0$ we have $\mc{(\OmW k)}=\omega<\Th{k}$, while $\mc{(\OmW\cdot0)}=0<\Th{1}$; thus
+$\Th{0}<\Th{1}<\cdots<\Lam$. Put $B=\sup_k\Th{k}$. As a countable supremum of strictly
+increasing countable powers of $\omega$, $B<\Omega$ is additively principal, and
+$\mc{(\OmE)}=\omega<\Th{1}<B$. If $\zeta<\OmE$ and $\mc{\zeta}<B$, choose $k$ large enough
+that $\zeta<\OmW k$ and $\mc{\zeta}<\Th{k}$; then $\vt(\zeta)<\Th{k}<B$. Hence $B$ is a
+candidate at $\OmE$, giving $\Lam\le B\le\Lam$.
+
+For the first part of \ref{v:eps}, let $v<\Omega$ and write $\vt(v)=\omega^e$. Since
+$v=\mc{v}<\vt(v)$, we have $v+1\le\vt(v)<\vt(v)\cdot\omega=\omega^{e+1}<\Omega$. Every
+$\zeta<v+1$ satisfies $\zeta\le v<\Omega$, so $\mc{\zeta}=\zeta\le v<\vt(v)$ and hence
+$\vt(\zeta)\le\vt(v)<\vt(v)\cdot\omega$ by \ref{v:order}. Thus $\vt(v)\cdot\omega$ is a
+candidate at $v+1$, giving $\vt(v+1)\le\vt(v)\cdot\omega$. Conversely, $v<v+1$ and
+$\mc{v}=v<v+1=\mc{(v+1)}<\vt(v+1)$ give $\vt(v)<\vt(v+1)$ by \ref{v:order}; since
+$\vt(v+1)$ is additively principal, $\vt(v)\cdot\omega\le\vt(v+1)$, yielding equality.
+
+For the second part of \ref{v:eps}, on countable arguments $\eta<\Omega$, \ref{v:order}
+gives a strictly increasing map $\eta\mapsto\vt(\eta)$ into the powers of $\omega$, so
+$\omega^{\eta}\le\vt(\eta)$. Now let $\Omega\le\xi\le\OmE$ and $\beta=\vt(\xi)=\omega^{\eta}$.
+If $\eta<\beta$, then $\eta<\Omega\le\xi$ and $\mc{\eta}=\eta<\beta$ give
+$\omega^{\eta}\le\vt(\eta)<\beta$, a contradiction; hence $\eta=\beta$ and
+$\omega^{\beta}=\beta$. Consequently every $\zeta<\beta$ satisfies $\zeta<\Omega\le\xi$
+and $\mc{\zeta}=\zeta<\beta$, giving $\vt(\zeta)<\beta<\beta\cdot\omega=\omega^{\beta+1}$.
+Since $\mc{\beta}=\beta<\beta\cdot\omega<\Omega$, the additively principal ordinal
+$\beta\cdot\omega$ is a candidate at $\beta$, and it is the least additively principal
+ordinal above $\beta=\mc{\beta}$; hence $\vt(\beta)=\beta\cdot\omega$.
+
+For \ref{v:onto}, let $b<\Lam$ be additively principal. If $b\le\omega$, then $b=1$ or
+$b=\omega$, both covered by \ref{v:small}. If $b>\omega$, then $\mc{(\OmE)}=\omega<b<\Lam$,
+so the set $\{\xi\le\OmE:\mc{\xi}<b\le\vt(\xi)\}$ is nonempty; let $\xi$ be its least
+element. By minimality, every $\zeta<\xi$ with $\mc{\zeta}<b$ satisfies $\vt(\zeta)<b$.
+Since $b<\Lam<\Omega$ is additively principal and $\mc{\xi}<b$, $b$ is a candidate at
+$\xi$, giving $\vt(\xi)\le b$ and hence $\vt(\xi)=b$. As $b<\Lam$, we have $\xi<\OmE$, and
+uniqueness follows from injectivity.
+\end{proof}
+
+\subsection{Fundamental sequences and the Hardy functions}\label{ss:seq}
+
+Every $\xi<\OmE$ decomposes uniquely as $\xi=U+g$ with $g<\Omega$ and $U$ a multiple of $\Omega$,
+where $U$ has one of three shapes: $U=0$; or $U=\OmW(q+1)$ ($q\in\N$); or $U=V+\Omega^{d+1}c$
+with $d\in\N$, $0<c<\Omega$, and $V$ a multiple of $\Omega^{d+2}$. We call $\xi$ \emph{fixed} in
+two situations, where $\lambda$ denotes a limit ordinal:
+\begin{itemize}
+\item $g=\lambda$ is a limit, $\mc{U}<\lambda$, and $\lambda=\vt(\gamma)$ for some $\gamma$ with
+$\xi<\gamma\le\OmE$;
+\item $g=0$, $U=V+\Omega^{d+1}\lambda$, $\mc{V}<\lambda$, and $\lambda=\vt(\gamma)$ for some
+$\gamma$ with $\xi<\gamma\le\OmE$ (note that $d+1<\omega\le\lambda$ holds automatically).
+\end{itemize}
+In the first case $\vt(U+\lambda')<\lambda$ for all $\lambda'<\lambda$, so $\vt(U+\lambda)$
+cannot be approached through its last coefficient; the next definition handles this via a seed.
+
+\begin{definition}\label{def:seq}
+The ordinals $\alpha\{n\}$, for $\alpha\le\Lam$ and $n\in\N$, are given by the following clauses.
+\begin{enumerate}[label=\textup{(H\arabic*)}]
+\item\label{H1} $0\{n\}=0$ and $(\alpha+1)\{n\}=\alpha$.
+\item\label{H2} If $\alpha$ is a limit and not additively principal, write
+$\alpha=\omega^{\eta}+\rho$ with $0<\rho$ and $\alpha<\omega^{\eta+1}$; then
+$\alpha\{n\}=\omega^{\eta}+\rho\{n\}$.
+\item\label{H3} $\Lam\{n\}=\Th{n}$.
+\item\label{H4} Let $\alpha<\Lam$ be an additively principal limit, and write $\alpha=\vt(\xi)$
+with $\xi=U+g$ as above (\cref{lem:values}\ref{v:onto}). The \emph{seed} $z$ is $\vt(U+v)$ if
+$g=v+1$, $0$ if $g=0$, and $g$ if $g$ is a limit and $\xi$ is fixed.
+\begin{enumerate}[label=\textup{(\alph*)},ref=\textup{(H4\alph*)}]
+\item\label{H4a} If $g$ is a limit and $\xi$ is not fixed, then $\alpha\{n\}=\vt(U+g\{n\})$.
+\end{enumerate}
+In the remaining cases the seed $z$ is defined, and:
+\begin{enumerate}[label=\textup{(\alph*)},ref=\textup{(H4\alph*)},resume]
+\item\label{H4b} if $U=0$, then $\alpha\{n\}=z\cdot n$;
+\item\label{H4c} if $U=\OmW(q+1)$, then $\alpha\{n\}=\vt(\OmW q+\Omega^{n}+z)$;
+\item\label{H4d} if $U=V+\Omega^{d+1}c$ with $c$ a limit, then
+$\alpha\{n\}=\vt(V+\Omega^{d+1}\cdot c\{n\}+z')$, where $z'=c$ if $g=0$ and $U$ is fixed, and
+$z'=z$ otherwise;
+\item\label{H4e} if $U=V+\Omega^{d+1}(v+1)$, then $\alpha\{n\}=F^{n}(z)$, the $n$-fold iterate at
+$z$ of $F(u)=\vt(V+\Omega^{d+1}v+\Omega^{d}u)$.
+\end{enumerate}
+\end{enumerate}
+The \emph{Hardy functions} $\Hh{\alpha}\colon\N\to\N$, $\alpha\le\Lam$, are defined by
+\begin{equation}\label{eq:hardy}
+  \Hh{0}(n)=n,\qquad \Hh{\alpha+1}(n)=\Hh{\alpha}(n+1),\qquad
+  \Hh{\alpha}(n)=\Hh{\alpha\{n\}}(n)\ \text{ for limits $\alpha$}.
+\end{equation}
+\end{definition}
+
+These clauses specialize the fundamental sequences of \cite{FDW24} to $[0,\Lam]$,
+with one reading made explicit in \cref{conv:reading}. Three examples illustrate the seed. At $\omega=\vt(1)$ the seed is $1$, so
+\ref{H4b} gives $\omega\{n\}=n$ and $\Hh{\omega}(n)=2n$.
+Below the first epsilon number $\varepsilon_0$, induction gives $\vt(\eta)=\omega^{\eta}$:
+$\omega^{\eta}>\eta$ is a candidate at $\eta$, and the reverse inequality was proved in
+\cref{lem:values}\ref{v:eps}. It follows that $\varepsilon_0$ is a candidate at $\Omega$, and
+\ref{v:eps} gives $\vt(\Omega)=\varepsilon_0$. Here \ref{H4e} iterates $u\mapsto\vt(u)$ starting
+at $0$, with first four entries $0,1,\omega,\omega^{\omega}$. Finally, $\varepsilon_0$ itself
+is a fixed argument with witness $\Omega>\varepsilon_0$; here $U=0$ and the seed is
+$\varepsilon_0$, so \ref{v:eps} and \ref{H4b} give $(\varepsilon_0\cdot\omega)\{n\}=\varepsilon_0\cdot n$.
+
+\begin{proposition}\label{prop:unique}
+There is a unique assignment $(\alpha,n)\mapsto\alpha\{n\}$ ($\alpha\le\Lam$) satisfying
+\ref{H1}--\ref{H4}. For every limit $\alpha\le\Lam$, $(\alpha\{n\})_{n\in\N}$ is strictly
+increasing below $\alpha$. Consequently \eqref{eq:hardy} determines
+$\Hh{\alpha}$ uniquely for all $\alpha\le\Lam$.
+\end{proposition}
+
+\begin{proof}
+The clauses \ref{H1}--\ref{H4} determine an assignment uniquely by transfinite recursion on
+$\alpha\le\Lam$: the only recursive calls occur in \ref{H2}, \ref{H4a}, and \ref{H4d}, at the
+strictly smaller limit ordinals $\rho<\alpha$, $g\le\mc{\xi}<\alpha$, and $c\le\mc{\xi}<\alpha$,
+respectively.
+
+We prove by transfinite induction on limit ordinals $\alpha\le\Lam$ that
+$\alpha\{n\}<\alpha\{n+1\}<\alpha$ for all $n\in\N$.
+In \ref{H3} ($\alpha=\Lam$), this is $\Th{n}<\Th{n+1}<\Lam$ from \cref{lem:values}\ref{v:order}.
+In \ref{H2} ($\alpha=\omega^{\eta}+\rho$ with $\rho$ a limit), the induction hypothesis at
+$\rho<\alpha$ gives $\rho\{n\}<\rho\{n+1\}<\rho$, and left-addition by $\omega^{\eta}$
+preserves strict inequalities.
+
+Now suppose $\alpha=\vt(\xi)<\Lam$ with $\xi=U+g$ falls under \ref{H4}.
+First note that for any $a<b<\Omega$, we have $U+a<U+b$ and
+$\mc{(U+a)}=\max(\mc{U},a)\le\max(\mc{U},b)=\mc{(U+b)}<\vt(U+b)$, so
+\cref{lem:values}\ref{v:order} yields $\vt(U+a)<\vt(U+b)$. In \ref{H4a}, the induction
+hypothesis at $g<\alpha$ gives $g\{n\}<g\{n+1\}<g$, hence
+$\vt(U+g\{n\})<\vt(U+g\{n+1\})<\vt(U+g)=\alpha$.
+
+In the remaining subclauses the seed $z$ is defined and satisfies $z<\alpha$: when $g=v+1$,
+the monotonicity just proved gives $z=\vt(U+v)<\vt(U+g)=\alpha$; when $g=0$, $z=0<\alpha$;
+and when $g$ is a fixed limit, $z=g\le\mc{\xi}<\alpha$. In every case $z<\Omega$.
+\begin{itemize}
+\item \ref{H4b} ($U=0$): since $\alpha=\vt(g)$ is a limit, $g>0$. If $g=v+1$, then
+$z=\vt(v)>0$ and \cref{lem:values}\ref{v:eps} gives $\alpha=\vt(v+1)=z\cdot\omega$. If $g$ is a
+fixed limit, then $g=\vt(\gamma)$ for some $\gamma>g$; since $\vt$ is strictly increasing on
+$[0,\Omega)$ we must have $\gamma\ge\Omega$, so \cref{lem:values}\ref{v:eps} again gives
+$\alpha=\vt(g)=g\cdot\omega=z\cdot\omega$ with $z=g>0$. Thus
+$\alpha\{n\}=z\cdot n<z\cdot(n+1)<z\cdot\omega=\alpha$.
+\item \ref{H4c} ($U=\OmW(q+1)$): put $A_n\defeq\OmW q+\Omega^{n}+z$. Then
+$A_n<A_{n+1}<U\le\xi<\OmE$. Since $A_{n+1}\ge\Omega$ and $\xi\ge\Omega$, both $\vt(A_{n+1})$
+and $\alpha$ are epsilon numbers (\cref{lem:values}\ref{v:eps}), so both exceed $\omega$, $q$,
+$1$, and every finite exponent. The only remaining base-$\Omega$ coefficient of $A_n$ is $z$
+(or $1+z$ when $n=0$). Because $z$ is the units digit of $A_{n+1}$ we have
+$z\le\mc{A_{n+1}}<\vt(A_{n+1})$, and we already have $z<\alpha$; epsilon closure therefore
+gives $\mc{A_n}<\vt(A_{n+1})$ and $\mc{A_n}<\alpha$. Hence $\vt(A_n)<\vt(A_{n+1})<\alpha$ by
+\cref{lem:values}\ref{v:order}.
+\item \ref{H4d} ($U=V+\Omega^{d+1}c$, $c$ a limit): the induction hypothesis at $c<\alpha$
+gives $c\{n\}<c\{n+1\}<c$. Put $A_n\defeq V+\Omega^{d+1}c\{n\}+z'$, where $z'\in\{z,c\}$
+satisfies $z'<\alpha$ and $z'<\Omega$. Then $A_n<A_{n+1}<U\le\xi<\OmE$. Because
+$c\{n+1\}>c\{0\}\ge0$, we have $A_{n+1}\ge\Omega$ and $\xi\ge\Omega$, so $\vt(A_{n+1})$ and
+$\alpha$ are epsilon numbers. Every base-$\Omega$ digit of $A_n$ either belongs to $V$ (hence
+also to $A_{n+1}$ and $\xi$), or equals $c\{n\}<c\{n+1\}<c$, or equals $z'$ (also the units
+digit of $A_{n+1}$, and below $\alpha$). Thus $\mc{A_n}<\vt(A_{n+1})$ and $\mc{A_n}<\alpha$,
+giving $\vt(A_n)<\vt(A_{n+1})<\alpha$.
+\item \ref{H4e} ($U=V+\Omega^{d+1}(v+1)$): put $D\defeq V+\Omega^{d+1}v$ and
+$F(u)\defeq\vt(D+\Omega^{d}u)$. For every $u<\Omega$, $u$ is the digit at position $d$ in
+$D+\Omega^{d}u<\OmE$, so $u\le\mc{(D+\Omega^{d}u)}<F(u)<\Omega$; induction on $n$ gives
+$F^{n}(z)<F^{n+1}(z)$. Moreover, if $u<\alpha$, then $D+\Omega^{d}u<U\le\xi$, and every digit
+of $D+\Omega^{d}u$ belongs to $V$, or equals $v<v+1<\alpha$, or equals $u<\alpha$; since
+$\alpha$ is an epsilon number, $\mc{(D+\Omega^{d}u)}<\alpha$ and hence $F(u)<\alpha$ by
+\cref{lem:values}\ref{v:order}. Starting from $z<\alpha$, induction yields $F^{n}(z)<\alpha$
+for all $n$.
+\end{itemize}
+
+Transfinite recursion along $\alpha\{n\}<\alpha$ now determines $\Hh{\alpha}$ uniquely from
+\eqref{eq:hardy}.
+\end{proof}
+
+The sequences are also cofinal (\cref{cor:cofinal}).
+
+\subsection{Hardy computations}\label{ss:hits}
+
+\begin{definition}\label{def:hits}
+For $\alpha\le\Lam$, the \emph{computation} of $\Hh{\alpha}(x)$ starts at $(\alpha,x)$,
+steps from $(\beta+1,y)$ to $(\beta,y+1)$ and from $(\lambda,y)$ to $(\lambda\{y\},y)$
+at a limit $\lambda$, and stops at ordinal $0$. The ordinals strictly decrease, so the
+run is finite. Write $(\alpha,x)\hto(\beta,y)$ when it visits $(\beta,y)$.
+\end{definition}
+
+By \eqref{eq:hardy} the output is $x$ plus the number of successor steps, and
+$(\alpha,x)\hto(\beta,y)$ implies $x\le y$ and $\Hh{\alpha}(x)=\Hh{\beta}(y)$. For example,
+\begin{equation}\label{eq:small-run}
+  (\omega,2)\longrightarrow(2,2)\longrightarrow(1,3)\longrightarrow(0,4).
+\end{equation}
+For $x\ge1$, \ref{H3} and \ref{H4c} give the first two steps from $(\Lam,x)$:
+\begin{equation}\label{eq:first}
+  \Hh{\Lam}(x)=\Hh{\Th{x}}(x)=\Hh{a}(x)\qquad\text{with}\qquad
+  a=\Th{x}\{x\}=\vt\bigl(\OmW(x-1)+\Omega^{x}\bigr).
+\end{equation}
+For $x=0$ we get $\Hh{\Lam}(0)=\Hh{1}(0)=1$, and for $x=1$ clause \ref{H4e} gives
+$\Hh{\Lam}(1)=\Hh{\vt(\Omega)}(1)=\Hh{1}(1)=2$.
+More generally, at input $1$ clauses \ref{H4c} and \ref{H4e} give
+$\Th{j+1}\{1\}=\vt(\OmW j+\Omega)$ and $\vt(\OmW j+\Omega)\{1\}=\Th{j}$, so induction on $j$
+from $\Hh{\Th{0}}(1)=\Hh{1}(1)=2$ gives $\Hh{\Th{j}}(1)=2$ for every $j\in\N$.

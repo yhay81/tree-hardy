@@ -1,0 +1,123 @@
+\section{The formalization}\label{sec:formal}
+
+The artifact uses Lean~4 and Mathlib \texttt{v4.36.0} \cite{Lean4,mathlib20}.
+The accompanying source archive contains the formalization at Git revision
+\texttt{\leancommit}; the project is maintained in the
+\href{https://github.com/yhay81/tree-hardy}{\texttt{tree-hardy} repository}.
+From the source root run \texttt{lake exe cache get}, \texttt{lake build}, and
+\texttt{lake env lean Audit.lean}.
+
+\subsection{Reading the specification}
+
+Start with \texttt{TreeLean/Spec.lean}. The inductive embedding allows any injection between
+immediate children, and \texttt{TreeHardy.embeds\_iff} identifies it with a label- and
+infimum-preserving vertex injection. \texttt{IsTREE} and \texttt{TREE\_spec} characterize
+the offset-zero maximum, \texttt{maxLength\_spec} characterizes $\LL{k}{N}$ for every
+$k,N\in\N$, and \texttt{first\_leaf} isolates \cref{lem:leaf}. The maximal order type $\Th{k}$
+of unordered $k$-label trees is bounded above by \cref{upper:bounding} and \eqref{upper:eq-exact}
+and below by \cref{lower:code}\ref{lower:code-order} (cf.\ \cref{sec:intro}).
+
+\texttt{CollapseOn}, \texttt{BracketsOn}, and \texttt{HardyOn} specify the recursive objects;
+\texttt{theta\_clauses}, \texttt{fs\_clauses}, and \texttt{H\_clauses} witness existence,
+and \texttt{extension\_agrees} together with \texttt{main\_of\_clauses} (\cref{cor:extension})
+identifies any witnesses through $\Lam$. Comparison with \cite{FDW24} is the textual argument
+in \cref{sec:fdw}.
+
+In \texttt{TreeHardy.lean}, \texttt{marker k}, \texttt{secondMarker k}, and
+\texttt{trueResidual k} denote $b_k$, $\sigma_k$, and $\tau_k$. The declaration
+\texttt{fsShiftOmega} is the shifted system $s_{\mathrm{sh}}$ of \cref{hardy:shift-omega},
+and \texttt{GoodFS} records the five properties of \cref{def:goodfs}. \Cref{tab:lean} lists
+every public theorem of \texttt{TreeHardy.lean} and the main internal theorems next to the
+statement of the paper that they formalize.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{\dimexpr0.60\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+Paper statement & On $s$ & Lean declarations \\
+\midrule
+\Cref{def:emb,def:bad,lem:leaf} &  &
+  \nolinkurl{embeds_iff}, \nolinkurl{TREE_spec}, \nolinkurl{maxLength_spec}, \nolinkurl{first_leaf}\\
+\Cref{def:collapse,lem:values,prop:unique,cor:cofinal}, \eqref{eq:hardy} & canonical &
+  \nolinkurl{theta_clauses}, \nolinkurl{theta_nat}, \nolinkurl{Lambda_eq_sup}, \nolinkurl{fs_clauses}, \nolinkurl{fs_strictMono}, \nolinkurl{fs_cofinal}, \nolinkurl{H_clauses}\\
+\Cref{hardy:regular} & canonical &
+  \nolinkurl{sem_strict_regular}$^{\dagger}$\\
+\Cref{prop:canonical-goodfs} & canonical &
+  \nolinkurl{fs_goodFS}\\
+\Cref{hardy:nqo-bound} & G3, G4 &
+  \nolinkurl{NQO.nqo_bad_length_le_of_step}$^{\dagger}$\\
+\Cref{hardy:refined} & G3, G4 &
+  \nolinkurl{marker_upper_of_goodFS}, \nolinkurl{treeNumber_lt_hardy_marker_of_step}$^{\dagger}$\\
+\Cref{hardy:goodfs-upper} & G3--G5 (G1) &
+  \nolinkurl{level_upper_of_goodFS}, \nolinkurl{treeNumber_lt_hardy_level_of_step}$^{\dagger}$\\
+\Cref{lower:names} & G2 &
+  \nolinkurl{full_states_norm_le}$^{\dagger}$, \nolinkurl{level_bracket_states}$^{\dagger}$\\
+\Cref{lower:sim,lower:three} & G2 &
+  \nolinkurl{level_lower_three_of_goodFS}, \nolinkurl{clocked_lower_three}$^{\dagger}$\\
+\Cref{lower:amp} & G2 &
+  \nolinkurl{clocked_lower_below_amp}$^{\dagger}$, \nolinkurl{prepend_amplified_opening}$^{\dagger}$, \nolinkurl{level_lt_TREE_of_le_TREE_succ_of_norm_step}$^{\dagger}$\\
+\Cref{thm:main} & G1--G5 &
+  \nolinkurl{level_upper}, \nolinkurl{level_lower_full}, \nolinkurl{level_lower_three}, \nolinkurl{main}, \nolinkurl{main_lower}, \nolinkurl{main_of_goodFS}, \nolinkurl{TREE_one}, \nolinkurl{TREE_two}, \nolinkurl{clocked_endpoint}$^{\dagger}$\\
+\Cref{cor:minimality} & G1--G5 &
+  \nolinkurl{least_labels_at_level}, \nolinkurl{level_at_one}, \nolinkurl{ordinal_minimality_uniform}, \nolinkurl{ordinal_minimality}, \nolinkurl{ordinal_minimality_of_goodFS}\\
+\Cref{rem:stability} & canonical below $\Lam$ &
+  \nolinkurl{endpoint_sampling_reaches_iff}, \nolinkurl{endpoint_sampling_even_isLeast}\\
+\Cref{upper:rem-mot}, \cref{hardy:true-residual} & G3--G5 &
+  \nolinkurl{true_residual_between}, \nolinkurl{true_residual_upper_of_goodFS}, \nolinkurl{ordE_two_vertex_residual}$^{\dagger}$, \nolinkurl{treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS}$^{\dagger}$\\
+\Cref{lower:b2} & G2 &
+  \nolinkurl{secondMarker_lower_of_norm_step}, \nolinkurl{secondMarker_lower_of_goodFS}, \nolinkurl{secondMarker_lt_TREE_of_norm_step}$^{\dagger}$\\
+\Cref{thm:true-residual} & G1--G5 &
+  \nolinkurl{true_residual_tree_step}, \nolinkurl{true_residual_tree_step_of_goodFS}\\
+\Cref{conv:reading,prop:overshoot,cor:extension} & canonical &
+  \nolinkurl{literal_realizes}, \nolinkurl{first_step_overshoot}, \nolinkurl{second_step_no_overshoot}, \nolinkurl{extension_agrees}, \nolinkurl{main_of_clauses}\\
+\Cref{hardy:shift-omega} & $s_{\mathrm{sh}}$ &
+  \nolinkurl{fsShiftOmega_strictMono}, \nolinkurl{fsShiftOmega_cofinal}, \nolinkurl{fsShiftOmega_goodFS}, \nolinkurl{fsShiftOmega_ne_fs}, \nolinkurl{fsShiftOmega_theta_Omega_one}, \nolinkurl{hardy_fs_theta_Omega_two}, \nolinkurl{hardy_fsShiftOmega_theta_Omega_two}, \nolinkurl{fsShiftOmega_no_first_overshoot}\\
+\bottomrule
+\end{tabular}
+\caption{Paper statements, the properties of the fundamental sequences that their proofs use
+(canonical: the system of \cref{def:seq}), and the Lean declarations that formalize them.
+Unmarked names are public theorems of \texttt{TreeHardy.lean}; names ending in
+\texttt{\_of\_goodFS} assume all of \ref{G1}--\ref{G5}. Names marked $\dagger$ are internal
+theorems of \texttt{TreeLean.Semantic}.}
+\label{tab:lean}
+\end{table}
+
+\texttt{Audit.lean} verifies all $49$ public theorems of \texttt{TreeHardy.lean} together
+with the $14$ internal theorems marked in \cref{tab:lean} ($63$ audited declarations in
+total). The continuous-integration job checks exact order agreement against
+\texttt{TreeHardy.lean}, bans \texttt{sorry}, custom \texttt{axiom}, \texttt{unsafe}, and
+\texttt{native\_decide}, and verifies that every declaration depends only on
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Both \texttt{fs}
+(\texttt{fs\_goodFS}) and the distinct shifted system \texttt{fsShiftOmega}
+(\texttt{fsShiftOmega\_goodFS}, \texttt{fsShiftOmega\_ne\_fs}) satisfy all of \ref{G1}--\ref{G5}.
+
+\subsection{Related formalizations}
+
+Sternagel's Isabelle/HOL formalization \cite{Sternagel14} and Wu's Lean formalization
+\cite{Wu-thesis} prove Kruskal's well-quasi-ordering theorem by the minimal bad sequence
+argument. Larchey-Wendling's Coq library \cite{LarcheyWendling-CoqKruskal} adapts
+Veldman's intuitionistic proof using almost-full relations. His Friedman-TREE development
+\cite{LarcheyWendling-TREE} constructs the maximum length for the same label and size
+restrictions on trees whose children must be matched in order. Here children may be
+matched by any injection, and we prove both Hardy bounds for the resulting maximum.
+
+\section*{Funding}
+
+This work was supported by the author and haya Inc. The work received no external grants
+or subsidized access to software or AI tools.
+
+\section*{Acknowledgements and AI disclosure}
+
+The human author formulated the problem, directed the work, and managed its execution.
+The tools used were Claude Fable~5.2 and Claude Opus~5.5 (Anthropic),
+ChatGPT-6.2 Astro and Codex (OpenAI), and Gemini~4 Neon (Google). The Codex run logs
+record the model identifier \texttt{gpt-6.2-astra}. Together these tools carried out the
+proof search, Lean~4 formalization and refactoring, and the full drafting and editing of
+the manuscript. The models also assisted in comparing the prose with the Lean
+specifications.
+
+The author's personal review of the revised mathematical exposition, its correspondence
+with the Lean statements, and the source attributions is pending. The kernel checks
+the formal statements, and the axiom audit records their dependencies. The human
+author is responsible for the manuscript and the formal artifact.

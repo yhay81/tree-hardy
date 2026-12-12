@@ -1,0 +1,225 @@
+\section{Relation to Fern\'andez-Duque and Weiermann}\label{sec:fdw}
+
+This section compares the fundamental sequences of \cref{def:seq} with those of
+\cite{FDW24}, shows that the index-$1$ Bachmann inequality fails for them, and verifies a
+shifted variant without this failure.
+
+\begin{convention}\label{conv:reading}
+Definition~6.2 of \cite{FDW24} quantifies over $\xi$ with terminal part $\tau(\xi)<\Omega$.
+On our initial segment we apply its clauses (4) and (5) to every argument of $\vt$. The
+additional case in \cref{def:seq} is \ref{H4e} with $g=0$. Here $\tau(U)=\Omega$ and the
+iteration starts at $0$. Lemma~4.8 of \cite{FDW24} proves convergence of the iteration
+starting at the correction term. The proof of their Lemma~6.4(2) identifies that term
+with the entry at index $0$, and the computation after Lemma~6.9 gives
+$\vt(\Omega)\{1\}=\vt(0)=1$. Case~3.2.2 in the proof of their Theorem~7.3 uses the
+iteration in comparing two rows. The rule for all such collapse arguments is explicit in
+\cite[Definition~6.5(iii)(c)]{FMW26}.
+\end{convention}
+
+Although the quantifier $\tau(\xi)<\Omega$ in \cite[Definition~6.2]{FDW24} is clearly an
+oversight rather than an intended omission (as the cited passages of \cite{FDW24} confirm),
+stating \cref{conv:reading} explicitly is necessary for a complete formal specification:
+without \ref{H4e} at the diagonal ordinals $\alpha_n\defeq\vt(\OmW(n-1)+\Omega^{n})$
+($n\ge1$, where $\tau=\Omega$), any function $h\colon\N\to\N$ with $h(0)=1$ and
+$h(n)\ge2n$ ($n>0$) is realized as $\Hh{\Lam}$ by a strictly increasing cofinal system
+satisfying all remaining clauses (see \cref{sec:formal}).
+
+With \cref{conv:reading}, \cref{def:seq} specializes the rules of \cite{FDW24} to $[0,\Lam]$
+for the collapse onto additively principal ordinals. Clauses \ref{H1}, \ref{H2}, and \ref{H4b}
+come from Definitions~6.2(1), 6.6(1), and 6.6(2), respectively. Being fixed means membership in
+$\mathrm{FIX}$ (Definition~4.1), and the seed, including $z'$ in \ref{H4d}, is the
+correction term of Definition~4.4. Expanding Definition~6.2(4) by Definitions~2.2
+and~6.2(3) gives \ref{H3}, \ref{H4a}, \ref{H4c}, and \ref{H4d}.
+Definition~6.2(5) gives the iteration in \ref{H4e}, and Definition~10.1 gives \eqref{eq:hardy}.
+
+\begin{proposition}[Failure of the index-$1$ Bachmann property]\label{prop:overshoot}
+Under \cref{conv:reading} (\cref{def:seq}), the Bachmann inequality
+$\alpha\{x\}\le\gamma\{1\}$ of \cite[Theorem~8.1]{FDW24} fails at every finite level
+$\alpha=\Th{k+1}$ ($k\in\N$). Specifically, for any $i\in\N$, setting $x=i+1$ and
+$\gamma=\alpha\{x+1\}=\vt(\OmW k+\Omega^{i+2})$ gives $x>0$, $\tau(\alpha)=\alpha<\Omega$,
+and $\gamma$ a limit with
+\[
+  \gamma\{1\}=\Th{k}\ <\ \alpha\{x\}\ <\ \gamma\ <\ \alpha.
+\]
+\end{proposition}
+
+\begin{proof}
+For $\alpha=\Th{k+1}=\vt(\OmW(k+1))$, clause \ref{H4c} gives
+$\alpha\{x\}=\vt(\OmW k+\Omega^{i+1})$ and $\gamma=\alpha\{i+2\}=\vt(\OmW k+\Omega^{i+2})$, which
+is a limit (\cref{lem:values}\ref{v:eps}) satisfying $\alpha\{x\}<\gamma<\alpha$
+(\cref{prop:unique}). Clause \ref{H4e} at $\gamma$ starts from seed $0$ and iterates
+$F(u)=\vt(\OmW k+\Omega^{i+1}u)$, so one step gives
+$\gamma\{1\}=\vt(\OmW k+\Omega^{i+1}\cdot0)=\Th{k}<\alpha\{x\}$. One further step gives
+$\gamma\{2\}=\vt(\OmW k+\Omega^{i+1}\Th{k})\ge\alpha\{x\}$: at $k=0$ we have $\Th{0}=1$ and
+hence exact equality $\gamma\{2\}=\vt(\Omega^{i+1})=\alpha\{x\}$, while for $k\ge1$ we have
+$\Th{k}>1$ and \cref{lem:values}\ref{v:order} gives strict inequality $\alpha\{x\}<\gamma\{2\}$.
+Thus the failure is a one-step offset at index~$1$.
+\end{proof}
+
+Shifting only \ref{H4e} from $F^{n}(z)$ to $F^{n+1}(z)$ (cf.\ \cite[p.~4]{Buchholz03}) defines
+a distinct strictly increasing cofinal system $s_{\mathrm{sh}}$ on $[0,\Lam]$
+($\vt(\Omega)\{1\}_{s_{\mathrm{sh}}}=\omega\ne1$ and
+$\Hh{\vt(\Omega)}^{s_{\mathrm{sh}}}(2)=8\ne4$) with
+$\gamma\{1\}_{s_{\mathrm{sh}}}=\vt(\OmW k+\Omega^{i+1}\Th{k})\ge\alpha\{x\}_{s_{\mathrm{sh}}}$,
+removing the counterexample of \cref{prop:overshoot}. Verifying the full Bachmann property
+across \cite{FDW24} would require revising their proof of Theorem~8.1 (Wilken's localization
+system over base~$1$ collapses at index~$0$ and satisfies it \cite{Wilken26}).
+In \cref{hardy:shift-omega} we prove directly that $s_{\mathrm{sh}}$ dominates \cref{def:seq}
+entrywise and satisfies all five properties of \cref{def:goodfs}. Consequently
+\cref{thm:main,thm:true-residual,cor:minimality} hold for $s_{\mathrm{sh}}$ as well, except for
+the value $\Hh{\Th{k}}(1)=2$ (\cref{rem:goodfs}). Our proofs use regularity in place of the
+Bachmann property. \Cref{app:fdw} traces the counterexample through the printed proofs of
+\cite{FDW24}.
+
+\begin{proposition}[Verification of the shifted system $s_{\mathrm{sh}}$]\label{hardy:shift-omega}
+Let $s_{\mathrm{sh}}$ be the fundamental-sequence system on $[0,\Lam]$ obtained from
+\cref{def:seq} by replacing clause \ref{H4e} with $\alpha\{n\}_{s_{\mathrm{sh}}}\defeq F^{n+1}(z)$
+while leaving \ref{H1}--\ref{H4d} unchanged. Then:
+\begin{enumerate}
+\item\label{sh:mono} $s_{\mathrm{sh}}$ is uniquely determined, strictly increasing, and cofinal
+at every limit $\alpha\le\Lam$, and differs from \cref{def:seq}:
+$\vt(\Omega)\{1\}_{s_{\mathrm{sh}}}=\omega\ne1$ and
+$\Hh{\vt(\Omega)}^{s_{\mathrm{sh}}}(2)=8\ne4=\Hh{\vt(\Omega)}(2)$.
+\item\label{sh:dom} \emph{(Entrywise dominance.)} $\alpha\{n\}\le\alpha\{n\}_{s_{\mathrm{sh}}}$
+for every limit $\alpha\le\Lam$ and every $n\in\N$.
+\item\label{sh:good} $s_{\mathrm{sh}}$ satisfies \ref{G1}--\ref{G5}.
+\item\label{sh:no-over} For every $k,i\in\N$, putting $\alpha=\Th{k+1}$ and
+$\gamma=\alpha\{i+2\}_{s_{\mathrm{sh}}}=\vt(\OmW k+\Omega^{i+2})$, we have
+$\gamma\{1\}_{s_{\mathrm{sh}}}=\vt(\OmW k+\Omega^{i+1}\Th{k})\ge\alpha\{i+1\}_{s_{\mathrm{sh}}}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because every recursive call in \ref{H2}, \ref{H4a}, and \ref{H4d} occurs at a strictly
+smaller limit ordinal, transfinite recursion on $\alpha\le\Lam$ determines $s_{\mathrm{sh}}$
+uniquely. Strict monotonicity $\alpha\{n\}_{s_{\mathrm{sh}}}<\alpha\{n+1\}_{s_{\mathrm{sh}}}<\alpha$
+follows by transfinite induction on limit $\alpha\le\Lam$ exactly as in \cref{prop:unique}:
+in the only modified clause \ref{H4e}, the proof of \cref{prop:unique} already proved
+$F^{m}(z)<F^{m+1}(z)<\alpha$ for every $m\in\N$, so shifting $m=n$ to $m=n+1$ preserves
+$F^{n+1}(z)<F^{n+2}(z)<\alpha$.
+
+We prove \ref{sh:dom} by transfinite induction on limit ordinals $\alpha\le\Lam$.
+At $\alpha=\Lam$ both systems give $\Th{n}$. In \ref{H2}, left-addition by $\omega^{\eta}$
+is monotone, so the induction hypothesis on $\rho<\alpha$ gives
+$\omega^{\eta}+\rho\{n\}\le\omega^{\eta}+\rho\{n\}_{s_{\mathrm{sh}}}$.
+In \ref{H4b} and \ref{H4c} the formulas are identical; in \ref{H4e},
+$F^{n}(z)<F^{n+1}(z)$ gives strict inequality. In \ref{H4a}, the induction hypothesis at
+$g<\alpha$ yields $a_1\defeq g\{n\}\le a_2\defeq g\{n\}_{s_{\mathrm{sh}}}<g<\Omega$, and
+as already checked in the proof of \cref{prop:unique}, $a\mapsto\vt(U+a)$ is strictly
+increasing on $[0,\Omega)$, whence $\vt(U+a_1)\le\vt(U+a_2)$.
+In \ref{H4d} ($U=V+\Omega^{d+1}c$, $c$ a limit), the induction hypothesis at $c<\alpha$ gives
+$c_1\defeq c\{n\}\le c_2\defeq c\{n\}_{s_{\mathrm{sh}}}<c<\Omega$. If $c_1=c_2$ equality
+holds. If $c_1<c_2$, then $c_2>c\{0\}\ge0$, so $A_2\defeq V+\Omega^{d+1}c_2+z'\ge\Omega$
+and $\vt(A_2)$ is an epsilon number (\cref{lem:values}\ref{v:eps}); moreover
+$A_1\defeq V+\Omega^{d+1}c_1+z'<A_2<\OmE$, and every base-$\Omega$ digit of $A_1$ either
+belongs to $V$ (shared with $A_2$), or equals $c_1<c_2\le\mc{A_2}<\vt(A_2)$, or equals
+$z'$ (shared with $A_2$). Hence $\mc{A_1}<\vt(A_2)$, and \cref{lem:values}\ref{v:order}
+gives $\vt(A_1)<\vt(A_2)$. This proves \ref{sh:dom}.
+
+For cofinality and \ref{G3}, take any limit $\alpha<\Lam$ and any $\beta<\alpha$ with
+$\onorm{\beta}\le x$. \Cref{hardy:regular}\ref{hardy:reg-strict} and \ref{sh:dom} give
+\[
+  \beta\ <\ \alpha\{x\}\ \le\ \alpha\{x\}_{s_{\mathrm{sh}}}.
+\]
+In particular $(\alpha\{n\}_{s_{\mathrm{sh}}})$ is cofinal in $\alpha$ (and at $\Lam$,
+cofinality follows from \ref{H3}), and transfinite induction on $\alpha<\Lam$ exactly as in
+the first paragraph of the proof of \cref{hardy:regular} yields \ref{G3}.
+
+For \ref{G1}, \ref{G4}, and \ref{G5}, clauses \ref{H3}, \ref{H2}, and \ref{H4b} are unchanged
+in $s_{\mathrm{sh}}$, so the exact derivation of \eqref{hardy:eq-tail} and the paragraph
+following it hold verbatim for $s_{\mathrm{sh}}$. For \ref{G2}, repeat the transfinite
+induction of \cref{lem:norm-step} for $s_{\mathrm{sh}}$: every clause except \ref{H4e} uses
+the identical argument (with the induction hypothesis for $s_{\mathrm{sh}}$ in \ref{H2},
+\ref{H4a}, and \ref{H4d}), and in \ref{H4e} the bound $\onorm{F^{r}(z)}\le m+r+1$
+($m=\onorm{\alpha}\ge2$) gives
+$\onorm{F^{n+1}(z)}\le m+n+2\le (n+2)m+n+4$. Thus \ref{sh:good} holds.
+
+Finally, at $\vt(\Omega)$ ($U=\Omega$, $g=0$, $z=0$, $F(u)=\vt(u)$), \cref{lem:values}\ref{v:small}
+gives $F(0)=1$, $F^{2}(0)=\omega$, and $F^{3}(0)=\vt(\omega)=\omega^{\omega}$. Hence
+$\vt(\Omega)\{1\}_{s_{\mathrm{sh}}}=\omega\ne1$, and
+$\Hh{\vt(\Omega)}^{s_{\mathrm{sh}}}(2)=\Hh{\omega^{\omega}}^{s_{\mathrm{sh}}}(2)
+=\Hh{\omega^{2}}^{s_{\mathrm{sh}}}(2)=f_2(2)=8$, whereas
+$\Hh{\vt(\Omega)}(2)=\Hh{\omega}(2)=4$, completing \ref{sh:mono}. For \ref{sh:no-over},
+clause \ref{H4c} is unchanged so $\alpha\{i+1\}_{s_{\mathrm{sh}}}=\vt(\OmW k+\Omega^{i+1})$
+and $\gamma=\alpha\{i+2\}_{s_{\mathrm{sh}}}=\vt(\OmW k+\Omega^{i+2})$; shifted \ref{H4e}
+then gives
+\[
+  \gamma\{1\}_{s_{\mathrm{sh}}}=F^{2}(0)=\vt(\OmW k+\Omega^{i+1}\Th{k})\ge\alpha\{i+1\}_{s_{\mathrm{sh}}},
+\]
+with equality at $k=0$ and strict inequality for $k\ge1$ as in \cref{prop:overshoot}.
+\end{proof}
+
+Finally, truncating the domain of $\vt$ at $\OmE$ does not affect the fundamental sequences or
+Hardy functions below $\Lam$, even when the witness $\gamma$ in the definition of \emph{fixed} is
+allowed to range over a larger domain (such as the full Bachmann--Howard domain $[0,\varepsilon_{\Omega+1})$
+of \cite{FDW24}).
+
+\begin{corollary}[Invariance under extensions of $\vt$]\label{cor:extension}
+Let $D\supseteq[0,\OmE]$ be a set of ordinals, let $f\colon D\to\Omega$ be injective with
+additively principal values satisfying \cref{def:collapse} at every $\xi\le\OmE$, and let
+$(\alpha\{n\})$ (with $\alpha\{n\}<\alpha$ for limits $\alpha$) and $(\Hh{\alpha}^{f})$ satisfy
+\ref{H1}--\ref{H4} and \eqref{eq:hardy} on $[0,f(\OmE)]$ (allowing the witness $\gamma$ in the
+definition of \emph{fixed} to range over all of $D$). Then $f(\OmE)=\Lam$ and
+$\Hh{\alpha}^{f}=\Hh{\alpha}$ for all $\alpha\le\Lam$. Consequently,
+\cref{thm:main,cor:minimality} hold verbatim for $(\Hh{\alpha}^{f})$.
+\end{corollary}
+
+\begin{proof}
+By transfinite induction on $\xi\le\OmE$, \cref{def:collapse} forces $f(\xi)=\vt(\xi)$, hence
+$f(\OmE)=\Lam$. Consider a collapse row $\alpha=f(\xi)<\Lam$ in \ref{H4}.
+If $\gamma\in D$ witnesses fixedness of $\xi$, then $f(\gamma)=\lambda\le\mc{\xi}<\alpha<\Lam$.
+Hence $\gamma<\OmE$ by injectivity of $f$ and
+\cref{lem:values}\ref{v:onto}. Uniqueness in \cref{prop:unique} then identifies the fundamental
+sequences and Hardy functions on $[0,\Lam]$.
+\end{proof}
+
+\subsection{The counterexample in the original notation}\label{app:fdw}
+
+We trace the counterexample of \cref{prop:overshoot} directly in the notation and proof of
+\cite{FDW24} for $k=i=0$. Put $\xi=\OmW$ and $\alpha=\vt(\xi)$. Definition~2.2 and the terminal-part rules of
+\cite{FDW24} give $\xi[t]=\Omega^{t}$ and $\tau(\xi)=\omega$. The correction $\vt^{*}(\xi)$
+in Definition~4.4 is $0$: a witness to $\xi\in\mathrm{FIX}$ would require $\vt(\eta)=\omega$
+for some $\eta>\xi$, contradicting $\vt(1)=\omega$ and injectivity of $\vt$ (Lemma~3.3).
+Thus $\check\xi=\xi$, and using $\omega\{m\}=m$ (Lemma~6.9(2)), clauses 6.2(3)--(4) give
+\[
+  \alpha\{1\}=\vt(\xi[1])=\vt(\Omega),\qquad
+  \gamma=\alpha\{2\}=\vt(\xi[2])=\vt(\Omega^2).
+\]
+Now put $\zeta=\Omega^2$. Here $\zeta[t]=\Omega\cdot t$ and
+$\mc{\zeta}=2\ne\tau(\zeta)=\Omega$, so $\vt^{*}(\zeta)=0$ and $\check\zeta=\zeta$.
+It is at this argument $\zeta$ that \cref{conv:reading} supplies a row outside the
+printed quantifier of Definition~6.2. It gives $\gamma\{0\}=0$ and
+$\gamma\{1\}=\vt(\zeta[0])=\vt(0)=1$. Since $\alpha$ is a countable limit we have
+$\tau(\alpha)=\alpha<\Omega$, and $1<\vt(\Omega)<\gamma<\alpha$, so $x=1$ satisfies the
+hypotheses of Theorem~8.1 of \cite{FDW24} while its conclusion would require
+$\vt(\Omega)\le1$.
+
+The same calculation also tests Lemma~6.4(1) of \cite{FDW24}. Take
+$\xi'=\Omega^2$ and $n=1$. Its collapse $\gamma$ is an epsilon number, hence a limit
+of additively principal ordinals as the lemma requires. Any witness
+$\tilde\xi$ with $\vt(\tilde\xi)=\gamma\{1\}=1$ must be $0$ by injectivity.
+Thus $\tilde\xi^{*}=0$, whereas $(\xi')^{*}=2$ and $(\xi')^{*}\{1\}=1$.
+The lower bounds on $\tilde\xi^{*}$ in (1a) and (1b) both fail.
+In Case~3.2 of the printed proof, $\xi'[1]=\Omega$ has maximal coefficient $1$.
+The asserted inequality $\tilde\xi^{*}\ge(\xi'[1])^{*}$ there reads $0\ge1$.
+Part~(2), cited in \cref{conv:reading}, concerns the entry at index $0$.
+
+The exact step at which the proof of Theorem~8.1 breaks depends slightly on the version of
+\cite{FDW24}. In Case~1.3.3.2 of the proof, $\tau_1=\omega\{1\}=1$,
+$\check\xi[\tau_1]=\Omega<\check\zeta=\Omega^2$, and $\gamma\{1\}=\vt(\check\zeta[\rho]+\delta)$
+has $\rho=\delta=0$.
+\begin{itemize}
+\item In the published journal version (\emph{Ann.\ Pure Appl.\ Logic} \textbf{175} (2024),
+Paper No.~103455), the auxiliary rule at the start of Section~8 (p.~22; cf.\ p.~24,
+footnote~2) sets $\zeta'\{n\}=\zeta'[n]$ when $\tau(\zeta')=\Omega$, giving
+$\check\zeta\{1\}=\check\zeta[1]=\Omega$. The induction step
+$\check\xi[\tau_1]\le\check\zeta\{1\}$ then holds ($\Omega\le\Omega$), whereas the next
+step on p.~23, $\check\zeta\{1\}\le\check\zeta[\rho]$, reads $\Omega\le0$ (the justifying
+sentence on p.~23 recalls the auxiliary rule as $\check\zeta\{n\}=\check\zeta[0]$).
+\item In the final arXiv preprint (\texttt{arXiv:2203.07758v5}), Section~8 (p.~26),
+Case~1.3.3.2 (p.~28), and footnote~2 (p.~29) consistently set $\zeta'\{n\}=\zeta'[0]$ for
+$\tau(\zeta')=\Omega$. Then $\check\zeta\{1\}\le\check\zeta[\rho]$ holds ($0\le0$), whereas
+the induction call $\Omega=\check\xi[\tau_1]\le\check\zeta\{1\}=0$ fails in Case~2.2.1.3
+(p.~29), which writes $\gamma'\{1\}=\Omega^{\eta}\xi+\Omega^{\chi\{1\}}$ at $\gamma'=\Omega^2$
+even though $\chi=2$ is a successor and hence $\tau(\gamma')=\Omega$ gives $\gamma'\{1\}=0$.
+\end{itemize}

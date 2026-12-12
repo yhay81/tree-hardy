@@ -1,0 +1,314 @@
+\section{The ordinal norm and regularity}\label{sec:norm}
+
+All bounds in this paper are controlled by a single ordinal norm. This section defines it,
+proves that the fundamental sequences of \cref{def:seq} are regular with respect to it,
+and isolates the five properties of the fundamental sequences that the later proofs use.
+
+\subsection{The norm}
+
+By \cref{lem:values}\ref{v:order} and \ref{v:onto}, every additively principal ordinal
+$\alpha<\Lam$ equals $\vt(\xi)$ for a unique $\xi<\OmE$, and every base-$\Omega$ digit
+$c_j$ of $\xi$ satisfies $c_j\le\mc{\xi}<\alpha$. Thus the following definition is
+well-founded directly on ordinals, and independent of the choice of upper bound $m$ because
+zero digits do not affect the maximum.
+
+\begin{definition}\label{hardy:norm}
+The \emph{intrinsic ordinal norm} $\onorm{\alpha}\in\N$ is defined by transfinite
+recursion on the ordinal $\alpha$:
+\begin{itemize}
+\item $\onorm{0}\defeq1$;
+\item if $\alpha=\omega^{\eta}+\rho$ with $0<\rho$ and $\alpha<\omega^{\eta+1}$, then
+$\onorm{\alpha}\defeq\onorm{\omega^{\eta}}+\onorm{\rho}$;
+\item if $\alpha=\vt(\xi)<\Lam$ with $\xi=\OmW q+\sum_{j<m}\Omega^{j}c_j<\OmE$, then
+\[
+  \onorm{\alpha}\ \defeq\ 1+\max\Bigl(\{1\}\cup
+  \bigl\{\,\max\bigl(j,\,N_{\mathrm{dig}}(q,c_j)\bigr)\ :\ j<m,\ c_j\ne0\,\bigr\}\Bigr),
+\]
+where $N_{\mathrm{dig}}(q,c)\defeq0$ if $q\ge1$ and $c=1$, and
+$N_{\mathrm{dig}}(q,c)\defeq\onorm{c}$ otherwise;
+\item if $\alpha\ge\Lam$ is additively principal, $\onorm{\alpha}\defeq1$.
+\end{itemize}
+\end{definition}
+
+Note that $\onorm{\alpha}\ge1$ for all $\alpha$, and $\onorm{\alpha}\ge2$ for all
+$0<\alpha<\Lam$. Using $1=\vt(0)$ ($\onorm{1}=2$) and \cref{lem:values}\ref{v:small}, one
+checks immediately that $\onorm{n}=2n$ and $\onorm{\omega^{n}}=\onorm{\vt(n)}=2n+1$ for
+$n\ge1$ (in particular $\onorm{\omega}=3$, $\onorm{\omega^{2}}=5$, and
+$\onorm{\omega^{3}}=7$). Exempting unit digits $c_j=1$ at positive $\OmW$-levels $q\ge1$
+keeps the following norms independent of the level: every $\Th{n}$ ($n\in\N$) has
+$\onorm{\Th{n}}=2$, and for every $k\ge1$ the \emph{markers}
+\[
+  b_k\defeq\vt(\OmW k+\Omega)\qquad\text{and}\qquad b_k^{+}\defeq\vt(\OmW k+\Omega+1)
+\]
+have $\onorm{b_k}=\onorm{b_k^{+}}=2$, while $b_k\cdot\omega=\vt(b_k)$
+(\cref{lem:values}\ref{v:eps}) has $\onorm{b_k\cdot\omega}=1+\onorm{b_k}=3$. By
+\cref{lem:values}\ref{v:order}, $\Th{k}<b_k<b_k\cdot\omega<b_k^{+}<\Th{k+1}$.
+
+Unlike the term norms of \cite{BCW94} and \cite[Definition~5.1]{FDW24}, $N$ is not
+finite-to-one on $[0,\Lam)$: all $\Th{k}$, $b_k$ and $b_k^{+}$ ($k\ge1$) have norm $2$, which is
+why \cref{hardy:regular} fails at $\Lam$ (see the remark after its proof). It is finite-to-one
+on each initial segment $[0,\Th{k})$. There every principal $\alpha=\vt(\xi)<\Th{k}$ has $q<k$
+(if $\xi\ge\OmW k$ with $k\ge1$, then $\mc{(\OmW k)}=\omega\le\mc{\xi}<\vt(\xi)$ gives
+$\Th{k}\le\vt(\xi)$ by \cref{lem:values}\ref{v:order}), and induction on $m$ shows that only
+finitely many $\alpha<\Th{k}$ satisfy $\onorm{\alpha}\le m$: an additively principal
+$\alpha=\vt(\xi)$ with $\onorm{\alpha}\le m$ has its nonzero digits at positions below $m$,
+each equal to $1$ or of norm below $m$, and a Cantor sum of norm at most $m$ has at most $m/2$
+summands, each of norm at most $m-2$. We use the word \emph{norm} for $N$ in this sense.
+
+\begin{lemma}\label{lem:norm-sum}
+For all ordinals $\alpha$ and $\beta$:
+\begin{enumerate}
+\item\label{ns:nat} $\onorm{\alpha\nsum\beta}=\onorm{\alpha}+\onorm{\beta}$ if
+$\alpha,\beta\ne0$, and $\onorm{\alpha\nsum\beta}\le\onorm{\alpha}+\onorm{\beta}$ in general;
+\item\label{ns:sum} $\onorm{\alpha+\beta}\le\onorm{\alpha}+\onorm{\beta}$;
+\item\label{ns:succ} $\onorm{\alpha}<\onorm{\alpha+1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In the Cantor normal form of a nonzero ordinal, expand each coefficient into repeated copies
+of its principal summand. By \cref{hardy:norm}, the norm is the sum of the norms of these
+copies. The natural sum $\alpha\nsum\beta$ collects the copies of $\alpha$ and of $\beta$,
+which gives \ref{ns:nat}. For nonzero $\alpha$ and $\beta$, forming $\alpha+\beta$ drops the
+trailing summands of $\alpha$ whose exponents are smaller than the leading exponent of
+$\beta$ and then appends all summands of $\beta$, which gives \ref{ns:sum}. Appending $1$
+drops no summands and adds $\onorm{1}=2$, which gives \ref{ns:succ}. The cases with a zero
+argument follow from $\onorm{0}=1$.
+\end{proof}
+
+\subsection{Regularity}
+
+\begin{proposition}[Global strict regularity]\label{hardy:regular}
+Let $x\in\N$ and $\alpha<\Lam$.
+\begin{enumerate}
+\item\label{hardy:reg-strict} If $\alpha$ is a limit and $\beta<\alpha$ satisfies
+$\onorm{\beta}\le x$, then $\beta<\alpha\{x\}$.
+\item\label{hardy:reg-gain} If $\beta<\alpha$ satisfies $\onorm{\beta}\le x$, then
+$(\alpha,x)\hto(\beta,y)$ for some $y>x$.
+\end{enumerate}
+\end{proposition}
+
+In \eqref{eq:small-run}, $\onorm{1}=2$ guarantees a visit to $1$ from $(\omega,2)$ with
+increased input: the state is $(1,3)$. The same computation skips $3$, whose norm is $6$.
+
+\begin{proof}
+\ref{hardy:reg-gain} follows from \ref{hardy:reg-strict} by transfinite induction on
+$\alpha$: at a successor $\alpha=\alpha'+1$ the computation steps to $(\alpha',x+1)$
+(hitting $\beta$ with $y=x+1>x$ if $\beta=\alpha'$, and recursing with budget $x+1$ if
+$\beta<\alpha'$), while at a limit $\alpha$ it steps to $(\alpha\{x\},x)$ with
+$\beta<\alpha\{x\}$ by \ref{hardy:reg-strict}. Thus $\beta$ is always entered through a
+successor step, strictly increasing the input.
+
+For \ref{hardy:reg-strict}, proceed by transfinite induction on the limit $\alpha<\Lam$,
+and within each $\alpha$ by strong induction on $m\defeq\onorm{\beta}\le x$ simultaneously
+over all $x\ge m$. If $\beta=0$,
+then $\alpha\{x\}>0$ for $x\ge\onorm{0}=1$ because $(\alpha\{n\})$ is strictly increasing
+from $\alpha\{0\}\ge0$ (\cref{prop:unique}). Suppose $\beta=\omega^{\eta}+\rho$ with
+$\rho>0$ is in the nonprincipal case of \cref{hardy:norm}. Both $\omega^{\eta}$ and $\rho$
+have norm below $m$. In \ref{H2}, write $\alpha=\omega^{\eta'}+\rho'$. If $\eta<\eta'$,
+then $\beta<\omega^{\eta'}\le\alpha\{x\}$. Otherwise $\eta=\eta'$ and $\rho<\rho'$, so
+the outer induction gives $\rho<\rho'\{x\}$. In \ref{H4b} ($U=0$), as in the proof of
+\cref{prop:unique}, \cref{lem:values}\ref{v:eps} yields $\alpha=z\cdot\omega$ with $z<\Lam$
+additively principal (hence $\onorm{z}\ge2$). Write $\beta=z\cdot r+\delta$ with
+$r<\omega$ and $\delta<z$. If $r=0$, then $\beta=\delta<z\le z\cdot x=\alpha\{x\}$ since
+$x\ge1$. If $r\ge1$, the $r$ summands $z$ in the Cantor normal form of $\beta$ contribute
+at least $2r$ to $m=\onorm{\beta}$, so $r+1\le2r\le m\le x$ and
+$\beta<z\cdot(r+1)\le z\cdot x=\alpha\{x\}$. In the remaining subclauses of \ref{H4},
+$\alpha\{x\}$ is additively principal for $x\ge1$. The inner induction puts both
+$\omega^{\eta}$ and $\rho$ below it, and hence also their sum.
+
+If $\beta$ is principal and $\alpha=\omega^{\eta'}+\rho'$ is not, then
+$\beta\le\omega^{\eta'}<\omega^{\eta'}+\rho'\{x\}=\alpha\{x\}$, since $\rho'$ is a limit
+and $x\ge1$. It remains to compare two principal ordinals. Write $\beta=\vt(\xi)<\alpha$.
+Then $m=\onorm{\beta}\ge2$ gives the \emph{principal budget} of $\xi=\OmW q'+\zeta$
+($\zeta<\OmW$): we have $\zeta<\Omega^{m}$ (since every nonzero digit position $j$
+satisfies $j\le m-1$), and every base-$\Omega$ digit $c_j$ of $\zeta$ satisfies either
+$\onorm{c_j}<m$ or ($c_j=1$ and $q'\ge1$). In \ref{H4b}, where $\alpha=z\cdot\omega$ with
+$z$ additively principal, every principal ordinal below $z\cdot\omega$ is at most
+$z=z\cdot1<z\cdot x=\alpha\{x\}$ because $x\ge m\ge2$. In the other subclauses of \ref{H4},
+write $\alpha=\vt(U+g)$ and $\alpha\{x\}=\vt(A_x)$.
+
+First suppose $\xi<A_x$. If $A_x<\Omega$, then $\mc{\xi}=\xi<A_x<\vt(A_x)$. If
+$A_x\ge\Omega$, then $\vt(A_x)$ is an epsilon number. It exceeds the unit digits of $\xi$,
+all finite positions, and the entries $q',\omega$ from its leading term. Each remaining
+digit is below $\beta<\alpha$ and has norm below $m$, so the inner induction hypothesis
+puts it below $\alpha\{x\}$. In both cases \cref{lem:values}\ref{v:order} gives
+$\beta<\vt(A_x)$. We can therefore finish each case by showing either $\xi<A_x$ or
+$\beta<\vt(A_x)$ directly.
+
+In \ref{H4a}, $A_x=U+g\{x\}$. If $\xi<U$, then $\xi<A_x$. If $U\le\xi<U+g$, write
+$\xi=U+a$. Because $a$ is the $0$-digit of $\xi$, either $\onorm{a}<m\le x$ or $a=1$ (in
+which case $\onorm{a}=2\le m\le x$); the outer induction at $g$ gives $a<g\{x\}$ and hence
+$\xi<A_x$. Equality $\xi=U+g$ would give $\beta=\alpha$. If $\xi>U+g$, then $\xi\ge\Omega$:
+otherwise $\mc{(U+g)}=U+g<\xi<\beta$ would imply $\alpha<\beta$. Hence $\beta$ is an
+epsilon number. If a digit of $U$ is at least $\beta$, it persists in $A_x$ and
+$\beta<\vt(A_x)$. Otherwise $\mc{U}<\beta$. Now $g<\beta$ would give $\alpha<\beta$, and
+$g=\beta=\vt(\xi)$ would make $U+g$ fixed. Thus $\beta<g$, and the outer induction gives
+$\beta<g\{x\}<\vt(A_x)$.
+
+In \ref{H4c}--\ref{H4e}, $U\ge\Omega$. For $\xi<U$, compare at the first changed position:
+\begin{itemize}
+\item In \ref{H4c}, $U=\OmW(q+1)$ gives $q'\le q$ and $\zeta<\Omega^m\le\Omega^x$, hence
+$\xi<\OmW q+\Omega^x+z=A_x$.
+\item In \ref{H4d}, write $U=V+\Omega^{d+1}c$. If $\xi\ge V$, its $(d+1)$-digit $a<c$
+satisfies either $\onorm{a}<m\le x$ or $a=1$ ($\onorm{1}=2\le x$). By the outer induction
+$a<c\{x\}$, so $\xi<V+\Omega^{d+1}c\{x\}\le A_x$. If $\xi<V$ this already holds.
+\item In \ref{H4e}, put $D=V+\Omega^{d+1}v$, so $U=D+\Omega^{d+1}$ and
+$A_x=D+\Omega^d F^{x-1}(z)$. For $D\le\xi<U$, let $a$ be its $d$-digit. If $\onorm{a}<m$,
+then $\onorm{a}\le x-1$ and $a<\beta<\alpha$, so inner induction at $\alpha$ with input
+$x-1$ gives $a<\alpha\{x-1\}=F^{x-1}(z)$. In the exceptional case $a=1$ with $q'\ge1$, we
+have $\OmW\le\xi<V+\Omega^{d+1}(v+1)$, which forces $V\ge\OmW$ since $v<\Omega$; hence
+$D\ge\OmW$, so $F^{x-1}(z)$ is an epsilon number (as $x-1\ge1$) and exceeds $1=a$. Thus
+$\xi<A_x$ in either case, and this also holds for $\xi<D$.
+\end{itemize}
+
+It remains to treat $\xi\ge U$ in \ref{H4c}--\ref{H4e}. Here $\beta$ is an epsilon number,
+and $\xi=U+g$ would give $\beta=\alpha$. For $g>0$, the seed $z$ is a digit of $A_1$ in
+each clause, so $z<\alpha\{1\}\le\alpha\{x\}$. Suppose first $\mc{U}<\beta$. We claim
+$\beta\le z$. For $U\le\xi<U+g$, write $\xi=U+a$. If $g=v+1$, then $a\le v$ and
+$\mc{(U+a)}\le\mc{(U+v)}<\vt(U+v)=z$, giving $\beta\le z$ by
+\cref{lem:values}\ref{v:order}. If $g$ is a fixed limit tail, then by definition of being
+fixed we have $\mc{U}<g$ and $g=\vt(\gamma)$ for some $\gamma>U+g>\xi$; since $a<g$,
+$\mc{\xi}<g$ and \cref{lem:values}\ref{v:order} gives $\beta<g=z$. For $\xi>U+g$, if
+$\beta>z$ then $g<\beta$ (obvious if $g=0$ or $g=z$; if $g=v+1$ then $v<z<\beta$ and
+$\beta$ is a limit, so $v+1<\beta$), whence $\mc{(U+g)}<\beta$, contradicting $\beta<\alpha$
+by \cref{lem:values}\ref{v:order}. This proves the claim. It excludes $g=0$ (since then
+$z=0<\beta$) and gives $\beta\le z<\alpha\{x\}$ for $g>0$.
+
+Finally suppose $\mc{U}\ge\beta$. This cannot occur in \ref{H4c}, where $\mc{U}=\omega$ and
+$\beta$ is an epsilon number. In \ref{H4d} and \ref{H4e}, any digit of $V$ at least $\beta$
+persists in $A_x$, giving $\beta<\vt(A_x)$. We may thus assume $\mc{V}<\beta$ and the
+coefficient at $d+1$ is at least $\beta$. For the successor coefficient $v+1$ in \ref{H4e},
+$\beta$ is a limit, so $\beta\le v<\vt(A_x)$. For the limit coefficient $c$ in \ref{H4d}, if
+$\beta<c$ the outer induction gives $\beta<c\{x\}<\vt(A_x)$. If $\beta=c$ and $g>0$, then
+$c<z$ by the definition of the seed (for $g=v+1$, $c$ is a digit of $U+v$; for $g$ fixed,
+$c\le\mc{U}<g=z$). If $\beta=c$ and $g=0$, then $\xi>U$ because $\beta<\alpha=\vt(U)$. Thus
+$c=\vt(\xi)$ and $\mc{V}<c$ witness that $U$ is fixed. This is exactly the case in which
+\ref{H4d} sets $z'=c$, giving $\beta=c<\vt(A_x)$ through its last digit.
+\end{proof}
+
+\begin{corollary}\label{cor:cofinal}
+For every limit $\alpha\le\Lam$, the sequence $(\alpha\{n\})_{n\in\N}$ is cofinal in
+$\alpha$.
+\end{corollary}
+
+\begin{proof}
+For $\alpha<\Lam$ and $\beta<\alpha$, \cref{hardy:regular}\ref{hardy:reg-strict} gives
+$\beta<\alpha\{\onorm{\beta}\}$; its proof uses only \cref{lem:values} and the inequalities
+$\alpha\{n\}<\alpha\{n+1\}<\alpha$ of \cref{prop:unique}. At $\Lam$, cofinality follows
+from \ref{H3} and \cref{lem:values}\ref{v:order}.
+\end{proof}
+
+Notice that \cref{hardy:regular}\ref{hardy:reg-strict} requires $\alpha<\Lam$: at
+$\alpha=\Lam$, for each $x\ge2$ the marker $b_x$ has $\onorm{b_x}=2$ while
+$b_x>\Th{x}=\Lam\{x\}$.
+
+\subsection{The linear norm step}
+
+\begin{lemma}[Linear norm step]\label{lem:norm-step}
+For every limit $\alpha<\Lam$ and every $x\in\N$,
+\[
+  \onorm{\alpha\{x\}}\ \le\ (x+2)\onorm{\alpha}+x+4.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $x$ and put $p(m)\defeq(x+2)m+x+4$. Proceed by transfinite induction on $\alpha<\Lam$.
+For \ref{H2}, \cref{lem:norm-sum}\ref{ns:sum} and induction on the tail give
+$\onorm{\mathrm{head}+\mathrm{tail}\{x\}}\le\onorm{\mathrm{head}}+\onorm{\mathrm{tail}\{x\}}
+\le\onorm{\mathrm{head}}+p(\onorm{\mathrm{tail}})\le p(\onorm{\alpha})$
+(including $\mathrm{tail}\{x\}=0$). For an additively principal limit $\alpha=\vt(\xi)<\Lam$
+($\xi=U+g$) of norm $m\defeq\onorm{\alpha}\ge2$, every digit $c_j$ of $\xi$ satisfies
+$\onorm{c_j}\le m$ (with strict inequality $\onorm{c_j}\le m-1$ whenever $c_j$ is a limit,
+since $c_j\ne1$). By \cref{lem:norm-sum}\ref{ns:succ}, when $g=v+1$ we have
+$\onorm{v}<\onorm{g}\le m$, so the seed $z$ in \ref{H4} always satisfies $\onorm{z}\le m+1$.
+Checking the subclauses of \ref{H4}:
+\begin{itemize}
+\item \ref{H4b} ($U=0$): repeated application of \cref{lem:norm-sum}\ref{ns:sum} gives
+$\onorm{z\cdot x}\le x\onorm{z}+1\le x(m+1)+1\le p(m)$;
+\item \ref{H4c} ($U=\OmW(q+1)$): $\vt(\OmW q+\Omega^{x}+z)$ has nonzero digits only at
+positions $\le x$. For $x>0$ its only possible nonzero digits below $\OmW$ are $1$ at $j=x$
+and $z$ at $j=0$. For $x=0$ the units digit is $1+z$, of norm at most $2+\onorm{z}$. In
+both cases the resulting norm is at most $m+x+4\le p(m)$;
+\item \ref{H4a} and \ref{H4d}: the limit digit $g$ or $c$ has norm $\le m-1$, so its
+replacement has norm at most $p(m-1)$ by induction. In \ref{H4d} the units digit $z'$ is
+either $z$ or the original digit $c$, hence $\onorm{z'}\le m+1$ in both cases. The unchanged
+digits have norm at most $m$, and no higher exponent is introduced. The new collapse
+therefore has norm at most $1+\max\{m+1,p(m-1)\}\le p(m)$;
+\item \ref{H4e} ($U=V+\Omega^{d+1}(v+1)$): for $u<\Omega$, the argument of
+$F(u)=\vt(V+\Omega^{d+1}v+\Omega^{d}u)$ has $u$ as its digit at $d$. The exponent $d+1$ is
+below $m$, $\onorm{v}<m$, and the higher digits of $V$ have norm at most $m$. Taking the
+maximum in \cref{hardy:norm} gives $\onorm{F(u)}\le1+\max\{m,\onorm{u}\}$. The seed and
+all collapse values are below $\Omega$, so induction yields $\onorm{F^{r}(z)}\le m+r+1$
+and hence $\onorm{F^{x}(z)}\le m+x+1\le p(m)$.\qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Five properties of the fundamental sequences}\label{ss:goodfs}
+
+We use the finite fast-growing hierarchy $(f_d)_{d\in\N}$ defined by $f_0(m)\defeq m+1$ and
+$f_{d+1}(m)\defeq f_d^{\,m}(m)$ (so $f_1(m)=2m$, $f_2(m)=2^{m}m$, $f_3(m)=f_2^{\,m}(m)$).
+For the canonical fundamental-sequence system of \cref{def:seq}, whenever
+$\gamma=\omega^{e}\cdot v$ and $0<a\le\omega^{e}$ with $\gamma+a<\Lam$, repeated
+application of \ref{H2} gives $(\gamma+\lambda)\{n\}=\gamma+\lambda\{n\}$ for every limit
+$\lambda\le a$, and hence
+\begin{equation}\label{hardy:eq-tail}
+  (\gamma+a,n)\ \hto\ \bigl(\gamma,\Hh{a}(n)\bigr).
+\end{equation}
+For $d\in\N$, clause \ref{H4b} at $\omega^{d+1}=\vt(d+1)$ gives
+$(\omega^{d+1})\{n\}=\omega^d\cdot n$ and hence $\Hh{\omega^{d}}=f_d$ by induction on $d$;
+combining this with \eqref{hardy:eq-tail} yields
+$\Hh{\omega^{d}\cdot\alpha+\omega^{d}}(x)=\Hh{\omega^{d}\cdot\alpha}(f_d(x))$ whenever
+$\omega^{d}\cdot\alpha<\Lam$. Likewise, for every epsilon number $e=\vt(\xi)<\Lam$
+($\Omega\le\xi<\OmE$), \cref{lem:values}\ref{v:eps} gives $e\cdot\omega=\vt(e)<\Lam$ with
+$e$ fixed (witness $\xi>e$) and seed $e$, so \ref{H4b} gives $(e\cdot\omega)\{n\}=e\cdot n$
+and \eqref{hardy:eq-tail} yields $\Hh{e\cdot\omega}(n)=\Hh{e}^{\,n}(n)$.
+
+These identities, the linear norm step, and regularity are everything that our upper and
+lower bounds require of the fundamental sequences.
+
+\begin{definition}[Five-axiom interface $\mathsf{GoodFS}$]\label{def:goodfs}
+A fundamental-sequence system $s$ on $[0,\Lam]$ (assigning $\alpha\{n\}_s<\alpha$ to every
+limit $\alpha\le\Lam$, with Hardy functions $\Hh{\alpha}^{s}$ defined by \eqref{eq:hardy})
+satisfies $\mathsf{GoodFS}$ if:
+\begin{enumerate}[label=\textup{(G\arabic*)}]
+\item\label{G1} \emph{Top diagonal}: $\Lam\{n\}_s=\Th{n}$ for all $n\in\N$.
+\item\label{G2} \emph{Linear norm step}: $\onorm{\alpha\{n\}_s}\le(n+2)\onorm{\alpha}+n+4$
+for every limit $\alpha<\Lam$ and every $n\in\N$.
+\item\label{G3} \emph{Regularity in Hardy-hit form}: whenever $\beta<\alpha<\Lam$ and
+$\onorm{\beta}\le x$, there exists $w>x$ such that $\Hh{\alpha}^{s}(x)=\Hh{\beta}^{s}(w)$.
+\item\label{G4} \emph{Additive $\omega^{d}$-padding}: whenever $d\in\N$ and
+$\omega^{d}\cdot\alpha<\Lam$, $\Hh{\omega^{d}\cdot\alpha+\omega^{d}}^{s}(x)=
+\Hh{\omega^{d}\cdot\alpha}^{s}(f_d(x))$ for all $x\in\N$.
+\item\label{G5} \emph{Epsilon iteration}: whenever $e<\Lam$ satisfies $\omega^{e}=e$,
+$\Hh{e\cdot\omega}^{s}(n)=(\Hh{e}^{s})^{n}(n)$ for all $n\in\N$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}\label{prop:canonical-goodfs}
+The fundamental sequences of \cref{def:seq} satisfy \ref{G1}--\ref{G5}.
+\end{proposition}
+
+\begin{proof}
+\ref{G1} is \ref{H3}, \ref{G2} is \cref{lem:norm-step}, and \ref{G3} is
+\cref{hardy:regular}\ref{hardy:reg-gain}, since $(\alpha,x)\hto(\beta,y)$ implies
+$\Hh{\alpha}(x)=\Hh{\beta}(y)$. \ref{G4} and \ref{G5} were derived before
+\cref{def:goodfs}.
+\end{proof}
+
+Specializing \ref{G4} to $\alpha=0$ gives $\Hh{\omega^{d}}^{s}=f_d$ for every
+$\mathsf{GoodFS}$ system $s$. The interface abstracts our norm-based proofs; it is not a
+classification of natural fundamental-sequence systems. A uniform shift
+$\alpha\{n\}\mapsto\alpha\{n+c\}$ with $c\ge1$ violates \ref{G4}, since it gives
+$\Hh{\omega}(x)=2x+c$, and we do not claim that unrelated systems (such as Wilken's
+localization \cite{Wilken26} or Buchholz's norm-based assignments \cite{Buchholz03})
+satisfy \ref{G1}--\ref{G5}.
+
+\begin{remark}[Other fundamental sequences]\label{rem:goodfs}
+\Cref{thm:main,thm:true-residual,cor:minimality} hold for every $\mathsf{GoodFS}$ system
+$s$, with $\Hh{\alpha}^{s}$ in place of $\Hh{\alpha}$; the only exception is the value
+$\Hh{\Th{k}}(1)=2$ in \cref{cor:minimality}\ref{win:level}. The proofs below are written for
+an arbitrary system $s$, and each bound assumes only the properties that it names
+(\cref{tab:lean} lists them). \Cref{sec:fdw} gives a second $\mathsf{GoodFS}$ system, which
+differs from \cref{def:seq} only in the iteration \ref{H4e}.
+\end{remark}

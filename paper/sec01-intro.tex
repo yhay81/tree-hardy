@@ -17,66 +17,101 @@ blue tree with an edge. Thus $\TREE(2)=3$ (the value $2$ printed in
 A Hardy computation keeps track of an ordinal and a natural number. At a successor
 ordinal it moves to the predecessor and adds one to the number. At a limit ordinal
 the number selects the next ordinal from a prescribed sequence. At $\omega$, for
-example, input $3$ selects ordinal $3$. Three successor steps then give
-$\Hh{\omega}(3)=\Hh{3}(3)=\Hh{2}(4)=\Hh{1}(5)=\Hh{0}(6)=6$.
+example, input $2$ selects ordinal $2$, so $\Hh{\omega}(2)=\Hh{2}(2)=\Hh{1}(3)=\Hh{0}(4)=4$.
 
 For trees on $k\ge1$ labels, identify trees that embed into one another. The largest
 order type of a well-order extending the resulting embedding order is its \emph{maximal
-order type}, denoted by $\Th{k}$. In collapse notation, $\Th{k}=\vt(\OmW k)$ for $k\ge1$
-and $\Lam=\sup_{k\ge1}\Th{k}=\vt(\OmE)$. \Cref{upper:bounding} (with $\ot{\nT{k}}=\Th{k}$
-from \eqref{upper:eq-exact}) already bounds the maximal order type of unordered $k$-label
-trees above by $\Th{k}$ directly, as does Schmidt's calculation for ordered trees upon
-fixing a child ordering \cite[Theorem~1.79 and the discussion following it]{VanDerMeeren15}.
-Conversely, \cref{lower:code}\ref{lower:code-order} maps the ordinals below $\vt(\OmW k)$
-into unordered $k$-label trees and reflects their order. See also \cite{Schmidt79,SvdMW20}.
+order type}, denoted by $\Th{k}$. In the collapse notation of \cref{ss:collapse},
+$\Th{k}=\vt(\OmW k)$ for $k\ge1$, and $\Lam=\sup_{k\ge1}\Th{k}=\vt(\OmE)$.
+\Cref{upper:bounding} (with $\ot{\nT{k}}=\Th{k}$ from \eqref{upper:eq-exact}) bounds the
+maximal order type of unordered $k$-label trees above by $\Th{k}$, as does Schmidt's
+calculation for ordered trees upon fixing a child ordering
+\cite[Theorem~1.79 and the discussion following it]{VanDerMeeren15}. Conversely,
+\cref{lower:code}\ref{lower:code-order} maps the ordinals below $\vt(\OmW k)$ into unordered
+$k$-label trees and reflects their order. See also \cite{Schmidt79,SvdMW20}.
 
-Fix the fundamental sequences of \cref{def:seq,conv:reading}. Our first result places every
-value of $\Hh{\Th{k}}$ on the interval $[2,\TREE(k+1)]$ strictly between two consecutive
-values of $\TREE$: for every $k\ge1$,
-\begin{equation}\label{eq:intro-sep}
-  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2)\qquad(2\le x\le\TREE(k+1)).
-\end{equation}
-Thus $k+2$ is the least number of labels $m$ with $\TREE(m)\ge\Hh{\Th{k}}(x)$ throughout this
-interval. The case $k=1$ is included: $\Th{1}$ is the small Veblen ordinal, $\TREE(2)=3$, and
-in fact $\Hh{\Th{1}}(x)<\TREE(3)$ for all $x\le15$. Taking $x=k$ and using $\Lam\{k\}=\Th{k}$
-gives $\Hh{\Lam}(n-2)<\TREE(n)<\Hh{\Lam}(n-1)$ for all $n\ge3$; at $n=3$ the lower bound reads
-$\Hh{\Lam}(1)=2<\TREE(3)$.
+We fix the fundamental sequences of \cref{def:seq}. Our first result places
+every value of $\Hh{\Th{k}}$ on the interval $[2,\TREE(k+1)]$ strictly between two
+consecutive values of $\TREE$.
 
-By \eqref{eq:intro-sep}, passing from $k+1$ to $k+2$ labels costs one evaluation of a Hardy
+\begin{mainthm}\label{thm:main}
+\begin{enumerate}
+\item\label{main:window} For every $k\ge1$ and all $2\le x\le\TREE(k+1)$,
+\[
+  \TREE(k+1)\ <\ \Hh{\Th{k}}(x)\ <\ \TREE(k+2).
+\]
+The left inequality holds for every $x\ge2$, and $\Hh{\Th{1}}(x)<\TREE(3)$ holds for every
+$x\le15$.
+\item\label{main:diag} For every $n\ge3$,
+\[
+  \Hh{\Lam}(n-2)\ <\ \TREE(n)\ <\ \Hh{\Lam}(n-1).
+\]
+\end{enumerate}
+\end{mainthm}
+
+The case $k=1$ is included: $\Th{1}$ is the small Veblen ordinal and $\TREE(2)=3$. Part
+\ref{main:diag} is the diagonal of \ref{main:window}, since $\Lam\{n\}=\Th{n}$. By
+\ref{main:window}, passing from $k+1$ to $k+2$ labels costs one evaluation of a Hardy
 function whose index lies between $\Th{k}$ and $\Th{k+1}$. Our second result locates that
 index. Put
 \[
-  \sigma_k=\vt(\OmW k+\Th{k})\qquad\text{and}\qquad\tau_k=\vt(\OmW k+\Th{k}^{\omega}),
+  \sigma_k\defeq\vt(\OmW k+\Th{k})\qquad\text{and}\qquad\tau_k\defeq\vt(\OmW k+\Th{k}^{\omega}),
 \]
-so that $\Th{k}<\sigma_k<\tau_k<\Th{k+1}$. For every $k\ge2$,
-\begin{equation}\label{eq:intro-window}
-  \Hh{\sigma_k}(x)\ <\ \TREE(k+2)\ <\ \Hh{\tau_k}(w)\qquad(x\le\TREE(k+1),\ w\ge7),
-\end{equation}
-in particular at $x=w=\TREE(k+1)$, and the upper bound also holds for $k=1$. The two indices
-come from the second tree of a bad sequence. The first tree must be a leaf, and its label
-cannot recur. The next tree has at most two vertices. If it has root label $a$ and one child
-of label $b$, the trees that avoid it form a quasi-order whose maximal order type is at most
-$\sigma_k$ when $a\ne b$ and at most $\tau_k$ when $a=b$ (\cref{upper:rem-mot}). We do not
-know whether the lower bound in \eqref{eq:intro-window} extends from $\sigma_k$ to $\tau_k$.
+so that $\Th{k}<\sigma_k<\tau_k<\Th{k+1}$.
+
+\begin{mainthm}\label{thm:true-residual}
+\begin{enumerate}
+\item\label{tr:lower} For every $k\ge2$ and every $x\le\TREE(k+1)$,
+$\Hh{\sigma_k}(x)<\TREE(k+2)$.
+\item\label{tr:upper} For every $k\ge1$ and every $w\ge7$, $\TREE(k+2)<\Hh{\tau_k}(w)$.
+\end{enumerate}
+In particular, for every $k\ge2$,
+\[
+  \Hh{\sigma_k}\bigl(\TREE(k+1)\bigr)\ <\ \TREE(k+2)\ <\ \Hh{\tau_k}\bigl(\TREE(k+1)\bigr).
+\]
+\end{mainthm}
+
+The two indices come from the second tree of a bad sequence. The first tree must be a leaf,
+and its label cannot recur. The next tree has at most two vertices. If it has root label $a$
+and one child of label $b$, the trees that avoid it form a quasi-order whose maximal order
+type is at most $\sigma_k$ when $a\ne b$ and at most $\tau_k$ when $a=b$
+(\cref{upper:rem-mot}). We do not know whether \ref{tr:lower} extends from $\sigma_k$ to
+$\tau_k$.
+
+\begin{maincor}\label{cor:minimality}
+\begin{enumerate}
+\item\label{win:level} For every $k\ge1$ and every $2\le x\le\TREE(k+1)$, the least $m$ with
+$\Hh{\Th{k}}(x)\le\TREE(m)$ is $k+2$. Moreover $\Hh{\Th{k}}(1)=2$ for every $k\in\N$.
+\item\label{win:minimality} For every $\alpha<\Lam$ there exists $N$ such that, for every
+$n\ge N$ and every $x\le\Hh{\Lam}(n-3)$, we have $\Hh{\alpha}(x)<\TREE(n)$.
+\end{enumerate}
+\end{maincor}
+
+Taking $x=n$ in \ref{win:minimality} gives $\Hh{\alpha}(n)<\TREE(n)$ eventually for each
+$\alpha<\Lam$, so $\Lam$ is the least index whose Hardy function eventually dominates
+$\TREE$ at the same input.
+
+\subsection{Methods}
 
 On the upper side, a residual map sends the trees avoiding a given tree into a mixed-arity
 quasi-order of smaller rank without increasing an intrinsic weight (\cref{upper:bounding}),
 so the linear size bound survives every iteration. A single ordinal norm and a regularity
 property of the fundamental sequences then turn the descent of ranks into a Hardy bound
-(\cref{hardy:nqo-bound}). On the lower side, an order-reflecting code uses $k$ data labels,
-one more label serves as a clock, and a fresh initial leaf brings the total to $k+2$. For
-$k=1$, an explicit $16$-tree opening in $\Tr{2}$ followed by a one-label clock block yields
-$f_3(\Hh{\Th{1}}(x)+8)<\TREE(3)$ for all $x\le15$ (\cref{lower:three}); for $k\ge2$,
-inserting an amplifier block after the opening supplies enough vertices to encode the run
-starting even at $x=\TREE(k+1)$ (\cref{lower:amp}).
+(\cref{hardy:regular,hardy:nqo-bound}). On the lower side, an order-reflecting code uses $k$
+data labels, one more label serves as a clock, and a fresh initial leaf brings the total to
+$k+2$. For $k=1$, an explicit $16$-tree opening in $\Tr{2}$ followed by a one-label clock
+block gives the lower bound at $\TREE(3)$ (\cref{lower:three}); for $k\ge2$, an amplifier
+block after the opening supplies enough vertices to start the computation even at
+$x=\TREE(k+1)$ (\cref{lower:amp}). \Cref{thm:true-residual} refines both sides through the
+second tree; its proofs are given in outline in \cref{sec:window} and formalized in full.
 
-The comparison \eqref{eq:intro-sep} uses only rows strictly below $\Lam$. Changing the top
-row therefore preserves it but can move the least endpoint input reaching $\TREE(n)$
-(\cref{rem:stability}). Both results hold for every system of fundamental sequences
-satisfying five hypotheses extracted from the proofs (\cref{def:goodfs}), with the statement
-at $\Lam$ then for $n\ge4$.
+All three results hold for every system of fundamental sequences with five properties
+extracted from the proofs (\cref{def:goodfs,rem:goodfs}), and each proof below assumes only
+the properties that it names. Part \ref{main:window} of \cref{thm:main} involves only rows
+strictly below $\Lam$; changing the top row preserves it but can move the least input at
+which $\Hh{\Lam}$ reaches $\TREE(n)$ (\cref{rem:stability}).
 
-\subsection{Previous bounds and the choice of fundamental sequences}
+\subsection{Previous bounds}
 
 For one label the maximal order type $\Th{1}$ is the small Veblen ordinal
 \cite{Veblen08,Schuette77}. Over $\mathsf{ACA}_0$, Kruskal's theorem for unlabeled
@@ -108,32 +143,27 @@ to bad tree sequences and applying a Hardy bound from \cite{BCW94}.
 Deedlit\footnote{Deedlit, answer to \emph{Where does TREE($n$) sit on the fast growing
 hierarchy?}, Mathematics Stack Exchange, 8~October 2016,
 \url{https://math.stackexchange.com/a/1959090}.} proposed $\Lam$ as the fast-growing
-level of $\TREE$, sketched a lower
-bound using tree-size fundamental sequences, and allowed a linear input rescaling or a
-higher ordinal index on the upper side. \Cref{thm:true-residual}\ref{tr:step} specifies
-both bounds at the same input $\TREE(k+1)$. Wainer \cite[\S5]{Wainer10} used bad
-computation sequences for the miniaturized Kruskal theorem with a gap condition and a
-variable size allowance. Friedman and Weiermann \cite[Theorem~6]{FW23} established
-finiteness and unprovability results for bounded-value term sequences including
-unordered homeomorphic embedding.
+level of $\TREE$, sketched a lower bound using tree-size fundamental sequences, and allowed
+a linear input rescaling or a higher ordinal index on the upper side.
+\Cref{thm:main}\ref{main:diag} gives both bounds at $\Lam$ with adjacent inputs, and
+\cref{thm:true-residual} gives both bounds below $\Th{k+1}$ at the same input
+$\TREE(k+1)$. Wainer \cite[\S5]{Wainer10} used bad computation sequences for the
+miniaturized Kruskal theorem with a gap condition and a variable size allowance. Friedman
+and Weiermann \cite[Theorem~6]{FW23} established finiteness and unprovability results for
+bounded-value term sequences including unordered homeomorphic embedding.
 
-Definition~6.2 of Fern\'andez-Duque and Weiermann \cite{FDW24} restricts its collapse
-argument to ordinals of countable terminal part. For arguments of terminal part $\Omega$
-we adopt the zero-based iteration (\cref{conv:reading}) stated explicitly in
-\cite[Definition~6.5(iii)(c)]{FMW26}. Under this convention the index-$1$ Bachmann
-inequality of \cite[Theorem~8.1]{FDW24} fails at every $\Th{q+1}$ (\cref{prop:overshoot}).
-The example at $q=i=0$ also contradicts Lemma~6.4(1) of \cite{FDW24} (\cref{app:fdw}); shifting only the
-$\tau=\Omega$ iteration by one step removes it while keeping all five hypotheses of
-\cref{def:goodfs} (proved directly in \cref{hardy:shift-omega}). Our bounds
-use the strict regularity estimate of \cref{hardy:regular}. \Cref{cor:extension} treats
-larger collapse domains, \cref{rem:stability} treats changes of the top row and index shifts, and
-\cref{def:goodfs} isolates sufficient hypotheses extracted from our norm-based proofs.
+Definition~6.2 of Fern\'andez-Duque and Weiermann \cite{FDW24} defines the fundamental
+sequences of collapses only for arguments of countable terminal part; for the remaining
+arguments we adopt the zero-based iteration stated in \cite[Definition~6.5(iii)(c)]{FMW26}
+(\cref{conv:reading}). Under this convention the index-$1$ Bachmann inequality of
+\cite[Theorem~8.1]{FDW24} fails at every $\Th{k+1}$, and shifting only this iteration by
+one step removes the failure while keeping all our results (\cref{sec:fdw}); our proofs use
+regularity in place of the Bachmann property.
 
-\Cref{sec:theorem} states the definitions, main theorems, and relation to
-\cite{FDW24} with complete proofs of the basic ordinal and fundamental-sequence properties.
-\Cref{sec:outline} outlines the proofs. \Cref{sec:upper,sec:hardy} prove the upper bound and
-axiomatic descent theorems, and \cref{sec:lower} proves the lower bound and stability
-corollaries. \Cref{sec:formal} identifies the main results and their hypotheses in the Lean~4 formalization
-\cite{Lean4,mathlib20}, documents the specification and axiom audit, and states the AI
-disclosure. \Cref{app:fdw} traces the counterexample of \cref{prop:overshoot} through the proofs
-of \cite{FDW24}.
+\Cref{sec:prelim} fixes the trees, the collapse, and the fundamental sequences.
+\Cref{sec:norm} introduces the ordinal norm, proves regularity, and isolates the five
+properties of the fundamental sequences used later. \Cref{sec:upper,sec:lower} prove the
+upper and lower bounds and derive \cref{thm:main,cor:minimality}. \Cref{sec:window} proves
+\cref{thm:true-residual}, \cref{sec:fdw} compares our fundamental sequences with those of
+\cite{FDW24}, and \cref{sec:formal} describes the Lean~4 formalization
+\cite{Lean4,mathlib20}.

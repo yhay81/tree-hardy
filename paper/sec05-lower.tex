@@ -1,0 +1,628 @@
+\section{The lower bound}\label{sec:lower}
+
+This section proves the lower bounds of \cref{thm:main} and then derives \cref{thm:main}
+and \cref{cor:minimality}. Fix $k\ge1$. We convert a Hardy computation below $\Th{k}$ into
+a $0$-controlled bad sequence in $\Tr{k+2}$: labels $0,\dots,k-1$ (the \emph{data labels})
+encode the states directly from ordinals (\cref{lower:ss-names,lower:ss-codes}); label $k$
+(the \emph{clock}) paces them until they fit the linear vertex bound
+(\cref{lower:ss-clock,lower:ss-one}); and label $k+1$ is used only in the first leaf. An
+opening supplies the vertex allowance that the clock needs (\cref{lower:ss-opening}).
+Throughout, $s$ is a system of fundamental sequences on $[0,\Lam]$, and each result names
+the properties of \cref{def:goodfs} that it assumes.
+
+\subsection{Norm growth along computations}\label{lower:ss-names}
+
+Let $\alpha_0>\dots>\alpha_{m-1}=0$ be the full list of states of the computation of
+$\Hh{\alpha}^{s}(x)$ (\cref{def:hits}). There are $m-1$ transitions, and only successor
+transitions increase the input, each by one. Thus
+\begin{equation}\label{lower:eq-states}
+  \Hh{\alpha}^{s}(x)\ <\ x+m,
+\end{equation}
+and the input at state $\alpha_j$ is at most $x+j$.
+
+\begin{lemma}\label{lower:names}
+Set $\nu(0)\defeq6$ and $\nu(y+1)\defeq(y+4)\nu(y)+y+6$. Let $s$ satisfy \ref{G2}, let
+$\alpha<\Lam$, and let $\alpha_0>\dots>\alpha_{m-1}$ be the states of the computation of
+$\Hh{\alpha}^{s}(x)$. If $x\le y+2$ and $\onorm{\alpha}\le\nu(y)$, then
+$\onorm{\alpha_j}\le\nu(y+j)$ for all $j<m$. Moreover $y+6\le\nu(y)\le2^{(y+3)^2}$ for all
+$y\in\N$.
+\end{lemma}
+
+\begin{proof}
+The input at $\alpha_j$ is at most $x+j\le y+j+2$. At a successor step from
+$\alpha_j=\beta+1$ to $\alpha_{j+1}=\beta$, \cref{lem:norm-sum}\ref{ns:succ} gives
+$\onorm{\beta}<\onorm{\beta+1}$. At a limit step, \ref{G2} bounds the next norm by
+$(y+j+4)\onorm{\alpha_j}+y+j+6$. Since $\nu$ is increasing, induction on $j$ gives
+$\onorm{\alpha_j}\le\nu(y+j)$. Induction on $y$ gives $y+6\le\nu(y)$, hence
+$\nu(y+1)\le(y+5)\nu(y)$; since $y+5\le2^{2y+7}$ and $(y+3)^2+2y+7=(y+4)^2$, induction also
+gives $\nu(y)\le2^{(y+3)^2}$.
+\end{proof}
+
+\subsection{The tree code}\label{lower:ss-codes}
+
+A tree embedding may permute children, but the order of the base-$\Omega$ digits matters.
+For fixed arity, Van der Meeren \cite[Lemma~2.5 and Theorem~2.6]{VanDerMeeren15}
+records the natural sums of successive digit prefixes to recover this order.
+To retain it, we store successive prefixes of the digit list. Each prefix tree embeds into
+the next, so a match of two equal-length lists of prefixes compares them position by
+position. Two extra leaves distinguish a principal root from the binary root for a Cantor
+sum. For $k\ge1$ and $\alpha<\Lam$, the resulting code $\psi_k(\alpha)\in\Tr{k}$ is
+defined by transfinite recursion:
+\begin{itemize}
+\item $\psi_k(0)\defeq\lf{0}$;
+\item if $\alpha=\omega^{\eta}+\rho$ with $\rho\ne0$ and $\alpha<\omega^{\eta+1}$, set
+$\psi_k(\alpha)\defeq\nd{0}{\psi_k(\omega^{\eta}),\,\psi_k(\rho)}$;
+\item if $\alpha=\vt(\xi)<\Lam$ (\cref{lem:values}\ref{v:onto}), write
+$\xi=\OmW q+\Omega^{d}c_d+\dots+\Omega c_1+c_0$ uniquely with either $d=0$ or $c_d\ne0$
+(the canonical base-$\Omega$ digits of $\xi\bmod\OmW$), let $P_d,\dots,P_0$ be the
+left-to-right binary sums of $\psi_k(c_d),\dots,\psi_k(c_0)$ formed with
+$\nd{0}{\cdot,\cdot}$ (so $P_d=\psi_k(c_d)$ and $P_{j-1}=\nd{0}{P_j,\psi_k(c_{j-1})}$),
+and set
+\[
+  \psi_k(\alpha)\defeq\nd{b}{\lf{0},\,\lf{0},\,P_d,\dots,P_0},\qquad
+  b\defeq\begin{cases}q&\text{if }q<k,\\ 0&\text{otherwise.}\end{cases}
+\]
+\end{itemize}
+Every recursive call is on a strictly smaller ordinal ($\omega^{\eta}<\alpha$,
+$\rho<\alpha$, or $c_j\le\mc{\xi}<\alpha$). By immediate induction,
+$\lf{0}\emb\psi_k(\gamma)$ for every $\gamma<\Lam$, so the $d+3\ge3$ children of
+$\psi_k(\vt(\xi))$ form an $\emb$-chain $\lf{0}\emb\lf{0}\emb P_d\emb\dots\emb P_0$. An
+embedding is injective on vertices (\cref{def:emb}), so $s\emb t$ implies
+$\size{s}\le\size{t}$. Two elementary tree lemmas recover digit embeddings directly from
+partial sums:
+\begin{itemize}
+\item \emph{Chain pigeonhole}: if $a_0\emb\dots\emb a_{r-1}$ and
+$b_0\emb\dots\emb b_{r-1}$ are $\emb$-chains of equal length and
+$f\colon\{0,\dots,r-1\}\to\{0,\dots,r-1\}$ is injective with $a_j\emb b_{f(j)}$ for all
+$j$, then $a_i\emb b_i$ for every $i$: since $\size{\{j\ge i\}}=r-i>\size{\{m>i\}}$, some
+$j\ge i$ satisfies $f(j)\le i$, giving $a_i\emb a_j\emb b_{f(j)}\emb b_i$.
+\item \emph{Binary-node cancellation}: suppose $\nd{0}{A,B'}\emb\nd{0}{A,B}$. If the
+source embeds into a child, vertex count rules out $A$, leaving
+$B'\emb\nd{0}{A,B'}\emb B$. At a root match, $B'$ is paired with $B$ directly or the
+children are swapped, giving $B'\emb A\emb B$. Thus $B'\emb B$ in every case.
+\end{itemize}
+
+\begin{lemma}\label{lower:code}
+Let $k\ge1$, and set $S(0)\defeq1$, $S(n+1)\defeq(n+4)^{3}(S(n)+4)$ (so
+$S(y)\le 2^{4(y+4)^2}$).
+\begin{enumerate}
+\item\label{lower:code-order} If $\alpha,\beta<\Th{k}$ and
+$\psi_k(\beta)\emb\psi_k(\alpha)$, then $\beta\le\alpha$; in particular,
+$\alpha<\beta<\Th{k}$ implies $\psi_k(\beta)\nemb\psi_k(\alpha)$.
+\item\label{lower:code-size} $\size{\psi_k(\alpha)}\le S(\onorm{\alpha})$ for every
+$\alpha<\Lam$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For \ref{lower:code-order}, induct strongly on
+$\size{\psi_k(\beta)}+\size{\psi_k(\alpha)}$. Since
+$\size{\psi_k(\beta)}\le\size{\psi_k(\alpha)}$, any $\gamma<\Th{k}$ with
+$\size{\psi_k(\gamma)}<\size{\psi_k(\beta)}$ and $\psi_k(\gamma)\emb\psi_k(\alpha)$
+satisfies $\gamma\le\alpha$ by induction and $\gamma\ne\alpha$ by vertex count, hence
+$\gamma<\alpha$. If $\beta=0$, $\beta\le\alpha$ is trivial; if $\alpha=0<\beta$, then
+$\size{\psi_k(\beta)}\ge3>1=\size{\psi_k(0)}$ contradicts $\psi_k(\beta)\emb\psi_k(0)$.
+
+If $\beta=\omega^{\eta}+\rho$ ($\rho\ne0$, $\beta<\omega^{\eta+1}$) is a Cantor sum, both
+$\psi_k(\omega^{\eta})$ and $\psi_k(\rho)$ are proper subtrees of $\psi_k(\beta)$
+embedding into $\psi_k(\alpha)$. When $\alpha$ is additively principal, this gives
+$\omega^{\eta}<\alpha$ and $\rho<\alpha$, hence $\beta<\alpha$. When
+$\alpha=\omega^{\eta'}+\rho'$ ($\rho'\ne0$, $\alpha<\omega^{\eta'+1}$), rule \ref{emb:sub}
+embeds $\psi_k(\beta)$ into $\psi_k(\omega^{\eta'})$ or $\psi_k(\rho')$ (giving
+$\beta<\alpha$), while rule \ref{emb:root} gives either
+($\omega^{\eta}\le\omega^{\eta'}$ and $\rho\le\rho'$, immediately yielding
+$\beta\le\alpha$) or the swapped pair ($\omega^{\eta}\le\rho'<\omega^{\eta'+1}$ and
+$\rho\le\omega^{\eta'}$). In the swapped case $\omega^{\eta}<\omega^{\eta'+1}$ forces
+$\eta\le\eta'$: if $\eta<\eta'$, then
+$\beta=\omega^{\eta}+\rho\le\omega^{\eta}+\omega^{\eta'}=\omega^{\eta'}<\alpha$; if
+$\eta=\eta'$, then $\beta=\omega^{\eta'}+\rho\le\omega^{\eta'}+\omega^{\eta'}\le
+\omega^{\eta'}+\rho'=\alpha$.
+
+For a principal value $\vt(\zeta)<\Th{k}$, we first show that $\zeta<\OmW k$. Equality
+would give $\vt(\zeta)=\Th{k}$. If $\zeta>\OmW k$, then
+$\mc{(\OmW k)}=\omega\le\mc{\zeta}<\vt(\zeta)$ since $k\ge1$. By
+\cref{lem:values}\ref{v:order} this would give $\Th{k}<\vt(\zeta)$. Thus the root label on
+this range is the actual coefficient of $\OmW$.
+
+Suppose $\beta=\vt(\zeta)<\Th{k}$ is additively principal. Write
+$\psi_k(\beta)=\nd{q'}{\lf{0},\lf{0},P'_{d'},\dots,P'_0}$ ($q'<k$); it has $d'+3\ge3$
+children. If $\alpha=\omega^{\eta'}+\rho'$ is a Cantor sum, $\psi_k(\alpha)$ has only
+$2<d'+3$ children, so rule \ref{emb:root} cannot apply and rule \ref{emb:sub} gives
+$\beta<\alpha$. Otherwise $\alpha=\vt(\xi)<\Th{k}$ with
+$\psi_k(\alpha)=\nd{q}{\lf{0},\lf{0},P_d,\dots,P_0}$ ($q<k$). If rule \ref{emb:sub} embeds
+$\psi_k(\beta)$ into a child of $\psi_k(\alpha)$, vertex count excludes $\lf{0}$ and arity
+$d'+3\ge3$ excludes matching any binary node $P_{j-1}=\nd{0}{P_j,\psi_k(c_{j-1})}$ at the
+root, so $\psi_k(\beta)\emb\psi_k(c_r)$ for some canonical digit $c_r<\alpha$ of $\xi$,
+giving $\beta\le c_r<\alpha$. If rule \ref{emb:root} applies at the root, then $q'=q$ and
+$d'\le d$. The code $\psi_k(c'_j)$ of each digit of $\zeta$ is a proper subtree of
+$\psi_k(\beta)$ and embeds into $\psi_k(\alpha)$, so $c'_j<\alpha$ by induction. Suppose
+$\zeta<\xi$. If $\xi<\Omega$, then $\mc{\zeta}=\zeta=c'_0<\alpha$. If $\xi\ge\Omega$,
+then $\alpha=\vt(\xi)$ is an epsilon number by \cref{lem:values}\ref{v:eps}. Apart from
+the digits, every entry in $\mc{\zeta}$ is at most $\omega<\alpha$, including the finite
+exponents and the finite coefficient $q'$. Thus $\mc{\zeta}<\alpha$ in either case, and
+\cref{lem:values}\ref{v:order} gives $\beta<\alpha$. If $d'<d$, the leading digits already
+give $\zeta<\xi$. If $d'=d$, chain pigeonhole on the two $(d+3)$-element child chains
+yields $P'_r\emb P_r$ for all $r\le d$. Either all canonical digits of $\zeta$ and $\xi$
+agree ($\zeta=\xi$ and $\beta=\alpha$), or at the highest $j\le d$ with $c'_j\ne c_j$ we
+have $P'_{j+1}=P_{j+1}$ (when $j<d$), binary-node cancellation (or $P'_d\emb P_d$ when
+$j=d$) gives $\psi_k(c'_j)\emb\psi_k(c_j)$, induction gives $c'_j\le c_j$ and hence
+$c'_j<c_j$, so $\zeta<\xi$ and hence $\beta<\alpha$.
+
+For \ref{lower:code-size}, induct on $n=\onorm{\alpha}$. The leaf for $0$ has size $1$. At
+a Cantor sum both parts have norm at most $n-1$, so the code has size at most
+$1+2S(n-1)\le S(n)$. At $\alpha=\vt(\xi)$ put $h=d+1$. By \cref{hardy:norm}, $h\le n$: the
+highest nonzero digit contributes its exponent $d$, and $h=1$ for an all-zero list. Each
+digit has norm at most $n-1$ or equals $1$, whose code has four vertices. Thus each digit
+tree has at most $D=S(n-1)+3$ vertices. Each prefix joins at most $h$ digit trees with at
+most $h-1$ binary vertices. Including the root and its two extra leaves, the entire code
+has size at most $3+h^2(D+1)\le(n+3)^3(S(n-1)+4)=S(n)$.
+\end{proof}
+
+Applying $\psi_k$ to the states of a computation as in \cref{lower:names}, with
+$\alpha<\Th{k}$, $\onorm{\alpha}\le\nu(y+1)$ and $x\le y$, produces a bad sequence
+$u_0,\dots,u_{m-1}$ in $\Tr{k}$ ($u_j\defeq\psi_k(\alpha_j)$) with
+\begin{equation}\label{lower:eq-g}
+  \size{u_j}\le g(y+j),\qquad g(t)\defeq S\bigl(\nu(t+1)\bigr)+1.
+\end{equation}
+
+\subsection{The clock}\label{lower:ss-clock}
+
+Consider the codes of $\omega,2,1,0$ in \eqref{eq:small-run}. The code of $0$ is a leaf,
+and the code of $1=\vt(0)$ has three leaf children. The code of $2=1+1$ joins two copies
+of the latter under a new root. The code of $\omega=\vt(1)$ has two leaf children and the
+code of $1$ as its third child. Thus the four sizes in computation order are $7,9,4,1$.
+Even if the first code fits exactly at a position allowing seven vertices, the next
+position allows only eight. A clock block delays the second code until it fits.
+
+In $\Tr{k+1}$, labels below $k$ are data labels and $k$ is the clock label. For
+$u\in\Tr{k}$ and $c\in\Tr{1}$, define $u\ast c\defeq\nd{0}{u,\bar c}$, where $\bar c$
+replaces every label of $c$ by $k$.
+
+\begin{lemma}\label{lower:clock}
+Let $g,A\colon\N\to\N$ with $A$ nondecreasing and $4(g(t)+t+10)\le A(t)$ for all $t$, and
+let $M_0\in\N$ satisfy $\LL{1}{M}\ge A(M+1)$ for all $M\ge M_0$. If $y\ge M_0$ and
+$u_0,\dots,u_{m-1}$ is a bad sequence in $\Tr{k}$ with $\size{u_j}\le g(y+j)$, then for
+every $b\ge A(y)$ there is a $b$-controlled bad sequence in $\Tr{k+1}$ of length at least
+$m$ whose members all have the form $u_j\ast c$. If $m>0$, its length is at least
+$A(\floor{b/2}+m)$.
+\end{lemma}
+
+\begin{proof}
+First, $u\ast c\emb u'\ast c'$ implies $u\emb u'$ and $c\emb c'$: $u\ast c$ contains both
+data and clock labels, so it cannot embed into $u'$ or $\bar c'$ alone; hence rule
+\ref{emb:root} applies and matches $u$ to $u'$ and $\bar c$ to $\bar c'$.
+
+Build blocks $B_0,\dots,B_{m-1}$, letting $b_j$ be $b$ plus the total length of
+$B_0,\dots,B_{j-1}$ and maintaining $b_j\ge A(y+j)$. Put
+$M_j\defeq\floor{b_j/2}\ge2(y+j)\ge M_0$, take an $M_j$-controlled bad sequence
+$c_0,\dots,c_{l-1}$ in $\Tr{1}$ of length $l\ge A(M_j+1)\ge1$, and let $B_j$ consist of
+$u_j\ast c_0,\dots,u_j\ast c_{l-1}$. At global position $p=b_j-b+i$,
+$\size{u_j\ast c_i}=1+\size{u_j}+\size{c_i}\le1+g(y+j)+i+1+M_j\le i+1+b_j=p+1+b$ since
+$b_j-M_j\ge g(y+j)+2$, and $b_{j+1}=b_j+l\ge A(M_j+1)\ge A(y+j+1)$. Within a block, a
+forward embedding would give a forward embedding of the clock trees. Between two blocks,
+it would give $u_j\emb u_{j'}$ for $j<j'$. Both are excluded. Every block has at least two
+entries, so $\floor{b_{j+1}/2}\ge\floor{b_j/2}+1$. For $m>0$ the last block alone
+therefore has at least $A(\floor{b/2}+m)$ entries.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  scale=0.92,
+  every node/.style={transform shape},
+  font=\footnotesize,
+  v/.style={draw, circle, inner sep=1.5pt, minimum size=15pt},
+  tri/.style={draw, rounded corners=2pt, inner sep=2.5pt, minimum height=14pt},
+  clk/.style={draw, rounded corners=2pt, fill=black!10, inner sep=2.5pt, minimum height=14pt}
+]
+  % Panel (a): ordinal-to-tree code psi_k(theta(xi))
+  \node[font=\footnotesize\bfseries] at (-0.25, 2.55) {(a) Ordinal code $\psi_k(\vt(\xi))$};
+  \node[v] (rt) at (-0.25, 1.85) {$q$};
+  \node[v] (l1) at (-2.15, 0.80) {$0$};
+  \node[v] (l2) at (-1.30, 0.80) {$0$};
+  \node[tri] (pd) at (-0.35, 0.80) {$P_d$};
+  \node (pdt) at (0.45, 0.80) {$\cdots$};
+  \node[v] (p0) at (1.35, 0.80) {$0$};
+  \draw (rt) -- (l1);
+  \draw (rt) -- (l2);
+  \draw (rt) -- (pd);
+  \draw (rt) -- (p0);
+  \node[tri] (p1) at (0.70, -0.15) {$P_1$};
+  \node[tri] (c0) at (2.00, -0.15) {$\psi_k(c_0)$};
+  \draw (p0) -- (p1);
+  \draw (p0) -- (c0);
+  \node[font=\scriptsize, align=center] at (-0.15, -0.88)
+    {$\emb$-chain $\lf{0}\emb\lf{0}\emb P_d\emb\cdots\emb P_0$,\\
+     $P_d=\psi_k(c_d)$, $P_{j-1}=\nd{0}{P_j,\psi_k(c_{j-1})}$};
+
+  % Vertical divider
+  \draw[densely dotted, black!40] (2.90, 2.75) -- (2.90, -1.25);
+
+  % Panel (b): clocked code vs opening separators
+  \node[font=\footnotesize\bfseries] at (6.95, 2.55) {(b) Clocked code vs.\ opening separators};
+
+  % Clocked code u * c
+  \node[v] (cr) at (4.25, 1.75) {$0$};
+  \node[tri] (cx) at (3.60, 0.70) {$u$};
+  \node[clk] (cc) at (4.90, 0.70) {$\bar{c}$};
+  \draw (cr) -- (cx);
+  \draw (cr) -- (cc);
+  \node[font=\scriptsize, align=center] at (4.25, -0.58)
+    {$u\ast c=\nd{0}{u,\bar{c}}$\\[-1pt]
+     data $<k$ \; clock $k$};
+
+  % Separator 1: clock above data (k >= 2)
+  \node[v, fill=black!10] (dr) at (6.80, 1.75) {$k$};
+  \node[v] (d1) at (6.80, 0.90) {$1$};
+  \node[tri] (ds) at (6.80, 0.05) {$t'_j$};
+  \draw (dr) -- (d1);
+  \draw (d1) -- (ds);
+  \node[font=\scriptsize, align=center] at (6.80, -0.75)
+    {clock above data\\[-1pt]($O_j,D_i$, $k\ge2$)};
+
+  % Separator 2: two clock children (k = 1)
+  \node[v] (wr) at (9.55, 1.75) {$0$};
+  \node[v, fill=black!10] (w1) at (8.95, 0.85) {$1$};
+  \node[v, fill=black!10] (w2) at (10.10, 0.85) {$1$};
+  \node[clk] (wc) at (10.10, 0.00) {$\bar{c}_j$};
+  \draw (wr) -- (w1);
+  \draw (wr) -- (w2);
+  \draw (w2) -- (wc);
+  \node[font=\scriptsize, align=center] at (9.55, -0.75)
+    {two clock children\\[-1pt]($O_i,D_j$, $k=1$)};
+\end{tikzpicture}
+\caption{Lower-bound tree encodings. (a)~The compiler $\psi_k(\vt(\xi))$ uses two extra
+$\lf{0}$ leaves to separate principal nodes from binary Cantor sums and stores cumulative
+binary digit prefixes $P_d,\dots,P_0$ so that chain pigeonhole and binary-node cancellation
+recover digit order. (b)~Clocked data codes $u\ast c=\nd{0}{u,\bar{c}}$ place pure data
+($<k$) in one child and pure clock ($k$, shaded) in the other, preventing embeddings from
+the $k\ge2$ separators (clock above data) and the $k=1$ separators (two clock-bearing
+children).}
+\label{fig:coding}
+\ifdefined\JLCsubmission
+\smallskip
+\begin{minipage}{0.95\linewidth}\footnotesize
+\textit{Alt text:} Two-panel diagram. Panel (a) shows the ordinal code tree $\psi_k(\vt(\xi))$ rooted at $q$ with children $0,0,P_d,\dots,P_0$, where $P_0$ is a binary node rooted at $0$ with children $P_1$ and $\psi_k(c_0)$. Panel (b) compares three tree shapes: a clocked code rooted at $0$ with a data subtree $u$ and a shaded clock subtree $\bar{c}$; a $k\ge2$ separator with shaded clock root $k$ above data node $1$ and subtree $t'_j$; and a $k=1$ separator rooted at $0$ with two shaded clock-label $1$ children, the second holding $\bar{c}_j$.
+\end{minipage}
+\fi
+\end{figure}
+
+\subsection{The one-label clock}\label{lower:ss-one}
+
+Set $A(y)\defeq f_3(y+8)$.
+
+\begin{lemma}[One-label clock]\label{lower:opening}
+$\LL{1}{M}\ge f_3(M+9)=A(M+1)$ for all $M\ge12$.
+\end{lemma}
+
+\begin{proof}
+Define $v_1\colon\Tr{1}\to\varepsilon_0$ recursively by
+$v_1(\nd{0}{t_1,\dots,t_n})\defeq\omega^{v_1(t_1)}\nsum\dots\nsum\omega^{v_1(t_n)}$
+(so $v_1(\lf{0})=0$). Since every value lies below $\varepsilon_0$, we have
+$v_1(t)<\omega^{v_1(t)}$ for all $t\in\Tr{1}$; structural induction on \cref{def:emb}
+shows that $s\emb t$ implies $v_1(s)\le v_1(t)$ (in \ref{emb:sub},
+$v_1(s)\le v_1(t_i)<\omega^{v_1(t_i)}\le v_1(t)$; in \ref{emb:root}, $\gamma\mapsto\omega^{\gamma}$
+and $\nsum$ are nondecreasing). Thus any sequence in $\Tr{1}$ with strictly decreasing
+$v_1$-values is bad. Let $T_d\defeq\nd{0}{\lf{0},\dots,\lf{0}}$ ($d$ leaves), so
+$\size{T_d}=d+1$ and $v_1(T_d)=d$.
+
+Call $M$ plus the number of trees already written the \emph{current offset}. At offset $t$,
+the next tree may have up to $t+1$ vertices. Fixing root children of total size $c\le t$
+leaves $r=t-c$ vertices for extra leaves; adding $r,r-1,\dots,0$ leaves in turn produces
+$r+1$ trees obeying the size bound whose $v_1$-values decrease by $1$ at each step,
+raising the offset to $t+(r+1)=2t-c+1$. Call this a \emph{leaf countdown}.
+
+\begin{table}[htb]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Block & Fixed children & $v_1$-value pattern & Offset after block \\
+\midrule
+1 & $T_3,T_2,T_1$ ($c=9$) & $\omega^3+\omega^2+\omega+a$ & $t_1=2M-8$ \\
+2 & $T_3,T_2$ ($c=7$) & $\omega^3+\omega^2+a$ & $t_2=4M-22$ \\
+3 & $T_3$ ($c=4$) & $\omega^3+\omega b+a$ & $t_3\ge 2^{\floor{(t_2-4)/2}}$ \\
+4 & None ($c=0$) & $\omega^2 c'+\omega b+a$ & $t_4\ge f_3(M+10)$ \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\caption{The four blocks of the one-label clock starting at offset $M\ge12$.}\label{tab:clock-blocks}
+\end{table}
+
+We construct four consecutive blocks as summarized in \cref{tab:clock-blocks}, with
+$M\ge12$:
+\begin{itemize}
+\item \emph{Blocks~1 and~2}: single leaf countdowns with fixed children $T_3,T_2,T_1$
+($c=9\le12\le M$) and $T_3,T_2$ ($c=7<t_1$), giving $t_1=2M-8\ge16$ and
+$t_2=2t_1-6=4M-22\ge26$.
+\item \emph{Iterated countdown lemma}: given fixed root children of total size $c'\le c$ and
+offset $t=c+r$ ($r\ge2$), put $\ell\defeq\floor{(r-2)/2}$ and run $\ell$ leaf countdowns
+fixing $\ell-1,\dots,0$ extra copies of $T_1$ (each using $2$ vertices and adding $\omega$ to
+$v_1$). Write $r_j$ for the offset above $c$ after $j$ countdowns ($r_0=r$) and
+$u_j\defeq r_j-2\ell$; then $u_0\ge2$. At step $j<\ell$, the fixed children and $T_1$'s use
+at most $c+2\ell$ vertices, so at least $u_j$ leaves fit and $u_{j+1}\ge 2u_j+1$. Induction
+gives $u_j\ge 3\cdot2^{j}-1\ge 2^{j+1}$, hence $r_\ell\ge 2^{\ell+1}=2^{\floor{r/2}}$ (and
+for $\ell=0$, $r\in\{2,3\}$ already gives $r\ge2=2^{\floor{r/2}}$). Thus the offset above $c$
+grows from $r\ge2$ to at least $E(r)\defeq\max\{r,2^{\floor{r/2}}\}$.
+\item \emph{Block~3}: apply the iterated countdown lemma with $T_3$ fixed ($c'=c=4$,
+$r=t_2-4=4M-26\ge22$). This yields $t_3\ge 4+2^{2M-13}>2^{2M-13}$. For $M=12$,
+$2^{11}=2048\ge 264=12(12+10)$; incrementing $M$ quadruples the left side while adding $12$
+to the right, so $t_3\ge12(M+10)$ for all $M\ge12$.
+\item \emph{Block~4}: put $p\defeq\floor{t_3/6}$ and $m\defeq M+10\ge22$, so $p\ge2m$ and
+$t_3-3p\ge t_3/2\ge 6m>m$. Run $p$ iterated countdowns fixing $p-1,\dots,0$ copies of $T_2$
+(size $3$, contributing $\omega^2$ to $v_1$). Taking $c=3p$ (the fixed $T_2$'s use at most
+$3(p-1)<3p$ vertices) starts at $r_0=t_3-3p\ge m$ and applies $E$ at each step, giving
+$t_4\ge 3p+E^{p}(t_3-3p)\ge E^{2m}(m)$. For
+$x\ge12$, $2^{\floor{x/2}}\ge 4x$ by induction (base $x=12,13$: $64\ge48,52$; increasing $x$
+by $2$ doubles the left side and adds $8$ to the right), hence
+$E(E(x))\ge 2^{\floor{4x/2}}=2^{2x}\ge 2^{x}x=f_2(x)$. Therefore
+$t_4\ge f_2^{\,m}(m)=f_3(M+10)$.
+\end{itemize}
+The $v_1$-values in \cref{tab:clock-blocks} decrease lexicographically both within and
+across all four blocks, so the concatenated sequence is bad. Finally,
+$f_3(M+10)=f_2^{\,M+10}(M+10)\ge f_2(f_3(M+9))\ge 2f_3(M+9)$ and $f_3(M+9)\ge M$, so
+subtracting the starting offset $M$ leaves at least $t_4-M\ge f_3(M+9)$ trees.
+\end{proof}
+
+\subsection{Openings and the lower bounds}\label{lower:ss-opening}
+
+\begin{lemma}[Clocked codes]\label{lower:sim}
+Let $s$ satisfy \ref{G2}. Let $y\ge12$, $\alpha<\Th{k}$ with $\onorm{\alpha}\le\nu(y+1)$,
+$x\le y$, and $b\ge A(y)$. Then there is a $b$-controlled bad sequence $Y$ in $\Tr{k+1}$ of
+length at least $A(\Hh{\alpha}^{s}(x))$, every member of which has the clocked form
+$\psi_k(\beta)\ast c=\nd{0}{\psi_k(\beta),\bar c}$ for some $\beta<\Th{k}$ and
+$c\in\Tr{1}$. In particular, no clock vertex (label $k$) of a member of $Y$ has a data
+vertex (label $<k$) below it.
+\end{lemma}
+
+\begin{proof}
+List all $m$ states of $\Hh{\alpha}^{s}(x)$, including the terminal $0$. Then $m\ge1$ even
+when $\alpha=0$, and $\Hh{\alpha}^{s}(x)<x+m$ by \eqref{lower:eq-states}. By
+\eqref{lower:eq-g}, their codes form a bad sequence in $\Tr{k}$ with
+$\size{\psi_k(\alpha_j)}\le g(y+j)$. To check that $g$ fits the clock, let $t\in\N$ and put
+$t'=t+4$. The exponential bounds on $\nu$ and $S$ give $\nu(t+1)\le f_2^{\,2}(t')$ and
+$S(\nu(t+1))\le f_2^{\,4}(t')$. One more iteration yields
+$4(g(t)+t+10)\le f_2^{\,5}(t')\le f_3(t+8)=A(t)$. Since $b\ge A(y)$, we have
+$x\le y\le\floor{b/2}$. Using \cref{lower:opening} for the one-label clock, apply
+\cref{lower:clock} with $M_0=12$. There is a last clock block because the terminal state was
+included. Thus the resulting $b$-controlled bad sequence $Y$ in $\Tr{k+1}$ satisfies
+\[
+   |Y|\ \ge\ A(\floor{b/2}+m)\ \ge\ A(\Hh{\alpha}^{s}(x)),
+\]
+and every tree in $Y$ has the clocked form $\psi_k(\alpha_j)\ast c$.
+\end{proof}
+
+The allowance $b$ in \cref{lower:sim} must be supplied by a prefix of trees none of which
+embeds into a clocked code. When $k=1$ (the case of $\TREE(3)$ and the small Veblen ordinal
+$\Th{1}$), only one data label $0$ and one clock label $1$ remain after the initial leaf
+$\lf{2}$. An explicit $16$-tree opening in $\Tr{2}$ reaches offset $14\ge12$ while ensuring
+that every tree either places label $1$ above label $0$, places a mixed subtree below label
+$0$, or gives its $0$-root two distinct children carrying label $1$; none of these shapes can
+embed into a clocked code $u\ast c=\nd{0}{u,\bar c}$.
+
+\begin{proposition}[The small Veblen ordinal and $\TREE(3)$]\label{lower:three}
+Let $s$ satisfy \ref{G2}. Then for every $x\le15$,
+\[
+  f_3\bigl(\Hh{\Th{1}}^{s}(x)+8\bigr)\ <\ \TREE(3),
+\]
+and in particular $\Hh{\Th{1}}^{s}(x)<\TREE(3)$ (including $x=\TREE(2)=3$).
+\end{proposition}
+
+\begin{proof}
+Fix $x\le15$ and put $\alpha\defeq\Th{1}\{x\}_s<\Th{1}$. By \ref{G2} and
+$\onorm{\Th{1}}=2$, $\onorm{\alpha}\le3x+8\le\nu(16)$. \Cref{lower:sim} with $k=1$ (data
+label $0$, clock label $1$), $y=15$, and allowance $b=A(15)=f_3(23)$ produces an
+$f_3(23)$-controlled bad sequence $Y$ in $\Tr{2}$ of length
+$|Y|\ge A(\Hh{\alpha}^{s}(x))=f_3(\Hh{\Th{1}}^{s}(x)+8)$ whose members all have the form
+$u\ast c=\nd{0}{u,\bar c}$ with $u$ pure-$0$ and $\bar c$ pure-$1$.
+
+We construct a $1$-controlled bad sequence in $\Tr{2}$ of length at least $16+f_3(23)$ none of
+whose trees embeds into any clocked code $\nd{0}{u,\bar c}$. Write
+$K_m\defeq\nd{1}{\lf{1},\dots,\lf{1}}$ ($m$ leaves, $\size{K_m}=m+1$, unlabeled value
+$v_1(K_m)=m$) and $P_3\defeq\nd{1}{\nd{1}{\lf{1}}}$ ($\size{P_3}=3$, $v_1(P_3)=\omega$).
+Let $O_0,\dots,O_{15}$ be the following sixteen trees in $\Tr{2}$:
+\begin{gather*}
+  O_0=\nd{1}{\lf{0}},\quad
+  O_1=\nd{0}{\nd{0}{\lf{1}}},\quad
+  O_2=\nd{0}{\lf{0},\lf{1},\lf{1}},\quad
+  O_3=\nd{0}{K_1,K_1}, \\
+  O_{4},\dots,O_{15}=\nd{0}{\underbrace{\lf{1},\dots,\lf{1}}_{m\text{ leaves}},\,B}
+\end{gather*}
+with $(m,B)$ taking the twelve values
+$(2,P_3)$, $(2,K_3)$, $(4,K_2)$, $(3,K_2)$, $(2,K_2)$, and $(8,K_1),(7,K_1),\dots,(2,K_1)$ in
+that order. At index $i$ ($0\le i\le 15$), the $1$-controlled vertex bound is $i+2$; the
+sixteen sizes are
+\[
+  2,\,3,\,4,\,5,\,6,\,7,\,8,\,7,\,6,\,11,\,10,\,9,\,8,\,7,\,6,\,5,
+\]
+each at most $i+2$ (reaching equality at $i=0,1,2,3,4,5,6,9$).
+
+To see that $O_0,\dots,O_{15}$ is bad:
+\begin{itemize}
+\item $O_0=\nd{1}{\lf{0}}$ has label $1$ strictly above label $0$, whereas in every $O_j$
+($j\ge1$) every label-$1$ vertex has only label-$1$ descendants; hence $O_0\nemb O_j$.
+\item $O_1$ and $O_2$ each contain two $0$-vertices, whereas $O_3,\dots,O_{15}$ each contain
+only one $0$-vertex (the root); hence $O_1,O_2\nemb O_j$ for $j\ge3$. Moreover $O_1\nemb O_2$:
+no child of $O_2$ has size $\ge3$, and at a root match the child $\nd{0}{\lf{1}}$ of $O_1$
+(size~$2$, containing $0$) cannot embed into $\lf{0}$ (size~$1$) or $\lf{1}$ (no label~$0$).
+\item $O_3=\nd{0}{K_1,K_1}$ has a $0$-root with two children of size~$2$. For $j\ge4$, every
+child of $O_j$ is pure-$1$ (ruling out \ref{emb:sub}) and at most one child has size $\ge2$
+(ruling out an injective child match under \ref{emb:root}), so $O_3\nemb O_j$.
+\item For $4\le i<j\le 15$, forgetting labels gives the strictly decreasing $v_1$-values
+\[
+  \omega^{\omega}+2>\omega^{3}+2>\omega^{2}+4>\omega^{2}+3>\omega^{2}+2
+  >\omega+8>\omega+7>\dots>\omega+2,
+\]
+so monotonicity of $v_1$ prevents $O_i\emb O_j$.
+\end{itemize}
+
+Next, apply \cref{lower:opening} at $M=14\ge12$ to obtain a
+$14$-controlled bad sequence $c_0,\dots,c_{L'-1}$ in $\Tr{1}$ of length $L'\ge f_3(23)$, and
+put
+\[
+  D_j\defeq\nd{0}{\lf{1},\,\nd{1}{\bar c_j}}\qquad(0\le j<L'),
+\]
+where $\bar c_j$ carries label $1$ throughout. Standing at index $16+j$, the tree $D_j$ has
+size $3+\size{c_j}\le 3+(j+15)=(16+j)+2$, so $O_0,\dots,O_{15},D_0,\dots,D_{L'-1}$ is
+$1$-controlled. The sequence $(D_j)$ is bad: each $D_j$ has a unique $0$-vertex (its root),
+ruling out \ref{emb:sub}, and under \ref{emb:root} the child $\nd{1}{\bar c_j}$ of size $\ge2$
+cannot map to $\lf{1}$, forcing $\nd{1}{\bar c_j}\emb\nd{1}{\bar c_{j'}}$ and hence
+$c_j\emb c_{j'}$. No $O_i$ embeds into $D_j$: $O_0$ has $1$ above $0$; $O_1,O_2$ have two
+$0$-vertices while $D_j$ has one; $O_3$ has two children of size~$2$ while $D_j$ has one; and
+each $O_i$ ($i\ge4$) has a $0$-root with at least three children while the unique $0$-vertex of
+$D_j$ has only two children.
+
+Finally, no tree in $O_0,\dots,O_{15},D_0,\dots,D_{L'-1}$ embeds into any clocked code
+$u\ast c=\nd{0}{u,\bar c}$ ($u$ pure-$0$, $\bar c$ pure-$1$): $O_0$ has label $1$ above
+label $0$; $O_1=\nd{0}{\nd{0}{\lf{1}}}$ contains both labels (ruling out \ref{emb:sub} into
+pure-$0$ $u$ or pure-$1$ $\bar c$), and under \ref{emb:root} its child $\nd{0}{\lf{1}}$ also
+contains both labels and cannot embed into $u$ or $\bar c$; and every remaining tree
+$O_2,\dots,O_{15}$ and $D_j$ has a $0$-root with at least two distinct children carrying
+label~$1$—again ruling out \ref{emb:sub}, while under \ref{emb:root} both label-$1$-bearing
+children would have to map into $\bar c$ (since $u$ is pure-$0$), violating injectivity
+(\cref{fig:coding}(b)).
+
+Prepending a fresh leaf $\lf{2}$ (\cref{lem:leaf}) together with
+$O_0,\dots,O_{15},D_0,\dots,D_{L'-1}$ reaches position $1+16+L'\ge 17+f_3(23)>f_3(23)=b$,
+so appending $Y$ yields a $0$-controlled bad sequence in $\Tr{3}$ of length strictly greater
+than $|Y|\ge f_3(\Hh{\Th{1}}^{s}(x)+8)$. Thus $f_3(\Hh{\Th{1}}^{s}(x)+8)<\TREE(3)$.
+\end{proof}
+
+For $k\ge2$ a second data label is available, and the prefix can absorb every input up to
+$\TREE(k+1)$: an opening built from a longest sequence for $\TREE(k+1)$ is followed by a
+one-label clock block, the \emph{amplifier}.
+
+\begin{proposition}[Simulation for $k\ge2$]\label{lower:amp}
+Let $s$ satisfy \ref{G2}, and let $k\ge2$, $12\le y\le\TREE(k+1)$, $\alpha<\Th{k}$ with
+$\onorm{\alpha}\le\nu(y+1)$, and $x\le y$. Then $A(\Hh{\alpha}^{s}(x))<\TREE(k+2)$. In
+particular, for every $x\le\TREE(k+1)$,
+\[
+  \Hh{\Th{k}}^{s}(x)\ <\ \TREE(k+2).
+\]
+\end{proposition}
+
+\begin{proof}
+Put $L\defeq\TREE(k+1)-1$ and $p\defeq L+2$. \Cref{lower:three} gives $\TREE(3)>f_3(8)$, and
+$\TREE$ is strictly increasing, so $L\ge12$. We build a $0$-controlled bad sequence in
+$\Tr{k+2}$ from four parts: a fresh leaf $\lf{(k+1)}$, an \emph{opening}
+$O_0,\dots,O_{p-1}$, an \emph{amplifier} of length $L'\ge f_3(L+9)$, and a sequence $Y$ of
+clocked codes from \cref{lower:sim}. Every tree of the opening and of the amplifier contains
+a clock vertex \emph{above} a data vertex, which prevents it from embedding into a clocked
+code.
+
+For the opening, use \cref{lem:leaf} to take a $1$-controlled bad sequence
+$t_0,\dots,t_{p-3}$ in $\Tr{k}$ of length $p-2=\TREE(k+1)-1$, let $t'_j\in\Tr{k+1}$ replace
+label $0$ by $k$ in $t_j$ (an injection on $\{0,\dots,k-1\}$ whose image avoids $0$), and
+define the opening in $\Tr{k+1}$ using the distinct data labels $0,1<k$:
+\[
+  O_0\defeq\nd{k}{\lf{0}},\qquad O_1\defeq\nd{0}{\nd{k}{\lf{1}}},\qquad
+  O_{j+2}\defeq\nd{k}{\nd{1}{t'_j}}\quad(j\le p-3).
+\]
+In $O_1$, label $0$ occurs only at the root and never strictly below label $k$, so
+$O_0\nemb O_1$. Only $O_0$ and $O_1$ contain label $0$, so neither embeds into any later
+tree. If $O_{j+2}\emb O_{j'+2}$, then either rule \ref{emb:sub} embeds $O_{j+2}$ into
+$\nd{1}{t'_{j'}}$---where label $k\ne1$ forbids a root match, forcing rule \ref{emb:sub}
+again to give $O_{j+2}\emb t'_{j'}$ and hence by transitivity
+$t'_j\emb\nd{1}{t'_j}\emb O_{j+2}\emb t'_{j'}$---or rule \ref{emb:root} matches the two
+roots of label $k$, yielding $\nd{1}{t'_j}\emb\nd{1}{t'_{j'}}$ and again $t'_j\emb t'_{j'}$
+(whether by \ref{emb:sub} or \ref{emb:root}). Since relabeling $0\mapsto k$ is injective on
+$\{0,\dots,k-1\}$, this yields $t_j\emb t_{j'}$, contradicting badness of $(t_j)$ for
+$j<j'$. Moreover $\size{O_{j+2}}=2+\size{t_j}\le(j+2)+2$, so the opening is a
+$1$-controlled bad sequence of length $p$, and each of its trees contains a clock vertex
+above a data vertex ($0$ or $1$).
+
+For the amplifier, \cref{lower:opening} provides an $L$-controlled bad sequence
+$c_0,\dots,c_{L'-1}$ in $\Tr{1}$ of length $L'\ge f_3(L+9)$. Let $\bar c_i$ carry the clock
+label $k$ at every vertex, and put
+\[
+  D_i\defeq\nd{1}{\nd{k}{\lf{1}},\,\bar c_i}\qquad(i<L').
+\]
+The tree $D_i$ stands at position $L+3+i$ and has $3+\size{c_i}\le L+4+i$ vertices, as
+allowed.
+
+The amplifier is bad. Suppose $D_i\emb D_{i'}$ with $i<i'$. Rule \ref{emb:sub} cannot apply,
+because $\nd{k}{\lf{1}}$ has only two vertices and $\bar c_{i'}$ contains no label $1$. So
+rule \ref{emb:root} matches the roots. The child $\nd{k}{\lf{1}}$ contains label $1$, so it
+must go to $\nd{k}{\lf{1}}$; hence $\bar c_i\emb\bar c_{i'}$ and $c_i\emb c_{i'}$, a
+contradiction.
+
+No opening tree embeds into an amplifier tree. The trees $O_0$ and $O_1$ contain label $0$,
+which no $D_i$ contains. A tree $O_{j+2}$ would need a clock vertex of $D_i$ with a
+descendant of label $1$ that itself has a descendant; but the only clock vertex of $D_i$
+with a data descendant is the root of $\nd{k}{\lf{1}}$, and its descendant $1$ is a leaf.
+No amplifier tree embeds into a tree of $Y$, because $\nd{k}{\lf{1}}$ puts a clock vertex
+above a data vertex.
+
+The codes $Y$ start at position $b\defeq L+3+L'$. Since $y\le L+1$, we have
+$A(y)=f_3(y+8)\le f_3(L+9)\le L'\le b$, so \cref{lower:sim} provides a $b$-controlled bad
+sequence $Y$ of clocked codes with $\size{Y}\ge A(\Hh{\alpha}^{s}(x))$. No opening tree
+embeds into a tree of $Y$, because it has a clock vertex above a data vertex. The fresh leaf,
+the opening, the amplifier, and $Y$ therefore form a $0$-controlled bad sequence in
+$\Tr{k+2}$ longer than $A(\Hh{\alpha}^{s}(x))$.
+
+For the last assertion put $y\defeq\TREE(k+1)\ge12$ and $\alpha\defeq\Th{k}\{x\}_s<\Th{k}$.
+Then $\onorm{\alpha}\le3x+8\le\nu(y+1)$ by \ref{G2}, and
+$\Hh{\Th{k}}^{s}(x)=\Hh{\alpha}^{s}(x)<A(\Hh{\alpha}^{s}(x))<\TREE(k+2)$.
+\end{proof}
+
+\subsection{Proofs of \texorpdfstring{\cref{thm:main}}{Theorem A} and
+\texorpdfstring{\cref{cor:minimality}}{Corollary C}}\label{ss:proof-main}
+
+\begin{proof}[Proof of \cref{thm:main}]
+Let $s$ satisfy \ref{G1}--\ref{G5}; the canonical system does by
+\cref{prop:canonical-goodfs}. In \ref{main:window}, the left inequality is
+\cref{hardy:goodfs-upper} with $k-1$ in place of $k$. The right inequality is
+\cref{lower:three} for $k=1$, since $\TREE(2)=3\le15$, and \cref{lower:amp} for $k\ge2$. In
+\ref{main:diag}, the upper bound is \cref{hardy:goodfs-upper}. For the lower bound put
+$k=n-2$, so that $\Hh{\Lam}^{s}(n-2)=\Hh{\Th{k}}^{s}(k)$ by \ref{G1}. For $n=3$ this is
+$\Hh{\Th{1}}^{s}(1)<\TREE(3)$, and for $n\ge4$ we have $2\le k<\TREE(k+1)$; in both cases
+\ref{main:window} applies.
+\end{proof}
+
+The case $n=2$ of \ref{main:diag} fails because $\TREE(2)=3>2=\Hh{\Lam}(1)$. For the
+canonical system, \cref{ss:hits} gives $\Hh{\Lam}(0)=1=\TREE(1)$, and \ref{main:diag} gives
+the full interleaving
+{\small\[
+  \Hh{\Lam}(0)=\TREE(1)<\Hh{\Lam}(1)<\TREE(2)<\TREE(3)<\Hh{\Lam}(2)<\TREE(4)<\Hh{\Lam}(3)<\cdots.
+\]}
+In particular, $\Hh{\Lam}$ is strictly increasing; the least $i$ with
+$\TREE(n)\le\Hh{\Lam}(i)$ is $n-1$ for $n\ge3$ and $2$ for $n=2$; and the least $n$ with
+$\Hh{\Lam}(i)\le\TREE(n)$ is $i+2$ for $i\ge2$, and is $1$ and $2$ for $i=0$ and $i=1$,
+respectively.
+
+\begin{proof}[Proof of \cref{cor:minimality}]
+For \ref{win:level}, \cref{thm:main}\ref{main:window} and strict increase of $\TREE$ give
+the least label count $k+2$, and $\Hh{\Th{k}}(1)=2$ was computed in \cref{ss:hits}.
+
+For \ref{win:minimality}, let $s$ satisfy \ref{G1}--\ref{G5}. For every $d\in\N$ and every
+$n\ge2d+2$, the ordinal $\omega^{d}<\Th{n}<\Lam$ has norm at most $2d+2\le n$, so
+\ref{G1}, \ref{G3}, and \ref{G4} give $w>n$ with
+$\Hh{\Lam}^{s}(n)=\Hh{\Th{n}}^{s}(n)=\Hh{\omega^{d}}^{s}(w)=f_d(w)\ge f_d(n+1)$. Now fix
+$\alpha<\Lam$ and choose $k_0$ with $\alpha<\Th{k_0}$. For
+$n\ge\max\{k_0+4,\onorm{\alpha}+20\}$ put $k=n-2$ and $y=\Hh{\Lam}^{s}(n-3)$. Taking $d=0$
+above gives $y\ge n-1\ge\max\{12,\onorm{\alpha}\}$, and \cref{thm:main}\ref{main:diag}
+gives $y<\TREE(n-1)=\TREE(k+1)$. Since $\alpha<\Th{k}$ and
+$\onorm{\alpha}\le y\le\nu(y+1)$, \cref{lower:amp} gives $\Hh{\alpha}^{s}(x)<\TREE(n)$ for
+every $x\le y$.
+\end{proof}
+
+By the first step of this proof, the input bound $\Hh{\Lam}^{s}(n-3)$ in
+\ref{win:minimality} is at least $f_d(n-2)$ whenever $n\ge2d+5$, so it eventually exceeds
+every primitive recursive function of $n$ \cite{Schmitz16}.
+
+\begin{remark}[Dependence on the top row]\label{rem:stability}
+The two indices in \cref{thm:main}\ref{main:window} lie below $\Lam$, so that statement does
+not involve the row $\Lam\{\cdot\}$, whereas \ref{main:diag} does. Let $f\colon\N\to\N$ be
+strictly increasing with $f(0)=0$, replace only the top row by $\Lam\{x\}=\Th{f(x)}$, and write
+$\Hh{\Lam}^{f}$ for the resulting endpoint function, so $\Hh{\Lam}^{f}(x)=\Hh{\Th{f(x)}}(x)$.
+For $x\ge2$ we have $x\le f(x)<\TREE(f(x)+1)$, and \ref{main:window} at $k=f(x)$ places
+$\Hh{\Lam}^{f}(x)$ strictly between $\TREE(f(x)+1)$ and $\TREE(f(x)+2)$; for $x\le1$ the
+value is at most $2$. Hence, for every $n\ge3$ and $x\in\N$,
+\[
+  \TREE(n)\le\Hh{\Lam}^{f}(x)\iff x\ge2\ \text{ and }\ f(x)\ge n-1.
+\]
+For example, sampling the even levels $f(x)=2x$ moves the least such input from $n-1$ to
+$\max(2,\floor{n/2})$.
+\end{remark}

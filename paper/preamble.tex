@@ -35,6 +35,12 @@
 \newaliascnt{corollary}{theorem}\newtheorem{corollary}[corollary]{Corollary}\aliascntresetthe{corollary}
 \crefname{corollary}{Corollary}{Corollaries}
 \newtheorem*{theorem*}{Theorem}
+% The main results, stated in the introduction, are lettered: Theorems A and B, Corollary C.
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+\crefname{mainthm}{Theorem}{Theorems}
+\newaliascnt{maincor}{mainthm}\newtheorem{maincor}[maincor]{Corollary}\aliascntresetthe{maincor}
+\crefname{maincor}{Corollary}{Corollaries}
 \theoremstyle{definition}
 \sharedthm{definition}{Definition}
 \sharedthm{example}{Example}

@@ -1,6 +1,4 @@
-% Section 4: weight-nonincreasing normed quasi-orders and direct theta-residuals.
-
-\section{Weight-nonincreasing quasi-orders and \texorpdfstring{$\vt$}{theta}-residuals}\label{sec:upper}
+\section{The upper bound}\label{sec:upper}
 
 After a tree $z$ occurs in a bad sequence, every later tree $u$ must avoid it:
 $z$ cannot embed into $u$. We describe the remaining trees by a finite quasi-order
@@ -9,7 +7,7 @@ construction must achieve three properties simultaneously: it must assign the re
 $Q'$ a strictly smaller direct $\vt$-ordinal $\ot{Q'}<\ot{Q}$, it must reflect the
 quasi-order so that the tail of a bad sequence remains bad, and it must satisfy $\wt{e(u)}\le\wt{u}$
 for the intrinsic element weight $\wt{u}\ge1$. Iterating such maps preserves the original
-size bound, so \cref{sec:hardy} can proceed by transfinite induction on $\ot{Q}$.
+size bound, so we can proceed by transfinite induction on $\ot{Q}$ (\cref{hardy:nqo-bound}).
 
 We follow the bounding-lemma method of Rathjen and Weiermann \cite{RathjenWeiermann93}
 and Weiermann \cite{Weiermann94}. A related residual map for leaf-labeled trees keeps
@@ -18,6 +16,9 @@ matched children as subtrees and stores the remaining children in a root label
 to group the unmatched children into words between successive matches. Their weights
 pay for the new labels. This gives a single weight bound for every iteration of the
 residual map.
+
+This section proves the upper bounds of \cref{thm:main}: the left inequality of
+\ref{main:window} and the upper half of \ref{main:diag} (\cref{hardy:goodfs-upper}).
 
 \subsection{Uniform values, exact weights, and quasi-orders}
 
@@ -434,78 +435,332 @@ weight conservation.}
 \fi
 \end{figure}
 
-\subsection{First tree below the marker}
+\subsection{Norm control and transfinite induction}
 
-For $q\ge1$, recall the marker $b_q=\vt(\OmW q+\Omega)<\Th{q+1}$ from \cref{ss:main}.
-Removing the first tree $t_0$ of size at most~$2$ from a $1$-controlled bad sequence in $\Tr{q+1}$ lands immediately below
-$b_q$ in one of two fixed quasi-order shapes.
+To turn the descent of ranks into a Hardy bound, we measure the quasi-orders directly by
+$\onorm{\ot{Q}}$ and pad each ordinal $\alpha$ to $\omega^{d}\cdot\alpha+\omega^{d}$; the
+next lemma bounds the norm of the padded ordinal.
+
+\begin{lemma}[$\vt$-free fuel-pad norm bound]\label{hardy:fuel-pad}
+For every $d\in\N$ and every ordinal $\alpha$,
+\[
+  \onorm{\omega^{d}\cdot\alpha+\omega^{d}}\ \le\ (d+1)\onorm{\alpha}+\onorm{\omega^{d}}.
+\]
+\end{lemma}
+
+\begin{proof}
+We first verify $\onorm{\omega^{d+e}}\le(d+1)\onorm{\omega^{e}}$ for every ordinal $e$. If
+$e\ge\omega$, then $d+e=e$ and $1\le d+1$. If $e=m<\omega$, then at $m=0$ we have
+$\onorm{\omega^{d}}\le 2d+2=(d+1)\onorm{1}$ (both for $d=0$, where $\onorm{1}=2$, and for
+$d\ge1$, where $\onorm{\omega^{d}}=2d+1$), while for $m\ge1$ we have $2d\le2dm$ and hence
+$\onorm{\omega^{d+m}}=2(d+m)+1\le (d+1)(2m+1)=(d+1)\onorm{\omega^{m}}$.
+
+Now induct on $\alpha$. For $\alpha=0$, $\onorm{\omega^{d}}\le(d+1)\cdot1+\onorm{\omega^{d}}$.
+For $\alpha>0$, write $\alpha=\omega^{e}+\rho$ with $\rho<\alpha<\omega^{e+1}$. Then
+$\omega^{d}\cdot\alpha+\omega^{d}=\omega^{d+e}+(\omega^{d}\cdot\rho+\omega^{d})$ with
+$\omega^{d}\cdot\rho+\omega^{d}>0$ and
+$\omega^{d}\cdot\alpha+\omega^{d}=\omega^{d}\cdot(\alpha+1)<\omega^{d}\cdot\omega^{e+1}=\omega^{d+e+1}$.
+By \cref{hardy:norm},
+\[
+  \onorm{\omega^{d}\cdot\alpha+\omega^{d}}
+  = \onorm{\omega^{d+e}} + \onorm{\omega^{d}\cdot\rho+\omega^{d}}.
+\]
+If $\rho=0$, then $\alpha=\omega^{e}$, giving
+$\onorm{\omega^{d+e}}+\onorm{\omega^{d}}\le(d+1)\onorm{\alpha}+\onorm{\omega^{d}}$. If
+$\rho>0$, then $\onorm{\alpha}=\onorm{\omega^{e}}+\onorm{\rho}$ and the induction
+hypothesis at $\rho<\alpha$ yields
+\[
+  \onorm{\omega^{d}\cdot\alpha+\omega^{d}}
+  \le (d+1)\onorm{\omega^{e}} + (d+1)\onorm{\rho} + \onorm{\omega^{d}}
+  = (d+1)\onorm{\alpha} + \onorm{\omega^{d}}.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Norm extraction and upper bounds on quasi-orders]\label{hardy:nqo-norm}
+\begin{enumerate}
+\item\label{nqo:extract} Let $Q$ be well-formed.
+\begin{itemize}
+\item If $Q=A\nSum B$, or $Q=A\nProd B$ with $A,B\ne\nEmpty$, then
+$\onorm{\ot{A}}<\onorm{\ot{Q}}$ and $\onorm{\ot{B}}<\onorm{\ot{Q}}$.
+\item If $Q=\nWord{A}$, then $\onorm{\ot{A}}<\onorm{\ot{Q}}$.
+\item If $Q=\nTree{v}{Y_0,\dots,Y_{m-1}}$, then $\onorm{\ot{Y_j}}<\onorm{\ot{Q}}$ for
+every $j\in\N$ (with $Y_j=\nEmpty$ for $j\ge m$), and $m\le\onorm{\ot{Q}}$.
+\end{itemize}
+\item\label{nqo:bounds} For all well-formed expressions:
+\begin{align*}
+  \onorm{\ot{A\boxplus B}} &\le \onorm{\ot{A}}+\onorm{\ot{B}}, \\
+  \onorm{\ot{A\nProd B}} &\le \onorm{\ot{A}}+\onorm{\ot{B}}+2, \\
+  \onorm{\ot{\nWord{A}}} &\le \onorm{\ot{A}}+5, \\
+  \onorm{\ot{\nTree{v}{Y_0,\dots,Y_{m-1}}^{\mathrm{trim}}}} &\le \max(m,M)+3
+\end{align*}
+whenever $\onorm{\ot{Y_j}}\le M$ for all $j<m$. Consequently, if $\onorm{\ot{Z_i}}\le M$
+for all $i$, then $\onorm{\ot{\bigoplus_{i<k} Z_i}}\le kM+1$ and
+$\onorm{\ot{W(Z;i,k)}}\le(k+1)(M+7)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{nqo:extract} For $Q=A\nSum B$, well-formedness gives $A,B\ne\nEmpty$, so
+$\ot{A},\ot{B}\ne0$; \cref{lem:norm-sum}\ref{ns:nat} and $\onorm{\cdot}\ge1$ yield
+$\onorm{\ot{A}},\onorm{\ot{B}}<\onorm{\ot{A}}+\onorm{\ot{B}}=\onorm{\ot{Q}}$. For
+$Q=A\nProd B$ with $A,B\ne\nEmpty$, the argument $\Omega+\ot{A}\nsum\ot{B}<\OmW$ has $q=0$
+(so no unit-digit exemption applies) and $0$-digit $\ot{A}\nsum\ot{B}\ne0$, giving
+$\onorm{\ot{Q}}>\onorm{\ot{A}\nsum\ot{B}}=\onorm{\ot{A}}+\onorm{\ot{B}}$.
+
+For $Q=\nTree{v}{Y_0,\dots,Y_{m-1}}$, consider
+$\xi=\Omega+\OmW v+\sum_{r<m}\Omega^{r}\ot{Y_r}$. Whenever $Y_j\ne\nEmpty$, well-formedness
+gives $\ot{Y_j}\ge\omega$. Hence $\ot{Y_j}$ is the exact $j$-th base-$\Omega$ digit of
+$\xi$: if $v>0$ then $\Omega+\OmW v=\OmW v$; if $v=0$, then $\Omega$ is absorbed into a
+nonzero digit at some $r\ge2$, or shifts the $1$-digit $\ot{Y_1}$ to $1+\ot{Y_1}=\ot{Y_1}$
+when $Y_1\ne\nEmpty$ (since $\ot{Y_1}\ge\omega$), or leaves the $0$-digit $\ot{Y_0}<\Omega$
+untouched when $m=1$ and $j=0$. Moreover $\ot{Y_j}\ge\omega>1$, so the
+unit-digit exemption in \cref{hardy:norm} never applies to $c_j=\ot{Y_j}$, giving
+$\onorm{\ot{Y_j}}<\onorm{\ot{Q}}$; when $Y_j=\nEmpty$, $\onorm{0}=1<2\le\onorm{\ot{Q}}$.
+For $m\le\onorm{\ot{Q}}$, if $m>0$ then well-formedness gives $Y_{m-1}\ne\nEmpty$, so the
+$(m-1)$-th digit $\ot{Y_{m-1}}$ is nonzero and \cref{hardy:norm} gives
+$\onorm{\ot{Q}}\ge1+(m-1)=m$. The word case $\nWord{A}$ is the same argument applied to
+$\Omega+\Omega\cdot\ot{A}$.
+
+\ref{nqo:bounds} The smart-sum bound is \cref{lem:norm-sum}\ref{ns:nat}. For $A\nProd B$, the argument
+$\Omega+\alpha<\OmW$ ($\alpha=\ot{A}\nsum\ot{B}$) has nonzero digits only at $j=1$ (digit
+$1$, norm $2$) and $j=0$ (digit $\alpha$), so
+$\onorm{\vt(\Omega+\alpha)}\le1+\max\{2,\onorm{\alpha}\}\le\onorm{\alpha}+2$. For a
+trimmed tree $\nTree{v}{Y_0,\dots,Y_{m-1}}^{\mathrm{trim}}$, trimming leaves the ordinal
+unchanged; every nonzero base-$\Omega$ digit of
+$\xi=\Omega+\OmW v+\sum_{r<m}\Omega^{r}\ot{Y_r}$ occurs at some position $j<\max(2,m)$
+(hence $j\le\max(m,M)+1$) and equals either $1$ (norm $2$, possible only at $v=0,j=1$ when
+$Y_1=\nEmpty$) or $\ot{Y_j}$ (norm $\le M$, since $1+\ot{Y_1}=\ot{Y_1}$ when
+$Y_1\ne\nEmpty$). Thus \cref{hardy:norm} gives
+$\onorm{\ot{Q}}\le1+\max\{1,m-1,2,M\}\le\max(m,M)+3$. Specializing to
+$\ot{\nWord{A}}=\vt(\Omega+\Omega\cdot\ot{A})$ (length $2$, $M=\onorm{\ot{A}}$) yields
+$\onorm{\ot{\nWord{A}}}\le\max(2,\onorm{\ot{A}})+3\le\onorm{\ot{A}}+5$. The bounds for
+$\bigoplus_{i<k}Z_i$ and $W(Z;i,k)$ follow by induction on $k$: at $k=0$ we have
+$\onorm{0}=1$ and $\onorm{\ot{\nWord{Z_i}}}\le M+5\le M+7$, and each step adds $M$ or
+$(M+5)+2=M+7$.
+\end{proof}
+
+Next, define the single-variable norm recurrence $\varphi\colon\N\to\N$ by
+\[
+  \varphi(0)\defeq1,\qquad \varphi(n+1)\defeq(n+4)\varphi(n)+10n+25.
+\]
+
+\begin{proposition}[Single-variable residual norm bound]\label{hardy:quant}
+\begin{enumerate}
+\item\label{hq:pow} $\varphi(n)\le(n+6)^{2n}$ for all $n\in\N$.
+\item\label{hq:step} For every well-formed expression $Q$, every $z\in Q$, and every
+$n\in\N$ with $\wt{z}+\onorm{\ot{Q}}\le n$, the weight-nonincreasing residual $(Q',e)$ of
+\cref{upper:bounding} satisfies $\onorm{\ot{Q'}}\le\varphi(n)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For \ref{hq:pow}, the base $n=0$ is $1\le1$. For $n\to n+1$, put $B\defeq n+7$. By
+induction $\varphi(n)\le(n+6)^{2n}\le B^{2n}$, and $10n+25\le(n+7)^2=B^2$. At $n=0$ we check
+$4\cdot1+25=29\le49=B^2$. For $n\ge1$, $B^2\le B^{2n}$ gives
+\[
+  \varphi(n+1) \le (n+4)B^{2n}+B^2 \le (n+5)B^{2n} \le B^2 B^{2n} = B^{2(n+1)}.
+\]
+
+For \ref{hq:step}, induct on $n$. The case $n=0$ is vacuous since $\wt{z}\ge1$. Assume the
+result for $n$ and let $\wt{z}+\onorm{\ot{Q}}\le n+1$; then $\onorm{\ot{Q}}\le n$.
+In each constructor of \cref{upper:bounding}, \cref{hardy:nqo-norm}\ref{nqo:extract} and
+the weight inequalities guarantee that every recursive pair $(Q_1,z_1)$ satisfies
+$\wt{z_1}+\onorm{\ot{Q_1}}\le n$, so its residual has ordinal norm at most $\varphi(n)$:
+\begin{itemize}
+\item \emph{Sum} $A\nSum B$, $z=\operatorname{inl}(a)$ (right symmetric): $\wt{a}=\wt{z}$
+and $\onorm{\ot{A}}<\onorm{\ot{Q}}$, so $\onorm{\ot{A'\boxplus B}}\le\varphi(n)+n\le\varphi(n+1)$.
+\item \emph{Product} $A\nProd B$, $z=\operatorname{pair}(a,b)$: both $A,B\ne\nEmpty$, so
+$\onorm{\ot{A}},\onorm{\ot{B}}<\onorm{\ot{Q}}$ and $\wt{a},\wt{b}<\wt{z}$, giving
+$\onorm{\ot{Q'}}\le(\varphi(n)+n+2)+(n+\varphi(n)+2)=2\varphi(n)+2n+4\le\varphi(n+1)$.
+\item \emph{Word} $\nWord{A}$: at $z=\operatorname{word}()$, $\onorm{0}=1\le\varphi(n+1)$; at
+$z=\operatorname{word}(a,zs)$, both $(A,a)$ and $(\nWord{A},\operatorname{word}(zs))$ fit
+in $n$, giving
+$\onorm{\ot{Q'}}\le(\varphi(n)+5)+\bigl((\varphi(n)+5)+(n+\varphi(n)+2)+2\bigr)=3\varphi(n)+n+14\le\varphi(n+1)$.
+\item \emph{Tree, fixed root} $\operatorname{fix}(j;f;c_0,\dots,c_{j-1})$ in
+$\nTree{v}{Y_0,\dots,Y_{m-1}}$: by \cref{hardy:nqo-norm}\ref{nqo:extract},
+$m\le\onorm{\ot{Q}}\le n$, and $j=\size{cs}\le\wtS{cs}<\wt{z}$ gives $j\le n$. Both
+$(Y_j,f)$ and each $(Q,c_i)$ fit in $n$, so $\onorm{\ot{F}}\le\varphi(n)$ and
+$\onorm{\ot{S_Z}}\le j\varphi(n)+1$. Every entry of the new untrimmed arity list (of length
+$m\le n$) has norm at most $M\defeq(j+1)\varphi(n)+2n+6$ (checking arity $j-1$ when $j>0$:
+$n+(n+(j\varphi(n)+1)+2)=j\varphi(n)+2n+3\le M$). Thus
+$\onorm{\ot{Q'}}\le\max(m,M)+3\le(n+1)\varphi(n)+2n+9\le\varphi(n+1)$.
+\item \emph{Tree, variadic root} $\operatorname{var}(a;z_0,\dots,z_{p-1})$ in
+$\nTree{v+1}{Y_0,\dots,Y_{m-1}}$: again $m\le\onorm{\ot{Q}}\le n$ and
+$p\le\wtL{zs}<\wt{z}$ gives $p\le n$, and each $(Q,z_k)$ fits in $n$. For $k<p$,
+\cref{hardy:nqo-norm}\ref{nqo:bounds} gives
+$\onorm{\ot{W(Z;0,k)}}\le(k+1)(\varphi(n)+7)\le n(\varphi(n)+7)$, so every entry of the new
+untrimmed arity list (of length $\max(m,p)\le n$) has norm at most
+$M\defeq n+n(\varphi(n)+7)=n\varphi(n)+8n$. Hence
+$\onorm{\ot{Q'}}\le\max(n,M)+3=n\varphi(n)+8n+3\le\varphi(n+1)$.
+\end{itemize}
+All five cases are bounded by $\varphi(n+1)$.
+\end{proof}
+
+\begin{proposition}[Transfinite induction for controlled bad sequences]\label{hardy:nqo-bound}
+Let $s$ be any fundamental-sequence system satisfying \ref{G3} and \ref{G4}. Let $Q$ be a
+well-formed expression with $\alpha\defeq\ot{Q}$, let $w\in\N$ satisfy
+$4\onorm{\alpha}+40\le w$, and let $u_0,\dots,u_{L-1}$ be a bad sequence in $Q$ with
+$\wt{u_i}\le w+3i$ for all $i<L$. Then
+\[
+  w+L\ \le\ \Hh{\omega^{3}\cdot\alpha+\omega^{3}}^{s}(w).
+\]
+\end{proposition}
+
+\begin{proof}
+First note the elementary bound $4\varphi(2w)+40\le f_3(w)$ for all $w\ge40$. Induction on
+$w\ge5$ gives $2w+6\le 2^{w}$, so \cref{hardy:quant}\ref{hq:pow} yields
+$\varphi(2w)\le(2w+6)^{4w}\le(2^{w})^{4w}=2^{4w^2}$. Since $w\ge40$,
+$40\le 12\cdot 2^{4w^2}$, giving $4\varphi(2w)+40\le 16\cdot 2^{4w^2}=2^{4w^2+4}$. Induction on
+$w\ge6$ gives $4w+1\le 2^{w}$, hence $4w^2+4\le w2^{w}=f_2(w)$ and therefore
+\[
+  4\varphi(2w)+40\ \le\ 2^{f_2(w)}\ \le\ f_2(f_2(w))\ \le\ f_2^{\,w}(w)\ =\ f_3(w).
+\]
+In particular we also have $w+3\le f_2(w)\le f_3(w)$.
+
+Now proceed by transfinite induction on $\alpha=\ot{Q}<\Lam$. If $L=0$, the claim is
+$w\le\Hh{\omega^{3}\alpha+\omega^{3}}^{s}(w)$, which holds trivially. Assume $L\ge1$ and
+put $z\defeq u_0$. Then $\wt{z}\le w$ and $\onorm{\alpha}<w$, so
+$\wt{z}+\onorm{\alpha}\le2w$. \Cref{hardy:quant}\ref{hq:step} supplies a
+weight-nonincreasing residual $(Q',e)$ of $Q$ at $z$ with $\alpha'\defeq\ot{Q'}<\alpha$ and
+$\onorm{\alpha'}\le\varphi(2w)$. Put $y\defeq f_3(w)$. Since $\omega^{3}\cdot\alpha<\Lam$,
+axiom \ref{G4} gives
+\[
+  \Hh{\omega^{3}\alpha+\omega^{3}}^{s}(w)\ =\ \Hh{\omega^{3}\alpha}^{s}(y).
+\]
+By the arithmetic estimate above, $4\onorm{\alpha'}+40\le 4\varphi(2w)+40\le y$ and $w+3\le y$.
+Because $\alpha'<\alpha$, we have
+$\omega^{3}\alpha'+\omega^{3}=\omega^{3}(\alpha'+1)\le\omega^{3}\alpha$. By
+\cref{hardy:fuel-pad} and $\onorm{\omega^{3}}=7$,
+$\onorm{\omega^{3}\alpha'+\omega^{3}}\le 4\onorm{\alpha'}+7\le y$. Thus either equality
+holds (take $w'\defeq y$) or \ref{G3} yields $w'>y$ with
+$\Hh{\omega^{3}\alpha}^{s}(y)=\Hh{\omega^{3}\alpha'+\omega^{3}}^{s}(w')$.
+
+Let $u'_i\defeq e(u_{i+1})$ ($0\le i<L-1$). By \ref{upper:R2}--\ref{upper:R4},
+$u'_0,\dots,u'_{L-2}$ is a bad sequence in $Q'$. Its weights satisfy
+\[
+  \wt{u'_i}\ \le\ \wt{u_{i+1}}\ \le\ w+3(i+1)\ =\ (w+3)+3i\ \le\ w'+3i.
+\]
+Since $4\onorm{\alpha'}+40\le y\le w'$, the induction hypothesis at $\alpha'<\alpha$ gives
+\[
+  w+L\ \le\ w'+(L-1)\ \le\ \Hh{\omega^{3}\alpha'+\omega^{3}}^{s}(w')
+  \ =\ \Hh{\omega^{3}\alpha+\omega^{3}}^{s}(w),
+\]
+using $w'\ge y\ge w+3\ge w+1$.
+\end{proof}
+
+\subsection{The first two trees and the level bound}
+
+For $k\ge1$, recall the markers $b_k<b_k^{+}<\Th{k+1}$ of \cref{sec:norm}. Removing the
+first tree $t_0$ of size at most~$2$ from a $1$-controlled bad sequence in $\Tr{k+1}$ lands
+immediately below $b_k$ in one of two fixed quasi-order shapes.
 
 \begin{lemma}[First tree below the marker]\label{upper:first}
-Let $q\ge1$ and let $t_0\in\Tr{q+1}$ satisfy $\size{t_0}\le2$. Then $\nT{q+1}$ has a
+Let $k\ge1$ and let $t_0\in\Tr{k+1}$ satisfy $\size{t_0}\le2$. Then $\nT{k+1}$ has a
 weight-nonincreasing residual $(N_0,e_0)$ at $\enc(t_0)$ whose target $N_0$ is either
-$\nT{q}$ (when $\size{t_0}=1$) or $\nTree{q}{\nWord{\nT{q}}}$ (when $\size{t_0}=2$). In
-either case, $\ot{N_0}<b_q$.
+$\nT{k}$ (when $\size{t_0}=1$) or $\nTree{k}{\nWord{\nT{k}}}$ (when $\size{t_0}=2$). In
+either case, $\ot{N_0}<b_k$.
 \end{lemma}
 
 \begin{proof}
 Since $\size{t_0}\le2$, either $t_0=\lf{a}$ is a leaf or $t_0=\nd{a}{\lf{b}}$ has one leaf
 child. In the first case $\enc(t_0)=\operatorname{var}(a;)$ has $p=0$ children, so Case~5
-of \cref{upper:bounding} removes $a$ and adds no arities, yielding $N_0=\nT{q}$ with
-$\ot{\nT{q}}=\vt(\OmW q)<\vt(\OmW q+\Omega)=b_q$ (\cref{lem:values}\ref{v:order}).
+of \cref{upper:bounding} removes $a$ and adds no arities, yielding $N_0=\nT{k}$ with
+$\ot{\nT{k}}=\vt(\OmW k)<\vt(\OmW k+\Omega)=b_k$ (\cref{lem:values}\ref{v:order}).
 
 In the second case $\enc(t_0)=\operatorname{var}(a;\operatorname{var}(b;))$ has $p=1$
-child. Its single child $\operatorname{var}(b;)$ has leaf residual $\nT{q}$ just computed,
-so Case~5 of \cref{upper:bounding} inserts $W(\nT{q};0,0)=\nWord{\nT{q}}$ at arity~$0$ and
-lowers the variadic count to $q$, yielding $N_0=\nTree{q}{\nWord{\nT{q}}}$ (already
-trimmed). Because $q\ge1$, $b_q$ is an epsilon number satisfying $\ot{\nT{q}}<b_q$ and
-$\Omega+\Omega\cdot\ot{\nT{q}}<\OmW<\OmW q+\Omega$, so \cref{lem:values}\ref{v:order} gives
-$\ot{\nWord{\nT{q}}}<b_q$. Applying \cref{lem:values}\ref{v:order} once more yields
+child. Its single child $\operatorname{var}(b;)$ has leaf residual $\nT{k}$ just computed,
+so Case~5 of \cref{upper:bounding} inserts $W(\nT{k};0,0)=\nWord{\nT{k}}$ at arity~$0$ and
+lowers the variadic count to $k$, yielding $N_0=\nTree{k}{\nWord{\nT{k}}}$ (already
+trimmed). Because $k\ge1$, $b_k$ is an epsilon number satisfying $\ot{\nT{k}}<b_k$ and
+$\Omega+\Omega\cdot\ot{\nT{k}}<\OmW<\OmW k+\Omega$, so \cref{lem:values}\ref{v:order} gives
+$\ot{\nWord{\nT{k}}}<b_k$. Applying \cref{lem:values}\ref{v:order} once more yields
 \[
-  \ot{N_0}\ =\ \vt\bigl(\OmW q+\ot{\nWord{\nT{q}}}\bigr)\ <\ \vt(\OmW q+\Omega)\ =\ b_q.\qedhere
+  \ot{N_0}\ =\ \vt\bigl(\OmW k+\ot{\nWord{\nT{k}}}\bigr)\ <\ \vt(\OmW k+\Omega)\ =\ b_k.\qedhere
 \]
 \end{proof}
 
-\begin{remark}[Case-specific residual upper bounds versus the uniform proxy rank $R_q$]\label{upper:rem-mot}
-In the two-vertex case $t_0=\nd{a}{\lf{b}}$ in $\Tr{q+1}$ ($q\ge1$), a tree avoiding $t_0$
-can carry label $a$ only at vertices none of whose proper descendants carry label $b$. The
-resulting residual upper bound depends on whether $a=b$ or $a\ne b$.
-\begin{itemize}
-\item When $a\ne b$, every maximal $a$-rooted subtree avoids label $b$ altogether (neither
-its root nor any proper descendant carries label $b$) and hence belongs to the $q$-label
-tree space on the labels other than $b$. Mapping each maximal $a$-rooted subtree to a fixed
-arity-$0$ leaf labeled by its encoding in $\nT{q}$, and keeping all vertices outside those
-subtrees as variadic nodes on the $q$ labels other than $a$, defines an order-reflecting map
-from the residual into $\nTree{q}{\nT{q}}$. An embedding of the image trees gives
-embeddings of the matched leaf labels. Inserting these embeddings in the distinct
-target subtrees recovers an embedding of the original trees. By \cref{upper:bounding},
-the maximal order type of the residual is at most
-$\ot{\nTree{q}{\nT{q}}}=\vt(\OmW q+\Th{q})=\sigma_q$.
-\item When $a=b$, no $a$-vertex can have an $a$-descendant, so all children of an $a$-vertex
-belong to $\Tr{q}$ (on the labels other than $a$) and every $a$-vertex acts as a leaf labeled
-by its multiset of child subtrees. These leaf labels are ordered by multiset embedding,
-which matches each child to a distinct child of the target. Fix child orders on the
-remaining variadic nodes. An embedding of the resulting ordered mixed trees lifts to an
-embedding of the original trees by expanding each matched leaf with these child embeddings.
-The multiset labels have maximal order type $\omega^{\omega^{\Th{q}+1}}=\Th{q}^{\omega}$
-since $\Th{q}$ is an epsilon number \cite[Theorem~1.69]{VanDerMeeren15}.
-Schmidt's upper bound for ordered mixed-arity trees, with arity~$0$ for the multiset labels
-and arbitrary finite arity for the other $q$ labels, therefore bounds the residual's maximal
-order type by $\tau_q=\vt(\OmW q+\Th{q}^{\omega})$ \cite[Theorem~1.79]{VanDerMeeren15}.
-Whether the residual attains this bound remains open here.
-\end{itemize}
-The Lean-verified proof of \cref{upper:first,hardy:refined} uses a
-uniform ordinal for both cases. Assigning $\ot{\nWord{A}}=\vt(\Omega+\Omega\cdot\ot{A})$ in
-\cref{upper:names} keeps every word-space ordinal an epsilon number closed under $\nsum$ and
-$\alpha\mapsto\vt(\Omega+\alpha)$, yielding the larger but uniform and norm-simple proxy
-$R_q\defeq\ot{\nTree{q}{\nWord{\nT{q}}}}=\vt(\OmW q+\vt(\Omega\cdot\Th{q}))$ of norm~$4$
-(\cref{hardy:refined}). Replacing $\ot{\nWord{A}}$ by the exact Higman order type
-$\mathrm{ord}_{\mathrm{E}}(\nWord{A})\defeq\omega^{\omega^{\mathrm{ord}_{\mathrm{E}}(A)+1}}$
-and using Hessenberg natural products $\otimes_{\mathrm{nat}}$ for binary products yields an
-exact-order-type normed quasi-order calculus (\texttt{TreeLean/Semantic/ExactNQO.lean}) in
-which $\mathrm{ord}_{\mathrm{E}}(\nTree{q}{\nWord{\nT{q}}})=\tau_q$
-directly, eliminating the proxy $R_q$ (\cref{hardy:true-residual}). Since
-$\Th{q}<\Th{q}^{\omega}<\vt(\Omega\cdot\Th{q})$, this produces the strict hierarchy
+For $k\ge1$ the first residual of \cref{upper:first} has one of two shapes. Its exact norm is
+\begin{equation}\label{hardy:eq-first-norm}
+  \onorm{\ot{\nT{k}}}=2,\qquad
+  \onorm{\ot{\nWord{\nT{k}}}}=3,\qquad
+  \onorm{\ot{\nTree{k}{\nWord{\nT{k}}}}}=4.
+\end{equation}
+The two nontrivial digit calculations are given in the proof of \cref{hardy:refined}.
+
+\begin{proposition}[Upper bound at the marker]\label{hardy:refined}
+Let $k\ge1$, and let $s$ be any fundamental-sequence system satisfying \ref{G3} and \ref{G4}.
+Then $\TREE(k+2)<\Hh{b_k}^{s}(w)$ for every $w\ge16$.
+\end{proposition}
+
+\begin{proof}
+We first compute the norm of the rank $a\defeq\ot{N_0}<b_k$ of a residual $N_0$ from
+\cref{upper:first}. If $N_0=\nT{k}$, then $a=\Th{k}$ and $\onorm{a}=2$. Otherwise
+$a=\vt(\OmW k+\delta_0)$ with
+$\delta_0\defeq\ot{\nWord{\nT{k}}}=\vt(\Omega+\Omega\cdot\Th{k})=\vt(\Omega\cdot\Th{k})$,
+since $\Th{k}\ge\omega$ implies $1+\Th{k}=\Th{k}$. The only nonzero digit of
+$\Omega\cdot\Th{k}$ is $\Th{k}$ at position $1$, so $\onorm{\delta_0}=1+\max\{1,2\}=3$, and
+the only nonzero digit of $\OmW k+\delta_0$ below $\OmW$ is $\delta_0\ne1$ at position $0$, so
+$\onorm{a}=1+\onorm{\delta_0}=4$. This proves \eqref{hardy:eq-first-norm}. In both cases the
+$\vt$-argument of $a$ is at least $\Omega$, so $a$ is an epsilon number
+(\cref{lem:values}\ref{v:eps}), and so is $b_k$.
+
+Let $w\ge16$ and consider a $0$-controlled bad sequence in $\Tr{k+2}$; lengths at most $1$
+are smaller than $w$. Otherwise remove the first leaf (\cref{lem:leaf}) and then the first
+tree $t_0$ ($\size{t_0}\le2$) of the resulting $1$-controlled bad sequence
+$t_0,\dots,t_{m-1}$ in $\Tr{k+1}$, and let $(N_0,e_0)$ be the residual of \cref{upper:first}
+with rank $a<b_k$. Since $a$ and $b_k$ are epsilon numbers, $\omega^{3}+\omega^{2}<a$ and
+$\gamma\defeq a+\omega^{3}+\omega^{2}<b_k$. Cantor normal form additivity gives
 \[
-  \sigma_q\ <\ \tau_q\ <\ R_q\ <\ b_q.
+  \onorm{\gamma}\ =\ \onorm{a}+\onorm{\omega^{3}}+\onorm{\omega^{2}}\ =\ \onorm{a}+7+5\ \le\ 16\ \le\ w.
 \]
-\end{remark}
+Axiom \ref{G3} therefore yields $w_1>w$ (so $w_1\ge17$) with
+$\Hh{b_k}^{s}(w)=\Hh{\gamma}^{s}(w_1)$. Because $a$ is an epsilon number we have
+$\omega^{2}\cdot a=a=\omega^{3}\cdot a$, hence
+$\omega^{2}(a+\omega)=a+\omega^{3}<\Lam$. Applying \ref{G4} at $d=2$ yields
+\[
+  \Hh{b_k}^{s}(w)\ =\ \Hh{\omega^{2}(a+\omega)+\omega^{2}}^{s}(w_1)
+  \ =\ \Hh{\omega^{3}a+\omega^{3}}^{s}(w_0),\qquad
+  w_0\defeq f_2(w_1)=2^{w_1}w_1.
+\]
+Since $w_1\ge17$, we have $w_0\ge 17\cdot2^{17}>56\ge 4\onorm{a}+40$. For $0\le i<m-1$, the
+image $e_0(\enc(t_{i+1}))$ has weight at most
+$3\size{t_{i+1}}-1\le 3(i+3)-1=3i+8\le w_0+3i$ by \eqref{upper:eq-wt} and \ref{upper:R3},
+and these $m-1$ images form a bad sequence in $N_0$ by \ref{upper:R2}--\ref{upper:R4}.
+\Cref{hardy:nqo-bound} therefore gives
+\[
+  m+1\ <\ w_0+(m-1)\ \le\ \Hh{\omega^{3}a+\omega^{3}}^{s}(w_0)\ =\ \Hh{b_k}^{s}(w).
+\]
+Taking a sequence of maximal length proves $\TREE(k+2)<\Hh{b_k}^{s}(w)$.
+\end{proof}
+
+\begin{theorem}[Level upper bound]\label{hardy:goodfs-upper}
+Let $s$ be any fundamental-sequence system satisfying \ref{G3}, \ref{G4}, and \ref{G5}.
+Then $\TREE(k+2)<\Hh{\Th{k+1}}^{s}(x)$ for every $k\in\N$ and every $x\ge2$. If $s$ also
+satisfies \ref{G1}, then $\TREE(n)<\Hh{\Lam}^{s}(n-1)$ for every $n\ge3$.
+\end{theorem}
+
+\begin{proof}
+For $k=0$ and $x\ge2$, since $1<\Th{1}<\Lam$ and $\onorm{1}=2\le x$, axiom \ref{G3} gives
+$w>x\ge2$ with $\Hh{\Th{1}}^{s}(x)=\Hh{1}^{s}(w)=w+1\ge4>3=\TREE(2)$.
+
+Now let $k\ge1$ and $x\ge2$. By \cref{sec:norm},
+\[
+  \omega^{2}\ <\ \Th{k}
+  \ <\ \underbrace{b_k}_{\onorm{\cdot}=2}
+  \ <\ \underbrace{b_k\cdot\omega}_{\onorm{\cdot}=3}
+  \ <\ \underbrace{b_k^{+}}_{\onorm{\cdot}=2}
+  \ <\ \Th{k+1}
+  \ <\ \Lam.
+\]
+Applying \ref{G3} twice gives $u>x\ge2$ and $y>u$ (so $y\ge4$) with
+$\Hh{\Th{k+1}}^{s}(x)=\Hh{b_k^{+}}^{s}(u)=\Hh{b_k\cdot\omega}^{s}(y)$. Since $b_k<\Lam$ is an
+epsilon number, \ref{G5} gives $\Hh{\Th{k+1}}^{s}(x)=(\Hh{b_k}^{s})^{y}(y)$.
+Put $H\defeq\Hh{b_k}^{s}$; a Hardy function never decreases its input, so $H(z)\ge z$ for all
+$z$. Since $\omega<\omega^{2}<b_k$ and $\onorm{\omega}=3\le y$, axioms \ref{G3} and \ref{G4}
+give $m_1\defeq H(y)=\Hh{\omega}^{s}(v)=2v$ for some $v>y$, so $m_1\ge10$. Since
+$\onorm{\omega^{2}}=5\le m_1$, the same axioms give
+$m_2\defeq H(m_1)=\Hh{\omega^{2}}^{s}(v')=f_2(v')$ for some $v'>m_1$, so $m_2\ge16$. Now
+\cref{hardy:refined} and $y\ge3$ give
+$\TREE(k+2)<H(m_2)=H^{3}(y)\le H^{y}(y)=\Hh{\Th{k+1}}^{s}(x)$. Under \ref{G1}, taking
+$k=n-2$ and $x=n-1$ yields $\TREE(n)<\Hh{\Th{n-1}}^{s}(n-1)=\Hh{\Lam}^{s}(n-1)$.
+\end{proof}
