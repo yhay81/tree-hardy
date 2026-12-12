@@ -2816,11 +2816,14 @@ theorem lower_ge_two_of_goodFS {s : LimitSteps} (hs : GoodFS s) {n : ℕ} (hn : 
   have := fgh_room (hardy s limitOrdinal n)
   omega
 
-/-- Two-sided adjacent-input sandwich for any `GoodFS` fundamental-sequence system (`n ≥ 4`). -/
-theorem main_of_goodFS {s : LimitSteps} (hs : GoodFS s) {n : ℕ} (hn : 4 ≤ n) :
-    hardy s limitOrdinal (n - 2) < treeNumber n ∧ treeNumber n < hardy s limitOrdinal (n - 1) :=
-  ⟨by simpa only [show n - 2 + 2 = n by omega] using lower_ge_two_of_goodFS hs (by omega : 2 ≤ n - 2),
-   treeNumber_lt_hardy_pred_of_goodFS hs (by omega)⟩
+/-- Two-sided adjacent-input sandwich for any `GoodFS` fundamental-sequence system (`n ≥ 3`). -/
+theorem main_of_goodFS {s : LimitSteps} (hs : GoodFS s) {n : ℕ} (hn : 3 ≤ n) :
+    hardy s limitOrdinal (n - 2) < treeNumber n ∧ treeNumber n < hardy s limitOrdinal (n - 1) := by
+  refine ⟨?_, treeNumber_lt_hardy_pred_of_goodFS hs hn⟩
+  rcases (show n = 3 ∨ 4 ≤ n by omega) with rfl | h4
+  · rw [hardy_limit _ (eps_limit top_epsilon), hs.top]
+    simpa using level_lt_TREE_three_of_norm_step hs.norm_step (x := 1) (by norm_num)
+  · simpa only [show n - 2 + 2 = n by omega] using lower_ge_two_of_goodFS hs (by omega : 2 ≤ n - 2)
 
 /-- Main lower bound for arguments at least two. -/
 theorem lower_ge_two {n : ℕ} (hn : 2 ≤ n) :

@@ -167,8 +167,8 @@ theorem level_lower_three_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s
 theorem main {n : ℕ} (hn : 3 ≤ n) : H Lambda (n - 2) < TREE n ∧ TREE n < H Lambda (n - 1) := by
   rw [Lambda_eq]; exact TreeLean.Semantic.hardy_sandwich hn
 
-/-- Theorem 2.8(2) for *any* fundamental-sequence system satisfying `GoodFS`, for `n ≥ 4`. -/
-theorem main_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s) {n : ℕ} (hn : 4 ≤ n) :
+/-- Theorem 2.8(2) for *any* fundamental-sequence system satisfying `GoodFS`. -/
+theorem main_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s) {n : ℕ} (hn : 3 ≤ n) :
     TreeLean.FDW.hardy s Lambda (n - 2) < TREE n ∧
       TREE n < TreeLean.FDW.hardy s Lambda (n - 1) := by
   rw [Lambda_eq]
