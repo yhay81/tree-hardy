@@ -5,7 +5,8 @@ import TreeLean.Semantic.Lower
 
 This module constructs `semStepsShiftOmega`, the fundamental-sequence system obtained from
 `semSteps` (Definition 2.6) by shifting only clause `(H4e)` from `F^[n] z` to `F^[n + 1] z`
-(the 1-step shift of the `τ = Ω` iteration discussed in Section 2.5).
+(the 1-step shift of the `τ = Ω` iteration discussed in Section 2.5 and verified in
+Proposition 5.5).
 
 Main results:
 * `semStepsShiftOmega_strictMono`, `semStepsShiftOmega_cofinal`: strictly increasing and cofinal
@@ -19,7 +20,7 @@ Main results:
   `semStepsShiftOmega_ne_semSteps`: `semStepsShiftOmega` differs from `semSteps` both in its
   fundamental sequences (`ϑ(Ω){1} = ω ≠ 1`) and in its Hardy outputs
   (`H'_{ϑ(Ω)}(2) = 8 ≠ 4 = H_{ϑ(Ω)}(2)`).
-* `sem_second_step_ge` and `shiftOmega_no_first_overshoot`: in `semSteps` the Proposition 2.12
+* `sem_second_step_ge` and `shiftOmega_no_first_overshoot`: in `semSteps` the Proposition 2.13
   overshoot already disappears at index `2` (`α{i+1} ≤ γ{2}`), and in `semStepsShiftOmega` it
   disappears at index `1` (`α{i+1} ≤ γ{1}`).
 -/
@@ -1145,7 +1146,7 @@ private theorem monomial_le_collapse_mul_level (q d : ℕ) :
   | zero => simp [collapse_zero]
   | succ q' => exact (monomial_lt_collapse_mul_level_succ q' d).le
 
-/-- In `semSteps`, the Proposition 2.12 overshoot at index `1` already reverses at index `2`:
+/-- In `semSteps`, the Proposition 2.13 overshoot at index `1` already reverses at index `2`:
 for `α = Θ_{q+1}`, `x = i + 1`, and `γ = α{i+2}`, we have
 `γ{2} = ϑ(Ω^ω q + Ω^{i+1} Θ_q) ≥ α{x}`, with exact equality at `q = 0` and strict inequality
 for `q ≥ 1`. -/
@@ -1173,7 +1174,7 @@ theorem sem_second_step_ge (q i : ℕ) :
     exact monomial_lt_collapse_mul_level_succ q' i
 
 /-- In `semStepsShiftOmega`, the index-1 Bachmann inequality holds at every finite level
-counterexample of Proposition 2.12: `α{i+1} ≤ γ{1} = ϑ(Ω^ω q + Ω^{i+1} Θ_q)`. -/
+counterexample of Proposition 2.13: `α{i+1} ≤ γ{1} = ϑ(Ω^ω q + Ω^{i+1} Θ_q)`. -/
 theorem shiftOmega_no_first_overshoot (q i : ℕ) :
     let p := collapse (weight * ((q + 1 : ℕ) : Ordinal.{0}))
     let u := semStepsShiftOmega.bracket p (i + 1)

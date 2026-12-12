@@ -2800,7 +2800,8 @@ private theorem clocked_lower_core {s : LimitSteps} (hstep : NormStep s)
   omega
 
 
-/-- Unified lower-bound simulation under (G2), with the mixed opening (Proposition 6.6). -/
+/-- Lower-bound simulation under (G2) with the mixed opening. Its hypothesis
+`f_3(k + 8) ≤ TREE(r + 1) + 2` implies `k ≤ TREE(r + 1)`, so Proposition 6.8 contains it. -/
 theorem clocked_lower_below {s : LimitSteps} (hstep : NormStep s)
     {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))
@@ -2811,7 +2812,7 @@ theorem clocked_lower_below {s : LimitSteps} (hstep : NormStep s)
     have := prepend_mixed_opening hr legal shape hopen
     omega
 
-/-- Amplified simulation under (G2) for Hardy inputs up to `TREE(r + 1)` (Proposition 6.7). -/
+/-- Amplified simulation under (G2) for Hardy inputs up to `TREE(r + 1)` (Proposition 6.8). -/
 theorem clocked_lower_below_amp {s : LimitSteps} (hstep : NormStep s)
     {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))

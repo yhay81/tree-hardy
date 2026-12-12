@@ -253,7 +253,7 @@ structure HardyOn (H : Ordinal.{0} → ℕ → ℕ) (s : LimitSteps) (top : Ordi
   succ : ∀ a, a + 1 ≤ top → ∀ n, H (a + 1) n = H a (n + 1)
   limit : ∀ a ≤ top, IsSuccLimit a → ∀ n, H a n = H (s.bracket a n) n
 
-/-- The diagonal ordinals `α_{q+1} = ϑ(Ω^ω · q + Ω^{q+1})` of Remark 2.13. -/
+/-- The diagonal ordinals `α_{q+1} = ϑ(Ω^ω · q + Ω^{q+1})` of the paragraph after Convention 2.12. -/
 def diagonal (q : ℕ) : Ordinal.{0} := collapse (weight * q + big ^ (q + 1))
 
 /-- Every clause of Definition 2.6 except (H4e) at the diagonal ordinals `diagonal q`. -/
