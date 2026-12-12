@@ -481,7 +481,7 @@ theorem psiB2_collapse_top (k : ℕ) {ξ : Ordinal.{0}} (hξ : ξ < endpoint)
   have hq'_eq : Classical.choose (lt_omega0.1 ((lt_mul_iff_div_lt (W_ne_zero goodOmega_omegaOne)).1 hspec.1)) = k + 1 :=
     Nat.cast_injective ((Classical.choose_spec (lt_omega0.1 ((lt_mul_iff_div_lt (W_ne_zero goodOmega_omegaOne)).1 hspec.1))).symm.trans
       ((congrArg (· / weight) hξ_eq).trans hq_eq))
-  rw [if_pos hq'_eq, hξ_eq]
+  rw [ite_eq_left hq'_eq, hξ_eq]
 
 theorem psiB2_collapse_low (k : ℕ) {ξ : Ordinal.{0}} (hξ : ξ < endpoint) {q : ℕ}
     (hq_eq : ξ / weight = (q : Ordinal.{0})) (hq_le : q ≤ k) :
@@ -537,7 +537,7 @@ theorem psiB2_eq_map_psi (k : ℕ) : ∀ {α : Ordinal.{0}},
         rw [psiB2_sum k h0 hr, psi_sum k h0 hr, T.map_node]
         simp only [List.map_cons, List.map_nil]
         rw [ih p hp_lt (hp_lt.trans hα), ih r hr_lt (hr_lt.trans hα)]
-      · push_neg at hr
+      · push Not at hr
         have hα_top : α < limitOrdinal := hα.trans (collapse_level_lt_top (k + 1))
         have hp : ω ^ Ordinal.log ω α = α := by
           have := Ordinal.add_sub_cancel_of_le (Ordinal.opow_log_le_self ω h0)
@@ -545,7 +545,7 @@ theorem psiB2_eq_map_psi (k : ℕ) : ∀ {α : Ordinal.{0}},
         obtain ⟨ξ, hξ, rfl⟩ := principal_preimage hα_top ⟨Ordinal.log ω α, hp.symm⟩
         have hq_lt : ξ / weight < ((k + 1 : ℕ) : Ordinal.{0}) := by
           by_contra hge
-          push_neg at hge
+          push Not at hge
           have hWq_le : weight * ((k + 1 : ℕ) : Ordinal.{0}) ≤ ξ :=
             (mul_le_mul_right hge weight).trans (mul_div_le ξ weight)
           exact hα.not_ge (collapse_level_le_of_mul_le hξ hWq_le)
@@ -610,7 +610,7 @@ theorem psiB2_noneDegOne (k : ℕ) (α : Ordinal.{0}) : NoneDegOne (psiB2 k α) 
         rcases hc with rfl | rfl
         · exact ih p hp_lt
         · exact ih r hr_lt
-      · push_neg at hr
+      · push Not at hr
         by_cases hex : ∃ ξ < endpoint, collapse ξ = α
         · obtain ⟨ξ, hξ, rfl⟩ := hex
           obtain ⟨q, hq_eq⟩ := lt_omega0.1 ((lt_mul_iff_div_lt (W_ne_zero goodOmega_omegaOne)).1 hξ)
@@ -692,7 +692,7 @@ private theorem leaf0_emb_psi (k : ℕ) (γ : Ordinal.{0}) :
     · by_cases hgr : γ - ω ^ Ordinal.log ω γ ≠ 0
       · rw [psi_sum k hg0 hgr]
         exact T.Emb.root (0 : Fin (k + 1)) [] _ Fin.elim0 (fun i => i.elim0) (fun i => i.elim0)
-      · push_neg at hgr
+      · push Not at hgr
         by_cases hge : ∃ ζ < endpoint, collapse ζ = γ
         · obtain ⟨ζ, hζ, rfl⟩ := hge
           obtain ⟨q', hq'⟩ := lt_omega0.1
@@ -717,7 +717,7 @@ theorem leaf0_emb_psiB2 (k : ℕ) (α : Ordinal.{0}) :
     · by_cases hr : α - ω ^ Ordinal.log ω α ≠ 0
       · rw [psiB2_sum k h0 hr]
         exact T.Emb.root (some (0 : Fin (k + 1))) [] _ Fin.elim0 (fun i => i.elim0) (fun i => i.elim0)
-      · push_neg at hr
+      · push Not at hr
         by_cases hex : ∃ ξ < endpoint, collapse ξ = α
         · obtain ⟨ξ, hξ, rfl⟩ := hex
           obtain ⟨q, hq_eq⟩ := lt_omega0.1 ((lt_mul_iff_div_lt (W_ne_zero goodOmega_omegaOne)).1 hξ)
@@ -854,7 +854,7 @@ private theorem chain_pigeonhole {L : Type} {a b : List (T L)} (hlen : a.length 
   have hgt : ∀ j : Fin a.length, i ≤ j.val → i < (f j).val := by
     intro j hij
     by_contra hle
-    push_neg at hle
+    push Not at hle
     exact hnot (emb_trans' (ha i j.val j.isLt hij)
       (emb_trans' (hmatch j) (hb (f j).val i (hlen ▸ hi) hle)))
   let S : Finset (Fin a.length) := Finset.univ.filter (fun j : Fin a.length => i ≤ j.val)
@@ -908,7 +908,7 @@ private theorem binary_cancel {L : Type} {a : L} {A B' B : T L}
     rcases fin2_cases (f 0) with f0 | f0 <;> rcases fin2_cases (f 1) with f1 | f1
     · exact absurd (hinj (f0.trans f1.symm)) Fin.zero_ne_one
     · simpa [f1] using h1
-    · simp only [f0, f1, List.get_eq_getElem, List.getElem_cons_zero, List.getElem_cons_succ] at h0 h1
+    · simp only [f0, f1, List.get_eq_getElem] at h0 h1
       exact emb_trans' h1 h0
     · exact absurd (hinj (f0.trans f1.symm)) Fin.zero_ne_one
 
@@ -917,7 +917,7 @@ private theorem psiB2_size_gt_one (k : ℕ) {α : Ordinal.{0}} (h0 : α ≠ 0)
   by_cases hr : α - ω ^ Ordinal.log ω α ≠ 0
   · rw [psiB2_sum k h0 hr]; simp [T.size, T.sizeL]
     have := T.size_pos (psiB2 k (ω ^ Ordinal.log ω α)); omega
-  · push_neg at hr
+  · push Not at hr
     have hα_top : α < limitOrdinal := hα.trans (secondMarker_lt_limit (k + 1))
     have hp : ω ^ Ordinal.log ω α = α := by
       have := Ordinal.add_sub_cancel_of_le (Ordinal.opow_log_le_self ω h0)
@@ -928,13 +928,13 @@ private theorem psiB2_size_gt_one (k : ℕ) {α : Ordinal.{0}} (h0 : α ≠ 0)
     · have hq_le : q ≤ k := Nat.lt_succ_iff.1 (Nat.cast_lt.1 (hq_eq.symm ▸ hlt))
       rw [psiB2_collapse_low k hξ hq_eq hq_le]
       cases (canonDigits ξ).map (psiB2 k) with
-      | nil => simp [T.size, T.sizeL, T.leaf]
+      | nil => simp [T.size, T.sizeL]
       | cons t0 ts =>
         have hsz : 1 ≤ T.sizeL (psumsB2 t0 ts) := by
           have := T.size_pos t0
           have := size_le_sizeL' (psumsB2_mem_head t0 ts)
           omega
-        simp only [T.size, T.sizeL, T.leaf]; omega
+        simp only [T.size, T.sizeL]; omega
     · rw [psiB2_collapse_top k hξ heq]
       simp only [T.size, T.sizeL, add_zero]
       have := T.size_pos (T.map some (psi k (dig big 0 ξ))); omega
@@ -957,7 +957,7 @@ private theorem psiB2_le_of_emb (k : ℕ) : ∀ (N : ℕ) {α β : Ordinal.{0}},
       · subst hα0
         rw [psiB2_zero] at hsz_le
         have := psiB2_size_gt_one k hβ0 hβ_lt
-        simp [T.leaf, T.size, T.sizeL] at hsz_le; omega
+        simp [T.size, T.sizeL] at hsz_le; omega
       · have hlt_left : ∀ γ < secondMarker (k + 1),
             (psiB2 k γ).size < (psiB2 k β).size →
             T.Emb (psiB2 k γ) (psiB2 k α) → γ < α := by
@@ -1004,7 +1004,7 @@ private theorem psiB2_le_of_emb (k : ℕ) : ∀ (N : ℕ) {α β : Ordinal.{0}},
               have h1 := hh 1
               rcases fin2_cases (f 0) with f0 | f0 <;> rcases fin2_cases (f 1) with f1 | f1
               · exact absurd (hinj (f0.trans f1.symm)) Fin.zero_ne_one
-              · simp only [f0, f1, List.get_eq_getElem, List.getElem_cons_zero, List.getElem_cons_succ] at h0 h1
+              · simp only [f0, f1, List.get_eq_getElem] at h0 h1
                 have hp_le : p ≤ p' := ih (by
                   have : (psiB2 k p').size < (psiB2 k α).size := by
                     rw [hψα]; simp [T.size, T.sizeL]; have := T.size_pos (psiB2 k r'); omega
@@ -1015,7 +1015,7 @@ private theorem psiB2_le_of_emb (k : ℕ) : ∀ (N : ℕ) {α β : Ordinal.{0}},
                   omega) (hr'_lt.trans hα_lt) (hr_lt.trans hβ_lt) h1
                 rw [← hβ_eq, ← hα_eq]
                 exact add_le_add hp_le hr_le
-              · simp only [f0, f1, List.get_eq_getElem, List.getElem_cons_zero, List.getElem_cons_succ] at h0 h1
+              · simp only [f0, f1, List.get_eq_getElem] at h0 h1
                 have hp_le : p ≤ r' := ih (by
                   have : (psiB2 k r').size < (psiB2 k α).size := by
                     rw [hψα]; simp [T.size, T.sizeL]; have := T.size_pos (psiB2 k p'); omega
@@ -1053,7 +1053,7 @@ private theorem psiB2_le_of_emb (k : ℕ) : ∀ (N : ℕ) {α β : Ordinal.{0}},
             have hr_lt_α : r < ω ^ Ordinal.log ω α := hα_princ.symm ▸ hlt_left r (hr_lt.trans hβ_lt) hsz_r hr_emb
             rw [← hβ_eq, ← hα_princ]
             exact (isPrincipal_add_omega0_opow _ hp_lt_α hr_lt_α).le
-        · push_neg at hβr
+        · push Not at hβr
           have hβ_princ : ω ^ Ordinal.log ω β = β := by
             have := Ordinal.add_sub_cancel_of_le (Ordinal.opow_log_le_self ω hβ0)
             rwa [hβr, add_zero] at this
@@ -1100,7 +1100,7 @@ private theorem psiB2_le_of_emb (k : ℕ) : ∀ (N : ℕ) {α β : Ordinal.{0}},
             · have hsz : (psiB2 k r').size < (psiB2 k α).size := by
                 rw [hψα]; simp [T.size, T.sizeL]; have := T.size_pos (psiB2 k p'); omega
               exact (hlt_right r' (hr'_lt.trans hα_lt) hsz hsub).trans hr'_lt.le
-          · push_neg at hαr
+          · push Not at hαr
             have hα_princ : ω ^ Ordinal.log ω α = α := by
               have := Ordinal.add_sub_cancel_of_le (Ordinal.opow_log_le_self ω hα0)
               rwa [hαr, add_zero] at this
@@ -1181,11 +1181,11 @@ private theorem psiB2_le_of_emb (k : ℕ) : ∀ (N : ℕ) {α β : Ordinal.{0}},
                 · have hsz := emb_size_le' hsub
                   have := psiB2_size_gt_one k hβ0 hβ_lt
                   rw [hψβ] at this
-                  simp [T.leaf, T.size, T.sizeL] at hsz
+                  simp [T.size, T.sizeL] at hsz
                 · have hsz := emb_size_le' hsub
                   have := psiB2_size_gt_one k hβ0 hβ_lt
                   rw [hψβ] at this
-                  simp [T.leaf, T.size, T.sizeL] at hsz
+                  simp [T.size, T.sizeL] at hsz
                 · have hdesc := h_psums_descend t0 ts _ hm (hψβ ▸ hsub)
                   have hmem_map : ∃ c ∈ canonDigits ξ, T.Emb (psiB2 k (collapse ζ)) (psiB2 k c) := by
                     rcases hdesc with h0' | ⟨t', ht', ht'e⟩
@@ -1244,7 +1244,7 @@ private theorem psiB2_le_of_emb (k : ℕ) : ∀ (N : ℕ) {α β : Ordinal.{0}},
                         simp only [T.size]; omega
                     exact hlt_left (dig big j ζ) ((canonDigits_lt_collapse hζ hc').trans hβ_lt) hsz_c'
                       (emb_trans' he_c' (by rw [hψβ, hψα]; exact T.Emb.root _ _ _ f hinj hmatch))
-                  · push_neg at hj
+                  · push Not at hj
                     have h0 : dig big j ζ = 0 := by
                       rw [← dig_mod_weight']
                       exact dig_eq_zero_of_lt goodOmega_omegaOne
@@ -1256,7 +1256,7 @@ private theorem psiB2_le_of_emb (k : ℕ) : ∀ (N : ℕ) {α β : Ordinal.{0}},
                   by_cases hbig_ξ : big ≤ ξ
                   · have hce := high_candidate_epsilon hbig_ξ (collapse_isLeast hξ.le).1
                     exact (affordable_epsilon hζ.le hce).2 hdig_lt
-                  · push_neg at hbig_ξ
+                  · push Not at hbig_ξ
                     have hζ_big : ζ < big := hζξ.trans hbig_ξ
                     rw [affordable_small hζ_big]
                     have hd0 : dig big 0 ζ = ζ := by rw [dig_zero, mod_eq_of_lt hζ_big]
@@ -1291,7 +1291,7 @@ private theorem psiB2_le_of_emb (k : ℕ) : ∀ (N : ℕ) {α β : Ordinal.{0}},
                     have hζ_eq : ζ = ξ := by
                       rw [← div_add_mod ζ weight, ← div_add_mod ξ weight, hq'_nat, hq_nat, hmod_eq]
                     rw [hζ_eq]
-                  · push_neg at hall
+                  · push Not at hall
                     have hex_diff : ∃ i, i ≤ polyDeg ζ ∧
                         dig big (polyDeg ζ - i) ζ ≠ dig big (polyDeg ξ - i) ξ := hall
                     let i₀ := Nat.find hex_diff
@@ -1535,12 +1535,12 @@ private theorem psiB2_le_of_emb (k : ℕ) : ∀ (N : ℕ) {α β : Ordinal.{0}},
                 · have hsz := emb_size_le' hsub
                   have := psiB2_size_gt_one k hβ0 hβ_lt
                   rw [hψβ] at this
-                  simp [T.leaf, T.size, T.sizeL] at hsz
+                  simp [T.size, T.sizeL] at hsz
                   simp [T.size, T.sizeL] at this; omega
                 · have hsz := emb_size_le' hsub
                   have := psiB2_size_gt_one k hβ0 hβ_lt
                   rw [hψβ] at this
-                  simp [T.leaf, T.size, T.sizeL] at hsz
+                  simp [T.size, T.sizeL] at hsz
                   simp [T.size, T.sizeL] at this; omega
                 · have hdesc := h_psums_descend t0 ts _ hm (hψβ ▸ hsub)
                   have hmem_map : ∃ c ∈ canonDigits ξ, T.Emb (psiB2 k (collapse ζ)) (psiB2 k c) := by
@@ -1677,7 +1677,7 @@ theorem psiB2_size_le (k : ℕ) : ∀ (n : ℕ) {α : Ordinal.{0}},
         have h1 : 2 ≤ (n + 4) * (n + 4) * (n + 4) := by nlinarith
         have h2 := sizeBound_pos n
         nlinarith
-      · push_neg at hr
+      · push Not at hr
         have hα_top : α < limitOrdinal := hα.trans (secondMarker_lt_limit (k + 1))
         have hp : ω ^ Ordinal.log ω α = α := by
           have := Ordinal.add_sub_cancel_of_le (Ordinal.opow_log_le_self ω h0)
@@ -1796,7 +1796,7 @@ private theorem clkGadget_reflect {r : ℕ} (z1 : Fin r) {c d : T Unit}
       rcases fin2_cases (f 0) with f0 | f0 <;> rcases fin2_cases (f 1) with f1 | f1
       · exact absurd (hinj (f0.trans f1.symm)) Fin.zero_ne_one
       · simpa [f1, List.get_eq_getElem] using h1
-      · simp only [f0, f1, List.get_eq_getElem, List.getElem_cons_zero, List.getElem_cons_succ] at h0 h1
+      · simp only [f0, f1, List.get_eq_getElem] at h0 h1
         exact emb_trans' h1 h0
       · exact absurd (hinj (f0.trans f1.symm)) Fin.zero_ne_one
     exact of_not_not fun h => not_emb_map (fun _ => some z1) (fun _ => ()) (by simp) h hmap_emb
@@ -1823,9 +1823,9 @@ private theorem timedB2_reflect {r : ℕ} {z0 z1 : Fin r} (hne : z0 ≠ z1)
     have h1 := hh 1
     rcases fin2_cases (f 0) with f0 | f0 <;> rcases fin2_cases (f 1) with f1 | f1
     · exact absurd (hinj (f0.trans f1.symm)) Fin.zero_ne_one
-    · simp only [f0, f1, List.get_eq_getElem, List.getElem_cons_zero, List.getElem_cons_succ] at h0 h1
+    · simp only [f0, f1, List.get_eq_getElem] at h0 h1
       exact ⟨h0, clkGadget_reflect z1 h1⟩
-    · simp only [f0, f1, List.get_eq_getElem, List.getElem_cons_zero, List.getElem_cons_succ] at h0 h1
+    · simp only [f0, f1, List.get_eq_getElem] at h0 h1
       exact (hx_not_clk h0).elim
     · exact absurd (hinj (f0.trans f1.symm)) Fin.zero_ne_one
 
@@ -2061,7 +2061,7 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
       | sub hm hsub =>
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
         rcases hm with rfl | rfl
-        · have h1 := cnt_mono none hsub; simp [T.leaf, cnt, cntL] at h1
+        · have h1 := cnt_mono none hsub; simp [cnt, cntL] at h1
         · have h1 := cnt_mono none hsub
           have h0 : cnt none (T.node (some z0) [T.map some ss[j]]) = 0 := by
             simp [cnt, cntL, cnt_map_avoid some none (by simp)]
@@ -2076,7 +2076,7 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
             have := T.size_pos (ss[i]'(hij.trans hj')); omega
           · exact hf11
         rw [hf1] at h1
-        simp only [List.get_eq_getElem, List.getElem_cons_succ, List.getElem_cons_zero] at h1
+        simp only [List.get_eq_getElem] at h1
         have hs_emb : T.Emb (T.map some ss[i]) (T.map some ss[j]) := by
           cases h1 with
           | sub hm' hs =>
@@ -2104,7 +2104,7 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
       | sub hm hsub =>
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
         rcases hm with rfl | rfl
-        · have h1 := cnt_mono none hsub; simp [T.leaf, cnt, cntL] at h1
+        · have h1 := cnt_mono none hsub; simp [cnt, cntL] at h1
         · have h1 := cnt_mono none hsub
           rw [cnt_map_avoid (fun _ => some z1) none (by simp)] at h1
           simp [cnt] at h1
@@ -2118,13 +2118,13 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
             simp only [List.get_eq_getElem, Fin.val_zero, Fin.val_one, List.getElem_cons_zero, List.getElem_cons_succ] at h0
             have hc := cnt_mono (some z0) h0
             rw [cnt_map_avoid (fun _ => some z1) (some z0) (fun _ => hne')] at hc
-            simp [T.leaf, cnt, cntL] at hc
+            simp [cnt, cntL] at hc
         have hf1 : f 1 = 1 := by
           rcases fin2_cases (f 1) with f1 | f1
           · exact absurd (hinj (hf0.trans f1.symm)) Fin.zero_ne_one
           · exact f1
         rw [hf1] at h1
-        simp only [List.get_eq_getElem, List.getElem_cons_succ, List.getElem_cons_zero] at h1
+        simp only [List.get_eq_getElem] at h1
         exact hcs.no_emb i j hj' hij
           (of_not_not fun h => not_emb_map (fun _ => some z1) (fun _ => ()) (by simp) h h1)
   have hQD : ∀ u ∈ Q, ∀ v ∈ D, ¬ T.Emb u v := by
@@ -2136,7 +2136,7 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
     | sub hm hsub =>
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
       rcases hm with rfl | rfl
-      · have h1 := cnt_mono none hsub; simp [T.leaf, cnt, cntL] at h1
+      · have h1 := cnt_mono none hsub; simp [cnt, cntL] at h1
       · have h1 := cnt_mono none hsub
         rw [cnt_map_avoid (fun _ => some z1) none (by simp)] at h1
         simp [cnt] at h1
@@ -2144,12 +2144,12 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
       have h1 := hh 1
       rcases fin2_cases (f 1) with f1 | f1
       · rw [f1] at h1
-        simp only [List.get_eq_getElem, List.getElem_cons_zero, List.getElem_cons_succ] at h1
+        simp only [List.get_eq_getElem] at h1
         have hsz := emb_size_le' h1
         simp [T.leaf, T.size, T.sizeL, size_map] at hsz
         have := T.size_pos s; omega
       · rw [f1] at h1
-        simp only [List.get_eq_getElem, Fin.val_zero, Fin.val_one, List.getElem_cons_zero, List.getElem_cons_succ] at h1
+        simp only [List.get_eq_getElem, Fin.val_one, List.getElem_cons_zero, List.getElem_cons_succ] at h1
         have hc := cnt_mono (some z0) h1
         rw [cnt_map_avoid (fun _ => some z1) (some z0) (fun _ => hne')] at hc
         simp [cnt, cntL] at hc
@@ -2163,11 +2163,11 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
       simp only [List.length_cons, List.length_nil] at hj
       have hi3 : i < 3 := by omega
       interval_cases i <;> interval_cases j
-      · exact not_emb_none_above_none (by unfold NoNoneAboveNone; intro c hc; simp [t2, T.leaf] at hc; subst hc; simp [T.leaf, cnt, cntL]) he
+      · exact not_emb_none_above_none (by unfold NoNoneAboveNone; intro c hc; simp [T.leaf] at hc; subst hc; simp [cnt, cntL]) he
       · exact not_emb_none_above_none (by
-          unfold NoNoneAboveNone; intro c hc; simp [t3, T.leaf] at hc; rcases hc with rfl | rfl <;> simp [T.leaf, cnt, cntL]) he
+          unfold NoNoneAboveNone; intro c hc; simp [T.leaf] at hc; rcases hc with rfl | rfl <;> simp [cnt, cntL]) he
       · exact hnot_t2_idx [T.leaf (some z0), T.leaf (some z1), T.leaf (some z1)] 0
-          (by intro c hc; simp at hc; rcases hc with rfl | rfl <;> simp [T.leaf, cnt, cntL])
+          (by intro c hc; simp at hc; rcases hc with rfl | rfl <;> simp [cnt, cntL])
           (by intro m hm hne0; simp only [List.length_cons, List.length_nil] at hm
               interval_cases m
               · exact absurd rfl hne0
@@ -2182,18 +2182,18 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
       · obtain ⟨s, _, rfl⟩ := List.mem_map.1 h
         unfold qTree NoNoneAboveNone; intro c hc; simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
         rcases hc with rfl | rfl
-        · simp [T.leaf, cnt, cntL]
+        · simp [cnt, cntL]
         · simp [cnt, cntL, cnt_map_avoid some none (by simp)]
       · obtain ⟨c, _, rfl⟩ := List.mem_map.1 h
         unfold dTree NoNoneAboveNone; intro d hd; simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
         rcases hd with rfl | rfl
-        · simp [T.leaf, cnt, cntL]
+        · simp [cnt, cntL]
         · exact cnt_map_avoid (fun _ => some z1) none (by simp) c
     · rcases List.mem_append.1 hv with h | h
       · obtain ⟨s, _, rfl⟩ := List.mem_map.1 h
         exact hnot_t2_idx _ 1
           (by intro c hc; simp at hc; rcases hc with rfl | rfl
-              · simp [T.leaf, cnt, cntL]
+              · simp [cnt, cntL]
               · simp [cnt, cntL, cnt_map_avoid some none (by simp)])
           (by intro m hm hne1; simp only [List.length_cons, List.length_nil] at hm
               interval_cases m
@@ -2202,7 +2202,7 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
       · obtain ⟨c, _, rfl⟩ := List.mem_map.1 h
         exact hnot_t2_idx _ 0
           (by intro d hd; simp at hd; rcases hd with rfl | rfl
-              · simp [T.leaf, cnt, cntL]
+              · simp [cnt, cntL]
               · exact cnt_map_avoid (fun _ => some z1) none (by simp) c)
           (by intro m hm hne0; simp only [List.length_cons, List.length_nil] at hm
               interval_cases m
@@ -2214,13 +2214,13 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
         unfold qTree NoneDegLeTwo
         refine ⟨by simp, fun c hc => noneDegLeTwo_of_cnt_zero ?_⟩
         simp at hc; rcases hc with rfl | rfl
-        · simp [T.leaf, cnt, cntL]
+        · simp [cnt, cntL]
         · simp [cnt, cntL, cnt_map_avoid some none (by simp)]
       · obtain ⟨c, _, rfl⟩ := List.mem_map.1 h
         unfold dTree NoneDegLeTwo
         refine ⟨by simp, fun d hd => noneDegLeTwo_of_cnt_zero ?_⟩
         simp at hd; rcases hd with rfl | rfl
-        · simp [T.leaf, cnt, cntL]
+        · simp [cnt, cntL]
         · exact cnt_map_avoid (fun _ => some z1) none (by simp) c
   have hpre_bad : BadWL 1 pre := by
     have h := append_badWL h123_bad hQD_bad h123_QD
@@ -2237,7 +2237,7 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
       · unfold clkGadget NoNoneAboveNone
         intro e he'; simp only [List.mem_cons, List.not_mem_nil, or_false] at he'
         rcases he' with rfl | rfl
-        · simp [T.leaf, cnt, cntL]
+        · simp [cnt, cntL]
         · exact cnt_map_avoid (fun _ => some z1) none (by simp) c
     have htimed_deg2 : NoneDegLeTwo (timedB2 z0 z1 x c) := by
       unfold timedB2 NoneDegLeTwo
@@ -2249,19 +2249,19 @@ private theorem prepend_b2_opening {r b : ℕ} (hr : 2 ≤ r)
         refine ⟨by simp, fun e he' => noneDegLeTwo_of_cnt_zero ?_⟩
         simp only [List.mem_cons, List.not_mem_nil, or_false] at he'
         rcases he' with rfl | rfl
-        · simp [T.leaf, cnt, cntL]
+        · simp [cnt, cntL]
         · exact cnt_map_avoid (fun _ => some z1) none (by simp) c
     simp only [pre, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hu
     rcases hu with ((rfl | rfl | rfl) | hQ) | hD
     · exact not_emb_none_above_none htimed_no he
-    · exact not_emb_timedB2_of_none_deg2_zero hne (by simp) (by simp [t2, T.leaf, cnt, cntL]) hx_nd c he
+    · exact not_emb_timedB2_of_none_deg2_zero hne (by simp) (by simp [cnt, cntL]) hx_nd c he
     · exact not_emb_noneDegLeTwo_of_deg3 (by simp) htimed_deg2 he
     · obtain ⟨s, _, rfl⟩ := List.mem_map.1 hQ
       exact not_emb_timedB2_of_none_deg2_zero hne (by simp)
-        (by simp [qTree, T.leaf, cnt, cntL]; omega) hx_nd c he
+        (by simp [cnt, cntL]; omega) hx_nd c he
     · obtain ⟨c', _, rfl⟩ := List.mem_map.1 hD
       exact not_emb_timedB2_of_none_deg2_zero hne (by simp)
-        (by simp [dTree, T.leaf, cnt, cntL]) hx_nd c he
+        (by simp [cnt, cntL]) hx_nd c he
   have hpre_len : pre.length = 3 + maxLength r 1 + cs.length := by
     simp [pre, Q, D, List.length_append, List.length_map, hss_len]; omega
   have hcs9 : fgh 3 (treeNumber (r + 1) + 8) ≤ cs.length := by

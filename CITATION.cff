@@ -11,7 +11,7 @@ authors:
 repository-code: "https://github.com/yhay81/tree-hardy"
 url: "https://github.com/yhay81/tree-hardy"
 license: Apache-2.0
-date-released: "2026-12-04"
+date-released: "2026-12-12"
 keywords:
   - Kruskal's theorem
   - TREE
@@ -24,14 +24,13 @@ keywords:
   - Mathlib
 abstract: >-
   For k ≥ 1 and 2 ≤ x ≤ TREE(k+1) (including k = 1, where Θ_1 is the small Veblen ordinal
-  and TREE(2) = 3), the Hardy value at the finite-label ordinal Θ_k lies strictly between
-  TREE(k+1) and TREE(k+2), with H_{Θ_1}(x) < TREE(3) for all x ≤ 15. The canonical third
-  fundamental-sequence entry b̂_k = b_k{3} of b_k = ϑ(Ω^ω·k + Ω) gives an upper bound for
-  TREE(k+2) at every input w ≥ 3, and the tighter residual collapse
-  ρ_k = ϑ(Ω^ω·k + ϑ(Ω·Θ_k + 1)) < b̂_k bounds TREE(k+2) for every w ≥ 16.
-  At the endpoint Λ = sup_k Θ_k the two bounds occur at consecutive inputs n−2 and n−1
-  for n ≥ 3. The formalization states the fundamental-sequence convention explicitly
-  and includes an axiom audit for the results and their component hypotheses.
+  and TREE(2) = 3), the Hardy value at the finite-label ordinal Θ_k = ϑ(Ω^ω·k) lies strictly
+  between TREE(k+1) and TREE(k+2), with H_{Θ_1}(x) < TREE(3) for all x ≤ 15. At the endpoint
+  Λ = sup_k Θ_k the two bounds occur at consecutive inputs n−2 and n−1 for n ≥ 3. For k ≥ 2,
+  H_{σ_k}(x) < TREE(k+2) < H_{τ_k}(w) for x ≤ TREE(k+1) and w ≥ 7, where
+  σ_k = ϑ(Ω^ω·k + Θ_k) and τ_k = ϑ(Ω^ω·k + Θ_k^ω). The formalization states the
+  fundamental-sequence convention explicitly and includes an axiom audit for the results and
+  their component hypotheses.
 preferred-citation:
   type: article
   title: "Hardy bounds for consecutive values of Friedman's TREE function"

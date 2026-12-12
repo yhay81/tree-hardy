@@ -215,7 +215,7 @@ private theorem evalNat_lt_of_hi_eq {f g : Ordinal.{0} →₀ ℕ} {e₀ : Ordin
   have hlo : CNF.eval ω (F.filter (· < e₀)) < ω ^ e₀ :=
     CNF.eval_lt (fun e => by
       by_cases h : e < e₀
-      · simp [F, Finsupp.filter_apply, h, natCast_lt_omega0]
+      · simp [F, h, natCast_lt_omega0]
       · simp [h, omega0_pos])
       (fun e he => mem_support_filter_prop' (p := (· < e₀)) he)
   have h1 : ω ^ e₀ * F e₀ + CNF.eval ω (F.filter (· < e₀)) < ω ^ e₀ * (F e₀ + 1) := by
@@ -1338,7 +1338,7 @@ def residualProdE {A B : QO} (h : WFE (.prod A B)) {a b : Val}
 
 /-! ### 4.2 Word (Higman) residual with exact order type `ω ^ (ω ^ (α + 1))` -/
 
-def residualWordNilE (A : QO) (hA : WFE A) : ResidualE (.word A) (.word []) where
+def residualWordNilE (A : QO) (_hA : WFE A) : ResidualE (.word A) (.word []) where
   target := .empty
   wfe := by rw [WFE]; trivial
   ord_lt := by rw [ordE, ordE]; exact opow_pos _ omega0_pos
@@ -2242,7 +2242,7 @@ def residualFixE {v : ℕ} {Ys : List QO} (hWFE : WFE (.tree v Ys))
         · subst heq; simp only [Nat.sub_self, List.getElem_cons_zero]
           rw [← List.getD_eq_getElem _ .empty h1, fixRawYsE_getD_eq hj_len]
         · have hsub_ne : k - j ≠ 0 := by omega
-          rw [List.getElem_cons, dif_neg hsub_ne, List.getElem_drop]
+          rw [List.getElem_cons, dite_eq_right hsub_ne, List.getElem_drop]
           rw [← List.getD_eq_getElem _ .empty h1,
             fixRawYsE_getD_other Ys j rF.target Zs heq (fun m hm => by omega),
             List.getD_eq_getElem _ _ hk_len]
