@@ -8,7 +8,7 @@ This module provides the zero-syntax foundation on `[0, Λ]`:
 * the prose-exact defining clauses (H1)–(H4) (`Multiple`, `Fixed`, `Multiple.step`,
   `principalStep`, `CollapseOn`, `BracketsOn`, `HardyOn`, `BracketsAway`) and the intrinsic
   ordinal norm `norm`;
-* Lemma 2.5(3)–(4) directly on ordinals (`collapse_high_value`, `principal_preimage`);
+* Lemma 2.6(3)–(4) directly on ordinals (`collapse_high_value`, `principal_preimage`);
 * existence and uniqueness of the decomposition `ξ = U.value + g` (`decomp_multiple`,
   `multiple_unique`) and localization of `Fixed` witnesses (`fixed_iff_local`) without any
   auxiliary notation trees.
@@ -19,7 +19,7 @@ open Ordinal Order TreeLean.Theta TreeLean.FDW
 noncomputable section
 open Classical
 
-/-! ## 1. Lemma 2.5(3)–(4) and uniqueness of `ϑ` on `[0, Ω^ω · ω]` -/
+/-! ## 1. Lemma 2.6(3)–(4) and uniqueness of `ϑ` on `[0, Ω^ω · ω]` -/
 
 theorem collapse_countable (a : Ordinal.{0}) (ha : a ≤ endpoint) : collapse a < big :=
   (collapse_isLeast ha).1.1
@@ -44,7 +44,7 @@ theorem interval_collapse : CollapseOn (Set.Iic endpoint) collapse :=
   ⟨fun _ h => h, fun _ h => collapse_isLeast h, collapse_injective_on,
    fun _ h => (collapse_isLeast h).1.2.1⟩
 
-/-- Lemma 2.5(3): for `Ω ≤ ξ ≤ Ω^ω · ω`, `β = ϑ(ξ)` satisfies `ω ^ β = β` and `ϑ(β) = β · ω`. -/
+/-- Lemma 2.6(3): for `Ω ≤ ξ ≤ Ω^ω · ω`, `β = ϑ(ξ)` satisfies `ω ^ β = β` and `ϑ(β) = β · ω`. -/
 theorem collapse_high_value {ξ : Ordinal.{0}} (hlo : big ≤ ξ) (hhi : ξ ≤ endpoint) :
     ω ^ collapse ξ = collapse ξ ∧ collapse (collapse ξ) = collapse ξ * ω := by
   let b := collapse ξ
@@ -78,7 +78,7 @@ theorem collapse_high_value {ξ : Ordinal.{0}} (hlo : big ≤ ξ) (hhi : ξ ≤ 
       _ ≤ ω ^ e := (isNormal_opow one_lt_omega0).monotone (Order.add_one_le_of_lt hlt_exp)
       _ = collapse b := he.symm
 
-/-- Lemma 2.5(4): every additively principal ordinal below `Λ` has a preimage below `Ω^ω · ω`. -/
+/-- Lemma 2.6(4): every additively principal ordinal below `Λ` has a preimage below `Ω^ω · ω`. -/
 theorem principal_preimage {b : Ordinal.{0}} (hb : b < limitOrdinal)
     (hp : ∃ e : Ordinal.{0}, b = ω ^ e) : ∃ a < endpoint, collapse a = b := by
   have hend_pos : 0 < endpoint := mul_pos (opow_pos _ (Omega_pos goodOmega_omegaOne)) omega0_pos

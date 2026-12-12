@@ -325,7 +325,7 @@ theorem collapse_isLeast {a : Ordinal.{0}} (ha : a ≤ endpoint) :
   have hne := candidates_nonempty a ha
   exact ⟨(collapse_eq a) ▸ csInf_mem hne, fun _ hb => (collapse_eq a) ▸ csInf_le' hb⟩
 
-/-- Lemma 2.5(2) on `[0, Ω^ω · ω]`. -/
+/-- Lemma 2.6(2) on `[0, Ω^ω · ω]`. -/
 theorem collapse_lt_iff {a b : Ordinal.{0}} (hab : a < b) (hb : b ≤ endpoint) :
     collapse a < collapse b ↔ affordable a (collapse b) :=
   ⟨fun h => affordable_mono (collapse_isLeast (hab.le.trans hb)).1.2.2.1 h.le,

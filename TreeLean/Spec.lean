@@ -118,7 +118,7 @@ noncomputable abbrev big : Ordinal.{0} := omegaOne
 noncomputable abbrev weight : Ordinal.{0} := big ^ ω
 noncomputable abbrev endpoint : Ordinal.{0} := weight * ω
 
-/-- Affordability `mc(a) < b` on `[0, Ω^ω · ω]`, in base-`Ω` positional notation (Definition 2.4). -/
+/-- Affordability `mc(a) < b` on `[0, Ω^ω · ω]`, in base-`Ω` positional notation (Definition 2.5). -/
 def affordable (a b : Ordinal.{0}) : Prop :=
   0 < b ∧ a / weight < b ∧ (a / weight ≠ 0 → ω < b) ∧
     ∀ j : ℕ, dig big j a < b ∧ (dig big j a ≠ 0 → (j : Ordinal.{0}) < b)
@@ -127,7 +127,7 @@ def candidates (f : Ordinal.{0} → Ordinal.{0}) (a : Ordinal.{0}) : Set Ordinal
   {b | b < big ∧ (∃ e : Ordinal.{0}, b = ω ^ e) ∧ affordable a b ∧
     ∀ z < a, affordable z b → f z < b}
 
-/-- The collapsing function `ϑ` on `[0, Ω^ω · ω]` (Definition 2.4). -/
+/-- The collapsing function `ϑ` on `[0, Ω^ω · ω]` (Definition 2.5). -/
 noncomputable def collapse (a : Ordinal.{0}) : Ordinal.{0} :=
   sInf (candidates (fun z => if _h : z < a then collapse z else 0) a)
 termination_by a
@@ -163,7 +163,7 @@ noncomputable section
 def maxLength (k N : ℕ) : ℕ :=
   sSup {n | ∃ xs : List (T (Fin k)), BadWL N xs ∧ xs.length = n}
 
-/-- Intrinsic syntax-free ordinal norm `N(a)` (Definition 5.2):
+/-- Intrinsic syntax-free ordinal norm `N(a)` (Definition 3.1):
 additive over Cantor normal form summands, taking `1 + max_{j ∈ S} max(j, N_dig(q, c_j))`
 on additively principal `a = ϑ(Ω^ω · q + ∑ Ω^j · c_j) < Λ` (with unit digits at `q ≥ 1`
 contributing `0`), and `1` on additively principal `a ≥ Λ`. -/
@@ -229,14 +229,14 @@ def principalStep (s : LimitSteps) (D : Set Ordinal.{0}) (f eval : Ordinal.{0} �
   else if Fixed D f (U.value + g) U.value g then U.step s D f eval g g n
   else eval (U.value + s.bracket g n)
 
-/-- Collapsing function extending Definition 2.4 to a domain `D ⊇ [0, Ω^ω · ω]`. -/
+/-- Collapsing function extending Definition 2.5 to a domain `D ⊇ [0, Ω^ω · ω]`. -/
 structure CollapseOn (D : Set Ordinal.{0}) (f : Ordinal.{0} → Ordinal.{0}) : Prop where
   domain : Set.Iic endpoint ⊆ D
   least : ∀ a ≤ endpoint, IsLeast (candidates f a) (f a)
   inj : Set.InjOn f D
   principal : ∀ a ∈ D, ∃ e : Ordinal.{0}, f a = ω ^ e
 
-/-- Defining clauses (H1)–(H4) of Definition 2.6 on `[0, f(Ω^ω · ω)]`. -/
+/-- Defining clauses (H1)–(H4) of Definition 2.7 on `[0, f(Ω^ω · ω)]`. -/
 structure BracketsOn (s : LimitSteps) (D : Set Ordinal.{0}) (f : Ordinal.{0} → Ordinal.{0}) : Prop where
   zero : ∀ n, s.bracket 0 n = 0
   succ : ∀ a, a + 1 < f endpoint → ∀ n, s.bracket (a + 1) n = a
@@ -253,10 +253,10 @@ structure HardyOn (H : Ordinal.{0} → ℕ → ℕ) (s : LimitSteps) (top : Ordi
   succ : ∀ a, a + 1 ≤ top → ∀ n, H (a + 1) n = H a (n + 1)
   limit : ∀ a ≤ top, IsSuccLimit a → ∀ n, H a n = H (s.bracket a n) n
 
-/-- The diagonal ordinals `α_{q+1} = ϑ(Ω^ω · q + Ω^{q+1})` of the paragraph after Convention 2.12. -/
+/-- The diagonal ordinals `α_{q+1} = ϑ(Ω^ω · q + Ω^{q+1})` of the paragraph after Convention 7.1. -/
 def diagonal (q : ℕ) : Ordinal.{0} := collapse (weight * q + big ^ (q + 1))
 
-/-- Every clause of Definition 2.6 except (H4e) at the diagonal ordinals `diagonal q`. -/
+/-- Every clause of Definition 2.7 except (H4e) at the diagonal ordinals `diagonal q`. -/
 structure BracketsAway (s : LimitSteps) : Prop where
   zero : ∀ n, s.bracket 0 n = 0
   succ : ∀ a, a + 1 < limitOrdinal → ∀ n, s.bracket (a + 1) n = a
@@ -285,7 +285,7 @@ abbrev AddBlock (s : LimitSteps) : Prop :=
     hardy s (ω ^ (d : Ordinal.{0}) * α + ω ^ (d : Ordinal.{0})) x =
       hardy s (ω ^ (d : Ordinal.{0}) * α) (fgh d x)
 
-/-- Five axioms (Definition 5.4) on a fundamental-sequence system `s` below
+/-- Five axioms (Definition 3.6) on a fundamental-sequence system `s` below
 `Λ = ϑ(Ω^ω · ω)` sufficient for the two-sided Hardy sandwich (`n ≥ 4`), level upper bounds
 (`n ≥ 2, y ≥ 2`), uniform ordinal minimality below `Λ`, and the `ϑ`-free regular
 descent-to-Hardy theorem:

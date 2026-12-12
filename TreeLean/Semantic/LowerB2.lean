@@ -8,7 +8,7 @@ For every `k ≥ 2`, every fundamental-sequence system `s` satisfying `(G2)`, an
   `fgh 3 (hardy s (secondMarker k) x + 8) < treeNumber (k + 2)`,
 where `secondMarker k = semSteps.bracket (collapse (weight * k + big)) 2 = ϑ(Ω^ω · k + Θ_k)`.
 
-This is Theorem 2.9(1); the upper bound at `τ_k` of Theorem 2.9(2) is in
+This is Theorem B(1); the upper bound at `τ_k` of Theorem B(2) is in
 `TreeLean.Semantic.TrueResidualUpper`.
 -/
 

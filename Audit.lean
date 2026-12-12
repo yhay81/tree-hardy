@@ -53,7 +53,7 @@ depends; the expected output is `[propext, Classical.choice, Quot.sound]` for ev
 #print axioms TreeHardy.hardy_fsShiftOmega_theta_Omega_two
 #print axioms TreeHardy.fsShiftOmega_no_first_overshoot
 
-/-! Internal declarations that Section 7 lists with the fundamental-sequence axioms they use. -/
+/-! Internal declarations that Table 2 of the paper lists with the axioms that they use. -/
 
 #print axioms TreeLean.Semantic.sem_strict_regular
 #print axioms TreeLean.Semantic.NQO.nqo_bad_length_le_of_step

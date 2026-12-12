@@ -4,7 +4,7 @@ import TreeLean.Ordinal.HardyRun
 /-!
 # Intrinsic ordinal norm and global strict regularity
 
-This module establishes Section 5 directly on `Ordinal.{0}` with zero auxiliary syntax trees:
+This module establishes Section 3 directly on `Ordinal.{0}` with zero auxiliary syntax trees:
 * unfolding and algebraic laws for the intrinsic ordinal norm `norm` (`N(α)`);
 * the syntax-free principal budget (`norm_collapse_ge_two`, `norm_collapse_degree`,
   `norm_collapse_digit`);
@@ -1051,7 +1051,7 @@ theorem sem_strict_regular {α : Ordinal.{0}} (hα : α < limitOrdinal) (hl : Is
           exact (add_lt_add_iff_left (ω ^ e)).2
             (ih r hr_lt (hr_lt.trans hα) hr_lim hβ'_lt hβ'_norm)
 
-/-- Proposition 2.7: `(α{n})_{n ∈ ℕ}` is cofinal in `α` at every limit `α ≤ Λ`,
+/-- Corollary 3.4: `(α{n})_{n ∈ ℕ}` is cofinal in `α` at every limit `α ≤ Λ`,
 obtained directly as a one-line corollary of global strict regularity (`norm β`) below `Λ`
 and `Λ = ⨆ n, Θ_n` at the top. -/
 theorem sem_cofinal {α : Ordinal.{0}} (hα : α ≤ limitOrdinal) (hl : IsSuccLimit α)

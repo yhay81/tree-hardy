@@ -1,12 +1,12 @@
 import TreeLean.Semantic.Norm
 
 /-!
-# Proposition 2.13 and the realization statement after Convention 2.12, on `Ordinal.{0}`
+# Proposition 7.2 and the realization statement after Convention 7.1, on `Ordinal.{0}`
 
 * `sem_first_overshoot`: failure of the index-1 Bachmann inequality `α{x} ≤ γ{1}` at every finite
   level `Θ_{q+1}` (`γ = Θ_{q+1}{i+2}`, `γ{1} = Θ_q < Θ_{q+1}{i+1}`).
 * `sem_endpoint_zero` and `sem_endpoint_one`: `H_Λ(0) = 1` and `H_Λ(1) = 2`.
-* `realizes_profile`: without Convention 2.12 (i.e., omitting (H4e) at the diagonal ordinals
+* `realizes_profile`: without Convention 7.1 (i.e., omitting (H4e) at the diagonal ordinals
   `ϑ(Ω^ω · q + Ω^{q+1})`), every `h : ℕ → ℕ` with `h 0 = 1` and `h n ≥ 2n` (`n > 0`) is realized
   as `H_Λ` by a strictly increasing cofinal system satisfying all remaining clauses.
 -/
@@ -16,7 +16,7 @@ open Ordinal Order TreeLean.Theta TreeLean.FDW
 noncomputable section
 open Classical
 
-/-! ## 1. Finite-level evaluations and Proposition 2.13 -/
+/-! ## 1. Finite-level evaluations and Proposition 7.2 -/
 
 theorem sem_level (q n : ℕ) :
     semSteps.bracket (collapse (weight * ((q + 1 : ℕ) : Ordinal.{0}))) n =
@@ -105,7 +105,7 @@ theorem hardy_level_one (q : ℕ) : hardy semSteps (collapse (weight * q)) 1 = 2
       hardy_limit _ (eps_limit (monomial_eps q 0)), sem_monomial_one q 0]
     exact ih
 
-/-- Proposition 2.13: at every finite level `Θ_{q+1}`, `γ = Θ_{q+1}{i+2}` is a limit with
+/-- Proposition 7.2: at every finite level `Θ_{q+1}`, `γ = Θ_{q+1}{i+2}` is a limit with
 `γ{1} = Θ_q < Θ_{q+1}{i+1} < γ < Θ_{q+1}`. -/
 theorem sem_first_overshoot (q i : ℕ) :
     let p := collapse (weight * ((q + 1 : ℕ) : Ordinal.{0}))
@@ -150,7 +150,7 @@ theorem sem_endpoint_one : hardy semSteps limitOrdinal 1 = 2 := by
   simp only [Nat.cast_zero, mul_zero, collapse_zero]
   simpa only [zero_add, hardy_zero] using hardy_succ semSteps 0 1
 
-/-! ## 2. Countermodels without Convention 2.12 -/
+/-! ## 2. Countermodels without Convention 7.1 -/
 
 namespace Countermodel
 

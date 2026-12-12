@@ -565,7 +565,7 @@ theorem semSteps_goodFS : GoodFS semSteps where
   add_block := sem_add_block
   eps_mul_omega := sem_eps_mul_omega
 
-/-- The norm of every state, including the terminal zero, under (G2) alone (Lemma 6.2(3)). -/
+/-- The norm of every state, including the terminal zero, under (G2) alone (Lemma 5.1). -/
 theorem full_states_norm_le {s : LimitSteps} (hstep : NormStep s)
     {a : Ordinal.{0}} (ha : a < limitOrdinal) :
     ∀ {x m : ℕ}, norm a ≤ runNorm m → x ≤ m + 2 →
@@ -615,7 +615,7 @@ private theorem positive_level_bracket {s : LimitSteps} (hstep : NormStep s) {i 
   exact ⟨hlim, hnorm.trans (stepNorm_mono hbase hx)⟩
 
 /-- At a positive finite level the bracket is at a limit. Its full trace remains below
-that level and satisfies the bound in Lemma 6.2(3), using (G2) alone. -/
+that level and satisfies the bound in Lemma 5.1, using (G2) alone. -/
 theorem level_bracket_states {s : LimitSteps} (hstep : NormStep s) {i : ℕ} (hi : 1 ≤ i) :
     let level := collapse (weight * (i : Ordinal.{0}))
     let run := states s (s.bracket level i) i ++ [0]
@@ -2692,8 +2692,8 @@ theorem clocked_lower_three {s : LimitSteps} (hstep : NormStep s)
     (s.lt _ hlim x) hnorm hx fun _ legal shape =>
       prepend_one_label_opening legal shape (by change fgh 3 23 ≤ 17 + fgh 3 23; omega)
 
-/-- `TREE(3) > f_3(8)` by `clocked_lower_three` at `x = 0` (Proposition 6.7). Since `TREE` is
-strictly increasing, `TREE(n) ≥ 13` for every `n ≥ 3`, as in the proof of Proposition 6.8. -/
+/-- `TREE(3) > f_3(8)` by `clocked_lower_three` at `x = 0` (Proposition 5.6). Since `TREE` is
+strictly increasing, `TREE(n) ≥ 13` for every `n ≥ 3`, as in the proof of Proposition 5.7. -/
 theorem thirteen_le_treeNumber {n : ℕ} (hn : 3 ≤ n) : 13 ≤ treeNumber n := by
   have h := clocked_lower_three semSteps_goodFS.norm_step (x := 0) (by omega)
   have hmono := fgh_mono 3 (Nat.le_add_left 8
@@ -2743,7 +2743,7 @@ theorem prepend_amplified_opening {r b : ℕ} (hr : 2 ≤ r)
       exact amp_avoids_timed _ z1 c' u c he
   omega
 
-/-- Amplified simulation under (G2) for Hardy inputs up to `TREE(r + 1)` (Proposition 6.8). -/
+/-- Amplified simulation under (G2) for Hardy inputs up to `TREE(r + 1)` (Proposition 5.7). -/
 theorem clocked_lower_below_amp {s : LimitSteps} (hstep : NormStep s)
     {r k x : ℕ} (hr : 2 ≤ r) (hk : 12 ≤ k) {a : Ordinal.{0}}
     (ha : a < collapse (weight * (r : Ordinal.{0})))
@@ -2764,7 +2764,7 @@ private theorem clocked_level_below_amp {s : LimitSteps} (hstep : NormStep s)
   exact clocked_lower_below_amp hstep hr hk (s.lt _ hlim x) hnorm hx hkT
 
 /-- The diagonal lower bound (6.3) uses only the top row (G1) and norm control (G2):
-Proposition 6.8 at `k = TREE(n + 1) > n` bounds `H_Λ(n) = H_{Θ_n}(n)`. -/
+Proposition 5.7 at `k = TREE(n + 1) > n` bounds `H_Λ(n) = H_{Θ_n}(n)`. -/
 theorem clocked_endpoint {s : LimitSteps}
     (htop : ∀ n : ℕ, s.bracket limitOrdinal n = collapse (weight * n))
     (hstep : NormStep s) {n : ℕ} (hn : 2 ≤ n) :

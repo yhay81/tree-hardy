@@ -3,10 +3,10 @@ import TreeLean.Semantic.Clauses
 /-!
 # Direct `VT`-free construction and uniqueness of fundamental sequences on `[0, Λ]`
 
-This module establishes Proposition 2.7 (existence, uniqueness, extension invariance, and strict
-monotonicity) and Corollary 2.14 directly on `Ordinal.{0}` without auxiliary notation trees:
+This module establishes Proposition 2.8 (existence, uniqueness, extension invariance, and strict
+monotonicity) and Corollary 7.4 directly on `Ordinal.{0}` without auxiliary notation trees:
 * `semSteps`: constructed directly by transfinite recursion on `a : Ordinal.{0}`;
-* `sem_brackets` and `sem_hardyOn`: existence in Proposition 2.7;
+* `sem_brackets` and `sem_hardyOn`: existence in Proposition 2.8;
 * `brackets_agree` and `hardy_agrees`: uniqueness and extension invariance;
 * `strictMono_of_clauses` and `sem_strictMono`: strict monotonicity at every limit `α ≤ Λ`.
 -/
@@ -411,7 +411,7 @@ private def atOrdinal (a : Ordinal.{0}) : ℕ → Descending a :=
   assemble (restricted a fun b _ => atOrdinal b) a
 termination_by a
 
-/-- The fundamental sequences of Definition 2.6, constructed directly on `Ordinal.{0}`. -/
+/-- The fundamental sequences of Definition 2.7, constructed directly on `Ordinal.{0}`. -/
 def semSteps : LimitSteps where
   bracket a n := (atOrdinal a n).1
   lt a hl n := (atOrdinal a n).2 hl
@@ -496,7 +496,7 @@ theorem sem_principal (U : Multiple) (hu : U.valid) (g : Ordinal.{0}) (hg : g < 
     dec.choose_spec.choose_spec.2.1 hg hsame_ξ
   rw [hg_eq, hU]
 
-/-- Proposition 2.7 (existence): `semSteps` satisfies every clause of `BracketsOn`. -/
+/-- Proposition 2.8 (existence): `semSteps` satisfies every clause of `BracketsOn`. -/
 theorem sem_brackets : BracketsOn semSteps (Set.Iic endpoint) collapse :=
   ⟨sem_zero, sem_succ, sem_sum, sem_top, sem_principal⟩
 
@@ -572,7 +572,7 @@ theorem principal_ext_local {D f} (F : CollapseOn D f) (s : LimitSteps) (U : Mul
       · exact eq _ (((add_lt_add_iff_left U.value).2
           (s.lt _ (limit_of_ne_zero_succ zero pr) n)).trans room).le
 
-/-- Uniqueness of fundamental sequences on `[0, Λ]` (Proposition 2.7 & Corollary 2.14). -/
+/-- Uniqueness of fundamental sequences on `[0, Λ]` (Proposition 2.8 & Corollary 7.4). -/
 theorem brackets_agree {s D f} (F : CollapseOn D f) (S : BracketsOn s D f) :
     ∀ {a : Ordinal.{0}}, a ≤ limitOrdinal → ∀ n, s.bracket a n = semSteps.bracket a n := by
   have eq := agrees_of_least_candidates F.least
@@ -904,7 +904,7 @@ theorem strictMono_of_clauses (fs : LimitSteps) (Ex : Ordinal.{0} → Prop)
       rw [htop, htop]
       exact collapse_level_strictMono hij
 
-/-- Proposition 2.7: `(α{n})_{n ∈ ℕ}` is strictly increasing at every limit `α ≤ Λ`. -/
+/-- Proposition 2.8: `(α{n})_{n ∈ ℕ}` is strictly increasing at every limit `α ≤ Λ`. -/
 theorem sem_strictMono {α : Ordinal.{0}} (hα : α ≤ limitOrdinal) (hl : IsSuccLimit α) :
     StrictMono (semSteps.bracket α) :=
   strictMono_of_clauses semSteps (fun _ => False) sem_top sem_sum

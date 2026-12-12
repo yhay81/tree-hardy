@@ -7,38 +7,38 @@ import TreeLean.Semantic.TrueResidualUpper
 /-!
 # Hardy bounds for consecutive values of Friedman's TREE function
 
-This file states the results of the paper in the paper's order and with the paper's names.
+This file states the results of the paper with the paper's names.
 All definitions referenced in the theorem statements live in a single zero-proof-import
 specification file (`TreeLean/Spec.lean`). Everything else in the repository is the proof.
 
-* `TREE`, `theta`, `Lambda`, `Theta`, `H`, `norm` are the objects of Sections 2 and 5, and
-  `GoodFS` is the five-axiom interface of Definition 5.4, satisfied by `fs` (`fs_goodFS`).
+* `TREE`, `theta`, `Lambda`, `Theta`, `H`, `norm` are the objects of Sections 2 and 3, and
+  `GoodFS` is the five-axiom interface of Definition 3.6, satisfied by `fs` (`fs_goodFS`,
+  Proposition 3.7).
   The theorems ending in `_of_goodFS` hold for every system satisfying it.
-* Theorem 2.8(1) is `level_upper` (left inequality), `level_lower_full` (right inequality), and
-  `level_lower_three` (`Θ₁` at inputs `x ≤ 15`); Theorem 2.8(2) is `main`, with `main_lower`
-  (Theorem 6.1) and `TREE_one`, `TREE_two` witnessing the sharpness of `n ≥ 3`.
-* Theorem 2.9 is `secondMarker_lower_of_norm_step` (part (1)), `true_residual_upper_of_goodFS`
+* Theorem A(1) is `level_upper` (left inequality), `level_lower_full` (right inequality), and
+  `level_lower_three` (`Θ₁` at inputs `x ≤ 15`); Theorem A(2) is `main`, with `main_lower`
+  (the paragraph after its proof) and `TREE_one`, `TREE_two` witnessing the sharpness of `n ≥ 3`.
+* Theorem B is `secondMarker_lower_of_norm_step` (part (1)), `true_residual_upper_of_goodFS`
   (part (2)), and `true_residual_tree_step_of_goodFS` with its canonical case
-  `true_residual_tree_step` (part (3)); and `true_residual_between` orders the indices.
-* Corollary 2.10 is `least_labels_at_level` and `level_at_one` (part (1)) and
+  `true_residual_tree_step` (the final display); `true_residual_between` orders the indices.
+* Corollary C is `least_labels_at_level` and `level_at_one` (part (1)) and
   `ordinal_minimality_uniform` (part (2)); `ordinal_minimality` belongs to the paragraph after it.
-* Remark 2.11 is `endpoint_sampling_reaches_iff` and `endpoint_sampling_even_isLeast`.
-* In Section 2.5, `literal_realizes` is the realization statement after Convention 2.12,
-  `first_step_overshoot` is Proposition 2.13 (with the index-2 recovery
-  `second_step_no_overshoot`), and `extension_agrees` and `main_of_clauses` (Corollary 2.14)
-  show that the comparison holds for *any* functions extending `ϑ` (Definition 2.4), the
-  fundamental sequences (Definition 2.6, clauses (H1)–(H4)) and the Hardy functions
+* Remark 5.8 is `endpoint_sampling_reaches_iff` and `endpoint_sampling_even_isLeast`.
+* In Section 7, `literal_realizes` is the realization statement after Convention 7.1,
+  `first_step_overshoot` is Proposition 7.2 (with the index-2 recovery
+  `second_step_no_overshoot`), and `extension_agrees` and `main_of_clauses` (Corollary 7.4)
+  show that the comparison holds for *any* functions extending `ϑ` (Definition 2.5), the
+  fundamental sequences (Definition 2.7, clauses (H1)–(H4)) and the Hardy functions
   (equation (2.1)) on any larger domain `D`.
-* `first_leaf` is Lemma 3.2. In Section 5, `marker_upper_of_goodFS` is Proposition 5.10,
-  `level_upper_of_goodFS` is
-  Theorem 5.12, and `fsShiftOmega` is the second `GoodFS` system of Proposition 5.5.
+* `first_leaf` is Lemma 2.4, `marker_upper_of_goodFS` is Proposition 4.8, `level_upper_of_goodFS`
+  is Theorem 4.9, and `fsShiftOmega` is the second `GoodFS` system of Proposition 7.3.
 -/
 
 namespace TreeHardy
 
 open Ordinal
 
-/-! ## Section 2: the objects in the statement -/
+/-! ## Sections 2 and 3: the objects in the statement -/
 
 /-- Finite trees with labels in `L` (Definition 2.1). -/
 abbrev Tree (L : Type) := TreeLean.T L
@@ -69,7 +69,7 @@ theorem maxLength_spec (k N : ℕ) :
 /-- The first uncountable ordinal `Ω`. -/
 noncomputable abbrev Omega : Ordinal.{0} := TreeLean.FDW.big
 
-/-- The collapsing function `ϑ` on the arguments `ξ ≤ Ω^ω·ω` (Definition 2.4). -/
+/-- The collapsing function `ϑ` on the arguments `ξ ≤ Ω^ω·ω` (Definition 2.5). -/
 noncomputable abbrev theta : Ordinal.{0} → Ordinal.{0} := TreeLean.FDW.collapse
 
 /-- `Θ_k = ϑ(Ω^ω·k)`, the maximal order type of trees with `k ≥ 1` labels. -/
@@ -78,27 +78,28 @@ noncomputable abbrev Theta (k : ℕ) : Ordinal.{0} := theta (Omega ^ ω * k)
 /-- `Λ = ϑ(Ω^ω·ω)`. -/
 noncomputable abbrev Lambda : Ordinal.{0} := theta (Omega ^ ω * ω)
 
-/-- The fundamental sequences `α{n}` of Definition 2.6. -/
+/-- The fundamental sequences `α{n}` of Definition 2.7. -/
 noncomputable abbrev fs : TreeLean.FDW.LimitSteps := TreeLean.Semantic.semSteps
 
 /-- The Hardy functions `H_α` along the fundamental sequences, equation (2.1). -/
 noncomputable abbrev H (α : Ordinal.{0}) : ℕ → ℕ := TreeLean.FDW.hardy fs α
 
-/-- The intrinsic syntax-free ordinal norm `N(α)` (Definition 5.2). -/
+/-- The intrinsic syntax-free ordinal norm `N(α)` (Definition 3.1). -/
 noncomputable abbrev norm : Ordinal.{0} → ℕ := TreeLean.Semantic.norm
 
 private theorem Lambda_eq : Lambda = TreeLean.FDW.limitOrdinal :=
   TreeLean.FDW.collapse_endpoint
 
-/-- Lemma 2.5(2): `Λ = sup_k Θ_k`. -/
+/-- Lemma 2.6(2): `Λ = sup_k Θ_k`. -/
 theorem Lambda_eq_sup : Lambda = ⨆ k : ℕ, Theta k := by
   rw [Lambda_eq]
   exact TreeLean.FDW.collapse_endpoint_eq_sup
 
-/-- Lemma 2.5(1). -/
+/-- Lemma 2.6(1). -/
 theorem theta_nat (n : ℕ) : theta n = ω ^ (n : Ordinal.{0}) := TreeLean.FDW.collapse_nat n
 
-/-- Proposition 2.7: the sequences are strictly increasing and cofinal at every limit `α ≤ Λ`. -/
+/-- Proposition 2.8 and Corollary 3.4: the sequences are strictly increasing and cofinal at every
+limit `α ≤ Λ`. -/
 theorem fs_strictMono {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Order.IsSuccLimit α) :
     StrictMono (fs.bracket α) :=
   TreeLean.Semantic.sem_strictMono (Lambda_eq ▸ hα) hl
@@ -107,11 +108,11 @@ theorem fs_cofinal {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Order.IsSuccLi
     {β : Ordinal.{0}} (hβ : β < α) : ∃ n, β < fs.bracket α n :=
   TreeLean.Semantic.sem_cofinal (Lambda_eq ▸ hα) hl hβ
 
-/-- The development's `ϑ` satisfies the defining condition of Definition 2.4. -/
+/-- The development's `ϑ` satisfies the defining condition of Definition 2.5. -/
 theorem theta_clauses : TreeLean.Semantic.CollapseOn (Set.Iic (Omega ^ ω * ω)) theta :=
   TreeLean.Semantic.interval_collapse
 
-/-- Proposition 2.7, existence: the sequences `fs` satisfy the clauses (H1)–(H4). -/
+/-- Proposition 2.8, existence: the sequences `fs` satisfy the clauses (H1)–(H4). -/
 theorem fs_clauses : TreeLean.Semantic.BracketsOn fs (Set.Iic (Omega ^ ω * ω)) theta :=
   TreeLean.Semantic.sem_brackets
 
@@ -119,29 +120,30 @@ theorem fs_clauses : TreeLean.Semantic.BracketsOn fs (Set.Iic (Omega ^ ω * ω))
 theorem H_clauses : TreeLean.Semantic.HardyOn H fs Lambda :=
   TreeLean.Semantic.sem_hardyOn
 
-/-- Five axioms (Definition 5.4) on a fundamental-sequence system below `Λ`; every theorem
+/-- Five axioms (Definition 3.6) on a fundamental-sequence system below `Λ`; every theorem
 ending in `_of_goodFS` holds for each system satisfying them. -/
 abbrev GoodFS : TreeLean.FDW.LimitSteps → Prop := TreeLean.Semantic.GoodFS
 
-/-- The paper's canonical fundamental-sequence system `fs` satisfies all 5 axioms of `GoodFS`. -/
+/-- Proposition 3.7: the canonical fundamental-sequence system `fs` satisfies all five axioms of
+`GoodFS`. -/
 theorem fs_goodFS : GoodFS fs :=
   TreeLean.Semantic.semSteps_goodFS
 
-/-! ## Theorem 2.8: interleaving at the finite levels and at `Λ` -/
+/-! ## Theorem A: interleaving at the finite levels and at `Λ` -/
 
-/-- Theorem 2.8(1), left inequality, including the two-label case. -/
+/-- Theorem A(1), left inequality, including the two-label case. -/
 theorem level_upper {n y : ℕ} (hn : 2 ≤ n) (hy : 2 ≤ y) :
     TREE n < H (Theta (n - 1)) y :=
   TreeLean.Semantic.treeNumber_lt_hardy_level hn hy
 
-/-- Theorem 5.12: the left inequality of Theorem 2.8(1) for *any* fundamental-sequence system
+/-- Theorem 4.9: the left inequality of Theorem A(1) for *any* fundamental-sequence system
 satisfying `GoodFS`. -/
 theorem level_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {n y : ℕ} (hn : 2 ≤ n) (hy : 2 ≤ y) :
     TREE n < TreeLean.FDW.hardy s (Theta (n - 1)) y :=
   TreeLean.Semantic.treeNumber_lt_hardy_level_of_goodFS hs hn hy
 
-/-- Theorem 2.8(1), right inequality: `H_{Θ_{n-2}}(x) < TREE(n)` for every `n ≥ 3`
+/-- Theorem A(1), right inequality: `H_{Θ_{n-2}}(x) < TREE(n)` for every `n ≥ 3`
 and every `x ≤ TREE(n - 1)` (including `x = 0, 1` and the `n = 3` case `Θ₁ = SVO`). -/
 theorem level_lower_full {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ TREE (n - 1)) :
     H (Theta (n - 2)) x < TREE n := by
@@ -150,31 +152,31 @@ theorem level_lower_full {n x : ℕ} (hn : 3 ≤ n) (hx : x ≤ TREE (n - 1)) :
     TreeLean.Semantic.level_lt_TREE_of_le_TREE_succ (by omega : 1 ≤ k) (by simpa using hx)
 
 /-- Small Veblen Ordinal (`Θ₁`) lower bound for `TREE(3)` at every input `x ≤ 15`
-(Theorem 2.8(1) and Proposition 6.7). -/
+(Theorem A(1) and Proposition 5.6). -/
 theorem level_lower_three {x : ℕ} (hx : x ≤ 15) : H (Theta 1) x < TREE 3 := by
   simpa only [Theta, Nat.cast_one] using
     TreeLean.Semantic.level_lt_TREE_three_of_norm_step TreeLean.Semantic.semSteps_goodFS.norm_step hx
 
 /-- Small Veblen Ordinal (`Θ₁`) lower bound for `TREE(3)` at every input `x ≤ 15`,
-for any fundamental-sequence system satisfying `GoodFS` (Proposition 6.7). -/
+for any fundamental-sequence system satisfying `GoodFS` (Proposition 5.6). -/
 theorem level_lower_three_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {x : ℕ} (hx : x ≤ 15) :
     TreeLean.FDW.hardy s (Theta 1) x < TREE 3 := by
   simpa only [Theta, Nat.cast_one] using
     TreeLean.Semantic.level_lt_TREE_three_of_norm_step hs.norm_step hx
 
-/-- **Theorem 2.8(2).** For every `n ≥ 3`, `H_Λ(n-2) < TREE(n) < H_Λ(n-1)`. -/
+/-- **Theorem A(2).** For every `n ≥ 3`, `H_Λ(n-2) < TREE(n) < H_Λ(n-1)`. -/
 theorem main {n : ℕ} (hn : 3 ≤ n) : H Lambda (n - 2) < TREE n ∧ TREE n < H Lambda (n - 1) := by
   rw [Lambda_eq]; exact TreeLean.Semantic.hardy_sandwich hn
 
-/-- Theorem 2.8(2) for *any* fundamental-sequence system satisfying `GoodFS`. -/
+/-- Theorem A(2) for *any* fundamental-sequence system satisfying `GoodFS`. -/
 theorem main_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s) {n : ℕ} (hn : 3 ≤ n) :
     TreeLean.FDW.hardy s Lambda (n - 2) < TREE n ∧
       TREE n < TreeLean.FDW.hardy s Lambda (n - 1) := by
   rw [Lambda_eq]
   exact TreeLean.Semantic.main_of_goodFS hs hn
 
-/-- Lower bound for all `i : ℕ` (Theorem 6.1). -/
+/-- Lower bound for all `i : ℕ` (Theorem A(2) and the paragraph after its proof). -/
 theorem main_lower (i : ℕ) : H Lambda i < TREE (i + 2) := by
   rw [Lambda_eq]; exact TreeLean.Semantic.hardy_lt_TREE_add_two i
 
@@ -182,45 +184,45 @@ theorem TREE_one : TREE 1 = 1 := TreeLean.Semantic.treeNumber_one
 
 theorem TREE_two : TREE 2 = 3 := TreeLean.Semantic.treeNumber_two
 
-/-! ## Theorem 2.9: the two-vertex residual window -/
+/-! ## Theorem B: the two-vertex residual window -/
 
-/-- The canonical second marker entry `σ_k = b_k{2} = ϑ(Ω^ω · k + Θ_k)` (Section 2.4). -/
+/-- The canonical second marker entry `σ_k = b_k{2} = ϑ(Ω^ω · k + Θ_k)` (Section 6). -/
 noncomputable abbrev secondMarker (k : ℕ) : Ordinal.{0} :=
   TreeLean.Semantic.secondMarker k
 
-/-- The index `τ_k = ϑ(Ω^ω · k + Θ_k^ω)` of Section 2.4, which bounds the true two-vertex residual
-maximal order type (Remark 4.4). -/
+/-- The index `τ_k = ϑ(Ω^ω · k + Θ_k^ω)` of Section 1.1, which bounds the true two-vertex residual
+maximal order type (Remark 6.1). -/
 noncomputable abbrev trueResidual (k : ℕ) : Ordinal.{0} :=
   TreeLean.Semantic.trueTwoVertexRank k
 
-/-- Strict ordering `σ_k < τ_k < R_k` for every `k ≥ 1`, with the proxy rank `R_k` of Remark 4.4. -/
+/-- Strict ordering `σ_k < τ_k < R_k` for every `k ≥ 1`, with the proxy rank `R_k` of Remark 6.1. -/
 theorem true_residual_between {k : ℕ} (hk : 1 ≤ k) :
     secondMarker k < trueResidual k ∧ trueResidual k < TreeLean.Semantic.twoVertexRank k :=
   ⟨TreeLean.Semantic.secondMarker_lt_trueTwoVertexRank hk,
    TreeLean.Semantic.trueTwoVertexRank_lt_twoVertexRank hk⟩
 
-/-- Theorem 2.9(1): lower bound at `σ_k` under `(G2)`: for every `k ≥ 2` and `x ≤ TREE(k + 1)`,
+/-- Theorem B(1): lower bound at `σ_k` under `(G2)`: for every `k ≥ 2` and `x ≤ TREE(k + 1)`,
 `fgh 3 (H^s_{b_k{2}}(x) + 8) < TREE(k + 2)`. -/
 theorem secondMarker_lower_of_norm_step {s : TreeLean.FDW.LimitSteps}
     (hstep : TreeLean.Semantic.NormStep s) {k x : ℕ} (hk : 2 ≤ k) (hx : x ≤ TREE (k + 1)) :
     TreeLean.FDW.fgh 3 (TreeLean.FDW.hardy s (secondMarker k) x + 8) < TREE (k + 2) :=
   TreeLean.Semantic.secondMarker_lt_TREE_of_norm_step hstep hk hx
 
-/-- Lower bound at `σ_k` for every `GoodFS` (`k ≥ 2`, `x ≤ TREE(k + 1)`), from Theorem 2.9(1). -/
+/-- Lower bound at `σ_k` for every `GoodFS` (`k ≥ 2`, `x ≤ TREE(k + 1)`), from Theorem B(1). -/
 theorem secondMarker_lower_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {k x : ℕ} (hk : 2 ≤ k) (hx : x ≤ TREE (k + 1)) :
     TreeLean.FDW.hardy s (secondMarker k) x < TREE (k + 2) :=
   TreeLean.Semantic.secondMarker_lt_TREE_of_goodFS hs hk hx
 
-/-- Theorem 2.9(2): upper bound at `τ_k = ϑ(Ω^ω · k + Θ_k^ω)` for every
+/-- Theorem B(2): upper bound at `τ_k = ϑ(Ω^ω · k + Θ_k^ω)` for every
 `GoodFS`: `TREE(k + 2) < H^s_{τ_k}(w)` for every `k ≥ 1` and `w ≥ 7`. -/
 theorem true_residual_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {k w : ℕ} (hk : 1 ≤ k) (hw : 7 ≤ w) :
     TREE (k + 2) < TreeLean.FDW.hardy s (trueResidual k) w :=
   TreeLean.Semantic.treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS hs hk hw
 
-/-- Theorem 2.9(3): two-vertex residual sandwich at `TREE(k + 1)` for every `GoodFS` and `k ≥ 2`:
-`H^s_{σ_k}(TREE(k + 1)) < TREE(k + 2) < H^s_{τ_k}(TREE(k + 1))`. -/
+/-- Theorem B, final display: two-vertex residual sandwich at `TREE(k + 1)` for every `GoodFS`
+and `k ≥ 2`: `H^s_{σ_k}(TREE(k + 1)) < TREE(k + 2) < H^s_{τ_k}(TREE(k + 1))`. -/
 theorem true_residual_tree_step_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {k : ℕ} (hk : 2 ≤ k) :
     TreeLean.FDW.hardy s (secondMarker k) (TREE (k + 1)) < TREE (k + 2) ∧
@@ -228,20 +230,20 @@ theorem true_residual_tree_step_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : Go
   ⟨secondMarker_lower_of_goodFS hs hk le_rfl,
    TreeLean.Semantic.treeNumber_lt_hardy_trueTwoVertexRank_at_pred hs hk⟩
 
-/-- Theorem 2.9(3) for the canonical system: for every `k ≥ 2`,
+/-- Theorem B, final display, for the canonical system: for every `k ≥ 2`,
 `H_{σ_k}(TREE(k + 1)) < TREE(k + 2) < H_{τ_k}(TREE(k + 1))`. -/
 theorem true_residual_tree_step {k : ℕ} (hk : 2 ≤ k) :
     H (secondMarker k) (TREE (k + 1)) < TREE (k + 2) ∧
       TREE (k + 2) < H (trueResidual k) (TREE (k + 1)) :=
   true_residual_tree_step_of_goodFS fs_goodFS hk
 
-/-! ## Corollary 2.10: least label count and ordinal minimality -/
+/-! ## Corollary C: least label count and ordinal minimality -/
 
-/-- At input one every finite level has the same value (Corollary 2.10(1)). -/
+/-- At input one every finite level has the same value (Corollary C(1)). -/
 theorem level_at_one (k : ℕ) : H (Theta k) 1 = 2 :=
   TreeLean.Semantic.hardy_level_one k
 
-/-- Corollary 2.10(1): the least label count reaching a fixed level throughout the range
+/-- Corollary C(1): the least label count reaching a fixed level throughout the range
 `2 ≤ x ≤ TREE(k+1)`, for every `k ≥ 1` (including `k = 1`, `TREE(3)`). -/
 theorem least_labels_at_level {k x : ℕ} (hk : 1 ≤ k) (hx : 2 ≤ x) (hcap : x ≤ TREE (k + 1)) :
     IsLeast {m : ℕ | H (Theta k) x ≤ TREE m} (k + 2) := by
@@ -254,12 +256,12 @@ theorem least_labels_at_level {k x : ℕ} (hk : 1 ≤ k) (hx : 2 ≤ x) (hcap : 
   by_contra! h
   exact upper.not_ge (hm.trans (TreeLean.Semantic.treeNumber_strictMono.monotone (by omega : m ≤ k + 1)))
 
-/-- Corollary 2.10(2). Every fixed level below Λ stays below TREE on this entire input range. -/
+/-- Corollary C(2). Every fixed level below Λ stays below TREE on this entire input range. -/
 theorem ordinal_minimality_uniform {α : Ordinal.{0}} (hα : α < Lambda) :
     ∃ N : ℕ, ∀ n ≥ N, ∀ x ≤ H Lambda (n - 3), H α x < TREE n :=
   TreeLean.Semantic.below_limitOrdinal_lt_TREE_window hα
 
-/-- Uniform ordinal minimality below `Λ` (Corollary 2.10(2)) for *any* fundamental-sequence system
+/-- Uniform ordinal minimality below `Λ` (Corollary C(2)) for *any* fundamental-sequence system
 satisfying `GoodFS`. -/
 theorem ordinal_minimality_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     {α : Ordinal.{0}} (hα : α < Lambda) :
@@ -268,13 +270,13 @@ theorem ordinal_minimality_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS 
   rw [Lambda_eq] at hα ⊢
   exact TreeLean.Semantic.below_limitOrdinal_lt_TREE_window_of_goodFS hs hα
 
-/-- Finite-power specialization of Corollary 2.10(2). -/
+/-- Finite-power specialization of Corollary C(2). -/
 theorem ordinal_minimality {α : Ordinal.{0}} (hα : α < Lambda) (d : ℕ) :
     ∃ N : ℕ, ∀ n ≥ N, ∀ x ≤ H (ω ^ (d : Ordinal.{0})) n, H α x < TREE n := by
   rw [Lambda_eq] at hα
   exact TreeLean.Semantic.below_limitOrdinal_lt_TREE hα d
 
-/-! ## Remark 2.11: dependence on the top row -/
+/-! ## Remark 5.8: dependence on the top row -/
 
 private theorem hardy_eq_steps {s below : TreeLean.FDW.LimitSteps} (f : ℕ → ℕ)
     (hbelow : ∀ a < Lambda, Order.IsSuccLimit a → ∀ m, s.bracket a m = below.bracket a m)
@@ -290,7 +292,7 @@ private theorem hardy_eq_steps {s below : TreeLean.FDW.LimitSteps} (f : ℕ → 
   · rw [← Lambda_eq, htop m, Lambda_eq]
     simp [TreeLean.Semantic.LevelSampling.steps, Theta, Omega, TreeLean.FDW.weight]
 
-/-- Remark 2.11: replacing only the top row `Λ{x} = Θ_x` by `Θ_{f(x)}` (`f` strictly
+/-- Remark 5.8: replacing only the top row `Λ{x} = Θ_x` by `Θ_{f(x)}` (`f` strictly
 increasing with `f(0) = 0`) yields `TREE(n) ≤ H^f_Λ(x) ↔ x ≥ 2 ∧ f(x) ≥ n - 1` for `n ≥ 3`. -/
 theorem endpoint_sampling_reaches_iff {s : TreeLean.FDW.LimitSteps} {f : ℕ → ℕ}
     (hf : StrictMono f) (hzero : f 0 = 0)
@@ -300,7 +302,7 @@ theorem endpoint_sampling_reaches_iff {s : TreeLean.FDW.LimitSteps} {f : ℕ →
   rw [hardy_eq_steps (below := fs) f hbelow htop x]
   exact TreeLean.Semantic.LevelSampling.reaches_iff hf hzero hn
 
-/-- Remark 2.11, even-level specialization: `f(x) = 2x` has least input `max 2 (n / 2)`. -/
+/-- Remark 5.8, even-level specialization: `f(x) = 2x` has least input `max 2 (n / 2)`. -/
 theorem endpoint_sampling_even_isLeast {s : TreeLean.FDW.LimitSteps}
     (hbelow : ∀ a < Lambda, Order.IsSuccLimit a → ∀ x, s.bracket a x = fs.bracket a x)
     (htop : ∀ x, s.bracket Lambda x = Theta (2 * x)) {n : ℕ} (hn : 3 ≤ n) :
@@ -308,9 +310,9 @@ theorem endpoint_sampling_even_isLeast {s : TreeLean.FDW.LimitSteps}
   simpa only [hardy_eq_steps (below := fs) (fun i => 2 * i) hbelow htop] using
     TreeLean.Semantic.LevelSampling.even_levels_isLeast hn
 
-/-! ## Section 2.5: Convention 2.12, Proposition 2.13, and Corollary 2.14 -/
+/-! ## Section 7: Convention 7.1, Proposition 7.2, and Corollary 7.4 -/
 
-/-- Realization statement after Convention 2.12: without clause (H4e) at the diagonal ordinals
+/-- Realization statement after Convention 7.1: without clause (H4e) at the diagonal ordinals
 `ϑ(Ω^ω·(n-1) + Ω^n)`, every function `h` with `h(0) = 1` and `h(n) ≥ 2n` for `n > 0` is
 realized as `H_Λ` by a strictly increasing cofinal system satisfying all remaining clauses. -/
 theorem literal_realizes (h : ℕ → ℕ) (hz : h 0 = 1) (lo : ∀ n > 0, 2 * n ≤ h n) :
@@ -322,9 +324,9 @@ theorem literal_realizes (h : ℕ → ℕ) (hz : h 0 = 1) (lo : ∀ n > 0, 2 * n
   rw [Lambda_eq]
   exact TreeLean.Semantic.Countermodel.realizes_profile h hz lo
 
-/-- Proposition 2.13: for `α = Θ_{q+1}`, `x = i+1` and `γ = α{i+2}`, the ordinal `γ` is a limit
+/-- Proposition 7.2: for `α = Θ_{q+1}`, `x = i+1` and `γ = α{i+2}`, the ordinal `γ` is a limit
 with `γ{1} = Θ_q < α{x} < γ < α`. So the Bachmann inequality `α{x} ≤ γ{1}` fails at every finite
-level for the sequences of Definition 2.6. -/
+level for the sequences of Definition 2.7. -/
 theorem first_step_overshoot (q i : ℕ) :
     Order.IsSuccLimit (fs.bracket (Theta (q + 1)) (i + 2)) ∧
     fs.bracket (fs.bracket (Theta (q + 1)) (i + 2)) 1 = Theta q ∧
@@ -333,7 +335,7 @@ theorem first_step_overshoot (q i : ℕ) :
     fs.bracket (Theta (q + 1)) (i + 2) < Theta (q + 1) := by
   simpa only [Theta, Nat.cast_add, Nat.cast_one] using TreeLean.Semantic.sem_first_overshoot q i
 
-/-- In `fs`, the Proposition 2.13 overshoot at index `1` already reverses at index `2`:
+/-- In `fs`, the Proposition 7.2 overshoot at index `1` already reverses at index `2`:
 for `α = Θ_{q+1}`, `x = i + 1`, and `γ = α{i+2}`,
 `γ{2} = ϑ(Ω^ω · q + Ω^{i+1} · Θ_q) ≥ α{x}`, with equality at `q = 0` and strict inequality
 for `q ≥ 1`. -/
@@ -365,9 +367,9 @@ theorem main_of_clauses {s : TreeLean.FDW.LimitSteps} {D : Set Ordinal.{0}}
   rw [hagree _ hΛ.le, hagree _ hΛ.le, hΛ]
   exact main hn
 
-/-! ## Lemma 3.2 -/
+/-! ## Lemma 2.4 -/
 
-/-- Lemma 3.2 (first leaf): `TREE(k + 1) = 1 + L_k(1)`, where `maxLength k 1` is characterized
+/-- Lemma 2.4 (first leaf): `TREE(k + 1) = 1 + L_k(1)`, where `maxLength k 1` is characterized
 directly as the greatest length of a `1`-controlled bad sequence in `Tree (Fin k)`. -/
 theorem first_leaf (k : ℕ) :
     TREE (k + 1) = 1 + TreeLean.Semantic.maxLength k 1 ∧
@@ -378,12 +380,12 @@ theorem first_leaf (k : ℕ) :
   rw [TREE, h1, Nat.add_comm 1] at hs
   exact ⟨h1, (TreeLean.C.isTREE_succ_iff k _).1 hs⟩
 
-/-! ## Section 5: the marker and the shifted system -/
+/-! ## Propositions 4.8 and 7.3: the marker and the shifted system -/
 
-/-- The marker `b_k = ϑ(Ω^ω·k + Ω)` just above the finite level `Θ_k = ϑ(Ω^ω·k)` (Section 2.4). -/
+/-- The marker `b_k = ϑ(Ω^ω·k + Ω)` just above the finite level `Θ_k = ϑ(Ω^ω·k)` (Section 3). -/
 noncomputable abbrev marker (k : ℕ) : Ordinal.{0} := theta (Omega ^ ω * k + Omega)
 
-/-- Proposition 5.10: one evaluation at the marker `b_{n-2}` with any input `w ≥ 16` exceeds
+/-- Proposition 4.8: one evaluation at the marker `b_{n-2}` with any input `w ≥ 16` exceeds
 `TREE(n)`, for *any* fundamental-sequence system satisfying `GoodFS` (only global regularity
 and additive `ω^d`-padding are used). -/
 theorem marker_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
@@ -391,7 +393,7 @@ theorem marker_upper_of_goodFS {s : TreeLean.FDW.LimitSteps} (hs : GoodFS s)
     TREE n < TreeLean.FDW.hardy s (marker (n - 2)) w :=
   TreeLean.Semantic.treeNumber_lt_hardy_marker_of_goodFS hs hn hw
 
-/-- The fundamental-sequence system of Proposition 5.5, obtained from `fs` by shifting only clause
+/-- The fundamental-sequence system of Proposition 7.3, obtained from `fs` by shifting only clause
 `(H4e)` (`τ = Ω` iteration) by one step from `F^[n](z)` to `F^[n+1](z)`. -/
 noncomputable abbrev fsShiftOmega : TreeLean.FDW.LimitSteps :=
   TreeLean.Semantic.semStepsShiftOmega
@@ -405,7 +407,7 @@ theorem fsShiftOmega_cofinal {α : Ordinal.{0}} (hα : α ≤ Lambda) (hl : Orde
   TreeLean.Semantic.semStepsShiftOmega_cofinal (Lambda_eq ▸ hα) hl hβ
 
 /-- The 1-step `τ = Ω`-shifted system `fsShiftOmega` is a second instance of `GoodFS`
-(Proposition 5.5). -/
+(Proposition 7.3). -/
 theorem fsShiftOmega_goodFS : GoodFS fsShiftOmega :=
   TreeLean.Semantic.semStepsShiftOmega_goodFS
 
@@ -426,7 +428,7 @@ theorem hardy_fsShiftOmega_theta_Omega_two : TreeLean.FDW.hardy fsShiftOmega (th
   TreeLean.Semantic.hardy_shiftOmega_theta_Omega_two
 
 /-- In `fsShiftOmega`, the index-1 Bachmann inequality holds at every finite-level counterexample
-of Proposition 2.13: `α{i+1} ≤ γ{1} = ϑ(Ω^ω · q + Ω^{i+1} · Θ_q)`. -/
+of Proposition 7.2: `α{i+1} ≤ γ{1} = ϑ(Ω^ω · q + Ω^{i+1} · Θ_q)`. -/
 theorem fsShiftOmega_no_first_overshoot (q i : ℕ) :
     fsShiftOmega.bracket (fsShiftOmega.bracket (Theta (q + 1)) (i + 2)) 1 =
       theta (Omega ^ ω * q + Omega ^ (i + 1) * Theta q) ∧

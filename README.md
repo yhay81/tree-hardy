@@ -55,7 +55,7 @@ gives `H_ω(n) = 2n` or `H_ω(n) = 2n+1`, respectively.
 
 ## Where to look
 
-[`TreeHardy.lean`](TreeHardy.lean) gives the public statements in the paper's order. Each
+[`TreeHardy.lean`](TreeHardy.lean) gives the public statements with the paper's names. Each
 public theorem formalizes a statement of the paper, and Table 2 in Section 8 of the paper
 lists them side by side.
 [`TreeLean/Spec.lean`](TreeLean/Spec.lean) defines the embedding, the ordinal

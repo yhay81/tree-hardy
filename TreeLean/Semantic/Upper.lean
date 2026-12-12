@@ -13,13 +13,13 @@ directly to the marker levels `b_q = ϑ(Ω^ω · q + Ω)`:
    (`t₀.size ≤ 2`, so at most one leaf child) lands in a well-formed `QO` `N₀` with
    `ord N₀ ≤ R_q < b_q{3} < b_q` (`two_vertex_rank_between`) and
    **constant intrinsic norm `norm (ord N₀) ≤ 4`** (independent of `q`).
-   Hence the marker bounds the sequence at every input `w ≥ 16` (Proposition 5.10).
+   Hence the marker bounds the sequence at every input `w ≥ 16` (Proposition 4.8).
 2. **Four marker iterations at any input `x ≥ 2`** (`ackermann_bad_length_lt_hardy_level`):
    from `Θ_{n-1}` at `x ≥ 2`, two `hit_norm` descents reach `b_q · ω` at `y ≥ 4`, unfolding to
    `H_{b_q}^[y](y) ≥ H_{b_q}^[4](y)`:
    - Iteration 1 reaches `m₁ ≥ 10`;
    - Iteration 2 reaches `m₂ ≥ 200` (paying the constant norm budget `4 · 4 + 40 = 56`);
-   - Iteration 3 applies Proposition 5.10 at the input `m₂ ≥ 16`, so `xs.length < m₃`;
+   - Iteration 3 applies Proposition 4.8 at the input `m₂ ≥ 16`, so `xs.length < m₃`;
    - Iteration 4 runs the Ackermann diagonal `H_{ω^ω}(xs.length) < H_{b_q}(m₃) ≤ H_{Θ_{n-1}}(x)`.
 3. **Existence, uniqueness, and basic properties of `TREE(k)`** (`treeNumber`, `treeNumber_spec`,
    `treeNumber_lt_hardy_level`, `treeNumber_lt_hardy_pred`).
@@ -509,7 +509,7 @@ private theorem bad_length_lt_above_residuals_ge16 {fs : LimitSteps}
       omega
 
 /-- The marker is an epsilon number above both first residual ranks, so it bounds every bad
-sequence from input `16` onward (Proposition 5.10). -/
+sequence from input `16` onward (Proposition 4.8). -/
 private theorem marker_bad_length_lt {fs : LimitSteps}
     (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
       ∃ w > x, hardy fs α x = hardy fs β w)
@@ -815,7 +815,7 @@ theorem maxLength_spec (k N : ℕ) :
       omega
   exact ⟨Nat.sSup_mem hne hup, fun m hm => le_csSup hup hm⟩
 
-/-- Proposition 5.10: the marker bounds `TREE(k + 2)` at every input `w ≥ 16` under (G3) and (G4). -/
+/-- Proposition 4.8: the marker bounds `TREE(k + 2)` at every input `w ≥ 16` under (G3) and (G4). -/
 theorem treeNumber_lt_hardy_marker_of_step {fs : LimitSteps}
     (hhit : ∀ {α β : Ordinal.{0}} {x : ℕ}, α < limitOrdinal → β < α → norm β ≤ x →
       ∃ w > x, hardy fs α x = hardy fs β w)
