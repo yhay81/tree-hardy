@@ -8,9 +8,8 @@ For every `k ≥ 2`, every fundamental-sequence system `s` satisfying `(G2)`, an
   `fgh 3 (hardy s (secondMarker k) x + 8) < treeNumber (k + 2)`,
 where `secondMarker k = semSteps.bracket (collapse (weight * k + big)) 2 = ϑ(Ω^ω · k + Θ_k)`.
 
-Together with `treeNumber_lt_hardy_thirdMarker` (`TREE(k + 2) < H_{b_k{3}}(w)` for `w ≥ 3`),
-this shows that index `3` is genuinely the least canonical row index of `b_k` bounding
-`TREE(k + 2)` at `TREE(k + 1)` for all `k ≥ 2` (not an artifact of the Higman word proxy `R_k`).
+This is Theorem 2.9(1); the upper bound at `τ_k` of Theorem 2.9(2) is in
+`TreeLean.Semantic.TrueResidualUpper`.
 -/
 
 namespace TreeLean.Semantic
@@ -2519,17 +2518,6 @@ theorem secondMarker_lt_TREE_of_goodFS {s : LimitSteps} (hs : GoodFS s)
   have h1 := secondMarker_lt_TREE_of_norm_step hs.norm_step hr hx
   have h2 := fgh_infl 3 (hardy s (secondMarker r) x + 8) (by omega)
   omega
-
-/-- **Sharp lower bound at `b_r{2}` (`r ≥ 2`) for the canonical fundamental sequences.** -/
-theorem secondMarker_lt_TREE {r x : ℕ} (hr : 2 ≤ r) (hx : x ≤ treeNumber (r + 1)) :
-    hardy semSteps (secondMarker r) x < treeNumber (r + 2) :=
-  secondMarker_lt_TREE_of_goodFS semSteps_goodFS hr hx
-
-/-- In particular, at `x = TREE(r + 1)`, `b_r{2}` strictly underestimates `TREE(r + 2)` for all `r ≥ 2`,
-making `3` the exact least canonical row index of `b_r` bounding `TREE(r + 2)` at `TREE(r + 1)`. -/
-theorem secondMarker_at_pred_lt_TREE {r : ℕ} (hr : 2 ≤ r) :
-    hardy semSteps (secondMarker r) (treeNumber (r + 1)) < treeNumber (r + 2) :=
-  secondMarker_lt_TREE hr le_rfl
 
 end
 end TreeLean.Semantic

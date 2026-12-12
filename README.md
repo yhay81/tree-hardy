@@ -31,11 +31,6 @@ tree with distinct labels (σ_k) or equal labels (τ_k). Equality at some index
 between Θ_k and τ_k at any input x ≥ 5 would require Y to have the form t·2^t
 for some t > x.
 
-The formalization also contains coarser upper bounds that the paper does not
-prove. With b_k = ϑ(Ω^ω·k + Ω) and ρ_k = ϑ(Ω^ω·k + ϑ(Ω·Θ_k + 1)), it shows
-Y < H_{ρ_k}(w) for every w ≥ 16 and Y < H_{b_k{3}}(w) for every w ≥ 3; the
-latter covers the input T = 3 at k = 1.
-
 The upper bounds iterate a weight-nonincreasing residual map on mixed-arity tree
 quasi-orders. The lower construction combines an order-reflecting tree code, a one-label
 clock, an explicit 16-tree two-label opening for k = 1 (TREE(3)), and an amplified
@@ -47,13 +42,9 @@ that shifting only the τ = Ω iteration removes them and still satisfies GoodFS
 
 Changing just the endpoint row preserves the fixed-level comparison. With
 strictly increasing endpoint sampling f, f(0)=0, the endpoint reaches TREE(n)
-exactly at the inputs x ≥ 2 with f(x) ≥ n−1. Shifting every interior limit row
-by one and keeping the endpoint row gives the same least input n−1. For each
-fixed shift the analogous resampling statement holds eventually. At a fixed
-k, a sufficiently large shift can reverse the lower inequality displayed above.
-[Endpoint sampling](TreeLean/Check/LevelSampling.lean) ·
-[Uniform shifts](TreeLean/Check/HardyShift.lean) ·
-[Interior shifts](TreeLean/Check/ShiftStability.lean)
+exactly at the inputs x ≥ 2 with f(x) ≥ n−1. At a fixed k, a sufficiently large
+shift of every row can reverse the lower inequality displayed above.
+[Endpoint sampling](TreeLean/Check/LevelSampling.lean)
 
 To change the fundamental sequence at any limit ordinal `λ`, import
 `TreeLean.Ordinal.HardyRecursion` and open `TreeLean.FDW`. Given a system `s`
@@ -67,7 +58,9 @@ gives `H_ω(n) = 2n` or `H_ω(n) = 2n+1`, respectively.
 
 ## Where to look
 
-[`TreeHardy.lean`](TreeHardy.lean) gives the public statements.
+[`TreeHardy.lean`](TreeHardy.lean) gives the public statements in the paper's order. Each
+public theorem formalizes a statement of the paper, and Section 7 of the paper lists them
+side by side.
 [`TreeLean/Spec.lean`](TreeLean/Spec.lean) defines the embedding, the ordinal
 operations, and the conditions specifying the hierarchy and the maximum tree
 sequence length. The proof modules construct witnesses satisfying these conditions.
@@ -75,22 +68,20 @@ sequence length. The proof modules construct witnesses satisfying these conditio
 | Statement | Declarations in the formalization |
 |---|---|
 | Tree size, unordered embedding and maximal length | TreeHardy.TREE_spec, maxLength_spec, embeds_iff, first_leaf |
-| Collapse and fundamental sequences | theta_clauses, fs_clauses, H_clauses, extension_agrees |
-| Theorem 2.8, fixed-level and endpoint bounds (k ≥ 1) | level_upper, level_lower_full, least_labels_at_level, main |
-| Theorem 2.9, two-vertex residual window (σ_k, τ_k) | true_residual_between, secondMarker_lower_of_goodFS, true_residual_upper_of_goodFS, true_residual_tree_step |
-| Coarser upper bounds not proved in the paper (ρ_k, w ≥ 16; b_k{3}, w ≥ 3) | residual_collapse_between, residual_upper, refined_level_window, refined_tree_step |
-| Small Veblen ordinal lower bound for TREE(3) (x ≤ 15) | level_lower_three, level_lower_three_of_goodFS, level_lower_full |
-| Canonical index and output restrictions | refined_marker_between, interval_output |
-| Exact label count and uniform minimality | least_labels_at_level, ordinal_minimality_uniform, finite_composition_below |
-| Ackermann gap | ackermann_gap, ackermann_interleaving |
-| Index-1 counterexamples and allowable diagonal profiles | first_step_overshoot, second_step_no_overshoot, literal_realizes_iff |
-| Resampling, shifts, and fixed-level reversal | endpoint_sampling_reaches_iff, uniform_shift_isLeast, interior_shift_one_isLeast, shifted_level_counterexample |
-| Form with an arbitrary five-axiom system | refined_tree_step_of_goodFS, main_of_goodFS, ordinal_minimality_of_goodFS |
+| Collapse and fundamental sequences | theta_clauses, fs_clauses, H_clauses, extension_agrees, main_of_clauses |
+| Theorem 2.8, fixed-level and endpoint bounds (k ≥ 1) | level_upper, level_lower_full, main, main_lower |
+| Small Veblen ordinal lower bound for TREE(3) (x ≤ 15) | level_lower_three, level_lower_three_of_goodFS |
+| Theorem 2.9, two-vertex residual window (σ_k, τ_k) | true_residual_between, secondMarker_lower_of_norm_step, true_residual_upper_of_goodFS, true_residual_tree_step, interval_output |
+| Corollary 2.10, exact label count and uniform minimality | least_labels_at_level, level_at_one, ordinal_minimality_uniform, finite_composition_below |
+| Remark 2.11, resampling and fixed-level reversal | endpoint_sampling_reaches_iff, endpoint_sampling_even_isLeast, shifted_level_counterexample |
+| Index-1 counterexamples and allowable diagonal profiles | literal_realizes, first_step_overshoot, second_step_no_overshoot |
+| Marker upper bound at b_k (w ≥ 16) | marker_upper_of_goodFS |
+| Form with an arbitrary five-axiom system | level_upper_of_goodFS, main_of_goodFS, ordinal_minimality_of_goodFS, true_residual_tree_step_of_goodFS |
 | Second distinct five-axiom system (shifted τ = Ω) | fsShiftOmega_goodFS, fsShiftOmega_ne_fs, fsShiftOmega_no_first_overshoot |
-| Unexpanded marker bounds at b_k (w ≥ 3) | level_window, tree_step, marker_upper_of_goodFS |
 
-The upper marker uses G3 and G4 alone. The comparison at T uses G2–G4 (refined_tree_step_of_components). The level upper estimate uses G3, G4 and
-G5. The clocked simulations and the fixed-level lower estimate use only G2.
+The marker bound and the bound at τ_k' use G3 and G4 alone. The level upper estimate and
+the bound at τ_k use G3, G4 and G5. The clocked simulations and the fixed-level lower
+estimates use only G2.
 [Exact hypotheses and proof modules](paper/sec07-formal.tex) ·
 [Specification](TreeLean/Spec.lean) · [Axiom audit](Audit.lean)
 

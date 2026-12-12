@@ -4,8 +4,6 @@ import TreeLean.Ordinal.HardyRecursion
 
 namespace TreeLean.FDW
 
-theorem fgh_zero (n : ℕ) : fgh 0 n = n + 1 := rfl
-
 theorem fgh_succ (k n : ℕ) : fgh (k + 1) n = (fgh k)^[n] n := rfl
 
 theorem fgh_one (n : ℕ) : fgh 1 n = 2 * n := by

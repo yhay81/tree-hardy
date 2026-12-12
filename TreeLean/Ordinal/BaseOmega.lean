@@ -108,9 +108,6 @@ theorem pow_lt_pow' {k m : ℕ} (h : k < m) : Ω ^ k < Ω ^ m := by
   rw [← opow_natCast, ← opow_natCast]
   exact (opow_lt_opow_iff_right (one_lt_Omega hΩ)).2 (by exact_mod_cast h)
 
-theorem one_lt_pow' {k : ℕ} (hk : 1 ≤ k) : 1 < Ω ^ k :=
-  (pow_zero Ω) ▸ pow_lt_pow' hΩ (by omega)
-
 theorem pow_lt_W (n : ℕ) : Ω ^ n < Ω ^ ω := by
   rw [← opow_natCast]; exact (opow_lt_opow_iff_right (one_lt_Omega hΩ)).2 (natCast_lt_omega0 n)
 
@@ -303,25 +300,6 @@ theorem DD.W {β : Ordinal.{0}} : DD Ω β (Ω ^ ω) := by
 
 theorem DD.W_mul {β : Ordinal.{0}} (i : ℕ) : DD Ω β (Ω ^ ω * i) := (DD.W hΩ).mul_nat i
 
-theorem W_mul_omega : Ω ^ ω * ω = ω ^ (Ω * ω + 1) := by
-  rw [opow_add, opow_one, W_eq_opow hΩ]
-
-theorem DD.W_omega {β : Ordinal.{0}} : DD Ω β (Ω ^ ω * ω) := by
-  rw [W_mul_omega hΩ, Omega_mul_omega hΩ]; exact .opow (.add (.opow (.add .omega .one)) .one)
-
-theorem DD.of_digs {β : Ordinal.{0}} : ∀ (n : ℕ) {η : Ordinal.{0}}, η < Ω ^ (n + 1) →
-    (∀ m ≤ n, dig Ω m η < β) → DD Ω β η
-  | 0, η, hη, hd => by
-    have h := hd 0 le_rfl
-    rw [dig_zero, mod_eq_of_lt (by simpa using hη)] at h
-    exact .base h
-  | n + 1, η, hη, hd => by
-    rw [← div_add_mod η (Ω ^ (n + 1))]
-    have h1 := hd (n + 1) le_rfl
-    rw [dig_of_lt_succ hη] at h1
-    refine .add (DD.pow_mul hΩ _ h1) (DD.of_digs n (mod_lt _ (pow_ne_zero' hΩ _)) fun m hm => ?_)
-    rw [dig_mod (by omega)]; exact hd m (by omega)
-
 /-! ### Splitting at multiples of `Ω^ω` -/
 
 omit hΩ in
@@ -347,16 +325,6 @@ theorem exists_decomp {ξ : Ordinal.{0}} (h : ξ < Ω ^ ω * ω) :
     ∃ (i : ℕ) (η : Ordinal.{0}), η < Ω ^ ω ∧ ξ = Ω ^ ω * i + η := by
   obtain ⟨i, hi⟩ := lt_omega0.1 ((lt_mul_iff_div_lt (W_ne_zero hΩ)).1 h)
   exact ⟨i, ξ % Ω ^ ω, mod_lt _ (W_ne_zero hΩ), by rw [← hi, div_add_mod]⟩
-
-theorem dd_iff_finite_digits {β ξ : Ordinal.{0}} (he : ω ^ β = β) (hb : β ≤ Ω)
-    (hx : ξ ≤ Ω ^ ω * ω) : DD Ω β ξ ↔ ∀ m : ℕ, dig Ω m ξ < β := by
-  refine ⟨dig_lt_of_DD hΩ he hb, fun hd => ?_⟩
-  rcases hx.lt_or_eq with h | rfl
-  · obtain ⟨i, η, hη, rfl⟩ := exists_decomp hΩ h
-    obtain ⟨n, hn⟩ := exists_lt_pow_of_lt_W hΩ hη
-    exact .add (DD.W_mul hΩ i) (DD.of_digs hΩ n hn fun m _ => by
-      simpa only [dig_W_mul_add] using hd m)
-  · exact DD.W_omega hΩ
 
 end Digits
 

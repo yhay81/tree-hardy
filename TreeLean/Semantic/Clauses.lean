@@ -104,10 +104,6 @@ theorem principal_preimage {b : Ordinal.{0}} (hb : b < limitOrdinal)
     have eq := le_antisymm ((collapse_isLeast he).2 hc) hle
     exact ⟨sInf S, he.lt_of_ne fun e => hb.ne (eq.symm.trans (congrArg collapse e)), eq⟩
 
-theorem principal_preimage_unique {a₁ a₂ : Ordinal.{0}} (h₁ : a₁ ≤ endpoint) (h₂ : a₂ ≤ endpoint)
-    (heq : collapse a₁ = collapse a₂) : a₁ = a₂ :=
-  collapse_injective_on h₁ h₂ heq
-
 /-! ## 3. Base-`Ω` decomposition `ξ = U.value + g` and localization of `Fixed` -/
 
 private theorem split_mod {B a m : Ordinal.{0}} (h : B ∣ a) (hm : m < B) : (a + m) % B = m := by

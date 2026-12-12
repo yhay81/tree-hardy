@@ -17,7 +17,7 @@ Main results:
    `trueTwoVertexRank_lt_twoVertexRank`):
    for every `q ≥ 1`, `ordE (trimTree q [.word (.tree q [])]) = τ_q` and `b_q{2} < τ_q < R_q < b_q{3}`.
 2. **True-residual upper bound under `(G3)+(G4)+(G5)` (`GoodFS`)**
-   (`treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS`, `treeNumber_lt_hardy_trueTwoVertexRank`):
+   (`treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS`, `treeNumber_lt_hardy_trueTwoVertexRank_at_pred`):
    for every `GoodFS fs`, every `q ≥ 1`, and every `w ≥ 7`,
    `treeNumber (q + 2) < hardy fs (trueTwoVertexRank q) w`.
    In particular, for every `q ≥ 2`, `treeNumber (q + 2) < hardy fs (trueTwoVertexRank q) (treeNumber (q + 1))`.
@@ -1252,12 +1252,6 @@ theorem treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS {fs : LimitSteps} (hfs :
       rw [hiter]
       have h2_eq : (hardy fs (tauTwo q))^[2] y = hardy fs (tauTwo q) m₁ := rfl
       omega
-
-/-- **Canonical true two-vertex residual upper bound**:
-for every `q ≥ 1` and every `w ≥ 7`, `TREE(q + 2) < H_{τ_q}(w)`. -/
-theorem treeNumber_lt_hardy_trueTwoVertexRank {q w : ℕ} (hq : 1 ≤ q) (hw : 7 ≤ w) :
-    treeNumber (q + 2) < hardy semSteps (trueTwoVertexRank q) w :=
-  treeNumber_lt_hardy_trueTwoVertexRank_of_goodFS semSteps_goodFS hq hw
 
 /-- **Comparison with `TREE(q + 1)`**: for every `GoodFS fs` and every `q ≥ 2`,
 `TREE(q + 2) < H_{τ_q}(TREE(q + 1))`. (Contrast with `secondMarker_lt_TREE_of_norm_step`,

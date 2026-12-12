@@ -21,8 +21,8 @@ self-contained weight-nonincreasing construction:
    A single-variable recurrence `resBound (u.wt + norm (ord Q)) ≤ (s + 6)^(2 * s)` bounds
    `norm (ord Q')` with no auxiliary `nameSize` and no dependence on the variadic label count `v`.
 4. **$\vartheta$-free fuel pad and transfinite induction** (`norm_omega_pow_mul_add`,
-   `nqo_bad_length_le`): bounds the length of any controlled bad sequence in `Q` directly by
-   `H_{ω^3 · ord Q + ω^3}(w)`.
+   `nqo_bad_length_le_of_step`): under `(G3)` and `(G4)`, bounds the length of any controlled
+   bad sequence in `Q` directly by `H_{ω^3 · ord Q + ω^3}(w)`.
 -/
 
 namespace TreeLean.Semantic.NQO
@@ -3475,26 +3475,6 @@ theorem nqo_bad_length_le_of_step {fs : LimitSteps}
       rw [hblock.trans hgo]
       simp only [List.length_cons, List.length_map, tail'] at hrec ⊢
       omega
-
-theorem nqo_bad_length_le_of_goodFS {fs : LimitSteps} (hfs : GoodFS fs) :
-    ∀ (α : Ordinal.{0}) (Q : QO), WF Q → ord Q = α →
-      ∀ (s : List Val) (w : ℕ),
-        4 * norm α + 40 ≤ w →
-        (∀ u ∈ s, Mem Q u) →
-        (∀ i (hi : i < s.length), s[i].wt ≤ w + 3 * i) →
-        BadR (le Q) s →
-        w + s.length ≤ hardy fs (ω ^ (3 : Ordinal.{0}) * α + ω ^ (3 : Ordinal.{0})) w :=
-  nqo_bad_length_le_of_step hfs.hit_norm hfs.add_block
-
-theorem nqo_bad_length_le :
-    ∀ (α : Ordinal.{0}) (Q : QO), WF Q → ord Q = α →
-      ∀ (s : List Val) (w : ℕ),
-        4 * norm α + 40 ≤ w →
-        (∀ u ∈ s, Mem Q u) →
-        (∀ i (hi : i < s.length), s[i].wt ≤ w + 3 * i) →
-        BadR (le Q) s →
-        w + s.length ≤ hardy semSteps (ω ^ (3 : Ordinal.{0}) * α + ω ^ (3 : Ordinal.{0})) w :=
-  nqo_bad_length_le_of_step sem_hit_hardy sem_add_block
 
 end
 end TreeLean.Semantic.NQO

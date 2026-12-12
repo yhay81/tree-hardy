@@ -15,29 +15,6 @@ noncomputable section
 def steps (f : ℕ → ℕ) (below : LimitSteps := semSteps) : LimitSteps :=
   below.replaceRow limitOrdinal (fun n => collapse (weight * f n)) (fun n => collapse_level_lt_top (f n))
 
-theorem strictMono {f : ℕ → ℕ} (hf : StrictMono f) {a : Ordinal.{0}}
-    (ha : a ≤ limitOrdinal) (hl : IsSuccLimit a) : StrictMono ((steps f).bracket a) := by
-  intro i j hij
-  by_cases h : a = limitOrdinal
-  · subst a
-    simpa [steps, sem_top] using sem_strictMono ha hl (hf hij)
-  · simpa [steps, h] using sem_strictMono ha hl hij
-
-theorem cofinal {f : ℕ → ℕ} (hf : StrictMono f) {a b : Ordinal.{0}}
-    (ha : a ≤ limitOrdinal) (hl : IsSuccLimit a) (hb : b < a) :
-    ∃ n, b < (steps f).bracket a n := by
-  obtain ⟨n, hn⟩ := sem_cofinal ha hl hb
-  refine ⟨n, ?_⟩
-  by_cases h : a = limitOrdinal
-  · subst a
-    simpa [steps, sem_top] using hn.trans_le ((sem_strictMono ha hl).monotone (hf.id_le n))
-  · simpa [steps, h] using hn
-
-/-- A run below Λ never uses its resampled endpoint sequence. -/
-theorem hardy_below (f : ℕ → ℕ) {a : Ordinal.{0}} (ha : a < limitOrdinal) (x : ℕ)
-    (below : LimitSteps := semSteps) : hardy (steps f below) a x = hardy below a x :=
-  below.hardy_replaceRow_of_lt _ _ ha x
-
 /-- At Λ the resampling changes the level and preserves the numerical input. -/
 theorem hardy_endpoint (f : ℕ → ℕ) (x : ℕ) (below : LimitSteps := semSteps) :
     hardy (steps f below) limitOrdinal x = hardy below (collapse (weight * f x)) x :=

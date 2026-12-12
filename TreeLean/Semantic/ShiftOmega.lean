@@ -1203,18 +1203,10 @@ private theorem collapse_omega_eq : collapse (ω : Ordinal.{0}) = ω ^ (ω : Ord
   rw [collapse_nat m]
   exact (isNormal_opow one_lt_omega0).strictMono hz
 
-theorem shiftOmega_theta_Omega_zero : semStepsShiftOmega.bracket (collapse big) 0 = 1 := by
-  have h := shiftOmega_monomial 0 0 0
-  simpa [Function.iterate_succ_apply', collapse_zero] using h
-
 theorem shiftOmega_theta_Omega_one : semStepsShiftOmega.bracket (collapse big) 1 = ω := by
   have h := shiftOmega_monomial 0 0 1
   have h1 : collapse (1 : Ordinal.{0}) = ω := by simpa using collapse_nat 1
   simpa [Function.iterate_succ_apply', collapse_zero, h1] using h
-
-theorem sem_theta_Omega_one : semSteps.bracket (collapse big) 1 = 1 := by
-  have h := sem_monomial 0 0 1
-  simpa [Function.iterate_succ_apply', collapse_zero] using h
 
 theorem hardy_sem_theta_Omega_two : hardy semSteps (collapse big) 2 = 4 := by
   have hlim : IsSuccLimit (collapse big) := by

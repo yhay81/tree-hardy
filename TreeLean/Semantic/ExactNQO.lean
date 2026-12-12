@@ -103,10 +103,6 @@ def nmulCoeff (f g : Ordinal.{0} →₀ ℕ) : Ordinal.{0} →₀ ℕ :=
 def nmul (x y : Ordinal.{0}) : Ordinal.{0} :=
   evalNat (nmulCoeff (coeffNat x) (coeffNat y))
 
-theorem coeffNat_nmul (x y : Ordinal.{0}) :
-    coeffNat (nmul x y) = nmulCoeff (coeffNat x) (coeffNat y) :=
-  coeffNat_evalNat _
-
 theorem nmulCoeff_zero_left (g : Ordinal.{0} →₀ ℕ) : nmulCoeff 0 g = 0 := by
   simp [nmulCoeff]
 
@@ -136,10 +132,6 @@ theorem nmulCoeff_add_left (f₁ f₂ g : Ordinal.{0} →₀ ℕ) :
   congr 1; funext e₂ d
   rw [add_mul, Finsupp.single_add]
 
-theorem nmulCoeff_add_right (f g₁ g₂ : Ordinal.{0} →₀ ℕ) :
-    nmulCoeff f (g₁ + g₂) = nmulCoeff f g₁ + nmulCoeff f g₂ := by
-  rw [nmulCoeff_comm, nmulCoeff_add_left, nmulCoeff_comm, nmulCoeff_comm g₂]
-
 theorem nadd_nmul (x y z : Ordinal.{0}) : nmul (nadd x y) z = nadd (nmul x z) (nmul y z) := by
   rw [nmul, coeffNat_nadd, nmulCoeff_add_left, evalNat_add, nmul, nmul]
 
@@ -162,9 +154,6 @@ theorem nmul_opow (a b : Ordinal.{0}) : nmul (ω ^ a) (ω ^ b) = ω ^ (nadd a b)
       simp
     · exact Finsupp.sum_single (coeffNat x)
   rw [this, evalNat_coeffNat]
-
-@[simp] theorem one_nmul (x : Ordinal.{0}) : nmul 1 x = x := by
-  rw [nmul_comm, nmul_one]
 
 private theorem finset_sum_finsupp_apply {ι : Type*} (s : Finset ι)
     (F : ι → Ordinal.{0} →₀ ℕ) (e : Ordinal.{0}) :
@@ -751,13 +740,6 @@ def WFE : QO → Prop
   | .word A => WFE A
   | .tree _ Ys => (∀ Y ∈ Ys, WFE Y) ∧ ∀ h : Ys ≠ [], Ys.getLast h ≠ .empty
 
-theorem WFE.toWF : ∀ {Q : QO}, WFE Q → WF Q
-  | .empty, _ => by rw [WF]; trivial
-  | .sum A B, h => by rw [WFE] at h; rw [WF]; exact ⟨h.1.toWF, h.2.1.toWF, h.2.2.1, h.2.2.2⟩
-  | .prod A B, h => by rw [WFE] at h; rw [WF]; exact ⟨h.1.toWF, h.2.1.toWF⟩
-  | .word A, h => by rw [WFE] at h; rw [WF]; exact h.toWF
-  | .tree _ Ys, h => by rw [WFE] at h; rw [WF]; exact ⟨fun Y hY => (h.1 Y hY).toWF, h.2⟩
-
 theorem WFE_smartSum {A B : QO} (hA : WFE A) (hB : WFE B) : WFE (smartSum A B) := by
   unfold smartSum
   split_ifs with h1 h2
@@ -1044,19 +1026,6 @@ theorem ordE_zero_or_ge_omega : ∀ Q : QO, ordE Q = 0 ∨ ω ≤ ordE Q
     calc ω = ω ^ (1 : Ordinal.{0}) := (opow_one ω).symm
       _ ≤ ω ^ oT v (Ys.map ordE) := (isNormal_opow one_lt_omega0).monotone (eps_one_lt he).le
       _ = oT v (Ys.map ordE) := he
-
-theorem ordE_pos_of_ne : ∀ {Q : QO}, WFE Q → Q ≠ .empty → 0 < ordE Q
-  | .empty, _, h => (h rfl).elim
-  | .sum A B, hW, _ => by
-    rw [WFE] at hW; rw [ordE]
-    exact (ordE_pos_of_ne hW.1 hW.2.2.1).trans_le (le_nadd_left _ _)
-  | .prod A B, hW, _ => by
-    obtain ⟨e, he⟩ := ordE_atomic_opow hW (by simp [Atomic])
-    rw [he]; exact opow_pos e omega0_pos
-  | .word A, _, _ => by rw [ordE]; exact opow_pos _ omega0_pos
-  | .tree v Ys, hW, _ => by
-    obtain ⟨e, he⟩ := ordE_atomic_opow hW (by simp [Atomic])
-    rw [he]; exact opow_pos e omega0_pos
 
 private theorem trimEmpty_append_replicate : ∀ Ys : List QO,
     ∃ k : ℕ, Ys = trimEmpty Ys ++ List.replicate k .empty
@@ -3297,26 +3266,6 @@ theorem exact_nqo_bad_length_le_of_step {fs : LimitSteps}
       rw [hblock.trans hgo]
       simp only [List.length_cons, List.length_map, tail'] at hrec ⊢
       omega
-
-theorem exact_nqo_bad_length_le_of_goodFS {fs : LimitSteps} (hfs : GoodFS fs) :
-    ∀ (α : Ordinal.{0}) (Q : QO), WFE Q → ordE Q = α →
-      ∀ (s : List Val) (w : ℕ),
-        4 * qnorm Q + 40 ≤ w →
-        (∀ u ∈ s, Mem Q u) →
-        (∀ i (hi : i < s.length), s[i].wt ≤ w + 3 * i) →
-        BadR (le Q) s →
-        w + s.length ≤ hardy fs (ω ^ (3 : Ordinal.{0}) * α + ω ^ (3 : Ordinal.{0})) w :=
-  exact_nqo_bad_length_le_of_step hfs.hit_norm hfs.add_block
-
-theorem exact_nqo_bad_length_le :
-    ∀ (α : Ordinal.{0}) (Q : QO), WFE Q → ordE Q = α →
-      ∀ (s : List Val) (w : ℕ),
-        4 * qnorm Q + 40 ≤ w →
-        (∀ u ∈ s, Mem Q u) →
-        (∀ i (hi : i < s.length), s[i].wt ≤ w + 3 * i) →
-        BadR (le Q) s →
-        w + s.length ≤ hardy semSteps (ω ^ (3 : Ordinal.{0}) * α + ω ^ (3 : Ordinal.{0})) w :=
-  exact_nqo_bad_length_le_of_step sem_hit_hardy sem_add_block
 
 end
 end TreeLean.Semantic.ExactNQO

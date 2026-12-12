@@ -166,9 +166,6 @@ theorem le_nadd_left (x y : Ordinal.{0}) : x ≤ nadd x y := by
   · have hlt : nadd x 0 < nadd x y := nadd_lt_right (pos_iff_ne_zero.2 hy)
     simpa using hlt.le
 
-theorem le_nadd_right (x y : Ordinal.{0}) : y ≤ nadd x y := by
-  rw [nadd_comm]; exact le_nadd_left y x
-
 theorem nadd_lt_opow {x y E : Ordinal.{0}} (hx : x < ω ^ E) (hy : y < ω ^ E) :
     nadd x y < ω ^ E := by
   refine CNF.eval_lt (finsupp_add_lt_omega0 (coeff_lt_omega0 x) (coeff_lt_omega0 y)) fun e he => ?_

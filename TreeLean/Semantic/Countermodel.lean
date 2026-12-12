@@ -477,57 +477,6 @@ theorem realizes_profile (h : ℕ → ℕ) (hz : h 0 = 1) (lo : ∀ n > 0, 2 * n
     simp only [hn0, ite_false, extra]
     omega
 
-private theorem natCast_le_row {f : ℕ → Ordinal.{0}} (hf : StrictMono f) (n : ℕ) :
-    (n : Ordinal) ≤ f n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Nat.cast_succ, ← Order.succ_eq_add_one]
-    exact Order.succ_le_of_lt (ih.trans_lt (hf (Nat.lt_succ_self n)))
-
-private theorem add_le_hardy_of_strict_rows {s : LimitSteps}
-    (strict : ∀ a ≤ limitOrdinal, IsSuccLimit a → StrictMono (s.bracket a))
-    (a : Ordinal.{0}) (ha : a ≤ limitOrdinal) (n k : ℕ) (hkn : k ≤ n) (hka : (k : Ordinal) ≤ a) :
-    n + k ≤ hardy s a n := by
-  induction a using Ordinal.limitRecOn generalizing n k with
-  | zero =>
-    have hk : k = 0 := by exact_mod_cast (le_antisymm hka bot_le)
-    simp [hk]
-  | add_one a ih =>
-    rw [hardy_succ]
-    cases k with
-    | zero => simpa using (Nat.le_succ n).trans (le_hardy s a (n + 1))
-    | succ k =>
-      rw [Nat.cast_succ, ← Order.succ_eq_add_one, ← Order.succ_eq_add_one,
-        Order.succ_le_succ_iff] at hka
-      have := ih ((le_self_add : a ≤ a + 1).trans ha) (n + 1) k (by omega) hka
-      omega
-  | limit a hl ih =>
-    rw [hardy_limit s hl]
-    have step := s.lt a hl n
-    have hrow := natCast_le_row (strict a ha hl) n
-    exact ih _ step (step.le.trans ha) n k hkn ((Nat.cast_le.mpr hkn).trans hrow)
-
-/-- The endpoint profiles admitted when (H4e) is omitted at the diagonal ordinals. -/
-theorem realizes_profile_iff (h : ℕ → ℕ) :
-    (∃ s : LimitSteps,
-      (∀ a ≤ limitOrdinal, IsSuccLimit a → StrictMono (s.bracket a)) ∧
-      (∀ a ≤ limitOrdinal, IsSuccLimit a → ∀ b < a, ∃ n, b < s.bracket a n) ∧
-      BracketsAway s ∧ hardy s limitOrdinal = h) ↔
-    h 0 = 1 ∧ ∀ n > 0, 2 * n ≤ h n := by
-  constructor
-  · rintro ⟨s, strict, _, away, rfl⟩
-    constructor
-    · rw [hardy_limit s (eps_limit top_epsilon), away.top]
-      simpa [collapse_zero] using hardy_succ s 0 0
-    · intro n _
-      have hω : ω < limitOrdinal := by
-        simpa only [opow_one] using eps_opow_lt top_epsilon (eps_one_lt top_epsilon)
-      have hn := ((natCast_lt_omega0 n).trans hω).le
-      simpa only [two_mul] using add_le_hardy_of_strict_rows strict limitOrdinal le_rfl n n le_rfl hn
-  · rintro ⟨hz, lo⟩
-    exact realizes_profile h hz lo
-
 end Countermodel
 end
 end TreeLean.Semantic

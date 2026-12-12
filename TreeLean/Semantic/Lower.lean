@@ -602,15 +602,6 @@ theorem full_states_norm_le {s : LimitSteps} (hstep : NormStep s)
         ih (s.bracket b x) (s.lt b hb x) hsb_lt hsb_norm
           (by omega : x ≤ (m + 1) + 2) j hj'
 
-theorem states_norm_le {s : LimitSteps} (hs : GoodFS s)
-    {a : Ordinal.{0}} (ha : a < limitOrdinal) :
-    ∀ {x m : ℕ}, norm a ≤ runNorm m → x ≤ m + 2 →
-      ∀ j (hj : j < (states s a x).length),
-        norm ((states s a x)[j]) ≤ runNorm (m + j) := by
-  intro x m hn hx j hj
-  rw [List.getElem_append_left' hj [0]]
-  exact full_states_norm_le hs.norm_step ha hn hx j (by simp; omega)
-
 private theorem positive_level_bracket {s : LimitSteps} (hstep : NormStep s) {i k x : ℕ}
     (hi : 1 ≤ i) (hx : x ≤ k + 2) :
     IsSuccLimit (collapse (weight * (i : Ordinal.{0}))) ∧
@@ -1521,13 +1512,6 @@ theorem sizeBound_pos (n : ℕ) : 1 ≤ sizeBound n := by
     change 1 ≤ grow n (sizeBound n)
     unfold grow
     exact Nat.mul_pos (by positivity) (by omega)
-
-theorem sizeBound_mono : Monotone sizeBound := by
-  apply monotone_nat_of_le_succ
-  intro n
-  change sizeBound n ≤ grow n (sizeBound n)
-  unfold grow
-  exact (Nat.le_add_right _ 4).trans (Nat.le_mul_of_pos_left _ (by positivity))
 
 private theorem psums_size {k : ℕ} (acc : T (Fin (k + 1))) (ts : List (T (Fin (k + 1)))) :
     T.sizeL (psums acc ts) ≤ (ts.length + 1) * (acc.size + T.sizeL ts + ts.length) := by
@@ -2798,7 +2782,6 @@ private theorem clocked_lower_core {s : LimitSteps} (hstep : NormStep s)
     (len (by simp [xs, stList]))
   have htotal := opening ys legal shape'
   omega
-
 
 /-- Lower-bound simulation under (G2) with the mixed opening. Its hypothesis
 `f_3(k + 8) ≤ TREE(r + 1) + 2` implies `k ≤ TREE(r + 1)`, so Proposition 6.8 contains it. -/
